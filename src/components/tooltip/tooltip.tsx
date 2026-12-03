@@ -8,8 +8,8 @@ const SIDE_CLASS = {
   right: "left-full top-1/2 ml-2 -translate-y-1/2",
 } as const;
 
-/** 提示属性 */
-export interface TooltipProps extends HTMLAttributes<HTMLSpanElement> {
+/** 提示属性（省略原生 content，避免与 ReactNode 类型冲突） */
+export interface TooltipProps extends Omit<HTMLAttributes<HTMLSpanElement>, "content"> {
   /** 提示内容 */
   content: ReactNode;
   /** 出现方向 */

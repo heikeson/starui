@@ -10,7 +10,7 @@ const TARGET = "dist/styles.css";
 
 const chunks = [];
 for (const file of SOURCES) {
-  chunks.push(`/* ===== ${file} ===== */\n${await readFile(file, "utf8").trim()}`);
+  chunks.push(`/* ===== ${file} ===== */\n${(await readFile(file, "utf8")).trim()}`);
 }
 
 await mkdir(dirname(TARGET), { recursive: true });

@@ -18,4 +18,11 @@ export default tseslint.config(
       ],
     },
   },
+  {
+    // 构建脚本跑在 Node 里，声明其全局对象
+    files: ["scripts/**/*.mjs"],
+    languageOptions: {
+      globals: { console: "readonly", process: "readonly", Buffer: "readonly", URL: "readonly" },
+    },
+  },
 );

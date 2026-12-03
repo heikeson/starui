@@ -19,9 +19,11 @@
     "forceConsistentCasingInFileNames": true,
     "baseUrl": ".",
     "paths": {
-      "@/*": ["src/*"]
+      "@/*": ["src/*"],
+      "@starui/react": ["./src/index.ts"],
+      "@starui/*": ["./src/*"]
     }
   },
-  "include": ["src", "scripts", "*.config.ts", "vitest.setup.ts"],
+  "include": ["src", "scripts", "playground", "*.config.ts", "vitest.setup.ts"],
   "exclude": ["dist", "node_modules", "coverage"]
 }

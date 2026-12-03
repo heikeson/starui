@@ -1,0 +1,89 @@
+/**
+ * playground 样式入口。
+ * 先引 Tailwind，再引库令牌与基础样式（与 dist/styles.css 同序），
+ * 最后用 @source 扫描 demo 与库源码，保证只生成实际用到的工具类。
+ */
+
+@import "tailwindcss";
+@import "../src/styles/tokens.css";
+@import "../src/styles/base.css";
+
+@source "../src";
+@source "./";
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: var(--star-bg);
+    color: var(--star-fg);
+    font-family:
+      "Inter", "Segoe UI", system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-feature-settings: "cv02", "cv03", "cv04";
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  code,
+  pre,
+  kbd {
+    font-family: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  }
+
+  ::selection {
+    background-color: var(--star-primary-soft);
+    color: var(--star-fg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+@layer components {
+  /* 顶栏：半透明底 + 模糊，滚动时不切断内容 */
+  .pg-header {
+    background-color: color-mix(in oklab, var(--star-bg) 86%, transparent);
+    backdrop-filter: blur(12px) saturate(140%);
+  }
+
+  /* 预览画布：极淡点阵，用来界定组件的“画布边界” */
+  .pg-canvas {
+    background-color: var(--star-surface);
+    background-image: radial-gradient(circle at 1px 1px, var(--star-border) 1px, transparent 0);
+    background-size: 18px 18px;
+    background-position: -1px -1px;
+  }
+
+  /* 细滚动条：侧栏与代码块共用 */
+  .pg-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: var(--star-border-strong) transparent;
+  }
+
+  .pg-scroll::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  .pg-scroll::-webkit-scrollbar-thumb {
+    border-radius: var(--star-radius-full);
+    background-color: var(--star-border-strong);
+  }
+
+  .pg-scroll::-webkit-scrollbar-track {
+    background-color: transparent;
+  }
+}

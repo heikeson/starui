@@ -2,7 +2,7 @@
 
 React 19 + Tailwind CSS v4 的组件库。令牌驱动、无全局重置、不绑定任意路由或状态库。
 
-- **当前版本**：`0.1.0`（未发布到 npm）
+- **当前版本**：`0.1.1`（未发布到 npm）
 - **运行要求**：React ≥ 18.2、Tailwind CSS ≥ 4（可选，不装 Tailwind 时组件样式会缺失）
 - **产物体积**：`dist` 内只有一份 ESM + 一份 CJS + 类型声明 + 一份 `styles.css`
 
@@ -62,6 +62,23 @@ export function Demo() {
 | `Progress` | 带 `aria-valuenow` 的进度条 | `value` `max` |
 | `Tooltip` | CSS 驱动的轻量提示 | `content` `side` |
 
+## 本地预览
+
+仓库自带一个 Vite 预览页，直接渲染 `src` 源码，改组件或令牌即时热更新，不需要另起项目：
+
+```bash
+npm install
+npm run dev        # http://localhost:5173
+```
+
+页面能力：
+
+- 左侧按「基础 / 表单 / 反馈 / 布局 / 浮层」分组导航，`/` 聚焦搜索框，`#button` 这类锚点可直链；
+- 每个组件一张卡片：真实预览 + demo 源码 + 一键复制；
+- 顶栏切换亮暗主题（写 `html.dark`）与预览视口（320 / 768 / 1024 / 全宽），只改 `max-width`，不缩放。
+
+`playground/**` 只服务于开发预览：`tsup` 的入口只有 `src/index.ts`，`package.json` 的 `files` 不含 `playground`，所以它不会进库产物、也不会进 npm 包。只想监听库构建时用 `npm run dev:lib`。
+
 ## 目录结构
 
 ```
@@ -72,9 +89,15 @@ starui/
 │  ├─ lib/                 # cn 等纯函数
 │  ├─ styles/              # tokens.css / base.css
 │  └─ index.ts             # 库入口
-├─ scripts/copy-styles.mjs # 构建后合并样式产物
+├─ playground/             # 开发预览页（不进产物）
+│  ├─ demos/               # 每个组件一个 demo
+│  └─ components/          # 预览页自身的 UI：侧栏 / 卡片 / 主题 / 视口
+├─ scripts/
+│  ├─ copy-styles.mjs      # 构建后合并样式产物
+│  └─ run-vitest.mjs       # 测试启动封装
 ├─ docs/                   # 使用与主题文档
 ├─ .github/workflows/      # CI 与发布
+├─ vite.config.ts          # playground 的 dev server
 ├─ tsup.config.ts
 ├─ vitest.config.ts
 └─ eslint.config.mjs
@@ -84,9 +107,10 @@ starui/
 
 | 命令 | 作用 |
 |---|---|
-| `npm run dev` | tsup 监听构建 |
+| `npm run dev` | 起 Vite 预览页（`playground/`，5173 端口） |
+| `npm run dev:lib` | tsup 监听构建，只看产物时用 |
 | `npm run build` | 产物 + 类型声明 + styles.css |
-| `npm run typecheck` | `tsc --noEmit` |
+| `npm run typecheck` | `tsc --noEmit`（含 playground） |
 | `npm run lint` | ESLint 扁平配置 |
 | `npm run test` | Vitest（jsdom） |
 | `npm run verify` | 类型 + lint + 测试 + 构建，提交前跑这个 |
