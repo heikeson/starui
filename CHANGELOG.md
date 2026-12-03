@@ -2,6 +2,29 @@
 
 格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.2.1] - 2026-12-04
+
+包名从 `@starui/react` 改为无 scope 的 `starui`，并把 npm 发布与 GitHub Release 拆成两个 job。安装与引用要跟着改，组件 API 不变。
+
+### 变更 Changed
+
+- **包名**：`@starui/react` → `starui`，安装为 `npm i starui`；`import … from "starui"`、样式入口 `starui/styles.css`、Tailwind 的 `@source` 路径同步替换，预览页与全部文档示例一并更新。
+- **发布流程**：`release.yml` 拆成 `publish`（`npm run verify` + `npm publish`）与 `release`（按 CHANGELOG 建 GitHub Release）两个 job；`release` 用 `needs` + `if: always()`，npm 失败不再挡住 Release，正文会带一行状态提示。
+- **发布鉴权**：去掉 `npm publish --provenance`，私有仓库无法生成 provenance；仓库转公开后可加回（同时恢复 `id-token: write`）。
+- **包元数据**：`package.json` 补 `repository` / `homepage` / `bugs`，指向 `github.com/heikeson/starui`。
+
+### 升级与使用 Upgrading & Usage
+
+- **数据库**：无。组件库不含数据库与服务端结构。
+- **配置**：无新增环境变量。使用方需要改依赖名与引用：`npm i starui`、`import { Button } from "starui"`、`@import "starui/styles.css"`，Tailwind `@source` 指向 `node_modules/starui/dist`。
+- **镜像**：无容器镜像。npm 包公开发布（`publishConfig.access: public`），`npm i starui@0.2.1`。
+- **回滚**：`0.2.0` 未发布到 npm，没有可锁回的线上版本；需要回退时用 git 回到 `v0.2.0` 并按 `@starui/react` 的包名发布自建版本。
+- 需求文档：[组件库与开发预览需求](docs/requirements/组件库与开发预览需求.md)。
+
+### 完整变更 Full Changelog
+
+**Full Changelog**: [v0.2.0...v0.2.1](../../compare/v0.2.0...v0.2.1)
+
 ## [0.2.0] - 2026-12-04
 
 新增 5 个动效组件，组件数来到 19 个；动效只用 CSS 与 `requestAnimationFrame`，不引入 Motion 运行时。升级需要重新安装依赖，无需迁移数据。
@@ -32,7 +55,7 @@
 - **数据库**：无。组件库不含数据库与服务端结构，也没有需要迁移的数据。
 - **配置**：无新增环境变量。想调整动效节奏可覆盖 `--star-duration-fast`（默认 120ms）与 `--star-duration-slow`（默认 320ms），不覆盖即用默认值。
 - **镜像**：无容器镜像。从 npm 安装 0.2.0 后重启开发服务器即可，仓库内验证跑 `npm run verify`。
-- **回滚**：把 `@starui/react` 锁回 `0.1.1`，并删掉 `Accordion`、`NumberTicker`、`HoldToConfirm`、`CopyButton`、`LoadingButton` 的引用；无数据迁移。
+- **回滚**：把 `starui` 锁回 `0.1.1`，并删掉 `Accordion`、`NumberTicker`、`HoldToConfirm`、`CopyButton`、`LoadingButton` 的引用；无数据迁移。
 - 需求文档：[组件库与开发预览需求](docs/requirements/组件库与开发预览需求.md)（决策 4、批次 B 进度）。
 
 ### 完整变更 Full Changelog
@@ -47,7 +70,7 @@
 
 - **开发预览**：新增 `playground/`（Vite + React Fast Refresh），14 个组件各配一份 demo，含分组导航、搜索（`/` 聚焦）、亮暗切换、320 / 768 / 1024 / 全宽视口、源码展示与一键复制、`#button` 式锚点直链。
 - **依赖**：新增 devDependencies `vite`、`@vitejs/plugin-react`、`@tailwindcss/vite`、`@types/node`。
-- **配置**：新增 `vite.config.ts`（react + Tailwind 插件、`@starui/react → src/index.ts` 别名、5173 端口）；`tsconfig.json` 的 `include` 纳入 `playground`。
+- **配置**：新增 `vite.config.ts`（react + Tailwind 插件、`starui → src/index.ts` 别名、5173 端口）；`tsconfig.json` 的 `include` 纳入 `playground`。
 
 ### 变更 Changed
 
@@ -65,7 +88,7 @@
 
 - **数据库**：无。组件库不含数据库与服务端结构。
 - **配置**：无新增环境变量。仓库内开发脚本有变：`npm run dev` 改为起 Vite 预览页，库监听改用 `npm run dev:lib`；拉取后按锁文件 `npm ci` 装依赖。
-- **镜像**：无容器镜像。本版不改 npm 产物与样式入口，`@starui/react/styles.css` 的引入方式与 0.1.0 一致。
+- **镜像**：无容器镜像。本版不改 npm 产物与样式入口，`starui/styles.css` 的引入方式与 0.1.0 一致。
 - **回滚**：把 `dev` 脚本恢复为 `tsup --watch`，删掉 `playground/` 与 `vite.config.ts` 即可；无数据迁移。
 - 需求文档：[组件库与开发预览需求](docs/requirements/组件库与开发预览需求.md)。
 
@@ -90,7 +113,7 @@
 ### 升级与使用 Upgrading & Usage
 
 - **数据库**：无。组件库不含数据库与服务端结构。
-- **配置**：无新增环境变量。使用方需在全局 CSS 里 `@import "@starui/react/styles.css"`，并让 Tailwind 的 `@source` 扫到库产物。
+- **配置**：无新增环境变量。使用方需在全局 CSS 里 `@import "starui/styles.css"`，并让 Tailwind 的 `@source` 扫到库产物。
 - **镜像**：无容器镜像。本版未对外发布，产物为 npm 包的 `dist`。
 - **回滚**：本版是首个版本，没有可回滚的上一版；移除依赖即可。
 - 需求文档：[组件库与开发预览需求](docs/requirements/组件库与开发预览需求.md)（0.1.0 时尚未建档，后续补充）。

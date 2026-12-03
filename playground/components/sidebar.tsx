@@ -1,4 +1,4 @@
-import { cn } from "@starui/react";
+import { cn } from "starui";
 import { demoGroups, type DemoEntry } from "../registry";
 
 interface SidebarProps {

@@ -1,4 +1,4 @@
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@starui/react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "starui";
 
 /** 标签页：左右方向键切换，面板用 hidden 保留状态。 */
 export function TabsDemo() {

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { LoadingButton } from "@starui/react";
+import { LoadingButton } from "starui";
 
 /** 加载按钮：加载时宽度不跳，点一下会模拟 1.6s 请求。 */
 export function LoadingButtonDemo() {

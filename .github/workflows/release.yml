@@ -6,14 +6,14 @@ on:
     tags:
       - "v*"
 
-permissions:
-  contents: write
-  id-token: write
-
 jobs:
+  # npm 发包：失败不阻塞下面的 Release job
   publish:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # 仓库转为公开后，可恢复 id-token: write 并给 npm publish 加回 --provenance
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v4
 
@@ -29,9 +29,20 @@ jobs:
         run: npm run verify
 
       - name: 发布到 npm
-        run: npm publish --provenance --access public
+        run: npm publish --access public
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+  # Release 正文来自 CHANGELOG，与 npm 发布互相独立
+  release:
+    needs: publish
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
 
       - name: 抽取 CHANGELOG 版本段
         id: notes
@@ -50,6 +61,14 @@ jobs:
           ' CHANGELOG.md > release-body.md
 
           if [ -s release-body.md ]; then
+            if [ "${{ needs.publish.result }}" != "success" ]; then
+              {
+                echo "> npm 发布未成功（${{ needs.publish.result }}），本版包可能未上线。"
+                echo
+                cat release-body.md
+              } > release-body.tmp.md
+              mv release-body.tmp.md release-body.md
+            fi
             echo "found=true" >> "$GITHUB_OUTPUT"
           else
             echo "found=false" >> "$GITHUB_OUTPUT"

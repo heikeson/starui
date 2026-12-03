@@ -1,6 +1,6 @@
-import { CopyButton } from "@starui/react";
+import { CopyButton } from "starui";
 
-const INSTALL = "npm install @starui/react";
+const INSTALL = "npm install starui";
 
 /** 复制按钮：成功态 1.6s 后自动复原，失败会明确提示。 */
 export function CopyButtonDemo() {

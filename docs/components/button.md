@@ -3,7 +3,7 @@
 ## 引入
 
 ```tsx
-import { Button } from "@starui/react";
+import { Button } from "starui";
 ```
 
 ## 变体

@@ -8,7 +8,7 @@ import {
   CardHeader,
   CardTitle,
   Progress,
-} from "@starui/react";
+} from "starui";
 
 /** 卡片：Header / Content / Footer 组合。 */
 export function CardDemo() {

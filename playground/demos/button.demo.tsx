@@ -1,4 +1,4 @@
-import { Button } from "@starui/react";
+import { Button } from "starui";
 
 /** 按钮：5 种变体 × 4 种尺寸，含加载与禁用态。 */
 export function ButtonDemo() {

@@ -20,8 +20,7 @@
     "baseUrl": ".",
     "paths": {
       "@/*": ["src/*"],
-      "@starui/react": ["./src/index.ts"],
-      "@starui/*": ["./src/*"]
+      "starui": ["./src/index.ts"]
     }
   },
   "include": ["src", "scripts", "playground", "*.config.ts", "vitest.setup.ts"],

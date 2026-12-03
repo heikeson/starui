@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button, NumberTicker } from "@starui/react";
+import { Button, NumberTicker } from "starui";
 
 /** 数字滚动：改数值即可看到插值，系统减弱动效时直接跳变。 */
 export function NumberTickerDemo() {

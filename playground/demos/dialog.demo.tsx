@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button, Dialog, DialogClose } from "@starui/react";
+import { Button, Dialog, DialogClose } from "starui";
 
 /** 弹层：原生 dialog + showModal，Esc 与遮罩关闭。 */
 export function DialogDemo() {

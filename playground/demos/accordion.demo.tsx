@@ -3,13 +3,13 @@ import {
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
-} from "@starui/react";
+} from "starui";
 
 const FAQ = [
   {
     value: "install",
     title: "怎么装到现有项目？",
-    body: "npm install @starui/react，然后在全局 CSS 里 @import 令牌与 styles.css，再用 @source 指向产物目录即可。",
+    body: "npm install starui，然后在全局 CSS 里 @import 令牌与 styles.css，再用 @source 指向产物目录即可。",
   },
   {
     value: "theme",

@@ -2,14 +2,14 @@
 
 React 19 + Tailwind CSS v4 的组件库。令牌驱动、无全局重置、不绑定任意路由或状态库。
 
-- **当前版本**：`0.2.0`（未发布到 npm）
+- **当前版本**：`0.2.1`（未发布到 npm）
 - **运行要求**：React ≥ 18.2、Tailwind CSS ≥ 4（可选，不装 Tailwind 时组件样式会缺失）
 - **产物体积**：`dist` 内只有一份 ESM + 一份 CJS + 类型声明 + 一份 `styles.css`
 
 ## 安装
 
 ```bash
-npm install @starui/react
+npm install starui
 # 若项目未装 Tailwind v4
 npm install -D tailwindcss @tailwindcss/postcss
 ```
@@ -20,16 +20,16 @@ npm install -D tailwindcss @tailwindcss/postcss
 
 ```css
 @import "tailwindcss";
-@import "@starui/react/styles.css";
+@import "starui/styles.css";
 
 /* 路径相对于当前 CSS 文件 */
-@source "../node_modules/@starui/react/dist";
+@source "../node_modules/starui/dist";
 ```
 
 然后在组件里直接用：
 
 ```tsx
-import { Button, Card, CardContent, Switch } from "@starui/react";
+import { Button, Card, CardContent, Switch } from "starui";
 
 export function Demo() {
   return (
@@ -158,15 +158,23 @@ starui/
 
 ## 发布
 
+发布由 tag 触发，两件事分成两个 job：`publish` 跑 `npm run verify` + `npm publish --provenance`，`release` 从 `CHANGELOG.md` 切出本版段落建 GitHub Release。两者用 `needs` + `if: always()` 解耦，npm 失败不会挡住 Release，正文开头会带一行状态提示。
+
+### 发一版
+
+1. `package.json` → `version` 与 `CHANGELOG.md` 的版本段写进**同一笔**提交：`chore(release): 版本 x.y.z`
+2. `git tag vx.y.z`，再分别推送 `main` 与该 tag（不推无关 tag）
+3. 仓库 Secrets 配 `NPM_TOKEN`（npmjs → Access Tokens → Automation，绕过 2FA）
+4. `--provenance` 要求源码仓库**公开**；仓库私有就先去掉 publish 步骤里的 `--provenance`
+
+### 只在本地发
+
 ```bash
 npm run verify
-npm version patch    # 同步打 tag
-git push --follow-tags
+npm publish --access public   # 本地发布不带 provenance，也不会建 Release
 ```
 
-推 tag 后 `.github/workflows/release.yml` 会跑 `npm publish --provenance` 并建 GitHub Release。需要在仓库 Secrets 配 `NPM_TOKEN`。
-
-> 包名 `@starui/react` 依赖 npm scope，发布前先把 `package.json` 的 `name` 改成你实际拥有的 scope。
+> 包名 `starui` 没有 scope，发布前先在 npm 上确认这个名字仍未被占用（谁先发谁拥有）；`package.json` 的 `repository` 与仓库地址必须一致，否则 provenance 校验不过。
 
 ## 许可证
 

@@ -1,4 +1,4 @@
-import { Button, Tooltip } from "@starui/react";
+import { Button, Tooltip } from "starui";
 
 /** 提示气泡：悬停或聚焦出现，纯 CSS 驱动。 */
 export function TooltipDemo() {

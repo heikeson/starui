@@ -1,4 +1,4 @@
-import { Avatar } from "@starui/react";
+import { Avatar } from "starui";
 
 /** 内置一张离线图片，避免预览依赖外网。 */
 const PHOTO =

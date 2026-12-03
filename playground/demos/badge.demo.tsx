@@ -1,4 +1,4 @@
-import { Badge } from "@starui/react";
+import { Badge } from "starui";
 
 const VARIANTS = ["neutral", "primary", "success", "warning", "danger", "outline"] as const;
 

@@ -3,7 +3,7 @@
 ## 1. 安装
 
 ```bash
-npm install @starui/react
+npm install starui
 ```
 
 `react` / `react-dom` 是 peer 依赖，不会重复安装；`tailwindcss` 是可选 peer，不装则组件只有结构、没有样式。
@@ -15,11 +15,11 @@ Tailwind v4 项目（推荐）：
 ```css
 /* app/globals.css */
 @import "tailwindcss";
-@import "@starui/react/styles.css";
-@source "../node_modules/@starui/react/dist";
+@import "starui/styles.css";
+@source "../node_modules/starui/dist";
 ```
 
-非 Tailwind 项目：只引 `@starui/react/styles.css`，但组件上的工具类不会生成，需要自己按类名补样式——不建议。
+非 Tailwind 项目：只引 `starui/styles.css`，但组件上的工具类不会生成，需要自己按类名补样式——不建议。
 
 ## 3. 主题
 
@@ -41,7 +41,7 @@ Tailwind v4 项目（推荐）：
 ## 4. 最小示例
 
 ```tsx
-import { Button, Dialog, Switch, ToastProvider, useToast } from "@starui/react";
+import { Button, Dialog, Switch, ToastProvider, useToast } from "starui";
 
 function Page() {
   const { toast } = useToast();

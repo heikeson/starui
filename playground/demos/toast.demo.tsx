@@ -1,4 +1,4 @@
-import { Button, useToast } from "@starui/react";
+import { Button, useToast } from "starui";
 
 /** 轻提示：Provider + useToast，portal 渲染到 body。 */
 export function ToastDemo() {

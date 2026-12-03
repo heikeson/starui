@@ -1,4 +1,4 @@
-import { Spinner } from "@starui/react";
+import { Spinner } from "starui";
 
 /** 转圈：3 种尺寸，及行内加载文案。 */
 export function SpinnerDemo() {
