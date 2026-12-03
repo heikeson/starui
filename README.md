@@ -2,7 +2,7 @@
 
 React 19 + Tailwind CSS v4 的组件库。令牌驱动、无全局重置、不绑定任意路由或状态库。
 
-- **当前版本**：`0.1.1`（未发布到 npm）
+- **当前版本**：`0.2.0`（未发布到 npm）
 - **运行要求**：React ≥ 18.2、Tailwind CSS ≥ 4（可选，不装 Tailwind 时组件样式会缺失）
 - **产物体积**：`dist` 内只有一份 ESM + 一份 CJS + 类型声明 + 一份 `styles.css`
 
@@ -61,6 +61,21 @@ export function Demo() {
 | `Avatar` | 图片失败自动降级首字 | `src` `alt` `size` |
 | `Progress` | 带 `aria-valuenow` 的进度条 | `value` `max` |
 | `Tooltip` | CSS 驱动的轻量提示 | `content` `side` |
+| `Accordion` | 高度 0fr → 1fr 过渡，单开 / 多开 | `type` `defaultValue` |
+| `NumberTicker` | rAF 缓出的数字滚动 | `value` `decimals` `duration` |
+| `HoldToConfirm` | 按住 1.2s 走满环形进度才触发 | `onConfirm` `duration` |
+| `CopyButton` | 复制三态切换 + 自动复原 | `text` `resetAfter` |
+| `LoadingButton` | 加载时宽度不跳的按钮 | `loading` `loadingLabel` |
+
+## 动效
+
+动效优先，但不引入 Motion / framer-motion 这类运行时：能 CSS 就 CSS，需要逐帧才用 `requestAnimationFrame`。
+
+- CSS 过渡全部带 `data-star-motion`，`base.css` 在 `prefers-reduced-motion: reduce` 下统一压到 1ms；
+- JS 动画（`NumberTicker`、`HoldToConfirm`）先调 `prefersReducedMotion()`，要求减弱动效时直接跳到终态；
+- 令牌里给了 `--star-duration-fast` / `--star-duration` / `--star-duration-slow` 三档，配合 `--star-ease` 统一节奏。
+
+交互形态参考 Spectrum UI（Animated / Loading / Hold 这类状态化组件），微交互细节参考 bencho.dev（复制反馈、加载占位、长按确认）。拖拽、物理弹性这类需要手势与弹簧动画的组件，等基础层稳定后再评估是否引入动画库。
 
 ## 本地预览
 

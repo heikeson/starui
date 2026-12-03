@@ -1,4 +1,6 @@
 import type { ComponentType } from "react";
+import { AccordionDemo } from "./demos/accordion.demo";
+import accordionCode from "./demos/accordion.demo.tsx?raw";
 import { AvatarDemo } from "./demos/avatar.demo";
 import avatarCode from "./demos/avatar.demo.tsx?raw";
 import { BadgeDemo } from "./demos/badge.demo";
@@ -7,10 +9,18 @@ import { ButtonDemo } from "./demos/button.demo";
 import buttonCode from "./demos/button.demo.tsx?raw";
 import { CardDemo } from "./demos/card.demo";
 import cardCode from "./demos/card.demo.tsx?raw";
+import { CopyButtonDemo } from "./demos/copy-button.demo";
+import copyButtonCode from "./demos/copy-button.demo.tsx?raw";
 import { DialogDemo } from "./demos/dialog.demo";
 import dialogCode from "./demos/dialog.demo.tsx?raw";
+import { HoldToConfirmDemo } from "./demos/hold-to-confirm.demo";
+import holdToConfirmCode from "./demos/hold-to-confirm.demo.tsx?raw";
 import { InputDemo } from "./demos/input.demo";
 import inputCode from "./demos/input.demo.tsx?raw";
+import { LoadingButtonDemo } from "./demos/loading-button.demo";
+import loadingButtonCode from "./demos/loading-button.demo.tsx?raw";
+import { NumberTickerDemo } from "./demos/number-ticker.demo";
+import numberTickerCode from "./demos/number-ticker.demo.tsx?raw";
 import { ProgressDemo } from "./demos/progress.demo";
 import progressCode from "./demos/progress.demo.tsx?raw";
 import { SeparatorDemo } from "./demos/separator.demo";
@@ -33,6 +43,7 @@ export const demoGroups = [
   { id: "basic", label: "基础", hint: "按钮、徽标、头像、分隔" },
   { id: "form", label: "表单", hint: "输入、开关、标签页" },
   { id: "feedback", label: "反馈", hint: "提示、加载、进度、骨架" },
+  { id: "motion", label: "动效", hint: "滚动、长按、复制与展开" },
   { id: "layout", label: "布局", hint: "容器与内容分区" },
   { id: "overlay", label: "浮层", hint: "弹层与提示气泡" },
 ] as const;
@@ -145,6 +156,46 @@ export const demos: DemoEntry[] = [
     summary: "block / text / circle 三种占位形态。",
     Demo: SkeletonDemo,
     code: skeletonCode,
+  },
+  {
+    id: "accordion",
+    name: "Accordion",
+    group: "motion",
+    summary: "grid-template-rows 0fr → 1fr 过渡，单开或多开。",
+    Demo: AccordionDemo,
+    code: accordionCode,
+  },
+  {
+    id: "number-ticker",
+    name: "Number Ticker",
+    group: "motion",
+    summary: "rAF 缓出插值，减弱动效时直接跳到终值。",
+    Demo: NumberTickerDemo,
+    code: numberTickerCode,
+  },
+  {
+    id: "hold-to-confirm",
+    name: "Hold to Confirm",
+    group: "motion",
+    summary: "按住 1.2s 走满环形进度才触发，松手回弹。",
+    Demo: HoldToConfirmDemo,
+    code: holdToConfirmCode,
+  },
+  {
+    id: "copy-button",
+    name: "Copy Button",
+    group: "motion",
+    summary: "成功/失败三态切换，1.6s 后自动复原。",
+    Demo: CopyButtonDemo,
+    code: copyButtonCode,
+  },
+  {
+    id: "loading-button",
+    name: "Loading Button",
+    group: "motion",
+    summary: "加载时原文案占位、转圈叠加，宽度不跳。",
+    Demo: LoadingButtonDemo,
+    code: loadingButtonCode,
   },
   {
     id: "card",

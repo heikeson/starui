@@ -1,0 +1,184 @@
+"use client";
+
+import { useCallback, useEffect, useId, useRef, useState, type PointerEvent } from "react";
+import { cn } from "../../lib/cn";
+
+const RADIUS = 9;
+const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
+
+/** 长按确认属性 */
+export interface HoldToConfirmProps {
+  /** 按满时长后触发 */
+  onConfirm: () => void;
+  /** 初始文案 */
+  label?: string;
+  /** 按住中的文案 */
+  holdingLabel?: string;
+  /** 完成瞬间的文案 */
+  doneLabel?: string;
+  /** 按住时长（毫秒），默认 1200 */
+  duration?: number;
+  /** 禁用 */
+  disabled?: boolean;
+  /** 语气 */
+  variant?: "primary" | "danger";
+  /** 额外类名 */
+  className?: string;
+}
+
+/**
+ * 长按确认
+ * 按住时环形进度增长，松手或移出即回弹；完成才触发一次 onConfirm。
+ * 指针与键盘（空格/回车按住）都可用，是危险操作的防误触替代方案。
+ * @param props 回调、文案、时长与语气
+ * @returns 确认按钮
+ */
+export function HoldToConfirm({
+  onConfirm,
+  label = "按住确认",
+  holdingLabel = "继续按住…",
+  doneLabel = "已确认",
+  duration = 1200,
+  disabled = false,
+  variant = "primary",
+  className,
+}: HoldToConfirmProps) {
+  const [progress, setProgress] = useState(0);
+  const [done, setDone] = useState(false);
+  const hintId = useId();
+  const frameRef = useRef<number | null>(null);
+  const startRef = useRef(0);
+  const confirmedRef = useRef(false);
+  const doneTimerRef = useRef<number | null>(null);
+
+  const reset = useCallback(() => {
+    confirmedRef.current = false;
+    startRef.current = 0;
+    setProgress(0);
+    setDone(false);
+  }, []);
+
+  const stop = useCallback(() => {
+    if (confirmedRef.current) return;
+    if (frameRef.current !== null) {
+      window.cancelAnimationFrame(frameRef.current);
+      frameRef.current = null;
+    }
+    startRef.current = 0;
+    setProgress(0);
+  }, []);
+
+  const start = useCallback(() => {
+    if (disabled || frameRef.current !== null || confirmedRef.current) return;
+
+    startRef.current = performance.now();
+    const tick = (now: number) => {
+      const ratio = Math.min(1, (now - startRef.current) / Math.max(1, duration));
+      setProgress(ratio);
+
+      if (ratio < 1) {
+        frameRef.current = window.requestAnimationFrame(tick);
+        return;
+      }
+
+      frameRef.current = null;
+      confirmedRef.current = true;
+      setDone(true);
+      onConfirm();
+
+      doneTimerRef.current = window.setTimeout(() => {
+        doneTimerRef.current = null;
+        reset();
+      }, 900);
+    };
+
+    frameRef.current = window.requestAnimationFrame(tick);
+  }, [disabled, duration, onConfirm, reset]);
+
+  // 卸载时清掉动画帧与复原计时器
+  useEffect(
+    () => () => {
+      if (frameRef.current !== null) window.cancelAnimationFrame(frameRef.current);
+      if (doneTimerRef.current !== null) window.clearTimeout(doneTimerRef.current);
+    },
+    [],
+  );
+
+  function handlePointerDown(event: PointerEvent<HTMLButtonElement>) {
+    if (event.button !== 0) return;
+    // 指针捕获让手指移出按钮后仍能收到 pointerup；环境不支持时退化为普通按下
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+    start();
+  }
+
+  const text = done ? doneLabel : progress > 0 ? holdingLabel : label;
+
+  return (
+    <>
+      <button
+        type="button"
+        disabled={disabled}
+        aria-describedby={hintId}
+        aria-busy={done || undefined}
+        data-state={done ? "done" : progress > 0 ? "holding" : "idle"}
+        onPointerDown={handlePointerDown}
+        onPointerUp={stop}
+        onPointerCancel={stop}
+        onPointerLeave={stop}
+        onKeyDown={(event) => {
+          if (event.key !== " " && event.key !== "Enter") return;
+          // 阻止空格滚动页面与后续 click 再次触发
+          event.preventDefault();
+          if (event.repeat) return;
+          start();
+        }}
+        onKeyUp={(event) => {
+          if (event.key !== " " && event.key !== "Enter") return;
+          event.preventDefault();
+          stop();
+        }}
+        onBlur={stop}
+        className={cn(
+          "inline-flex h-10 min-w-[9rem] select-none items-center justify-center gap-2 rounded-[var(--star-radius-sm)] px-4",
+          "text-sm font-medium transition-[background-color,transform] duration-[var(--star-duration)] ease-[var(--star-ease)]",
+          "active:scale-[0.99]",
+          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--star-bg)]",
+          "disabled:pointer-events-none disabled:opacity-50",
+          variant === "danger"
+            ? "bg-[var(--star-danger)] text-[var(--star-danger-fg)] hover:bg-[var(--star-danger-hover)]"
+            : "bg-[var(--star-primary)] text-[var(--star-primary-fg)] hover:bg-[var(--star-primary-hover)]",
+          className,
+        )}
+      >
+        <span aria-hidden="true" className="inline-flex size-4 shrink-0 items-center justify-center">
+          <svg viewBox="0 0 24 24" className="size-4 -rotate-90" data-star-motion="">
+            <circle
+              cx="12"
+              cy="12"
+              r={RADIUS}
+              fill="none"
+              stroke="currentColor"
+              strokeOpacity="0.3"
+              strokeWidth="2.5"
+            />
+            <circle
+              cx="12"
+              cy="12"
+              r={RADIUS}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeDasharray={CIRCUMFERENCE}
+              strokeDashoffset={CIRCUMFERENCE * (1 - progress)}
+            />
+          </svg>
+        </span>
+        <span aria-live="polite">{text}</span>
+      </button>
+      <span id={hintId} className="sr-only">
+        按住 {(duration / 1000).toFixed(1)} 秒完成，提前松开会取消。
+      </span>
+    </>
+  );
+}

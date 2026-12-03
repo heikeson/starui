@@ -67,6 +67,28 @@
     background-position: -1px -1px;
   }
 
+  /* 卡片入场：只做一次，延迟由行内 style 逐张递进 */
+  @keyframes pg-reveal {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .pg-reveal {
+    animation: pg-reveal var(--star-duration-slow) var(--star-ease) both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pg-reveal {
+      animation: none;
+    }
+  }
+
   /* 细滚动条：侧栏与代码块共用 */
   .pg-scroll {
     scrollbar-width: thin;

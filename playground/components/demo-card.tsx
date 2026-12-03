@@ -7,6 +7,8 @@ interface DemoCardProps {
   entry: DemoEntry;
   /** 当前预览宽度档位 */
   viewport: ViewportId;
+  /** 在列表中的位置，用于入场延迟 */
+  index?: number;
 }
 
 type CopyState = "idle" | "copied" | "failed";
@@ -49,7 +51,7 @@ function CheckIcon() {
  * @param props 组件元数据与当前视口档位
  * @returns 预览卡元素
  */
-export function DemoCard({ entry, viewport }: DemoCardProps) {
+export function DemoCard({ entry, viewport, index = 0 }: DemoCardProps) {
   const [copyState, setCopyState] = useState<CopyState>("idle");
   const timerRef = useRef<number | null>(null);
   const { Demo } = entry;
@@ -81,7 +83,8 @@ export function DemoCard({ entry, viewport }: DemoCardProps) {
     <article
       id={entry.id}
       data-demo-id={entry.id}
-      className="scroll-mt-20 overflow-hidden rounded-[var(--star-radius-lg)] border border-[var(--star-border)] bg-[var(--star-surface)] shadow-[var(--star-shadow-card)]"
+      className="pg-reveal scroll-mt-20 overflow-hidden rounded-[var(--star-radius-lg)] border border-[var(--star-border)] bg-[var(--star-surface)] shadow-[var(--star-shadow-card)]"
+      style={{ animationDelay: `${Math.min(index, 8) * 40}ms` }}
     >
       <header className="flex flex-wrap items-start gap-2 border-b border-[var(--star-border)] px-5 py-4">
         <div className="min-w-0 flex-1">

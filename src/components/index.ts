@@ -45,3 +45,31 @@ export type { ProgressProps } from "./progress";
 
 export { Tooltip } from "./tooltip";
 export type { TooltipProps } from "./tooltip";
+
+export {
+  Accordion,
+  AccordionContent,
+  AccordionDescription,
+  AccordionItem,
+  AccordionTrigger,
+} from "./accordion";
+export type {
+  AccordionContentProps,
+  AccordionDescriptionProps,
+  AccordionItemProps,
+  AccordionProps,
+  AccordionTriggerProps,
+  AccordionType,
+} from "./accordion";
+
+export { NumberTicker } from "./number-ticker";
+export type { NumberTickerProps } from "./number-ticker";
+
+export { HoldToConfirm } from "./hold-to-confirm";
+export type { HoldToConfirmProps } from "./hold-to-confirm";
+
+export { CopyButton } from "./copy-button";
+export type { CopyButtonProps, CopyState } from "./copy-button";
+
+export { LoadingButton } from "./loading-button";
+export type { LoadingButtonProps } from "./loading-button";

@@ -45,7 +45,9 @@
   --star-shadow-pop: 0 12px 32px -18px rgb(0 0 0 / 0.35);
 
   /* 动效 */
+  --star-duration-fast: 120ms;
   --star-duration: 180ms;
+  --star-duration-slow: 320ms;
   --star-ease: cubic-bezier(0.16, 1, 0.3, 1);
 }
 

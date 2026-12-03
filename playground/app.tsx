@@ -275,7 +275,7 @@ export function App() {
                     没有匹配「{query.trim()}」的组件
                   </p>
                   <p className="max-w-xs text-xs leading-relaxed text-[var(--star-fg-2)]">
-                    试试「按钮」「输入」「弹层」这类关键词，或者清空搜索看全部 14 个组件。
+                    试试「按钮」「输入」「动效」这类关键词，或者清空搜索看全部 {demos.length} 个组件。
                   </p>
                   <Button variant="outline" size="sm" onClick={() => setQuery("")}>
                     清空搜索
@@ -306,8 +306,13 @@ export function App() {
                         </span>
                       </div>
                       <div className="flex flex-col gap-5">
-                        {items.map((entry) => (
-                          <DemoCard key={entry.id} entry={entry} viewport={viewport} />
+                        {items.map((entry, index) => (
+                          <DemoCard
+                            key={entry.id}
+                            entry={entry}
+                            viewport={viewport}
+                            index={index}
+                          />
                         ))}
                       </div>
                     </section>

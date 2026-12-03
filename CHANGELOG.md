@@ -2,6 +2,36 @@
 
 格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.2.0] - 2026-12-04
+
+补上动效层：新增 5 个动画优先组件（形态对齐 Spectrum UI，微交互参考 bencho.dev），组件数来到 19 个。动效仍只用 CSS 与 `requestAnimationFrame`，不引入 Motion 运行时。
+
+### 新增
+
+- 组件：
+  - `Accordion`：`grid-template-rows: 0fr → 1fr` 过渡，支持单开与多开，触发器/内容区带完整 aria 关联。
+  - `NumberTicker`：`requestAnimationFrame` 三次缓出插值，支持前后缀、小数位、地区格式化。
+  - `HoldToConfirm`：按住 1.2s 环形进度确认，松手/移出回弹，指针与键盘都能操作。
+  - `CopyButton`：复制成功、失败三态切换，1.6s 后自动复原，宽度用 `min-w` 固定。
+  - `LoadingButton`：加载时原文案透明占位、转圈叠加，按钮宽度不跳。
+- 令牌：`--star-duration-fast`、`--star-duration-slow` 两档时长。
+- 工具：`prefersReducedMotion()`，供 JS 动画判断系统偏好。
+- 预览：新增「动效」分组与 5 个 demo；卡片入场按顺序错峰淡入。
+
+### 变更
+
+- 预览页的组件计数、空态文案改为按 registry 长度动态取值，不再写死 14。
+
+### 修复
+
+- 测试环境：`vitest.setup.ts` 补 `matchMedia` 与 `requestAnimationFrame` 桩，rAF 驱动的动效组件在 jsdom 里可以完整跑帧，长按确认的用例不再卡在第 0 帧。
+
+### 已知边界
+
+- `Accordion` 关闭后内容仍保留在 DOM（为了过渡），里面不要放必填表单控件。
+- `HoldToConfirm` 在触屏上手指移出按钮即取消，需要文案配合说明。
+- 拖拽、弹性、粒子这类手势/物理动画尚未开始，也未引入动画库。
+
 ## [0.1.1] - 2026-12-04
 
 新增 Vite 开发预览页，14 个组件可以边改边看；同时修掉首次安装依赖后暴露的三处错误，`npm run verify` 现在能从零跑通。
