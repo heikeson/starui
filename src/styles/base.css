@@ -1,0 +1,31 @@
+/**
+ * StarUI 基础样式：只做「组件自身需要、但不该由使用方重复写」的最小集。
+ * 不重置全局元素，不给 body 加样式，避免污染宿主项目。
+ */
+
+@layer starui {
+  :where(.star-ui-root) {
+    box-sizing: border-box;
+  }
+
+  /* 所有组件统一：动效可被系统偏好关闭 */
+  @media (prefers-reduced-motion: reduce) {
+    [data-star-motion] {
+      transition-duration: 1ms !important;
+      animation-duration: 1ms !important;
+      animation-iteration-count: 1 !important;
+    }
+  }
+
+  /* 弹层容器：统一层级，避免使用方各自造 z-index */
+  [data-star-portal] {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    pointer-events: none;
+  }
+
+  [data-star-portal] > * {
+    pointer-events: auto;
+  }
+}

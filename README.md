@@ -1,0 +1,124 @@
+# StarUI
+
+React 19 + Tailwind CSS v4 的组件库。令牌驱动、无全局重置、不绑定任意路由或状态库。
+
+- **当前版本**：`0.1.0`（未发布到 npm）
+- **运行要求**：React ≥ 18.2、Tailwind CSS ≥ 4（可选，不装 Tailwind 时组件样式会缺失）
+- **产物体积**：`dist` 内只有一份 ESM + 一份 CJS + 类型声明 + 一份 `styles.css`
+
+## 安装
+
+```bash
+npm install @starui/react
+# 若项目未装 Tailwind v4
+npm install -D tailwindcss @tailwindcss/postcss
+```
+
+## 接入
+
+在全局 CSS 里引入令牌，并让 Tailwind 扫描库产物（否则打包时会摇掉库内用到的工具类）：
+
+```css
+@import "tailwindcss";
+@import "@starui/react/styles.css";
+
+/* 路径相对于当前 CSS 文件 */
+@source "../node_modules/@starui/react/dist";
+```
+
+然后在组件里直接用：
+
+```tsx
+import { Button, Card, CardContent, Switch } from "@starui/react";
+
+export function Demo() {
+  return (
+    <Card>
+      <CardContent>
+        <Button>保存</Button>
+        <Switch aria-label="通知" defaultChecked />
+      </CardContent>
+    </Card>
+  );
+}
+```
+
+## 组件
+
+| 组件 | 说明 | 关键 props |
+|---|---|---|
+| `Button` | 5 种变体、4 种尺寸、加载态 | `variant` `size` `loading` |
+| `Input` | 单行输入，支持校验态 | `invalid` |
+| `Badge` | 6 种语义徽标 | `variant` |
+| `Card` | 容器 + Header/Title/Description/Content/Footer | — |
+| `Switch` | `role="switch"`，受控 / 非受控 | `checked` `onCheckedChange` |
+| `Tabs` | 方向键切换，面板用 `hidden` 保留状态 | `value` `defaultValue` |
+| `Dialog` | 原生 `<dialog>` + `showModal`，Esc 自动关闭 | `open` `title` |
+| `Toast` | Provider + `useToast()`，portal 渲染 | `position` |
+| `Skeleton` | 三种形态占位 | `shape` |
+| `Spinner` | 转圈，可传无障碍文案 | `size` `label` |
+| `Separator` | 横 / 纵分隔线 | `orientation` |
+| `Avatar` | 图片失败自动降级首字 | `src` `alt` `size` |
+| `Progress` | 带 `aria-valuenow` 的进度条 | `value` `max` |
+| `Tooltip` | CSS 驱动的轻量提示 | `content` `side` |
+
+## 目录结构
+
+```
+starui/
+├─ src/
+│  ├─ components/          # 每个组件一个目录：实现 + 出口 + 测试
+│  ├─ hooks/               # 跨组件复用逻辑
+│  ├─ lib/                 # cn 等纯函数
+│  ├─ styles/              # tokens.css / base.css
+│  └─ index.ts             # 库入口
+├─ scripts/copy-styles.mjs # 构建后合并样式产物
+├─ docs/                   # 使用与主题文档
+├─ .github/workflows/      # CI 与发布
+├─ tsup.config.ts
+├─ vitest.config.ts
+└─ eslint.config.mjs
+```
+
+## 脚本
+
+| 命令 | 作用 |
+|---|---|
+| `npm run dev` | tsup 监听构建 |
+| `npm run build` | 产物 + 类型声明 + styles.css |
+| `npm run typecheck` | `tsc --noEmit` |
+| `npm run lint` | ESLint 扁平配置 |
+| `npm run test` | Vitest（jsdom） |
+| `npm run verify` | 类型 + lint + 测试 + 构建，提交前跑这个 |
+
+## 设计约定
+
+1. **不重置宿主**：不写 `body`、不给 `*` 加样式，所有规则限定在 `.star-ui-root` 或组件自身。
+2. **颜色只走变量**：组件里不出现字面色值，全部 `var(--star-*)`，换主题只改 `tokens.css`。
+3. **动效可关**：所有过渡带 `data-star-motion`，`prefers-reduced-motion: reduce` 下统一压到 1ms。
+4. **可访问性优先**：键盘可达、`aria-*` 完整、遮罩与弹层交给原生元素。
+5. **零运行时依赖**：只依赖 `clsx` / `tailwind-merge` / `cva`，不引 Radix、Base UI 等底座。
+
+## 文档
+
+- [快速开始](docs/getting-started.md)
+- [主题与令牌](docs/theming.md)
+- [组件文档示例：Button](docs/components/button.md)
+- [贡献指南](CONTRIBUTING.md)
+- [变更记录](CHANGELOG.md)
+
+## 发布
+
+```bash
+npm run verify
+npm version patch    # 同步打 tag
+git push --follow-tags
+```
+
+推 tag 后 `.github/workflows/release.yml` 会跑 `npm publish --provenance` 并建 GitHub Release。需要在仓库 Secrets 配 `NPM_TOKEN`。
+
+> 包名 `@starui/react` 依赖 npm scope，发布前先把 `package.json` 的 `name` 改成你实际拥有的 scope。
+
+## 许可证
+
+MIT

@@ -1,0 +1,47 @@
+import { describe, expect, it } from "vitest";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "./tabs";
+
+function renderTabs() {
+  return render(
+    <Tabs defaultValue="one">
+      <TabsList aria-label="示例">
+        <TabsTrigger value="one">第一</TabsTrigger>
+        <TabsTrigger value="two">第二</TabsTrigger>
+        <TabsTrigger value="three">第三</TabsTrigger>
+      </TabsList>
+      <TabsContent value="one">面板一</TabsContent>
+      <TabsContent value="two">面板二</TabsContent>
+      <TabsContent value="three">面板三</TabsContent>
+    </Tabs>,
+  );
+}
+
+describe("Tabs", () => {
+  it("默认展示第一个面板", () => {
+    renderTabs();
+
+    expect(screen.getByRole("tab", { name: "第一" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByText("面板一")).toBeVisible();
+    expect(screen.queryByText("面板二")).not.toBeVisible();
+  });
+
+  it("点击切换选中项", async () => {
+    renderTabs();
+
+    await userEvent.click(screen.getByRole("tab", { name: "第二" }));
+
+    expect(screen.getByRole("tab", { name: "第二" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByText("面板二")).toBeVisible();
+  });
+
+  it("方向键在选项间移动并激活", async () => {
+    renderTabs();
+    screen.getByRole("tab", { name: "第一" }).focus();
+
+    await userEvent.keyboard("{ArrowRight}");
+
+    expect(screen.getByRole("tab", { name: "第二" })).toHaveAttribute("aria-selected", "true");
+  });
+});

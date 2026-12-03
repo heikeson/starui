@@ -1,0 +1,98 @@
+/**
+ * StarUI 设计令牌
+ * 只用 CSS 变量：不依赖任何构建期处理，纯 CSS 项目也能直接引用。
+ * 末尾的 @theme inline 仅在消费方使用 Tailwind v4 时生效，用于生成 star-* 工具类。
+ */
+
+:root {
+  /* 圆角 */
+  --star-radius-sm: 7px;
+  --star-radius-md: 10px;
+  --star-radius-lg: 14px;
+  --star-radius-full: 999px;
+
+  /* 表面与文字 */
+  --star-bg: #fbfbfc;
+  --star-surface: #ffffff;
+  --star-surface-2: #f2f3f4;
+  --star-surface-3: #e9eaec;
+  --star-border: #e6e7e9;
+  --star-border-strong: #d5d7da;
+  --star-fg: #1a1c1e;
+  --star-fg-2: #585c61;
+  --star-fg-3: #676c72;
+
+  /* 主色 */
+  --star-primary: #1f6f6b;
+  --star-primary-hover: #185c59;
+  --star-primary-fg: #f7fffe;
+  --star-primary-soft: #e8f2f0;
+  --star-ring: rgb(31 111 107 / 0.35);
+
+  /* 状态色 */
+  --star-danger: #a8503f;
+  --star-danger-hover: #8f4233;
+  --star-danger-fg: #fff8f6;
+  --star-success: #2f6a4f;
+  --star-warning: #8a6320;
+  --star-danger-ring: rgb(168 80 63 / 0.32);
+  --star-success-soft: #e6f0ea;
+  --star-warning-soft: #f5efe0;
+  --star-danger-soft: #f7eae7;
+
+  /* 阴影 */
+  --star-shadow-card: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 22px -14px rgb(0 0 0 / 0.22);
+  --star-shadow-pop: 0 12px 32px -18px rgb(0 0 0 / 0.35);
+
+  /* 动效 */
+  --star-duration: 180ms;
+  --star-ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dark,
+[data-theme="dark"] {
+  --star-bg: #121413;
+  --star-surface: #191c1b;
+  --star-surface-2: #212524;
+  --star-surface-3: #282d2b;
+  --star-border: #2b2f2e;
+  --star-border-strong: #3a3f3e;
+  --star-fg: #e9eae8;
+  --star-fg-2: #b4b8b5;
+  --star-fg-3: #9a9f9b;
+
+  --star-primary: #63b8b1;
+  --star-primary-hover: #79c7c0;
+  --star-primary-fg: #06211f;
+  --star-primary-soft: #1b2a29;
+  --star-ring: rgb(99 184 177 / 0.35);
+
+  --star-danger: #d98a7a;
+  --star-danger-hover: #e5a08f;
+  --star-danger-fg: #2b1d1a;
+  --star-success: #7fc09b;
+  --star-warning: #d3a45e;
+  --star-danger-ring: rgb(217 138 122 / 0.32);
+  --star-success-soft: #16241d;
+  --star-warning-soft: #2a2318;
+  --star-danger-soft: #2b1d1a;
+
+  --star-shadow-card: 0 1px 2px rgb(0 0 0 / 0.5), 0 12px 28px -18px rgb(0 0 0 / 0.85);
+  --star-shadow-pop: 0 16px 40px -20px rgb(0 0 0 / 0.9);
+}
+
+@theme inline {
+  --color-star-bg: var(--star-bg);
+  --color-star-surface: var(--star-surface);
+  --color-star-surface-2: var(--star-surface-2);
+  --color-star-border: var(--star-border);
+  --color-star-fg: var(--star-fg);
+  --color-star-fg-2: var(--star-fg-2);
+  --color-star-fg-3: var(--star-fg-3);
+  --color-star-primary: var(--star-primary);
+  --color-star-primary-soft: var(--star-primary-soft);
+  --color-star-danger: var(--star-danger);
+  --radius-star-sm: var(--star-radius-sm);
+  --radius-star-md: var(--star-radius-md);
+  --radius-star-lg: var(--star-radius-lg);
+}
