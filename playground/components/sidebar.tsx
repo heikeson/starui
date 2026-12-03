@@ -1,4 +1,4 @@
-import { cn } from "starui";
+import { cn } from "@heikeson/starui";
 import { demoGroups, type DemoEntry } from "../registry";
 
 interface SidebarProps {

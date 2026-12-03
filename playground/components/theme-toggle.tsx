@@ -1,4 +1,4 @@
-import { cn } from "starui";
+import { cn } from "@heikeson/starui";
 
 /** 主题取值，与 tokens.css 中的 `.dark` 选择器对应 */
 export type Theme = "light" | "dark";

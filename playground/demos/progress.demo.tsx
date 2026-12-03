@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Progress } from "starui";
+import { Progress } from "@heikeson/starui";
 
 /** 进度条：可拖动调节，附静态读数。 */
 export function ProgressDemo() {

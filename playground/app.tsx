@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Button, ToastProvider } from "starui";
+import { Button, ToastProvider } from "@heikeson/starui";
 import { DemoCard } from "./components/demo-card";
 import { Sidebar } from "./components/sidebar";
 import { ThemeToggle, type Theme } from "./components/theme-toggle";

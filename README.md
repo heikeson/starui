@@ -2,14 +2,14 @@
 
 React 19 + Tailwind CSS v4 的组件库。令牌驱动、无全局重置、不绑定任意路由或状态库。
 
-- **当前版本**：`0.2.1`（未发布到 npm）
+- **当前版本**：`0.2.2`（发布到 npm：`@heikeson/starui`）
 - **运行要求**：React ≥ 18.2、Tailwind CSS ≥ 4（可选，不装 Tailwind 时组件样式会缺失）
 - **产物体积**：`dist` 内只有一份 ESM + 一份 CJS + 类型声明 + 一份 `styles.css`
 
 ## 安装
 
 ```bash
-npm install starui
+npm install @heikeson/starui
 # 若项目未装 Tailwind v4
 npm install -D tailwindcss @tailwindcss/postcss
 ```
@@ -20,16 +20,16 @@ npm install -D tailwindcss @tailwindcss/postcss
 
 ```css
 @import "tailwindcss";
-@import "starui/styles.css";
+@import "@heikeson/starui/styles.css";
 
 /* 路径相对于当前 CSS 文件 */
-@source "../node_modules/starui/dist";
+@source "../node_modules/@heikeson/starui/dist";
 ```
 
 然后在组件里直接用：
 
 ```tsx
-import { Button, Card, CardContent, Switch } from "starui";
+import { Button, Card, CardContent, Switch } from "@heikeson/starui";
 
 export function Demo() {
   return (
@@ -174,7 +174,7 @@ npm run verify
 npm publish --access public   # 本地发布不带 provenance，也不会建 Release
 ```
 
-> 包名 `starui` 没有 scope，发布前先在 npm 上确认这个名字仍未被占用（谁先发谁拥有）；`package.json` 的 `repository` 与仓库地址必须一致，否则 provenance 校验不过。
+> 包名是 scoped 的 `@heikeson/starui`：无 scope 的 `starui` 会被 npm 以「与 `star-ui` 过于相似」拒绝。`package.json` 的 `repository` 与仓库地址必须一致，否则后续开启 provenance 时校验不过。
 
 ## 许可证
 

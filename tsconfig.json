@@ -20,7 +20,7 @@
     "baseUrl": ".",
     "paths": {
       "@/*": ["src/*"],
-      "starui": ["./src/index.ts"]
+      "@heikeson/starui": ["./src/index.ts"]
     }
   },
   "include": ["src", "scripts", "playground", "*.config.ts", "vitest.setup.ts"],

@@ -1,4 +1,4 @@
-import { cn } from "starui";
+import { cn } from "@heikeson/starui";
 
 /** 预览宽度档位：前三档为像素值，full 为不限宽 */
 export type ViewportId = "320" | "768" | "1024" | "full";

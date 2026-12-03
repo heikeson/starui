@@ -1,4 +1,4 @@
-import { Card, CardContent, CardHeader, Skeleton } from "starui";
+import { Card, CardContent, CardHeader, Skeleton } from "@heikeson/starui";
 
 /** 骨架屏：卡片与段落两种占位形态。 */
 export function SkeletonDemo() {

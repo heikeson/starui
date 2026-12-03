@@ -1,6 +1,6 @@
-import { CopyButton } from "starui";
+import { CopyButton } from "@heikeson/starui";
 
-const INSTALL = "npm install starui";
+const INSTALL = "npm install @heikeson/starui";
 
 /** 复制按钮：成功态 1.6s 后自动复原，失败会明确提示。 */
 export function CopyButtonDemo() {

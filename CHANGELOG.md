@@ -2,13 +2,37 @@
 
 格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
-## [0.2.1] - 2026-12-04
+## [0.2.2] - 2026-12-04
 
-包名从 `@starui/react` 改为无 scope 的 `starui`，并把 npm 发布与 GitHub Release 拆成两个 job。安装与引用要跟着改，组件 API 不变。
+首个上线 npm 的版本，包名 `@heikeson/starui`——无 scope 的 `starui` 被 npm 以「与 `star-ui` 过于相似」拒绝。组件与 0.2.0 相同，改动只在命名与发布链路。
 
 ### 变更 Changed
 
-- **包名**：`@starui/react` → `starui`，安装为 `npm i starui`；`import … from "starui"`、样式入口 `starui/styles.css`、Tailwind 的 `@source` 路径同步替换，预览页与全部文档示例一并更新。
+- **包名**：`@heikeson/starui`（scoped，public）。安装 `npm install @heikeson/starui`；引用 `import { Button } from "@heikeson/starui"`，样式入口 `@heikeson/starui/styles.css`，Tailwind `@source` 指向 `node_modules/@heikeson/starui/dist`。
+- **发布链路**：`release.yml` 拆成 `publish`（`npm run verify` + `npm publish`）与 `release`（按 CHANGELOG 建 GitHub Release）两个 job，`release` 用 `needs` + `if: always()`；去掉 `--provenance`（私有仓库无法生成，转公开后可加回）。
+- **包元数据**：`package.json` 补 `repository` / `homepage` / `bugs`，指向 `github.com/heikeson/starui`。
+
+### 升级与使用 Upgrading & Usage
+
+- **数据库**：无。组件库不含数据库与服务端结构。
+- **配置**：无新增环境变量；引用路径按上一条替换即可。
+- **镜像**：无容器镜像。npm 公开发布：`npm i @heikeson/starui@0.2.2`。
+- **回滚**：没有更早的线上版本可回滚；需要回退时用 git 回到对应 tag 自行构建。
+- 需求文档：[组件库与开发预览需求](docs/requirements/组件库与开发预览需求.md)。
+
+### 完整变更 Full Changelog
+
+**Full Changelog**: [v0.2.1...v0.2.2](../../compare/v0.2.1...v0.2.2)
+
+## [0.2.1] - 2026-12-04
+
+> 本版未上线：`starui` 被 npm 以「与 `star-ui` 过于相似」拒绝，名称最终定为 `@heikeson/starui`，实际发布见 0.2.2。
+
+这版做的是改名与发布链路拆分：把包名从 `@starui/react` 换成无 scope 的 `starui`，并把 npm 发布与 GitHub Release 拆成两个 job。
+
+### 变更 Changed
+
+- **包名（未生效）**：`@starui/react` → `starui`，被 npm 拒绝后改为 scoped 的 `@heikeson/starui`；全部 import、样式路径与文档示例已按最终名替换。
 - **发布流程**：`release.yml` 拆成 `publish`（`npm run verify` + `npm publish`）与 `release`（按 CHANGELOG 建 GitHub Release）两个 job；`release` 用 `needs` + `if: always()`，npm 失败不再挡住 Release，正文会带一行状态提示。
 - **发布鉴权**：去掉 `npm publish --provenance`，私有仓库无法生成 provenance；仓库转公开后可加回（同时恢复 `id-token: write`）。
 - **包元数据**：`package.json` 补 `repository` / `homepage` / `bugs`，指向 `github.com/heikeson/starui`。
@@ -16,9 +40,9 @@
 ### 升级与使用 Upgrading & Usage
 
 - **数据库**：无。组件库不含数据库与服务端结构。
-- **配置**：无新增环境变量。使用方需要改依赖名与引用：`npm i starui`、`import { Button } from "starui"`、`@import "starui/styles.css"`，Tailwind `@source` 指向 `node_modules/starui/dist`。
-- **镜像**：无容器镜像。npm 包公开发布（`publishConfig.access: public`），`npm i starui@0.2.1`。
-- **回滚**：`0.2.0` 未发布到 npm，没有可锁回的线上版本；需要回退时用 git 回到 `v0.2.0` 并按 `@starui/react` 的包名发布自建版本。
+- **配置**：无新增环境变量；本版未上线，使用方无需迁移，直接按 0.2.2 的包名安装。
+- **镜像**：无容器镜像；本版未发布到 npm。
+- **回滚**：无线上版本可回滚。
 - 需求文档：[组件库与开发预览需求](docs/requirements/组件库与开发预览需求.md)。
 
 ### 完整变更 Full Changelog
@@ -113,7 +137,7 @@
 ### 升级与使用 Upgrading & Usage
 
 - **数据库**：无。组件库不含数据库与服务端结构。
-- **配置**：无新增环境变量。使用方需在全局 CSS 里 `@import "starui/styles.css"`，并让 Tailwind 的 `@source` 扫到库产物。
+- **配置**：无新增环境变量。使用方需在全局 CSS 里 `@import "@heikeson/starui/styles.css"`，并让 Tailwind 的 `@source` 扫到库产物。
 - **镜像**：无容器镜像。本版未对外发布，产物为 npm 包的 `dist`。
 - **回滚**：本版是首个版本，没有可回滚的上一版；移除依赖即可。
 - 需求文档：[组件库与开发预览需求](docs/requirements/组件库与开发预览需求.md)（0.1.0 时尚未建档，后续补充）。

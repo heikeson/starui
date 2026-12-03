@@ -1,4 +1,4 @@
-import { Input } from "starui";
+import { Input } from "@heikeson/starui";
 
 /** 输入框：常规、密码、校验失败、禁用。 */
 export function InputDemo() {

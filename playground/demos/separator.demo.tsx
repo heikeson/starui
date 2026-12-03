@@ -1,4 +1,4 @@
-import { Separator } from "starui";
+import { Separator } from "@heikeson/starui";
 
 /** 分隔线：水平与垂直两种方向。 */
 export function SeparatorDemo() {

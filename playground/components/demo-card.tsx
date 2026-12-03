@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { cn } from "starui";
+import { cn } from "@heikeson/starui";
 import { groupLabel, type DemoEntry } from "../registry";
 import type { ViewportId } from "./viewport-switch";
 

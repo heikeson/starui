@@ -14,7 +14,7 @@ export default defineConfig({
   root: fromRoot("./playground"),
   plugins: [react(), tailwindcss()],
   resolve: {
-    alias: [{ find: /^starui$/, replacement: fromRoot("./src/index.ts") }],
+    alias: [{ find: /^@heikeson\/starui$/, replacement: fromRoot("./src/index.ts") }],
   },
   server: {
     port: 5173,

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Switch } from "starui";
+import { Switch } from "@heikeson/starui";
 
 /** 开关：受控、非受控、小号与禁用。 */
 export function SwitchDemo() {

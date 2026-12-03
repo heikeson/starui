@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { HoldToConfirm } from "starui";
+import { HoldToConfirm } from "@heikeson/starui";
 
 /** 长按确认：环形进度走满才触发，松手回弹。 */
 export function HoldToConfirmDemo() {
