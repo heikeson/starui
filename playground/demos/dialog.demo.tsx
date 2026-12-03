@@ -19,7 +19,7 @@ export function DialogDemo() {
         <div className="mt-2 rounded-[var(--star-radius-sm)] border border-[var(--star-danger)] bg-[var(--star-danger-soft)] p-3 text-xs leading-relaxed text-[var(--star-danger)]">
           将同时移除 12 条部署记录与全部构建缓存。
         </div>
-        <div className="mt-3 flex justify-end gap-2">
+        <div className="mt-3 flex items-center justify-end gap-2">
           <DialogClose onClick={() => setOpen(false)}>取消</DialogClose>
           <Button variant="danger" onClick={() => setOpen(false)}>
             确认删除

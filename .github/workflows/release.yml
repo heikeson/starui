@@ -33,7 +33,47 @@ jobs:
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
-      - name: 创建 GitHub Release
-        run: gh release create "$GITHUB_REF_NAME" --generate-notes --title "$GITHUB_REF_NAME"
+      - name: 抽取 CHANGELOG 版本段
+        id: notes
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          awk -v ver="$VERSION" '
+            $0 ~ ("^## \\[v?" ver "\\]") { inside = 1; next }
+            inside && /^## / { exit }
+            inside { line[++n] = $0 }
+            END {
+              while (n > 0 && (line[n] ~ /^[[:space:]]*$/ || line[n] ~ /^---[[:space:]]*$/)) n--
+              start = 1
+              while (start <= n && line[start] ~ /^[[:space:]]*$/) start++
+              for (i = start; i <= n; i++) print line[i]
+            }
+          ' CHANGELOG.md > release-body.md
+
+          if [ -s release-body.md ]; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "found=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::CHANGELOG.md 中没有 ${VERSION} 的版本段，回退为自动生成说明"
+          fi
+
+      - name: 创建或更新 GitHub Release
+        if: steps.notes.outputs.found == 'true'
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release edit "$GITHUB_REF_NAME" --notes-file release-body.md
+          else
+            gh release create "$GITHUB_REF_NAME" --notes-file release-body.md --title "$GITHUB_REF_NAME"
+          fi
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: 回退：自动生成 Release 说明
+        if: steps.notes.outputs.found != 'true'
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            echo "Release 已存在，正文保持不变"
+          else
+            gh release create "$GITHUB_REF_NAME" --generate-notes --title "$GITHUB_REF_NAME"
+          fi
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

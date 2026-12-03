@@ -138,6 +138,16 @@ starui/
 4. **可访问性优先**：键盘可达、`aria-*` 完整、遮罩与弹层交给原生元素。
 5. **零运行时依赖**：只依赖 `clsx` / `tailwind-merge` / `cva`，不引 Radix、Base UI 等底座。
 
+## 已知限制
+
+- `Accordion` 关闭后内容仍保留在 DOM（为了高度过渡），里面不要放必填表单控件。
+- `HoldToConfirm` 在触屏上手指移出按钮即取消，需要文案配合说明。
+- `Tooltip` 由 CSS 驱动，触屏没有 hover，不能替代可访问名称。
+- `Dialog` 依赖原生 `<dialog>`，不支持 IE 与旧版 Safari。
+- 拖拽、弹性、粒子这类手势/物理动画尚未开始，也未引入动画库。
+- 预览页只有 demo 与视口 / 主题切换，没有 props 面板。
+- 暗色与状态色对比度未逐一实测。
+
 ## 文档
 
 - [快速开始](docs/getting-started.md)

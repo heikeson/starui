@@ -125,7 +125,8 @@ export function DialogDescription({
 }
 
 /**
- * 关闭按钮：需放在 Dialog 的 children 里，通过 onClick 由使用方控制
+ * 关闭按钮：需放在 Dialog 的 children 里，通过 onClick 由使用方控制。
+ * 只负责自身外观，外边距与排列交给使用方，避免放进横向操作区时上下错位。
  * @param props 原生按钮属性
  * @returns 关闭按钮
  */
@@ -138,7 +139,7 @@ export function DialogClose({
     <button
       type={type}
       className={cn(
-        "mt-2 inline-flex h-10 items-center justify-center self-end rounded-[var(--star-radius-sm)]",
+        "inline-flex h-10 items-center justify-center rounded-[var(--star-radius-sm)]",
         "bg-[var(--star-surface-2)] px-4 text-sm font-medium text-[var(--star-fg)]",
         "transition-colors duration-[var(--star-duration)] ease-[var(--star-ease)]",
         "hover:bg-[var(--star-surface-3)]",
