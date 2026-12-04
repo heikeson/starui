@@ -1,5 +1,27 @@
 # 贡献指南
 
+starui 是**自用包**：只服务作者自有项目（`blog-heikeson2026` 等），不承诺公开支持，也不追求替代任何通用组件库。
+
+## 参考项目与来源边界
+
+下列项目是本库的形态来源。需要完整组件清单、官方文档与长期维护，请直接用原项目：
+
+| 原项目 | 许可 | 本库的用法 | 仓库 / 站点 |
+|---|---|---|---|
+| Spectrum UI | Apache-2.0 | 组件清单与状态化交互形态 | [arihantcodes/spectrum-ui](https://github.com/arihantcodes/spectrum-ui) · [ui.spectrumhq.in](https://ui.spectrumhq.in) |
+| Magic UI | MIT | 动效组件形态（blur-fade / shine-border 等） | [magicuidesign/magicui](https://github.com/magicuidesign/magicui) · [magicui.design](https://magicui.design) |
+| Animate UI | MIT + Commons Clause | 只看效果，不复制源码 | [animate-ui/animate-ui](https://github.com/animate-ui/animate-ui) · [animate-ui.com](https://animate-ui.com) |
+| React Bits | MIT + Commons Clause | 只看效果，不复制源码 | [DavidHDev/react-bits](https://github.com/DavidHDev/react-bits) · [reactbits.dev](https://www.reactbits.dev) |
+| shadcn/ui | MIT | registry 格式、`cn()` 等约定 | [shadcn-ui/ui](https://github.com/shadcn-ui/ui) · [ui.shadcn.com](https://ui.shadcn.com) |
+| bencho.dev | — | 微交互细节参考 | [bencho.dev](https://bencho.dev) |
+
+提交组件时必须守住四条：
+
+1. **独立实现**：只用 CSS 变量、指针事件、`requestAnimationFrame` 与原生元素，不引 Motion / GSAP / Three / Radix / Base UI。
+2. **不 vendored**：不把第三方组件文件贴进 `src/`，也不改写其源码后混入；需要同类效果就按形态重写。
+3. **不碰 Commons Clause 的源码**：React Bits 与 Animate UI 禁止把组件移植进另一个对外发布的库，只能读效果。
+4. **标注出处**：实现若参考了某项目，在文件头注释里写「形态参考：<项目名>」；没参考就不写。
+
 ## 环境
 
 - Node.js ≥ 20.11（仓库按 24.x 验证）

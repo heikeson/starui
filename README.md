@@ -2,6 +2,7 @@
 
 React 19 + Tailwind CSS v4 的组件库。令牌驱动、无全局重置、不绑定任意路由或状态库。
 
+- **定位**：**自用**组件包，只服务作者自有项目（如 `blog-heikeson2026`），不追求替代任何通用组件库；要完整清单、官方文档与长期支持，请直接用[原项目](#实现来源与许可)。
 - **当前版本**：`0.4.0`（发布到 npm：`@heikeson/starui`）
 - **运行要求**：React ≥ 18.2、Tailwind CSS ≥ 4（可选，不装 Tailwind 时组件样式会缺失）
 - **产物体积**：`dist` 内只有一份 ESM + 一份 CJS + 类型声明 + 一份 `styles.css`
@@ -60,6 +61,8 @@ export function Demo() {
 | `Separator` | 横 / 纵分隔线 | `orientation` |
 | `Avatar` | 图片失败自动降级首字 | `src` `alt` `size` |
 | `Progress` | 带 `aria-valuenow` 的进度条 | `value` `max` |
+| `NotificationBadge` | 未读角标，超上限显示 `99+` | `count` `max` `dot` `tone` |
+| `SuccessCheck` | 圆圈淡入 + 勾选描边 | `size` `tone` `animated` |
 | `Tooltip` | CSS 驱动的轻量提示 | `content` `side` |
 | `Accordion` | 高度 0fr → 1fr 过渡，单开 / 多开 | `type` `defaultValue` |
 | `NumberTicker` | rAF 缓出的数字滚动 | `value` `decimals` `duration` |
@@ -71,6 +74,9 @@ export function Demo() {
 | `BlurFade` | 进入视口后模糊淡入 | `delay` `offset` `once` |
 | `ShineBorder` | 沿边缘旋转的流光边框 | `color` `duration` `borderWidth` |
 | `Magnetic` | 把子元素吸向指针 | `strength` |
+| `Marquee` | 首尾相接的滚动条，悬停暂停 | `duration` `reverse` `vertical` |
+| `Stagger` | 子元素按序淡入上移 | `step` `delay` `offset` |
+| `ShimmerText` | 渐变按文字裁切的流光 | `duration` `highlight` `animated` |
 | `Checkbox` | 原生 input，支持半选与校验态 | `indeterminate` `invalid` |
 | `Textarea` | 多行输入，可自动撑高 | `autoResize` `invalid` |
 | `Label` | 表单标签 | `htmlFor` |
@@ -105,6 +111,11 @@ export function Demo() {
 | `ShineBorder` | 光带静止，变成静态渐变边框 |
 | `Skeleton` | 不播流光，静态色块 |
 | `NumberTicker` | 直接显示目标值，不做插值 |
+| `Marquee` | 不滚动，内容静态排开 |
+| `Stagger` | 子元素直接显示，不做错峰 |
+| `ShimmerText` | 不扫光，退化为普通文字 |
+| `NotificationBadge` | 不播弹跳 |
+| `SuccessCheck` | 不描边，直接显示完整对勾 |
 
 ## 配色自定义
 
@@ -166,8 +177,8 @@ npm run dev        # http://localhost:5173
 
 页面能力：
 
-- 左侧按「基础 / 表单 / 反馈 / 布局 / 浮层」分组导航，`/` 聚焦搜索框，`#button` 这类锚点可直链；
-- 每个组件一张卡片：真实预览 + demo 源码 + 一键复制；
+- 左侧按「基础 / 表单 / 反馈 / 动效 / 布局 / 浮层 / 主题」分组导航，`/` 聚焦搜索框、`Esc` 清空；
+- 主区一次只显示一个组件：标题与说明 + 点阵预览舞台 + 可折叠源码 + 前后翻阅，`#button` 这类锚点即当前组件，浏览器前进后退跟着走；
 - 顶栏切换亮暗主题（写 `html.dark`）与预览视口（320 / 768 / 1024 / 全宽），只改 `max-width`，不缩放。
 
 `playground/**` 只服务于开发预览：`tsup` 的入口只有 `src/index.ts`，`package.json` 的 `files` 不含 `playground`，所以它不会进库产物、也不会进 npm 包。只想监听库构建时用 `npm run dev:lib`。
@@ -184,7 +195,7 @@ starui/
 │  └─ index.ts             # 库入口
 ├─ playground/             # 开发预览页（不进产物）
 │  ├─ demos/               # 每个组件一个 demo
-│  └─ components/          # 预览页自身的 UI：侧栏 / 卡片 / 主题 / 视口
+│  └─ components/          # 预览页自身的 UI：侧栏 / 详情 / 主题 / 视口
 ├─ scripts/
 │  ├─ copy-styles.mjs      # 构建后合并样式产物
 │  └─ run-vitest.mjs       # 测试启动封装
@@ -215,6 +226,25 @@ starui/
 3. **动效可关**：所有过渡带 `data-star-motion`，`prefers-reduced-motion: reduce` 下统一压到 1ms。
 4. **可访问性优先**：键盘可达、`aria-*` 完整、遮罩与弹层交给原生元素。
 5. **零运行时依赖**：只依赖 `clsx` / `tailwind-merge` / `cva`，不引 Radix、Base UI 等底座。
+
+## 实现来源与许可
+
+本库代码为原创实现，`LICENSE` 是**纯 MIT**，不含 Commons Clause 等附加限制：可商用、可修改、可再分发。
+
+**建议优先使用原项目**：本包是自用实现，组件数量、文档与维护强度都远不及下列项目。需要完整能力时请直接用原仓库：
+
+| 原项目 | 许可 | 仓库 / 站点 |
+|---|---|---|
+| Spectrum UI | Apache-2.0 | [arihantcodes/spectrum-ui](https://github.com/arihantcodes/spectrum-ui) · [ui.spectrumhq.in](https://ui.spectrumhq.in) |
+| Magic UI | MIT | [magicuidesign/magicui](https://github.com/magicuidesign/magicui) · [magicui.design](https://magicui.design) |
+| Animate UI | MIT + Commons Clause | [animate-ui/animate-ui](https://github.com/animate-ui/animate-ui) · [animate-ui.com](https://animate-ui.com) |
+| React Bits | MIT + Commons Clause | [DavidHDev/react-bits](https://github.com/DavidHDev/react-bits) · [reactbits.dev](https://www.reactbits.dev) |
+| shadcn/ui | MIT | [shadcn-ui/ui](https://github.com/shadcn-ui/ui) · [ui.shadcn.com](https://ui.shadcn.com) |
+
+- **未移植第三方源码**：`src/` 内没有 vendored 的组件文件，也没有从其他组件库拷来的代码；仓库内检索不到 `motion` / `framer-motion` / `gsap` / `three` / `ogl` / `@radix-ui` / `@base-ui` 的导入或依赖。
+- **只参考交互形态**：组件形态参考 Spectrum UI（Animated / Loading / Hold 这类状态化组件）与 bencho.dev（复制反馈、加载占位、长按确认）；Magic UI 与 animate-ui 是下游消费方已在用的库，本库只按效果自行用 CSS 变量、指针事件与 `requestAnimationFrame` 实现，未复制其源码。
+- **明确不取的两类**：React Bits 与 Animate UI 采用 MIT + Commons Clause，条款禁止把组件移植进另一个对外发布的库，因此既不安装它的包，也不搬它的源码；需要同类效果时按形态重写。
+- **运行时依赖许可**：`clsx`（MIT）、`tailwind-merge`（MIT）、`class-variance-authority`（Apache-2.0）；构建与测试工具只在 devDependencies，不进 npm 产物。
 
 ## 已知限制
 
@@ -252,8 +282,7 @@ npm run verify
 npm publish --access public   # 本地发布不带 provenance，也不会建 Release
 ```
 
-> 包名是 scoped 的 `@heikeson/starui`：无 scope 的 `starui` 会被 npm 以「与 `star-ui` 过于相似」拒绝。`package.json` 的 `repository` 与仓库地址必须一致，否则后续开启 provenance 时校验不过。
 
 ## 许可证
 
-MIT
+MIT，全文见 [LICENSE](LICENSE)。实现来源与第三方依赖许可见[实现来源与许可](#实现来源与许可)。
