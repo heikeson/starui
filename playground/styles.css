@@ -59,19 +59,27 @@
     backdrop-filter: blur(12px) saturate(140%);
   }
 
-  /* 预览画布：极淡点阵，用来界定组件的“画布边界” */
-  .pg-canvas {
+  /* 预览舞台：居中 + 极淡点阵，用来界定组件的“画布边界” */
+  .pg-stage {
+    display: grid;
+    place-items: center;
+    min-height: 300px;
+    padding: clamp(1.5rem, 4vw, 3rem) clamp(1rem, 3vw, 2.5rem);
     background-color: var(--star-surface);
     background-image: radial-gradient(circle at 1px 1px, var(--star-border) 1px, transparent 0);
     background-size: 18px 18px;
     background-position: -1px -1px;
   }
 
-  /* 卡片入场：只做一次，延迟由行内 style 逐张递进 */
-  @keyframes pg-reveal {
+  /* 源码折叠区：展开时给一点入场，避免生硬弹出 */
+  .pg-source[open] pre {
+    animation: pg-source-in var(--star-duration) var(--star-ease-out) both;
+  }
+
+  @keyframes pg-source-in {
     from {
       opacity: 0;
-      transform: translateY(10px);
+      transform: translateY(-4px);
     }
     to {
       opacity: 1;
@@ -79,12 +87,8 @@
     }
   }
 
-  .pg-reveal {
-    animation: pg-reveal var(--star-duration-slow) var(--star-ease) both;
-  }
-
   @media (prefers-reduced-motion: reduce) {
-    .pg-reveal {
+    .pg-source[open] pre {
       animation: none;
     }
   }
