@@ -1,0 +1,14 @@
+import { SuccessCheck } from "@heikeson/starui";
+
+/** 状态对勾：圆圈淡入 + 勾选描边，支持三档尺寸、失败语气与关闭动画。 */
+export function SuccessCheckDemo() {
+  return (
+    <div className="flex flex-wrap items-center gap-6">
+      <SuccessCheck size="sm" />
+      <SuccessCheck />
+      <SuccessCheck size="lg" label="保存成功" />
+      <SuccessCheck tone="danger" label="校验失败" />
+      <SuccessCheck animated={false} label="静态对勾" />
+    </div>
+  );
+}

@@ -59,13 +59,23 @@ import { TiltCardDemo } from "./demos/tilt-card.demo";
 import tiltCardCode from "./demos/tilt-card.demo.tsx?raw";
 import { ThemeProviderDemo } from "./demos/theme-provider.demo";
 import themeProviderCode from "./demos/theme-provider.demo.tsx?raw";
+import { MarqueeDemo } from "./demos/marquee.demo";
+import marqueeCode from "./demos/marquee.demo.tsx?raw";
+import { StaggerDemo } from "./demos/stagger.demo";
+import staggerCode from "./demos/stagger.demo.tsx?raw";
+import { ShimmerTextDemo } from "./demos/shimmer-text.demo";
+import shimmerTextCode from "./demos/shimmer-text.demo.tsx?raw";
+import { NotificationBadgeDemo } from "./demos/notification-badge.demo";
+import notificationBadgeCode from "./demos/notification-badge.demo.tsx?raw";
+import { SuccessCheckDemo } from "./demos/success-check.demo";
+import successCheckCode from "./demos/success-check.demo.tsx?raw";
 
 /** 左侧导航分组，顺序即页面呈现顺序 */
 export const demoGroups = [
   { id: "basic", label: "基础", hint: "按钮、徽标、头像、分隔、路径" },
   { id: "form", label: "表单", hint: "输入、多行、勾选、标签页" },
-  { id: "feedback", label: "反馈", hint: "提示、加载、进度、骨架" },
-  { id: "motion", label: "动效", hint: "滚动、长按、3D、聚光与入场" },
+  { id: "feedback", label: "反馈", hint: "提示、加载、进度、骨架、对勾与角标" },
+  { id: "motion", label: "动效", hint: "跑马灯、错峰入场、流光、3D 与聚光" },
   { id: "layout", label: "布局", hint: "容器与内容分区" },
   { id: "overlay", label: "浮层", hint: "弹层、气泡与提示" },
   { id: "theme", label: "主题", hint: "令牌覆盖与明暗" },
@@ -90,7 +100,7 @@ export interface DemoEntry {
   code: string;
 }
 
-/** 全部 14 个组件的预览元数据 */
+/** 全部组件的预览元数据，顺序即左侧导航顺序 */
 export const demos: DemoEntry[] = [
   {
     id: "button",
@@ -323,6 +333,46 @@ export const demos: DemoEntry[] = [
     summary: "点击展开的锚定气泡，入场 / 退场动画可关。",
     Demo: PopoverDemo,
     code: popoverCode,
+  },
+  {
+    id: "notification-badge",
+    name: "Notification Badge",
+    group: "feedback",
+    summary: "未读角标，超上限显示 99+，count 为 0 退化为圆点。",
+    Demo: NotificationBadgeDemo,
+    code: notificationBadgeCode,
+  },
+  {
+    id: "success-check",
+    name: "Success Check",
+    group: "feedback",
+    summary: "圆圈淡入后描出勾选路径，失败态换色不换形。",
+    Demo: SuccessCheckDemo,
+    code: successCheckCode,
+  },
+  {
+    id: "marquee",
+    name: "Marquee",
+    group: "motion",
+    summary: "内容复制首尾相接滚动，只动 transform，悬停暂停。",
+    Demo: MarqueeDemo,
+    code: marqueeCode,
+  },
+  {
+    id: "stagger",
+    name: "Stagger",
+    group: "motion",
+    summary: "直接子元素按顺序淡入上移，延迟写在子元素的 transition-delay 上。",
+    Demo: StaggerDemo,
+    code: staggerCode,
+  },
+  {
+    id: "shimmer-text",
+    name: "Shimmer Text",
+    group: "motion",
+    summary: "渐变按文字裁切，只动 background-position，不抖布局。",
+    Demo: ShimmerTextDemo,
+    code: shimmerTextCode,
   },
   {
     id: "theme-provider",
