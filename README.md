@@ -2,7 +2,7 @@
 
 React 19 + Tailwind CSS v4 的组件库。令牌驱动、无全局重置、不绑定任意路由或状态库。
 
-- **当前版本**：`0.2.2`（发布到 npm：`@heikeson/starui`）
+- **当前版本**：`0.3.0`（发布到 npm：`@heikeson/starui`）
 - **运行要求**：React ≥ 18.2、Tailwind CSS ≥ 4（可选，不装 Tailwind 时组件样式会缺失）
 - **产物体积**：`dist` 内只有一份 ESM + 一份 CJS + 类型声明 + 一份 `styles.css`
 
@@ -66,6 +66,16 @@ export function Demo() {
 | `HoldToConfirm` | 按住 1.2s 走满环形进度才触发 | `onConfirm` `duration` |
 | `CopyButton` | 复制三态切换 + 自动复原 | `text` `resetAfter` |
 | `LoadingButton` | 加载时宽度不跳的按钮 | `loading` `loadingLabel` |
+| `TiltCard` | 3D 倾斜 + 跟随指针的高光 | `maxTilt` `scale` `glare` |
+| `SpotlightCard` | 指针聚光卡片 | `color` `radius` |
+| `BlurFade` | 进入视口后模糊淡入 | `delay` `offset` `once` |
+| `ShineBorder` | 沿边缘旋转的流光边框 | `color` `duration` `borderWidth` |
+| `Magnetic` | 把子元素吸向指针 | `strength` |
+| `Checkbox` | 原生 input，支持半选与校验态 | `indeterminate` `invalid` |
+| `Textarea` | 多行输入，可自动撑高 | `autoResize` `invalid` |
+| `Label` | 表单标签 | `htmlFor` |
+| `Breadcrumb` | 路径导航，当前页带 `aria-current` | — |
+| `Popover` | 锚定气泡，Esc / 外部点击关闭 | `side` `align` |
 
 ## 动效
 
@@ -76,6 +86,34 @@ export function Demo() {
 - 令牌里给了 `--star-duration-fast` / `--star-duration` / `--star-duration-slow` 三档，配合 `--star-ease` 统一节奏。
 
 交互形态参考 Spectrum UI（Animated / Loading / Hold 这类状态化组件），微交互细节参考 bencho.dev（复制反馈、加载占位、长按确认）。拖拽、物理弹性这类需要手势与弹簧动画的组件，等基础层稳定后再评估是否引入动画库。
+
+## 在 blog-heikeson2026 中消费
+
+blog 是 Next 16 + React 19 + Tailwind v4，已经在用 `@heikeson/md-engine/styles.css`，接入方式一致：
+
+```bash
+npm i @heikeson/starui
+```
+
+`app/globals.css` 里紧跟 `@import "tailwindcss"` 之后加两行：
+
+```css
+@import "@heikeson/starui/styles.css";
+@source "../node_modules/@heikeson/starui/dist";
+```
+
+然后按需引入：
+
+```tsx
+import { BlurFade, SpotlightCard, TiltCard } from "@heikeson/starui";
+```
+
+要点：
+
+- 带状态的组件（`Tabs`、`Dialog`、`Popover`、`TiltCard`、`BlurFade` 等）自带 `"use client"`，App Router 里直接用；
+- 令牌是 `--star-*`，与 blog 的 `--blkes-*` 互不覆盖；想统一观感就在 `styles/theme.css` 里做映射；
+- 动效统一走 `prefers-reduced-motion`，与 blog 的 `styles/motion.css` 不冲突；
+- `@source` 那行不能省：Tailwind v4 只扫项目文件，不扫 `node_modules`。
 
 ## 本地预览
 

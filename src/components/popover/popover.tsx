@@ -1,0 +1,241 @@
+"use client";
+
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ButtonHTMLAttributes,
+  type HTMLAttributes,
+  type ReactNode,
+} from "react";
+import { cn } from "../../lib/cn";
+
+interface PopoverContextValue {
+  open: boolean;
+  setOpen: (open: boolean) => void;
+  triggerId: string;
+  contentId: string;
+}
+
+const PopoverContext = createContext<PopoverContextValue | null>(null);
+
+/**
+ * 读取气泡上下文
+ * @returns 展开态与 id
+ */
+function usePopover(): PopoverContextValue {
+  const ctx = useContext(PopoverContext);
+  if (!ctx) throw new Error("Popover 子组件必须放在 <Popover> 内部使用");
+  return ctx;
+}
+
+/** 气泡属性 */
+export interface PopoverProps extends Omit<HTMLAttributes<HTMLDivElement>, "onChange"> {
+  /** 受控展开态 */
+  open?: boolean;
+  /** 非受控初始态 */
+  defaultOpen?: boolean;
+  /** 展开态变化回调 */
+  onOpenChange?: (open: boolean) => void;
+  children: ReactNode;
+}
+
+/**
+ * 气泡
+ * 内容用绝对定位锚在触发器旁，不做碰撞计算；Esc 与点击外部关闭。
+ * @param props 受控值、默认值与回调
+ * @returns 容器元素
+ */
+export function Popover({
+  open,
+  defaultOpen = false,
+  onOpenChange,
+  className,
+  children,
+  ...props
+}: PopoverProps) {
+  const [internal, setInternal] = useState(defaultOpen);
+  const baseId = useId();
+  const current = open ?? internal;
+
+  function setOpen(next: boolean) {
+    if (open === undefined) setInternal(next);
+    onOpenChange?.(next);
+  }
+
+  return (
+    <PopoverContext.Provider
+      value={{ open: current, setOpen, triggerId: `${baseId}-trigger`, contentId: `${baseId}-content` }}
+    >
+      <div className={cn("relative inline-block", className)} {...props}>
+        {children}
+      </div>
+    </PopoverContext.Provider>
+  );
+}
+
+/** 气泡触发器属性 */
+export type PopoverTriggerProps = ButtonHTMLAttributes<HTMLButtonElement>;
+
+/**
+ * 气泡触发器
+ * @param props 原生按钮属性
+ * @returns 触发按钮
+ */
+export function PopoverTrigger({ className, onClick, ...props }: PopoverTriggerProps) {
+  const { open, setOpen, triggerId, contentId } = usePopover();
+
+  return (
+    <button
+      id={triggerId}
+      type="button"
+      aria-haspopup="dialog"
+      aria-expanded={open}
+      aria-controls={contentId}
+      data-state={open ? "open" : "closed"}
+      onClick={(event) => {
+        onClick?.(event);
+        if (!event.defaultPrevented) setOpen(!open);
+      }}
+      className={cn(
+        "inline-flex h-9 items-center justify-center gap-2 rounded-[var(--star-radius-sm)] px-3 text-sm font-medium",
+        "border border-[var(--star-border-strong)] text-[var(--star-fg)]",
+        "transition-colors duration-[var(--star-duration)] hover:bg-[var(--star-surface-2)]",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+const SIDE_CLASS = {
+  top: "bottom-full mb-2",
+  bottom: "top-full mt-2",
+  left: "right-full mr-2",
+  right: "left-full ml-2",
+} as const;
+
+const ALIGN_CLASS = {
+  // 上下方向用水平对齐
+  "top:start": "left-0",
+  "top:center": "left-1/2 -translate-x-1/2",
+  "top:end": "right-0",
+  "bottom:start": "left-0",
+  "bottom:center": "left-1/2 -translate-x-1/2",
+  "bottom:end": "right-0",
+  // 左右方向用垂直对齐
+  "left:start": "top-0",
+  "left:center": "top-1/2 -translate-y-1/2",
+  "left:end": "bottom-0",
+  "right:start": "top-0",
+  "right:center": "top-1/2 -translate-y-1/2",
+  "right:end": "bottom-0",
+} as const;
+
+/** 气泡内容属性 */
+export interface PopoverContentProps extends HTMLAttributes<HTMLDivElement> {
+  /** 出现方向，默认 bottom */
+  side?: keyof typeof SIDE_CLASS;
+  /** 对齐方式，默认 center */
+  align?: "start" | "center" | "end";
+}
+
+/**
+ * 气泡内容
+ * 展开时把焦点移入内容区，Esc 与点击外部都会关闭。
+ * @param props 方向、对齐与原生 div 属性
+ * @returns 内容容器（关闭时不渲染）
+ */
+export function PopoverContent({
+  className,
+  children,
+  side = "bottom",
+  align = "center",
+  ...props
+}: PopoverContentProps) {
+  const { open, setOpen, triggerId, contentId } = usePopover();
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    ref.current?.focus();
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setOpen(false);
+    }
+
+    function handlePointerDown(event: PointerEvent) {
+      const target = event.target;
+      if (!(target instanceof Node)) return;
+      if (ref.current?.contains(target)) return;
+      if (document.getElementById(triggerId)?.contains(target)) return;
+      setOpen(false);
+    }
+
+    document.addEventListener("keydown", handleKeyDown);
+    document.addEventListener("pointerdown", handlePointerDown);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("pointerdown", handlePointerDown);
+    };
+  }, [open, setOpen, triggerId]);
+
+  if (!open) return null;
+
+  return (
+    <div
+      ref={ref}
+      id={contentId}
+      role="dialog"
+      tabIndex={-1}
+      data-state="open"
+      className={cn(
+        "absolute z-40 w-max max-w-72 focus-visible:outline-none",
+        SIDE_CLASS[side],
+        ALIGN_CLASS[`${side}:${align}`],
+        className,
+      )}
+      {...props}
+    >
+      <div
+        data-star-motion=""
+        className="rounded-[var(--star-radius-md)] border border-[var(--star-border)] bg-[var(--star-surface)] p-3 text-sm text-[var(--star-fg)] shadow-[var(--star-shadow-pop)] [animation:star-pop-in_var(--star-duration)_var(--star-ease)]"
+      >
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/** 气泡关闭按钮属性 */
+export type PopoverCloseProps = ButtonHTMLAttributes<HTMLButtonElement>;
+
+/**
+ * 气泡关闭按钮
+ * @param props 原生按钮属性
+ * @returns 关闭按钮
+ */
+export function PopoverClose({ className, onClick, ...props }: PopoverCloseProps) {
+  const { setOpen } = usePopover();
+
+  return (
+    <button
+      type="button"
+      onClick={(event) => {
+        onClick?.(event);
+        if (!event.defaultPrevented) setOpen(false);
+      }}
+      className={cn(
+        "inline-flex h-8 items-center justify-center rounded-[var(--star-radius-sm)] px-2.5 text-sm",
+        "text-[var(--star-fg-2)] transition-colors hover:bg-[var(--star-surface-2)] hover:text-[var(--star-fg)]",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]",
+        className,
+      )}
+      {...props}
+    />
+  );
+}

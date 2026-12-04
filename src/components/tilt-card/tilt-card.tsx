@@ -1,0 +1,105 @@
+"use client";
+
+import { useEffect, useRef, type HTMLAttributes, type PointerEvent } from "react";
+import { cn } from "../../lib/cn";
+import { prefersReducedMotion } from "../../lib/reduced-motion";
+
+/** 3D 倾斜卡片属性 */
+export interface TiltCardProps extends HTMLAttributes<HTMLDivElement> {
+  /** 最大倾斜角度（度），默认 10 */
+  maxTilt?: number;
+  /** 透视距离（px），默认 900 */
+  perspective?: number;
+  /** 悬停时的放大倍数，默认 1.02 */
+  scale?: number;
+  /** 是否叠加跟随指针的高光，默认 true */
+  glare?: boolean;
+}
+
+/**
+ * 3D 倾斜卡片
+ * 指针在卡片上移动时按偏移量做 rotateX / rotateY，移出后回正；系统要求减弱动效时保持静止。
+ * @param props 倾斜幅度、透视、缩放与原生 div 属性
+ * @returns 卡片容器
+ */
+export function TiltCard({
+  className,
+  children,
+  maxTilt = 10,
+  perspective = 900,
+  scale = 1.02,
+  glare = true,
+  ...props
+}: TiltCardProps) {
+  const ref = useRef<HTMLDivElement>(null);
+  const frameRef = useRef<number | null>(null);
+
+  useEffect(
+    () => () => {
+      if (frameRef.current !== null) window.cancelAnimationFrame(frameRef.current);
+    },
+    [],
+  );
+
+  function handlePointerMove(event: PointerEvent<HTMLDivElement>) {
+    const element = ref.current;
+    if (!element || prefersReducedMotion()) return;
+
+    const rect = element.getBoundingClientRect();
+    const px = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
+    const py = Math.min(1, Math.max(0, (event.clientY - rect.top) / rect.height));
+
+    if (frameRef.current !== null) window.cancelAnimationFrame(frameRef.current);
+    frameRef.current = window.requestAnimationFrame(() => {
+      frameRef.current = null;
+      const rotateX = (0.5 - py) * 2 * maxTilt;
+      const rotateY = (px - 0.5) * 2 * maxTilt;
+      element.style.transform = `perspective(${perspective}px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) scale(${scale})`;
+      element.style.setProperty("--star-tilt-x", `${(px * 100).toFixed(1)}%`);
+      element.style.setProperty("--star-tilt-y", `${(py * 100).toFixed(1)}%`);
+      element.style.setProperty("--star-tilt-glare", "1");
+      element.dataset.tilted = "true";
+    });
+  }
+
+  function handlePointerLeave() {
+    const element = ref.current;
+    if (!element) return;
+    if (frameRef.current !== null) {
+      window.cancelAnimationFrame(frameRef.current);
+      frameRef.current = null;
+    }
+    element.style.transform = "";
+    element.style.setProperty("--star-tilt-glare", "0");
+    delete element.dataset.tilted;
+  }
+
+  return (
+    <div
+      ref={ref}
+      data-star-motion=""
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
+      className={cn(
+        "relative rounded-[var(--star-radius-lg)] border border-[var(--star-border)]",
+        "bg-[var(--star-surface)] shadow-[var(--star-shadow-card)]",
+        "transition-transform duration-[var(--star-duration-slow)] ease-[var(--star-ease)]",
+        "data-[tilted=true]:transition-none",
+        className,
+      )}
+      {...props}
+    >
+      {children}
+      {glare ? (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 rounded-[inherit] opacity-[var(--star-tilt-glare,0)] transition-opacity duration-[var(--star-duration)]"
+          style={{
+            background:
+              "radial-gradient(18rem circle at var(--star-tilt-x, 50%) var(--star-tilt-y, 50%), rgb(255 255 255 / 0.32), transparent 70%)",
+          }}
+        />
+      ) : null}
+    </div>
+  );
+}

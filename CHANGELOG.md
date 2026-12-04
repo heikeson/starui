@@ -2,6 +2,33 @@
 
 格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.3.0] - 2026-12-04
+
+组件补齐：新增 5 个动效/3D 组件与 5 个基础组件，组件数来到 29 个。全部 0 依赖，动画只用 CSS 变量、指针事件与 `requestAnimationFrame`。
+
+### 新增 Added
+
+- **3D 与动效**：
+  - `TiltCard`：指针偏移驱动 rotateX / rotateY，叠一层跟随指针的高光，移出回正。
+  - `SpotlightCard`：指针聚光卡片，只写两个 CSS 变量，不触发重排。
+  - `BlurFade`：进入视口后模糊淡入，可按 `delay` 错峰。
+  - `ShineBorder`：锥形渐变旋转的流光边框（`@property` 驱动角度）。
+  - `Magnetic`：把子元素吸向指针，移出归位。
+- **基础组件**：`Checkbox`（原生 input，支持半选与校验态）、`Textarea`（可选自动撑高）、`Label`、`Breadcrumb`（当前页带 `aria-current`）、`Popover`（绝对定位锚定，Esc 与外部点击关闭）。
+- **钩子**：`useInView()`，IntersectionObserver 封装，环境不支持时直接视为可见。
+- **样式**：`base.css` 注册 `--star-shine-angle` 变量，新增 `star-shine-rotate` 与 `star-pop-in` 两个关键帧。
+
+### 升级与使用 Upgrading & Usage
+
+- **数据库**：无。组件库不含数据库与服务端结构。
+- **配置**：无新增环境变量。使用方需在全局 CSS 里 `@import "@heikeson/starui/styles.css"` 并加一行 `@source` 指向 `dist`，否则组件里的 Tailwind 工具类会被摇掉。
+- **镜像**：无容器镜像。npm 包公开发布：`npm i @heikeson/starui@0.3.0`。
+- **回滚**：无线上版本可回滚（0.3.0 之前均未发布成功）；本版全是新增出口，没有破坏性变更。
+
+### 完整变更 Full Changelog
+
+**Full Changelog**: [v0.2.2...v0.3.0](../../compare/v0.2.2...v0.3.0)
+
 ## [0.2.2] - 2026-12-04
 
 首个上线 npm 的版本，包名 `@heikeson/starui`——无 scope 的 `starui` 被 npm 以「与 `star-ui` 过于相似」拒绝。组件与 0.2.0 相同，改动只在命名与发布链路。
@@ -18,7 +45,6 @@
 - **配置**：无新增环境变量；引用路径按上一条替换即可。
 - **镜像**：无容器镜像。npm 公开发布：`npm i @heikeson/starui@0.2.2`。
 - **回滚**：没有更早的线上版本可回滚；需要回退时用 git 回到对应 tag 自行构建。
-- 需求文档：[组件库与开发预览需求](docs/requirements/组件库与开发预览需求.md)。
 
 ### 完整变更 Full Changelog
 
@@ -43,7 +69,6 @@
 - **配置**：无新增环境变量；本版未上线，使用方无需迁移，直接按 0.2.2 的包名安装。
 - **镜像**：无容器镜像；本版未发布到 npm。
 - **回滚**：无线上版本可回滚。
-- 需求文档：[组件库与开发预览需求](docs/requirements/组件库与开发预览需求.md)。
 
 ### 完整变更 Full Changelog
 
@@ -80,7 +105,6 @@
 - **配置**：无新增环境变量。想调整动效节奏可覆盖 `--star-duration-fast`（默认 120ms）与 `--star-duration-slow`（默认 320ms），不覆盖即用默认值。
 - **镜像**：无容器镜像。从 npm 安装 0.2.0 后重启开发服务器即可，仓库内验证跑 `npm run verify`。
 - **回滚**：把 `starui` 锁回 `0.1.1`，并删掉 `Accordion`、`NumberTicker`、`HoldToConfirm`、`CopyButton`、`LoadingButton` 的引用；无数据迁移。
-- 需求文档：[组件库与开发预览需求](docs/requirements/组件库与开发预览需求.md)（决策 4、批次 B 进度）。
 
 ### 完整变更 Full Changelog
 
@@ -114,7 +138,6 @@
 - **配置**：无新增环境变量。仓库内开发脚本有变：`npm run dev` 改为起 Vite 预览页，库监听改用 `npm run dev:lib`；拉取后按锁文件 `npm ci` 装依赖。
 - **镜像**：无容器镜像。本版不改 npm 产物与样式入口，`starui/styles.css` 的引入方式与 0.1.0 一致。
 - **回滚**：把 `dev` 脚本恢复为 `tsup --watch`，删掉 `playground/` 与 `vite.config.ts` 即可；无数据迁移。
-- 需求文档：[组件库与开发预览需求](docs/requirements/组件库与开发预览需求.md)。
 
 ### 完整变更 Full Changelog
 
@@ -140,7 +163,6 @@
 - **配置**：无新增环境变量。使用方需在全局 CSS 里 `@import "@heikeson/starui/styles.css"`，并让 Tailwind 的 `@source` 扫到库产物。
 - **镜像**：无容器镜像。本版未对外发布，产物为 npm 包的 `dist`。
 - **回滚**：本版是首个版本，没有可回滚的上一版；移除依赖即可。
-- 需求文档：[组件库与开发预览需求](docs/requirements/组件库与开发预览需求.md)（0.1.0 时尚未建档，后续补充）。
 
 ### 完整变更 Full Changelog
 

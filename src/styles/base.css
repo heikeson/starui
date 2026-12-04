@@ -29,3 +29,28 @@
     pointer-events: auto;
   }
 }
+
+/* 流光边框：注册可动画的角度变量，ShineBorder 用它做锥形渐变旋转 */
+@property --star-shine-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes star-shine-rotate {
+  to {
+    --star-shine-angle: 360deg;
+  }
+}
+
+/* 浮层入场：只动不透明度与少量位移，避免覆盖定位用的 translate */
+@keyframes star-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

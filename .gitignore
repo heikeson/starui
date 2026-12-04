@@ -11,4 +11,6 @@ Thumbs.db
 !.vscode/extensions.json
 .idea/
 
+# 命令输出、临时校验脚本与构建探测产物
+.tmp/
 *.log

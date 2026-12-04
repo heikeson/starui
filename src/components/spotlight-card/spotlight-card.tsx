@@ -1,0 +1,67 @@
+"use client";
+
+import { useRef, type HTMLAttributes, type PointerEvent } from "react";
+import { cn } from "../../lib/cn";
+
+/** 聚光卡片属性 */
+export interface SpotlightCardProps extends HTMLAttributes<HTMLDivElement> {
+  /** 聚光颜色，默认 var(--star-primary) */
+  color?: string;
+  /** 聚光半径（px），默认 320 */
+  radius?: number;
+}
+
+/**
+ * 聚光卡片
+ * 指针移动时在卡片表面叠一层跟随的径向光斑，移出后淡出；不占 JS 状态重绘，只有两个 CSS 变量在变。
+ * @param props 聚光颜色、半径与原生 div 属性
+ * @returns 卡片容器
+ */
+export function SpotlightCard({
+  className,
+  children,
+  color = "var(--star-primary)",
+  radius = 320,
+  ...props
+}: SpotlightCardProps) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  function handlePointerMove(event: PointerEvent<HTMLDivElement>) {
+    const element = ref.current;
+    if (!element) return;
+    const rect = element.getBoundingClientRect();
+    element.style.setProperty("--star-spot-x", `${(event.clientX - rect.left).toFixed(1)}px`);
+    element.style.setProperty("--star-spot-y", `${(event.clientY - rect.top).toFixed(1)}px`);
+    element.dataset.spot = "true";
+  }
+
+  function handlePointerLeave() {
+    const element = ref.current;
+    if (!element) return;
+    delete element.dataset.spot;
+  }
+
+  return (
+    <div
+      ref={ref}
+      data-star-motion=""
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
+      className={cn(
+        "group relative overflow-hidden rounded-[var(--star-radius-lg)] border border-[var(--star-border)]",
+        "bg-[var(--star-surface)] shadow-[var(--star-shadow-card)]",
+        className,
+      )}
+      {...props}
+    >
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-[var(--star-duration-slow)] group-data-[spot=true]:opacity-100"
+        style={{
+          background: `radial-gradient(${radius}px circle at var(--star-spot-x, 50%) var(--star-spot-y, 50%), color-mix(in oklab, ${color} 24%, transparent), transparent 70%)`,
+        }}
+      />
+      <div className="relative">{children}</div>
+    </div>
+  );
+}

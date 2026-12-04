@@ -37,15 +37,35 @@ import { ToastDemo } from "./demos/toast.demo";
 import toastCode from "./demos/toast.demo.tsx?raw";
 import { TooltipDemo } from "./demos/tooltip.demo";
 import tooltipCode from "./demos/tooltip.demo.tsx?raw";
+import { BlurFadeDemo } from "./demos/blur-fade.demo";
+import blurFadeCode from "./demos/blur-fade.demo.tsx?raw";
+import { BreadcrumbDemo } from "./demos/breadcrumb.demo";
+import breadcrumbCode from "./demos/breadcrumb.demo.tsx?raw";
+import { CheckboxDemo } from "./demos/checkbox.demo";
+import checkboxCode from "./demos/checkbox.demo.tsx?raw";
+import { LabelDemo } from "./demos/label.demo";
+import labelCode from "./demos/label.demo.tsx?raw";
+import { MagneticDemo } from "./demos/magnetic.demo";
+import magneticCode from "./demos/magnetic.demo.tsx?raw";
+import { PopoverDemo } from "./demos/popover.demo";
+import popoverCode from "./demos/popover.demo.tsx?raw";
+import { ShineBorderDemo } from "./demos/shine-border.demo";
+import shineBorderCode from "./demos/shine-border.demo.tsx?raw";
+import { SpotlightCardDemo } from "./demos/spotlight-card.demo";
+import spotlightCardCode from "./demos/spotlight-card.demo.tsx?raw";
+import { TextareaDemo } from "./demos/textarea.demo";
+import textareaCode from "./demos/textarea.demo.tsx?raw";
+import { TiltCardDemo } from "./demos/tilt-card.demo";
+import tiltCardCode from "./demos/tilt-card.demo.tsx?raw";
 
 /** 左侧导航分组，顺序即页面呈现顺序 */
 export const demoGroups = [
-  { id: "basic", label: "基础", hint: "按钮、徽标、头像、分隔" },
-  { id: "form", label: "表单", hint: "输入、开关、标签页" },
+  { id: "basic", label: "基础", hint: "按钮、徽标、头像、分隔、路径" },
+  { id: "form", label: "表单", hint: "输入、多行、勾选、标签页" },
   { id: "feedback", label: "反馈", hint: "提示、加载、进度、骨架" },
-  { id: "motion", label: "动效", hint: "滚动、长按、复制与展开" },
+  { id: "motion", label: "动效", hint: "滚动、长按、3D、聚光与入场" },
   { id: "layout", label: "布局", hint: "容器与内容分区" },
-  { id: "overlay", label: "浮层", hint: "弹层与提示气泡" },
+  { id: "overlay", label: "浮层", hint: "弹层、气泡与提示" },
 ] as const;
 
 /** 分组标识 */
@@ -102,6 +122,14 @@ export const demos: DemoEntry[] = [
     code: separatorCode,
   },
   {
+    id: "breadcrumb",
+    name: "Breadcrumb",
+    group: "basic",
+    summary: "路径导航，当前页带 aria-current，分隔符可自定义。",
+    Demo: BreadcrumbDemo,
+    code: breadcrumbCode,
+  },
+  {
     id: "input",
     name: "Input",
     group: "form",
@@ -124,6 +152,30 @@ export const demos: DemoEntry[] = [
     summary: "方向键切换，面板用 hidden 保留内部状态。",
     Demo: TabsDemo,
     code: tabsCode,
+  },
+  {
+    id: "checkbox",
+    name: "Checkbox",
+    group: "form",
+    summary: "原生 input 实现，支持半选与校验态。",
+    Demo: CheckboxDemo,
+    code: checkboxCode,
+  },
+  {
+    id: "textarea",
+    name: "Textarea",
+    group: "form",
+    summary: "多行输入，可选随内容自动撑高。",
+    Demo: TextareaDemo,
+    code: textareaCode,
+  },
+  {
+    id: "label",
+    name: "Label",
+    group: "form",
+    summary: "表单标签，靠 htmlFor 与控件关联。",
+    Demo: LabelDemo,
+    code: labelCode,
   },
   {
     id: "toast",
@@ -198,6 +250,46 @@ export const demos: DemoEntry[] = [
     code: loadingButtonCode,
   },
   {
+    id: "tilt-card",
+    name: "Tilt Card",
+    group: "motion",
+    summary: "3D 倾斜 + 跟随指针的高光，移出回正。",
+    Demo: TiltCardDemo,
+    code: tiltCardCode,
+  },
+  {
+    id: "spotlight-card",
+    name: "Spotlight Card",
+    group: "motion",
+    summary: "指针聚光卡片，只改两个 CSS 变量。",
+    Demo: SpotlightCardDemo,
+    code: spotlightCardCode,
+  },
+  {
+    id: "blur-fade",
+    name: "Blur Fade",
+    group: "motion",
+    summary: "进入视口后模糊淡入，可按 delay 错峰。",
+    Demo: BlurFadeDemo,
+    code: blurFadeCode,
+  },
+  {
+    id: "shine-border",
+    name: "Shine Border",
+    group: "motion",
+    summary: "沿边缘旋转的流光边框，可换色与时长。",
+    Demo: ShineBorderDemo,
+    code: shineBorderCode,
+  },
+  {
+    id: "magnetic",
+    name: "Magnetic",
+    group: "motion",
+    summary: "把子元素吸向指针，移出归位。",
+    Demo: MagneticDemo,
+    code: magneticCode,
+  },
+  {
     id: "card",
     name: "Card",
     group: "layout",
@@ -220,6 +312,14 @@ export const demos: DemoEntry[] = [
     summary: "CSS 驱动的气泡，hover 与 focus-within 触发。",
     Demo: TooltipDemo,
     code: tooltipCode,
+  },
+  {
+    id: "popover",
+    name: "Popover",
+    group: "overlay",
+    summary: "点击展开的锚定气泡，Esc 与外部点击关闭。",
+    Demo: PopoverDemo,
+    code: popoverCode,
   },
 ];
 

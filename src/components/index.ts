@@ -73,3 +73,52 @@ export type { CopyButtonProps, CopyState } from "./copy-button";
 
 export { LoadingButton } from "./loading-button";
 export type { LoadingButtonProps } from "./loading-button";
+
+export { TiltCard } from "./tilt-card";
+export type { TiltCardProps } from "./tilt-card";
+
+export { SpotlightCard } from "./spotlight-card";
+export type { SpotlightCardProps } from "./spotlight-card";
+
+export { BlurFade } from "./blur-fade";
+export type { BlurFadeProps } from "./blur-fade";
+
+export { ShineBorder } from "./shine-border";
+export type { ShineBorderProps } from "./shine-border";
+
+export { Magnetic } from "./magnetic";
+export type { MagneticProps } from "./magnetic";
+
+export { Checkbox } from "./checkbox";
+export type { CheckboxProps } from "./checkbox";
+
+export { Textarea } from "./textarea";
+export type { TextareaProps } from "./textarea";
+
+export { Label } from "./label";
+export type { LabelProps } from "./label";
+
+export {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "./breadcrumb";
+export type {
+  BreadcrumbItemProps,
+  BreadcrumbLinkProps,
+  BreadcrumbListProps,
+  BreadcrumbPageProps,
+  BreadcrumbProps,
+  BreadcrumbSeparatorProps,
+} from "./breadcrumb";
+
+export { Popover, PopoverClose, PopoverContent, PopoverTrigger } from "./popover";
+export type {
+  PopoverCloseProps,
+  PopoverContentProps,
+  PopoverProps,
+  PopoverTriggerProps,
+} from "./popover";

@@ -11,17 +11,18 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    # 仓库转为公开后，可恢复 id-token: write 并给 npm publish 加回 --provenance
+    # id-token 用于 npm Trusted Publisher（OIDC）认证，不再需要 NPM_TOKEN
     permissions:
       contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v4
 
+      # 不设 registry-url：否则 setup-node 会写入空 _authToken 的 .npmrc，抢在 OIDC 之前认证失败
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
-          registry-url: https://registry.npmjs.org
 
       - run: npm ci
 
@@ -30,8 +31,6 @@ jobs:
 
       - name: 发布到 npm
         run: npm publish --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
   # Release 正文来自 CHANGELOG，与 npm 发布互相独立
   release:
