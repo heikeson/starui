@@ -49,9 +49,10 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(function Switch
       aria-checked={on}
       disabled={disabled}
       onClick={() => setOn(!on)}
+      data-star-motion=""
       className={cn(
-        "relative inline-flex shrink-0 items-center rounded-[var(--star-radius-full)]",
-        "transition-colors duration-[var(--star-duration)] ease-[var(--star-ease)]",
+        "group relative inline-flex shrink-0 items-center rounded-[var(--star-radius-full)]",
+        "transition-colors duration-[var(--star-duration)] ease-[var(--star-ease-standard)]",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--star-bg)]",
         "disabled:cursor-not-allowed disabled:opacity-50",
         size === "sm" ? "h-5 w-9" : "h-6 w-11",
@@ -65,7 +66,8 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(function Switch
         data-star-motion=""
         className={cn(
           "pointer-events-none block rounded-full bg-white shadow-sm",
-          "transition-transform duration-[var(--star-duration)] ease-[var(--star-ease)]",
+          "transition-transform duration-[var(--star-duration-slow)] ease-[var(--star-ease-spring)]",
+          "group-active:scale-90",
           size === "sm" ? "size-4" : "size-5",
           on
             ? size === "sm"

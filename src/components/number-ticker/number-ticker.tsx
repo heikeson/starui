@@ -20,6 +20,8 @@ export interface NumberTickerProps extends Omit<HTMLAttributes<HTMLSpanElement>,
   suffix?: string;
   /** 数字格式化地区，默认 zh-CN */
   locale?: string;
+  /** 是否播放滚动动画，默认 true；传 false 时直接显示目标值 */
+  animated?: boolean;
 }
 
 /**
@@ -36,6 +38,7 @@ export function NumberTicker({
   prefix,
   suffix,
   locale = "zh-CN",
+  animated = true,
   className,
   ...props
 }: NumberTickerProps) {
@@ -52,7 +55,7 @@ export function NumberTicker({
       setDisplay(value);
     };
 
-    if (prefersReducedMotion() || duration <= 0) {
+    if (!animated || prefersReducedMotion() || duration <= 0) {
       settle();
       return;
     }
@@ -82,7 +85,7 @@ export function NumberTicker({
         frameRef.current = null;
       }
     };
-  }, [value, duration]);
+  }, [value, duration, animated]);
 
   const formatted = new Intl.NumberFormat(locale, {
     minimumFractionDigits: decimals,

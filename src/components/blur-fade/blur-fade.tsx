@@ -17,6 +17,8 @@ export interface BlurFadeProps extends HTMLAttributes<HTMLDivElement> {
   blur?: number;
   /** 只播放一次，默认 true */
   once?: boolean;
+  /** 是否播放动画，默认 true；传 false 时直接显示 */
+  animated?: boolean;
 }
 
 /**
@@ -33,18 +35,22 @@ export function BlurFade({
   offset = 12,
   blur = 8,
   once = true,
+  animated = true,
   style,
   ...props
 }: BlurFadeProps) {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once });
-  const show = inView || prefersReducedMotion();
+  const show = !animated || inView || prefersReducedMotion();
 
   return (
     <div
       ref={ref}
       data-star-motion=""
-      className={cn("transition-[opacity,transform,filter] ease-[var(--star-ease)]", className)}
+      className={cn(
+        animated && "transition-[opacity,transform,filter] ease-[var(--star-ease-out)]",
+        className,
+      )}
       style={{
         transitionDuration: `${duration}ms`,
         transitionDelay: `${delay}ms`,

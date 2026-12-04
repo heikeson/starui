@@ -9,10 +9,10 @@ export const buttonVariants = cva(
     "inline-flex select-none items-center justify-center gap-2 whitespace-nowrap font-medium",
     "rounded-[var(--star-radius-sm)]",
     "transition-[background-color,border-color,color,box-shadow,transform]",
-    "duration-[var(--star-duration)] ease-[var(--star-ease)]",
+    "duration-[var(--star-duration)] ease-[var(--star-ease-standard)]",
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--star-bg)]",
     "disabled:pointer-events-none disabled:opacity-50",
-    "active:translate-y-px",
+    "active:scale-[0.98]",
   ].join(" "),
   {
     variants: {

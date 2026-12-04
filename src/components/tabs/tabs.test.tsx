@@ -44,4 +44,26 @@ describe("Tabs", () => {
 
     expect(screen.getByRole("tab", { name: "第二" })).toHaveAttribute("aria-selected", "true");
   });
+
+  it("默认渲染选中指示条", () => {
+    const { container } = renderTabs();
+
+    expect(container.querySelector("[data-star-tabs-indicator]")).not.toBeNull();
+  });
+
+  it("animated 为 false 时不渲染指示条", () => {
+    const { container } = render(
+      <Tabs defaultValue="one" animated={false}>
+        <TabsList aria-label="示例">
+          <TabsTrigger value="one">第一</TabsTrigger>
+          <TabsTrigger value="two">第二</TabsTrigger>
+        </TabsList>
+        <TabsContent value="one">面板一</TabsContent>
+        <TabsContent value="two">面板二</TabsContent>
+      </Tabs>,
+    );
+
+    expect(container.querySelector("[data-star-tabs-indicator]")).toBeNull();
+    expect(screen.getByRole("tab", { name: "第一" })).toHaveAttribute("aria-selected", "true");
+  });
 });

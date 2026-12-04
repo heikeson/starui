@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type HTMLAttributes } from "react";
+import { useEffect, useState, type HTMLAttributes } from "react";
 import { cn } from "../../lib/cn";
 
 const SIZE_CLASS = {
@@ -26,8 +26,15 @@ export interface AvatarProps extends HTMLAttributes<HTMLSpanElement> {
  */
 export function Avatar({ className, src, alt = "", size = "md", ...props }: AvatarProps) {
   const [failed, setFailed] = useState(false);
+  const [loaded, setLoaded] = useState(false);
   const showImage = Boolean(src) && !failed;
   const fallback = alt.trim().slice(0, 1).toUpperCase() || "?";
+
+  // 换图后重新走一遍淡入；失败态也一并复位
+  useEffect(() => {
+    setLoaded(false);
+    setFailed(false);
+  }, [src]);
 
   return (
     <span
@@ -43,9 +50,15 @@ export function Avatar({ className, src, alt = "", size = "md", ...props }: Avat
         <img
           src={src}
           alt={alt}
-          className="size-full object-cover"
+          data-star-motion=""
+          className={cn(
+            "size-full object-cover",
+            "transition-opacity duration-[var(--star-duration-slow)] ease-[var(--star-ease-out)]",
+            loaded ? "opacity-100" : "opacity-0",
+          )}
           loading="lazy"
           decoding="async"
+          onLoad={() => setLoaded(true)}
           onError={() => setFailed(true)}
         />
       ) : (

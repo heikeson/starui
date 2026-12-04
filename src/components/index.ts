@@ -122,3 +122,10 @@ export type {
   PopoverProps,
   PopoverTriggerProps,
 } from "./popover";
+
+export { STAR_COLOR_TOKENS, ThemeProvider } from "./theme-provider";
+export type {
+  StarColorToken,
+  StarColorTokens,
+  ThemeProviderProps,
+} from "./theme-provider";

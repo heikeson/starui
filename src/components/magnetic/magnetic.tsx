@@ -8,6 +8,8 @@ import { prefersReducedMotion } from "../../lib/reduced-motion";
 export interface MagneticProps extends HTMLAttributes<HTMLDivElement> {
   /** 吸附强度（0 ~ 1），默认 0.35 */
   strength?: number;
+  /** 是否播放磁吸动画，默认 true */
+  animated?: boolean;
 }
 
 /**
@@ -16,7 +18,13 @@ export interface MagneticProps extends HTMLAttributes<HTMLDivElement> {
  * @param props 吸附强度与原生 div 属性
  * @returns 包装元素
  */
-export function Magnetic({ className, children, strength = 0.35, ...props }: MagneticProps) {
+export function Magnetic({
+  className,
+  children,
+  strength = 0.35,
+  animated = true,
+  ...props
+}: MagneticProps) {
   const ref = useRef<HTMLDivElement>(null);
   const frameRef = useRef<number | null>(null);
 
@@ -29,7 +37,7 @@ export function Magnetic({ className, children, strength = 0.35, ...props }: Mag
 
   function handlePointerMove(event: PointerEvent<HTMLDivElement>) {
     const element = ref.current;
-    if (!element || prefersReducedMotion()) return;
+    if (!element || !animated || prefersReducedMotion()) return;
 
     const rect = element.getBoundingClientRect();
     const dx = (event.clientX - (rect.left + rect.width / 2)) * strength;
@@ -59,7 +67,7 @@ export function Magnetic({ className, children, strength = 0.35, ...props }: Mag
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
       className={cn(
-        "inline-block transition-transform duration-[var(--star-duration)] ease-[var(--star-ease)]",
+        "inline-block transition-transform duration-[var(--star-duration)] ease-[var(--star-ease-out)]",
         className,
       )}
       {...props}

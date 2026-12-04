@@ -9,6 +9,8 @@ export interface SpotlightCardProps extends HTMLAttributes<HTMLDivElement> {
   color?: string;
   /** 聚光半径（px），默认 320 */
   radius?: number;
+  /** 是否启用聚光，默认 true；传 false 时退化为普通卡片 */
+  animated?: boolean;
 }
 
 /**
@@ -22,6 +24,7 @@ export function SpotlightCard({
   children,
   color = "var(--star-primary)",
   radius = 320,
+  animated = true,
   ...props
 }: SpotlightCardProps) {
   const ref = useRef<HTMLDivElement>(null);
@@ -54,13 +57,15 @@ export function SpotlightCard({
       )}
       {...props}
     >
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-[var(--star-duration-slow)] group-data-[spot=true]:opacity-100"
-        style={{
-          background: `radial-gradient(${radius}px circle at var(--star-spot-x, 50%) var(--star-spot-y, 50%), color-mix(in oklab, ${color} 24%, transparent), transparent 70%)`,
-        }}
-      />
+      {animated ? (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-[var(--star-duration-slow)] ease-[var(--star-ease-standard)] group-data-[spot=true]:opacity-100"
+          style={{
+            background: `radial-gradient(${radius}px circle at var(--star-spot-x, 50%) var(--star-spot-y, 50%), color-mix(in oklab, ${color} 24%, transparent), transparent 70%)`,
+          }}
+        />
+      ) : null}
       <div className="relative">{children}</div>
     </div>
   );

@@ -47,10 +47,157 @@
 @keyframes star-pop-in {
   from {
     opacity: 0;
-    transform: translateY(4px);
+    transform: translateY(4px) scale(0.96);
   }
   to {
     opacity: 1;
     transform: none;
   }
+}
+
+@keyframes star-pop-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(2px) scale(0.97);
+  }
+}
+
+@keyframes star-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes star-dialog-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+}
+
+@keyframes star-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes star-backdrop-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes star-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes star-toast-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
+/* 骨架流光：高光带从右向左扫过，位移走 background-position，不触发重排 */
+@keyframes star-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* 弹层 / 气泡 / 提示的入场与退场：进场减速、退场加速，data-animated="false" 时整体关闭 */
+dialog[data-star-dialog][data-state="open"] {
+  animation: star-dialog-in var(--star-duration-slow) var(--star-ease-out) both;
+}
+
+dialog[data-star-dialog][data-state="open"]::backdrop {
+  animation: star-backdrop-in var(--star-duration-slow) var(--star-ease-out) both;
+}
+
+dialog[data-star-dialog][data-state="closed"] {
+  animation: star-dialog-out var(--star-duration) var(--star-ease-in) forwards;
+}
+
+dialog[data-star-dialog][data-state="closed"]::backdrop {
+  animation: star-backdrop-out var(--star-duration) var(--star-ease-in) forwards;
+}
+
+dialog[data-star-dialog][data-animated="false"],
+dialog[data-star-dialog][data-animated="false"]::backdrop {
+  animation: none;
+}
+
+[data-star-popover][data-state="open"] > * {
+  animation: star-pop-in var(--star-duration) var(--star-ease-out) both;
+}
+
+[data-star-popover][data-state="closed"] > * {
+  animation: star-pop-out var(--star-duration-fast) var(--star-ease-in) forwards;
+}
+
+[data-star-popover][data-animated="false"] > * {
+  animation: none;
+}
+
+[data-star-toast][data-state="open"] {
+  animation: star-toast-in var(--star-duration-slow) var(--star-ease-spring) both;
+}
+
+[data-star-toast][data-state="closed"] {
+  animation: star-toast-out var(--star-duration) var(--star-ease-in) forwards;
+}
+
+[data-star-toast][data-animated="false"] {
+  animation: none;
+}
+
+/* 骨架：底色由组件类给，这里只叠高光带与动画 */
+[data-star-skeleton] {
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--star-shimmer) 50%,
+    transparent 100%
+  );
+  background-repeat: no-repeat;
+  background-size: 200% 100%;
+  animation: star-shimmer 1.6s var(--star-ease-standard) infinite;
+}
+
+[data-star-skeleton][data-animated="false"] {
+  background-image: none;
+  animation: none;
 }

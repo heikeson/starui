@@ -69,7 +69,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
         aria-invalid={invalid || undefined}
         className={cn(
           "peer size-4 appearance-none rounded-[4px] border border-[var(--star-border-strong)] bg-[var(--star-surface)]",
-          "transition-colors duration-[var(--star-duration)] ease-[var(--star-ease)]",
+          "transition-[background-color,border-color] duration-[var(--star-duration)] ease-[var(--star-ease-standard)]",
           "checked:border-[var(--star-primary)] checked:bg-[var(--star-primary)]",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--star-bg)]",
           "disabled:cursor-not-allowed",
@@ -78,10 +78,16 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
         )}
         {...props}
       />
-      <span className="pointer-events-none absolute text-[var(--star-primary-fg)] opacity-0 transition-opacity peer-checked:opacity-100 group-data-[indeterminate=true]:hidden">
+      <span
+        data-star-motion=""
+        className="pointer-events-none absolute scale-50 text-[var(--star-primary-fg)] opacity-0 transition-[opacity,transform] duration-[var(--star-duration)] ease-[var(--star-ease-spring)] peer-checked:scale-100 peer-checked:opacity-100 group-data-[indeterminate=true]:hidden"
+      >
         <CheckIcon />
       </span>
-      <span className="pointer-events-none absolute text-[var(--star-primary-fg)] opacity-0 transition-opacity group-data-[indeterminate=true]:opacity-100">
+      <span
+        data-star-motion=""
+        className="pointer-events-none absolute scale-50 text-[var(--star-primary-fg)] opacity-0 transition-[opacity,transform] duration-[var(--star-duration)] ease-[var(--star-ease-spring)] group-data-[indeterminate=true]:scale-100 group-data-[indeterminate=true]:opacity-100"
+      >
         <MinusIcon />
       </span>
     </span>

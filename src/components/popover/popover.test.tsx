@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from "./popover";
 
@@ -20,7 +20,7 @@ describe("Popover", () => {
     expect(screen.getByRole("dialog")).toHaveTextContent("气泡内容");
   });
 
-  it("Esc 关闭", async () => {
+  it("Esc 关闭：先播退场动画再卸载", async () => {
     render(
       <Popover defaultOpen>
         <PopoverTrigger>打开</PopoverTrigger>
@@ -28,13 +28,14 @@ describe("Popover", () => {
       </Popover>,
     );
 
-    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    expect(screen.getByRole("dialog")).toHaveAttribute("data-state", "open");
     await userEvent.keyboard("{Escape}");
 
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.getByRole("dialog")).toHaveAttribute("data-state", "closed");
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 
-  it("关闭按钮能收起内容", async () => {
+  it("关闭按钮收起内容", async () => {
     render(
       <Popover defaultOpen>
         <PopoverTrigger>打开</PopoverTrigger>
@@ -45,6 +46,19 @@ describe("Popover", () => {
     );
 
     await userEvent.click(screen.getByRole("button", { name: "收起" }));
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+
+  it("animated 为 false 时关闭后立即卸载", async () => {
+    render(
+      <Popover defaultOpen>
+        <PopoverTrigger>打开</PopoverTrigger>
+        <PopoverContent animated={false}>气泡内容</PopoverContent>
+      </Popover>,
+    );
+
+    await userEvent.keyboard("{Escape}");
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });

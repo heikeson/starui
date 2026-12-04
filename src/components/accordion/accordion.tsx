@@ -156,7 +156,7 @@ export function AccordionTrigger({ className, children, ...props }: AccordionTri
       onClick={() => toggle(value)}
       className={cn(
         "flex w-full items-center justify-between gap-3 py-3 text-left text-sm font-medium text-[var(--star-fg)]",
-        "transition-colors duration-[var(--star-duration)] ease-[var(--star-ease)]",
+        "transition-colors duration-[var(--star-duration)] ease-[var(--star-ease-standard)]",
         "hover:text-[var(--star-primary)]",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--star-bg)]",
         className,
@@ -172,7 +172,7 @@ export function AccordionTrigger({ className, children, ...props }: AccordionTri
         aria-hidden="true"
         className={cn(
           "size-4 shrink-0 text-[var(--star-fg-3)]",
-          "transition-transform duration-[var(--star-duration-slow)] ease-[var(--star-ease)]",
+          "transition-transform duration-[var(--star-duration-slow)] ease-[var(--star-ease-spring)]",
           open && "rotate-180",
         )}
       >
@@ -201,9 +201,10 @@ export function AccordionContent({ className, children, ...props }: AccordionCon
       aria-labelledby={triggerId}
       aria-hidden={!open}
       data-state={open ? "open" : "closed"}
+      data-star-motion=""
       className={cn(
-        "grid transition-[grid-template-rows] duration-[var(--star-duration-slow)] ease-[var(--star-ease)]",
-        open ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
+        "grid transition-[grid-template-rows] duration-[var(--star-duration-slow)]",
+        open ? "grid-rows-[1fr] ease-[var(--star-ease-out)]" : "grid-rows-[0fr] ease-[var(--star-ease-in)]",
         className,
       )}
       {...props}

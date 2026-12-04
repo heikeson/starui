@@ -10,6 +10,9 @@ import {
 import { useControllableState } from "../../hooks";
 import { cn } from "../../lib/cn";
 
+/** 退场动画时长（毫秒），需与 base.css 里的 star-dialog-out 对齐 */
+const EXIT_MS = 200;
+
 /** 弹层属性 */
 export interface DialogProps {
   /** 受控展开态 */
@@ -24,6 +27,8 @@ export interface DialogProps {
   description?: string;
   /** 点击遮罩是否关闭，默认 true */
   closeOnBackdrop?: boolean;
+  /** 是否播放入场 / 退场动画，默认 true */
+  animated?: boolean;
   /** 内容 */
   children?: ReactNode;
   /** 面板额外类名 */
@@ -33,7 +38,8 @@ export interface DialogProps {
 /**
  * 弹层
  * 用原生 <dialog> + showModal：焦点陷阱、Esc 关闭、遮罩都由浏览器负责，不引第三方依赖。
- * @param props 展开态、标题、内容
+ * 关闭时先播退场动画再真正 close()，这样遮罩与面板能一起淡出。
+ * @param props 展开态、标题、内容与动画开关
  * @returns 弹层元素
  */
 export function Dialog({
@@ -43,6 +49,7 @@ export function Dialog({
   title,
   description,
   closeOnBackdrop = true,
+  animated = true,
   children,
   className,
 }: DialogProps) {
@@ -53,13 +60,25 @@ export function Dialog({
   });
   const ref = useRef<HTMLDialogElement>(null);
 
-  // 同步外部状态与原生 dialog 的 open 状态；忽略重复调用
+  // 同步外部状态与原生 dialog 的 open 状态；关闭时等退场动画结束
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    if (isOpen && !el.open) el.showModal();
-    else if (!isOpen && el.open) el.close();
-  }, [isOpen]);
+
+    if (isOpen) {
+      if (!el.open) el.showModal();
+      return;
+    }
+
+    if (!el.open) return;
+    if (!animated) {
+      el.close();
+      return;
+    }
+
+    const timer = window.setTimeout(() => el.close(), EXIT_MS);
+    return () => window.clearTimeout(timer);
+  }, [isOpen, animated]);
 
   // Esc / 浏览器主动关闭时回写状态
   useEffect(() => {
@@ -75,6 +94,10 @@ export function Dialog({
   return (
     <dialog
       ref={ref}
+      data-star-dialog=""
+      data-star-motion=""
+      data-state={isOpen ? "open" : "closed"}
+      data-animated={String(animated)}
       onCancel={(event) => {
         event.preventDefault();
         setIsOpen(false);
@@ -84,14 +107,13 @@ export function Dialog({
         if (event.target === ref.current) setIsOpen(false);
       }}
       className={cn(
-        "m-auto w-[min(92vw,32rem)] rounded-[var(--star-radius-lg)] border border-[var(--star-border)]",
-        "bg-[var(--star-surface)] p-0 text-[var(--star-fg)] shadow-[var(--star-shadow-pop)]",
-        "backdrop:bg-black/50",
+        "m-auto w-[min(92vw,32rem)] max-h-[85vh] overflow-hidden rounded-[var(--star-radius-lg)]",
+        "border border-[var(--star-border)] bg-[var(--star-surface)] p-0 text-[var(--star-fg)]",
+        "shadow-[var(--star-shadow-pop)] backdrop:bg-black/45 backdrop:backdrop-blur-[2px]",
         className,
       )}
-      data-star-motion=""
     >
-      <div className="flex flex-col gap-2 p-5">
+      <div className="flex max-h-[85vh] flex-col gap-2 overflow-y-auto p-5">
         <DialogTitle>{title}</DialogTitle>
         {description ? <DialogDescription>{description}</DialogDescription> : null}
         {children}
@@ -125,8 +147,7 @@ export function DialogDescription({
 }
 
 /**
- * 关闭按钮：需放在 Dialog 的 children 里，通过 onClick 由使用方控制。
- * 只负责自身外观，外边距与排列交给使用方，避免放进横向操作区时上下错位。
+ * 关闭按钮：需放在 Dialog 的 children 里，通过 onClick 由使用方控制
  * @param props 原生按钮属性
  * @returns 关闭按钮
  */
@@ -141,7 +162,7 @@ export function DialogClose({
       className={cn(
         "inline-flex h-10 items-center justify-center rounded-[var(--star-radius-sm)]",
         "bg-[var(--star-surface-2)] px-4 text-sm font-medium text-[var(--star-fg)]",
-        "transition-colors duration-[var(--star-duration)] ease-[var(--star-ease)]",
+        "transition-colors duration-[var(--star-duration)] ease-[var(--star-ease-standard)]",
         "hover:bg-[var(--star-surface-3)]",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]",
         className,

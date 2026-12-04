@@ -2,7 +2,7 @@
 
 React 19 + Tailwind CSS v4 的组件库。令牌驱动、无全局重置、不绑定任意路由或状态库。
 
-- **当前版本**：`0.3.0`（发布到 npm：`@heikeson/starui`）
+- **当前版本**：`0.4.0`（发布到 npm：`@heikeson/starui`）
 - **运行要求**：React ≥ 18.2、Tailwind CSS ≥ 4（可选，不装 Tailwind 时组件样式会缺失）
 - **产物体积**：`dist` 内只有一份 ESM + 一份 CJS + 类型声明 + 一份 `styles.css`
 
@@ -52,10 +52,10 @@ export function Demo() {
 | `Badge` | 6 种语义徽标 | `variant` |
 | `Card` | 容器 + Header/Title/Description/Content/Footer | — |
 | `Switch` | `role="switch"`，受控 / 非受控 | `checked` `onCheckedChange` |
-| `Tabs` | 方向键切换，面板用 `hidden` 保留状态 | `value` `defaultValue` |
+| `Tabs` | 方向键切换，选中指示条滑动，面板用 `hidden` 保留状态 | `value` `defaultValue` `animated` |
 | `Dialog` | 原生 `<dialog>` + `showModal`，Esc 自动关闭 | `open` `title` |
 | `Toast` | Provider + `useToast()`，portal 渲染 | `position` |
-| `Skeleton` | 三种形态占位 | `shape` |
+| `Skeleton` | 三种形态占位，流光扫过 | `shape` `animated` |
 | `Spinner` | 转圈，可传无障碍文案 | `size` `label` |
 | `Separator` | 横 / 纵分隔线 | `orientation` |
 | `Avatar` | 图片失败自动降级首字 | `src` `alt` `size` |
@@ -75,7 +75,8 @@ export function Demo() {
 | `Textarea` | 多行输入，可自动撑高 | `autoResize` `invalid` |
 | `Label` | 表单标签 | `htmlFor` |
 | `Breadcrumb` | 路径导航，当前页带 `aria-current` | — |
-| `Popover` | 锚定气泡，Esc / 外部点击关闭 | `side` `align` |
+| `Popover` | 锚定气泡，Esc / 外部点击关闭 | `side` `align` `animated` |
+| `ThemeProvider` | 子树内覆盖 `--star-*` 令牌 | `tokens` `darkTokens` `colorScheme` |
 
 ## 动效
 
@@ -83,9 +84,48 @@ export function Demo() {
 
 - CSS 过渡全部带 `data-star-motion`，`base.css` 在 `prefers-reduced-motion: reduce` 下统一压到 1ms；
 - JS 动画（`NumberTicker`、`HoldToConfirm`）先调 `prefersReducedMotion()`，要求减弱动效时直接跳到终态；
-- 令牌里给了 `--star-duration-fast` / `--star-duration` / `--star-duration-slow` 三档，配合 `--star-ease` 统一节奏。
+- 时长分四档：`--star-duration-instant` / `-fast` / `--star-duration` / `-slow`；
+- 缓动分四档：进场 `--star-ease-out`、退场 `--star-ease-in`、回弹 `--star-ease-spring`、颜色与描边 `--star-ease-standard`（`--star-ease` 保留为进场的别名）。
 
 交互形态参考 Spectrum UI（Animated / Loading / Hold 这类状态化组件），微交互细节参考 bencho.dev（复制反馈、加载占位、长按确认）。拖拽、物理弹性这类需要手势与弹簧动画的组件，等基础层稳定后再评估是否引入动画库。
+
+### 动画开关
+
+带动画的组件统一支持 `animated`，默认 `true`；传 `false` 就关掉：
+
+| 组件 | `animated={false}` 的行为 |
+|---|---|
+| `Dialog` | 面板与遮罩直接出现 / 消失，立即 `close()` |
+| `Popover` | 不播入场退场，收起后立刻卸载 |
+| `ToastProvider` | 提示不滑入，直接出现 / 移除 |
+| `Tabs` | 不渲染滑动指示条，选中项直接换底色 |
+| `BlurFade` | 不做过渡，直接显示 |
+| `TiltCard` / `Magnetic` | 指针移动不再产生位移或倾斜 |
+| `SpotlightCard` | 不渲染聚光层，退化为普通卡片 |
+| `ShineBorder` | 光带静止，变成静态渐变边框 |
+| `Skeleton` | 不播流光，静态色块 |
+| `NumberTicker` | 直接显示目标值，不做插值 |
+
+## 配色自定义
+
+颜色只走 `--star-*` 变量，所以换色有两种方式：
+
+1. **全局**：直接改 `tokens.css` 或在宿主 CSS 里覆盖同名变量；
+2. **局部**：用 `ThemeProvider` 在子树根节点覆盖，亮暗各一份。
+
+```tsx
+import { ThemeProvider } from "@heikeson/starui";
+
+<ThemeProvider
+  tokens={{ primary: "#7c3aed", "primary-hover": "#6d28d9", "primary-fg": "#ffffff" }}
+  darkTokens={{ primary: "#c4b5fd" }}
+  colorScheme="dark"
+>
+  <App />
+</ThemeProvider>;
+```
+
+`STAR_COLOR_TOKENS` 导出全部可覆盖的令牌名（`bg` / `surface` / `fg` / `primary` / `danger` / `success` / `warning` / `ring` 等）。因为只写变量不改类名，作用域内的所有 starui 组件都会跟着变色；`colorScheme="dark"` 会在包装节点上加 `.dark`，暗色令牌挂在 `.dark` 作用域上。
 
 ## 在 blog-heikeson2026 中消费
 

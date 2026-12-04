@@ -44,11 +44,23 @@
   --star-shadow-card: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 22px -14px rgb(0 0 0 / 0.22);
   --star-shadow-pop: 0 12px 32px -18px rgb(0 0 0 / 0.35);
 
+  /* 容器 */
+  --star-card-pad: 1.25rem;
+
+  /* 骨架流光高光 */
+  --star-shimmer: rgb(255 255 255 / 0.6);
+
   /* 动效 */
+  --star-duration-instant: 80ms;
   --star-duration-fast: 120ms;
   --star-duration: 180ms;
   --star-duration-slow: 320ms;
+  /* 进场减速（默认）、退场加速、弹簧回弹、标准 */
   --star-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --star-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --star-ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --star-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --star-ease-standard: cubic-bezier(0.2, 0, 0, 1);
 }
 
 .dark,
@@ -81,6 +93,8 @@
 
   --star-shadow-card: 0 1px 2px rgb(0 0 0 / 0.5), 0 12px 28px -18px rgb(0 0 0 / 0.85);
   --star-shadow-pop: 0 16px 40px -20px rgb(0 0 0 / 0.9);
+
+  --star-shimmer: rgb(255 255 255 / 0.07);
 }
 
 @theme inline {

@@ -2,6 +2,40 @@
 
 格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.4.0] - 2026-12-04
+
+细节打磨：弹出层补上完整的入场与退场动画，10 个组件统一 `animated` 开关，新增按作用域覆盖令牌的配色接口，并把缓动拆成进场、退场、弹簧、标准四档落到每个组件。本版新增属性全部可选，动画默认开启。
+
+### 新增 Added
+
+- **弹出动画**：`Dialog` 面板与 `::backdrop` 分别淡入淡出，关闭时先播退场再 `close()`；`Popover` 收起后等退场结束再卸载；`Toast` 入场滑入、退场淡出后才移出队列。
+- **动画开关**：`Dialog`、`Popover`、`ToastProvider`、`BlurFade`、`TiltCard`、`Magnetic`、`SpotlightCard`、`ShineBorder`、`Skeleton`、`NumberTicker` 支持 `animated`，默认 `true`，传 `false` 关闭。
+- **配色接口**：`ThemeProvider` 与 `STAR_COLOR_TOKENS`，在子树根节点按作用域覆盖 `--star-*` 令牌，亮色与暗色各一份。
+- **卡片外观**：`Card` 新增 `variant`（`default` / `outline` / `ghost`）与 `interactive`（悬停上浮、键盘焦点环）；内边距统一走 `--star-card-pad`，可局部覆盖。
+- **缓动令牌**：新增 `--star-duration-instant`（80ms）与 `--star-ease-out` / `--star-ease-in` / `--star-ease-spring` / `--star-ease-standard`，进场、退场、弹簧各有独立曲线。
+- **标签页指示条**：`Tabs` 新增 `animated`（默认 `true`），选中指示条按选中项的位置与宽度滑动；传 `false` 时不渲染指示条，选中项直接换底色。
+- **骨架流光**：`Skeleton` 由呼吸闪烁改为高光带扫过，新增 `--star-shimmer` 令牌，亮暗各一档。
+- **提示动效**：`Tooltip` 拆成定位层与动画层，出现时从触发器一侧滑入并带 80ms 延迟，移开即退。
+- **头像淡入**：`Avatar` 图片加载完成后淡入，换地址自动重播。
+
+### 变更 Changed
+
+- `Dialog` 内容区加 `max-h-[85vh]` 与纵向滚动，长内容不再溢出视口；遮罩加 2px 背景模糊。
+- `base.css` 新增弹层、气泡、提示的入场退场关键帧，统一由 `[data-state]` 驱动，并补 `[data-animated="false"]` 的关闭规则。
+- **缓动分级落地**：进场用 `--star-ease-out`、退场用 `--star-ease-in`、回弹用 `--star-ease-spring`（`Switch` 滑块、`Checkbox` 勾选、`Accordion` 箭头、`TiltCard` 回正），颜色与描边统一 `--star-ease-standard`。
+- **按压反馈**：`Button` 按下由位移改为 `scale(0.98)`，`Card interactive` 增加按压回弹；`Progress` 改用慢速减速曲线。
+
+### 升级与使用 Upgrading & Usage
+
+- **数据库**：无。组件库不含数据库与服务端结构。
+- **配置**：无新增环境变量。配色用 `ThemeProvider` 或直接覆盖 `--star-*`；想调动画节奏可覆盖 `--star-duration-*` 与 `--star-ease-*`，不覆盖即用默认值。
+- **镜像**：无容器镜像。npm 包公开发布：`npm i @heikeson/starui@0.4.0`。
+- **回滚**：把版本锁回 `0.3.0` 即可；本版新增属性全部可选、动画默认开启，与旧行为一致，无数据迁移。
+
+### 完整变更 Full Changelog
+
+**Full Changelog**: [v0.3.0...v0.4.0](../../compare/v0.3.0...v0.4.0)
+
 ## [0.3.0] - 2026-12-04
 
 组件补齐：新增 5 个动效/3D 组件与 5 个基础组件，组件数来到 29 个。全部 0 依赖，动画只用 CSS 变量、指针事件与 `requestAnimationFrame`。

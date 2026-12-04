@@ -14,6 +14,8 @@ export interface TiltCardProps extends HTMLAttributes<HTMLDivElement> {
   scale?: number;
   /** 是否叠加跟随指针的高光，默认 true */
   glare?: boolean;
+  /** 是否播放倾斜动画，默认 true */
+  animated?: boolean;
 }
 
 /**
@@ -29,6 +31,7 @@ export function TiltCard({
   perspective = 900,
   scale = 1.02,
   glare = true,
+  animated = true,
   ...props
 }: TiltCardProps) {
   const ref = useRef<HTMLDivElement>(null);
@@ -43,7 +46,7 @@ export function TiltCard({
 
   function handlePointerMove(event: PointerEvent<HTMLDivElement>) {
     const element = ref.current;
-    if (!element || prefersReducedMotion()) return;
+    if (!element || !animated || prefersReducedMotion()) return;
 
     const rect = element.getBoundingClientRect();
     const px = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
@@ -83,7 +86,7 @@ export function TiltCard({
       className={cn(
         "relative rounded-[var(--star-radius-lg)] border border-[var(--star-border)]",
         "bg-[var(--star-surface)] shadow-[var(--star-shadow-card)]",
-        "transition-transform duration-[var(--star-duration-slow)] ease-[var(--star-ease)]",
+        "transition-transform duration-[var(--star-duration-slow)] ease-[var(--star-ease-spring)]",
         "data-[tilted=true]:transition-none",
         className,
       )}

@@ -2,9 +2,12 @@
 
 import {
   createContext,
+  useCallback,
   useContext,
+  useEffect,
   useId,
   useRef,
+  useState,
   type HTMLAttributes,
   type KeyboardEvent,
 } from "react";
@@ -15,6 +18,7 @@ interface TabsContextValue {
   value: string;
   setValue: (next: string) => void;
   baseId: string;
+  animated: boolean;
 }
 
 const TabsContext = createContext<TabsContextValue | null>(null);
@@ -37,6 +41,8 @@ export interface TabsProps extends HTMLAttributes<HTMLDivElement> {
   defaultValue: string;
   /** 切换回调 */
   onValueChange?: (value: string) => void;
+  /** 是否播放选中指示条的滑动动画，默认 true；传 false 时指示条不渲染，选中项直接换底色 */
+  animated?: boolean;
 }
 
 /**
@@ -49,6 +55,7 @@ export function Tabs({
   value,
   defaultValue,
   onValueChange,
+  animated = true,
   ...props
 }: TabsProps) {
   const [current, setCurrent] = useControllableState({
@@ -59,20 +66,56 @@ export function Tabs({
   const baseId = useId();
 
   return (
-    <TabsContext.Provider value={{ value: current, setValue: setCurrent, baseId }}>
+    <TabsContext.Provider value={{ value: current, setValue: setCurrent, baseId, animated }}>
       <div className={cn("flex flex-col gap-3", className)} {...props} />
     </TabsContext.Provider>
   );
 }
 
+/** 指示条位置：left / width 以像素计，ready 为 false 时不显示 */
+interface IndicatorRect {
+  left: number;
+  width: number;
+  ready: boolean;
+}
+
 /**
- * 标签栏；左右方向键在选项间移动并激活
+ * 标签栏；左右方向键在选项间移动并激活，选中指示条跟随滑动
  * @param props 原生 div 属性
  * @returns 标签栏元素
  */
-export function TabsList({ className, onKeyDown, ...props }: HTMLAttributes<HTMLDivElement>) {
+export function TabsList({
+  className,
+  onKeyDown,
+  children,
+  ...props
+}: HTMLAttributes<HTMLDivElement>) {
   const listRef = useRef<HTMLDivElement>(null);
-  const { value, setValue } = useTabsContext();
+  const { value, setValue, animated } = useTabsContext();
+  const [indicator, setIndicator] = useState<IndicatorRect>({ left: 0, width: 0, ready: false });
+
+  const measure = useCallback(() => {
+    const list = listRef.current;
+    if (!list) return;
+    const active = list.querySelector<HTMLElement>('[role="tab"][data-state="active"]');
+    if (!active) {
+      setIndicator((prev) => (prev.ready ? { ...prev, ready: false } : prev));
+      return;
+    }
+    setIndicator({ left: active.offsetLeft, width: active.offsetWidth, ready: true });
+  }, []);
+
+  // 选中项变化后重新测量；ResizeObserver 负责字体加载、容器缩放等引起的宽度变化
+  useEffect(() => {
+    if (!animated) return;
+    measure();
+
+    const list = listRef.current;
+    if (!list || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => measure());
+    observer.observe(list);
+    return () => observer.disconnect();
+  }, [animated, measure, value, children]);
 
   function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     onKeyDown?.(event);
@@ -105,12 +148,31 @@ export function TabsList({ className, onKeyDown, ...props }: HTMLAttributes<HTML
       role="tablist"
       aria-orientation="horizontal"
       className={cn(
-        "inline-flex items-center gap-1 rounded-[var(--star-radius-sm)] bg-[var(--star-surface-2)] p-1",
+        "relative inline-flex items-center gap-1 rounded-[var(--star-radius-sm)] bg-[var(--star-surface-2)] p-1",
         className,
       )}
       onKeyDown={handleKeyDown}
       {...props}
-    />
+    >
+      {animated ? (
+        <span
+          aria-hidden="true"
+          data-star-motion=""
+          data-star-tabs-indicator=""
+          className={cn(
+            "pointer-events-none absolute top-1 bottom-1 left-0 rounded-[6px]",
+            "bg-[var(--star-surface)] shadow-sm",
+            "transition-[transform,width,opacity] duration-[var(--star-duration)] ease-[var(--star-ease-out)]",
+          )}
+          style={{
+            width: `${indicator.width}px`,
+            transform: `translateX(${indicator.left}px)`,
+            opacity: indicator.ready ? 1 : 0,
+          }}
+        />
+      ) : null}
+      {children}
+    </div>
   );
 }
 
@@ -141,11 +203,11 @@ export function TabsTrigger({ className, value, ...props }: TabsTriggerProps) {
       data-state={selected ? "active" : "inactive"}
       onClick={() => ctx.setValue(value)}
       className={cn(
-        "inline-flex h-8 items-center justify-center rounded-[6px] px-3 text-sm font-medium",
-        "transition-colors duration-[var(--star-duration)] ease-[var(--star-ease)]",
+        "relative inline-flex h-8 items-center justify-center rounded-[6px] px-3 text-sm font-medium",
+        "transition-colors duration-[var(--star-duration)] ease-[var(--star-ease-standard)]",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]",
         selected
-          ? "bg-[var(--star-surface)] text-[var(--star-fg)] shadow-sm"
+          ? cn("text-[var(--star-fg)]", !ctx.animated && "bg-[var(--star-surface)] shadow-sm")
           : "text-[var(--star-fg-3)] hover:text-[var(--star-fg)]",
         className,
       )}

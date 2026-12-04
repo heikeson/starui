@@ -13,6 +13,9 @@ import {
 } from "react";
 import { cn } from "../../lib/cn";
 
+/** 退场动画时长（毫秒），需与 base.css 的 star-pop-out 对齐 */
+const EXIT_MS = 180;
+
 interface PopoverContextValue {
   open: boolean;
   setOpen: (open: boolean) => void;
@@ -96,6 +99,7 @@ export function PopoverTrigger({ className, onClick, ...props }: PopoverTriggerP
       aria-expanded={open}
       aria-controls={contentId}
       data-state={open ? "open" : "closed"}
+      data-star-motion=""
       onClick={(event) => {
         onClick?.(event);
         if (!event.defaultPrevented) setOpen(!open);
@@ -103,7 +107,7 @@ export function PopoverTrigger({ className, onClick, ...props }: PopoverTriggerP
       className={cn(
         "inline-flex h-9 items-center justify-center gap-2 rounded-[var(--star-radius-sm)] px-3 text-sm font-medium",
         "border border-[var(--star-border-strong)] text-[var(--star-fg)]",
-        "transition-colors duration-[var(--star-duration)] hover:bg-[var(--star-surface-2)]",
+        "transition-colors duration-[var(--star-duration)] ease-[var(--star-ease-standard)] hover:bg-[var(--star-surface-2)]",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]",
         className,
       )}
@@ -142,23 +146,41 @@ export interface PopoverContentProps extends HTMLAttributes<HTMLDivElement> {
   side?: keyof typeof SIDE_CLASS;
   /** 对齐方式，默认 center */
   align?: "start" | "center" | "end";
+  /** 是否播放入场 / 退场动画，默认 true */
+  animated?: boolean;
 }
 
 /**
  * 气泡内容
- * 展开时把焦点移入内容区，Esc 与点击外部都会关闭。
- * @param props 方向、对齐与原生 div 属性
- * @returns 内容容器（关闭时不渲染）
+ * 展开时把焦点移入内容区；收起时先播退场动画再卸载，Esc 与点击外部都会关闭。
+ * @param props 方向、对齐、动画开关与原生 div 属性
+ * @returns 内容容器（收起动画结束后不再渲染）
  */
 export function PopoverContent({
   className,
   children,
   side = "bottom",
   align = "center",
+  animated = true,
   ...props
 }: PopoverContentProps) {
   const { open, setOpen, triggerId, contentId } = usePopover();
   const ref = useRef<HTMLDivElement>(null);
+  const [rendered, setRendered] = useState(open);
+
+  useEffect(() => {
+    if (open) setRendered(true);
+  }, [open]);
+
+  useEffect(() => {
+    if (open || !rendered) return;
+    if (!animated) {
+      setRendered(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setRendered(false), EXIT_MS);
+    return () => window.clearTimeout(timer);
+  }, [open, rendered, animated]);
 
   useEffect(() => {
     if (!open) return;
@@ -184,7 +206,7 @@ export function PopoverContent({
     };
   }, [open, setOpen, triggerId]);
 
-  if (!open) return null;
+  if (!rendered) return null;
 
   return (
     <div
@@ -192,7 +214,9 @@ export function PopoverContent({
       id={contentId}
       role="dialog"
       tabIndex={-1}
-      data-state="open"
+      data-star-popover=""
+      data-state={open ? "open" : "closed"}
+      data-animated={String(animated)}
       className={cn(
         "absolute z-40 w-max max-w-72 focus-visible:outline-none",
         SIDE_CLASS[side],
@@ -203,7 +227,7 @@ export function PopoverContent({
     >
       <div
         data-star-motion=""
-        className="rounded-[var(--star-radius-md)] border border-[var(--star-border)] bg-[var(--star-surface)] p-3 text-sm text-[var(--star-fg)] shadow-[var(--star-shadow-pop)] [animation:star-pop-in_var(--star-duration)_var(--star-ease)]"
+        className="rounded-[var(--star-radius-md)] border border-[var(--star-border)] bg-[var(--star-surface)] p-3 text-sm text-[var(--star-fg)] shadow-[var(--star-shadow-pop)]"
       >
         {children}
       </div>
@@ -225,13 +249,14 @@ export function PopoverClose({ className, onClick, ...props }: PopoverCloseProps
   return (
     <button
       type="button"
+      data-star-motion=""
       onClick={(event) => {
         onClick?.(event);
         if (!event.defaultPrevented) setOpen(false);
       }}
       className={cn(
         "inline-flex h-8 items-center justify-center rounded-[var(--star-radius-sm)] px-2.5 text-sm",
-        "text-[var(--star-fg-2)] transition-colors hover:bg-[var(--star-surface-2)] hover:text-[var(--star-fg)]",
+        "text-[var(--star-fg-2)] transition-colors duration-[var(--star-duration)] ease-[var(--star-ease-standard)] hover:bg-[var(--star-surface-2)] hover:text-[var(--star-fg)]",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]",
         className,
       )}

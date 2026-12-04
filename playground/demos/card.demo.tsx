@@ -10,48 +10,76 @@ import {
   Progress,
 } from "@heikeson/starui";
 
-/** 卡片：Header / Content / Footer 组合。 */
+/** 卡片：三种外观 + 可点击态，内边距走 --star-card-pad。 */
 export function CardDemo() {
   return (
-    <div className="flex flex-col gap-4 sm:flex-row">
-      <Card className="flex-1">
-        <CardHeader>
-          <div className="flex items-center justify-between gap-2">
-            <CardTitle>本月构建用量</CardTitle>
-            <Badge variant="primary">Pro</Badge>
-          </div>
-          <CardDescription>统计窗口为最近 30 天。</CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-3">
-          <p className="text-2xl font-semibold tabular-nums">
-            1,284
-            <span className="ml-1 text-xs font-normal text-[var(--star-fg-3)]">/ 2,000 次</span>
-          </p>
-          <Progress value={64} label="构建用量" />
-        </CardContent>
-        <CardFooter>
-          <Button size="sm">升级额度</Button>
-          <Button size="sm" variant="ghost">
-            查看明细
-          </Button>
-        </CardFooter>
-      </Card>
+    <div className="flex flex-col gap-4">
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Card>
+          <CardHeader>
+            <CardTitle>默认</CardTitle>
+            <CardDescription>描边 + 阴影</CardDescription>
+          </CardHeader>
+          <CardContent className="text-sm text-[var(--star-fg-2)]">
+            variant="default"
+          </CardContent>
+        </Card>
 
-      <Card className="flex-1">
-        <CardHeader>
-          <CardTitle>最近一次发布</CardTitle>
-          <CardDescription>v0.1.0 · 2026-12-03</CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-2 text-sm text-[var(--star-fg-2)]">
-          <span>产物：ESM + CJS + 类型声明 + styles.css</span>
-          <span>体积：小于 20 kB（gzip 后）</span>
-        </CardContent>
-        <CardFooter>
-          <Button size="sm" variant="outline">
-            复制发布命令
-          </Button>
-        </CardFooter>
-      </Card>
+        <Card variant="outline">
+          <CardHeader>
+            <CardTitle>描边</CardTitle>
+            <CardDescription>只有边框，无底色</CardDescription>
+          </CardHeader>
+          <CardContent className="text-sm text-[var(--star-fg-2)]">
+            variant="outline"
+          </CardContent>
+        </Card>
+
+        <Card variant="ghost">
+          <CardHeader>
+            <CardTitle>幽灵</CardTitle>
+            <CardDescription>灰底无边框</CardDescription>
+          </CardHeader>
+          <CardContent className="text-sm text-[var(--star-fg-2)]">
+            variant="ghost"
+          </CardContent>
+        </Card>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Card interactive tabIndex={0}>
+          <CardHeader>
+            <div className="flex items-center justify-between gap-2">
+              <CardTitle>可点击态</CardTitle>
+              <Badge variant="primary">interactive</Badge>
+            </div>
+            <CardDescription>悬停上浮并加深阴影，键盘聚焦带焦点环。</CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-3">
+            <p className="text-2xl font-semibold tabular-nums">
+              1,284
+              <span className="ml-1 text-xs font-normal text-[var(--star-fg-3)]">/ 2,000 次</span>
+            </p>
+            <Progress value={64} label="构建用量" />
+          </CardContent>
+          <CardFooter>
+            <Button size="sm">升级额度</Button>
+            <Button size="sm" variant="ghost">
+              查看明细
+            </Button>
+          </CardFooter>
+        </Card>
+
+        <Card className="[--star-card-pad:0.75rem]">
+          <CardHeader>
+            <CardTitle>紧凑内边距</CardTitle>
+            <CardDescription>局部覆盖 --star-card-pad 即可。</CardDescription>
+          </CardHeader>
+          <CardContent className="text-sm text-[var(--star-fg-2)]">
+            className=&quot;[--star-card-pad:0.75rem]&quot;
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }

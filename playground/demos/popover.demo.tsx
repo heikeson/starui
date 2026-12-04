@@ -26,6 +26,15 @@ export function PopoverDemo() {
           </p>
         </PopoverContent>
       </Popover>
+
+      <Popover>
+        <PopoverTrigger>无动画</PopoverTrigger>
+        <PopoverContent animated={false}>
+          <p className="text-xs leading-relaxed text-[var(--star-fg-2)]">
+            animated=false：展开与收起都不播动画，直接出现 / 消失。
+          </p>
+        </PopoverContent>
+      </Popover>
     </div>
   );
 }

@@ -36,7 +36,7 @@ export function Progress({ className, value, max = 100, label = "进度", ...pro
       <div
         className={cn(
           "h-full rounded-[inherit] bg-[var(--star-primary)]",
-          "transition-[width] duration-[var(--star-duration)] ease-[var(--star-ease)]",
+          "transition-[width] duration-[var(--star-duration-slow)] ease-[var(--star-ease-out)]",
         )}
         style={{ width: `${percent}%` }}
         data-star-motion=""

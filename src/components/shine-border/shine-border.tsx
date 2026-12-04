@@ -9,6 +9,8 @@ export interface ShineBorderProps extends HTMLAttributes<HTMLDivElement> {
   duration?: number;
   /** 边框宽度（px），默认 1 */
   borderWidth?: number;
+  /** 是否旋转光带，默认 true；传 false 时为静态渐变边框 */
+  animated?: boolean;
   children?: ReactNode;
 }
 
@@ -24,6 +26,7 @@ export function ShineBorder({
   color = "var(--star-primary)",
   duration = 3,
   borderWidth = 1,
+  animated = true,
   style,
   ...props
 }: ShineBorderProps) {
@@ -39,7 +42,7 @@ export function ShineBorder({
         className="pointer-events-none absolute inset-0 rounded-[inherit]"
         style={{
           background: `conic-gradient(from var(--star-shine-angle), transparent 0 78%, ${color} 100%)`,
-          animation: `star-shine-rotate ${duration}s linear infinite`,
+          animation: animated ? `star-shine-rotate ${duration}s linear infinite` : undefined,
         }}
       />
       <div className="relative rounded-[calc(var(--star-radius-lg)-1px)] bg-[var(--star-surface)]">

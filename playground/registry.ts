@@ -57,6 +57,8 @@ import { TextareaDemo } from "./demos/textarea.demo";
 import textareaCode from "./demos/textarea.demo.tsx?raw";
 import { TiltCardDemo } from "./demos/tilt-card.demo";
 import tiltCardCode from "./demos/tilt-card.demo.tsx?raw";
+import { ThemeProviderDemo } from "./demos/theme-provider.demo";
+import themeProviderCode from "./demos/theme-provider.demo.tsx?raw";
 
 /** 左侧导航分组，顺序即页面呈现顺序 */
 export const demoGroups = [
@@ -66,6 +68,7 @@ export const demoGroups = [
   { id: "motion", label: "动效", hint: "滚动、长按、3D、聚光与入场" },
   { id: "layout", label: "布局", hint: "容器与内容分区" },
   { id: "overlay", label: "浮层", hint: "弹层、气泡与提示" },
+  { id: "theme", label: "主题", hint: "令牌覆盖与明暗" },
 ] as const;
 
 /** 分组标识 */
@@ -317,9 +320,17 @@ export const demos: DemoEntry[] = [
     id: "popover",
     name: "Popover",
     group: "overlay",
-    summary: "点击展开的锚定气泡，Esc 与外部点击关闭。",
+    summary: "点击展开的锚定气泡，入场 / 退场动画可关。",
     Demo: PopoverDemo,
     code: popoverCode,
+  },
+  {
+    id: "theme-provider",
+    name: "Theme Provider",
+    group: "theme",
+    summary: "在子树根节点覆盖 --star-* 令牌，亮暗各一份。",
+    Demo: ThemeProviderDemo,
+    code: themeProviderCode,
   },
 ];
 

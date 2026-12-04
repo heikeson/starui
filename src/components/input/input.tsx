@@ -25,7 +25,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
         "h-10 w-full rounded-[var(--star-radius-sm)] border bg-[var(--star-surface)] px-3 text-sm",
         "text-[var(--star-fg)] placeholder:text-[var(--star-fg-3)]",
         "border-[var(--star-border-strong)]",
-        "transition-[border-color,box-shadow] duration-[var(--star-duration)] ease-[var(--star-ease)]",
+        "transition-[border-color,box-shadow] duration-[var(--star-duration)] ease-[var(--star-ease-standard)]",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]",
         "disabled:cursor-not-allowed disabled:opacity-60",
         invalid &&
