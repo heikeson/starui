@@ -1,0 +1,85 @@
+"use client";
+
+import {
+  Children,
+  cloneElement,
+  isValidElement,
+  useRef,
+  type CSSProperties,
+  type HTMLAttributes,
+  type ReactElement,
+} from "react";
+import { useInView } from "../../hooks";
+import { cn } from "../../lib/cn";
+
+/** 错峰入场属性 */
+export interface StaggerProps extends HTMLAttributes<HTMLDivElement> {
+  /** 相邻两项的间隔毫秒，默认 60 */
+  step?: number;
+  /** 整体起始延迟，默认 0 */
+  delay?: number;
+  /** 单项过渡时长，默认 420 */
+  duration?: number;
+  /** 起始下移距离（px），默认 12 */
+  offset?: number;
+  /** 只在首次进入视口时播放，默认 true */
+  once?: boolean;
+  /** 是否播放动画，默认 true；传 false 时直接显示 */
+  animated?: boolean;
+}
+
+/**
+ * 错峰入场
+ * 直接子元素按顺序延迟淡入上移；延迟写在每个子元素的 `transition-delay` 上，
+ * 因此子元素可以是任意组件，不需要包一层容器。进入视口才播放。
+ * @param props 间隔、时长、位移与动画开关
+ * @returns 容器元素
+ */
+export function Stagger({
+  className,
+  children,
+  step = 60,
+  delay = 0,
+  duration = 420,
+  offset = 12,
+  once = true,
+  animated = true,
+  style,
+  ...props
+}: StaggerProps) {
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { once });
+  const show = !animated || inView;
+
+  const items = Children.toArray(children).map((child, index) => {
+    if (!isValidElement(child)) return child;
+    const element = child as ReactElement<{ style?: CSSProperties }>;
+    return cloneElement(element, {
+      style: {
+        transitionDelay: `${delay + index * step}ms`,
+        ...element.props.style,
+      },
+    });
+  });
+
+  return (
+    <div
+      ref={ref}
+      data-star-stagger=""
+      data-star-motion=""
+      data-state={show ? "in" : "out"}
+      data-animated={String(animated)}
+      className={cn(className)}
+      style={
+        {
+          "--star-stagger-duration": `${duration}ms`,
+          "--star-stagger-offset": `${offset}px`,
+          ...style,
+        } as CSSProperties
+      }
+      {...props}
+    >
+      {items}
+    </div>
+  );
+}

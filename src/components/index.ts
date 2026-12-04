@@ -123,6 +123,21 @@ export type {
   PopoverTriggerProps,
 } from "./popover";
 
+export { Marquee } from "./marquee";
+export type { MarqueeProps } from "./marquee";
+
+export { Stagger } from "./stagger";
+export type { StaggerProps } from "./stagger";
+
+export { ShimmerText } from "./shimmer-text";
+export type { ShimmerTextProps } from "./shimmer-text";
+
+export { NotificationBadge } from "./notification-badge";
+export type { NotificationBadgeProps } from "./notification-badge";
+
+export { SuccessCheck } from "./success-check";
+export type { SuccessCheckProps } from "./success-check";
+
 export { STAR_COLOR_TOKENS, ThemeProvider } from "./theme-provider";
 export type {
   StarColorToken,
