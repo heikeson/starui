@@ -69,6 +69,8 @@ import { NotificationBadgeDemo } from "./demos/notification-badge.demo";
 import notificationBadgeCode from "./demos/notification-badge.demo.tsx?raw";
 import { SuccessCheckDemo } from "./demos/success-check.demo";
 import successCheckCode from "./demos/success-check.demo.tsx?raw";
+import { DrawerDemo } from "./demos/drawer.demo";
+import drawerCode from "./demos/drawer.demo.tsx?raw";
 
 /** 左侧导航分组，顺序即页面呈现顺序 */
 export const demoGroups = [
@@ -77,7 +79,7 @@ export const demoGroups = [
   { id: "feedback", label: "反馈", hint: "提示、加载、进度、骨架、对勾与角标" },
   { id: "motion", label: "动效", hint: "跑马灯、错峰入场、流光、3D 与聚光" },
   { id: "layout", label: "布局", hint: "容器与内容分区" },
-  { id: "overlay", label: "浮层", hint: "弹层、气泡与提示" },
+  { id: "overlay", label: "浮层", hint: "弹层、抽屉、气泡与提示" },
   { id: "theme", label: "主题", hint: "令牌覆盖与明暗" },
 ] as const;
 
@@ -373,6 +375,14 @@ export const demos: DemoEntry[] = [
     summary: "渐变按文字裁切，只动 background-position，不抖布局。",
     Demo: ShimmerTextDemo,
     code: shimmerTextCode,
+  },
+  {
+    id: "drawer",
+    name: "Drawer",
+    group: "overlay",
+    summary: "四向抽屉，遮罩可关；overlay 覆盖或 push 挤压布局。",
+    Demo: DrawerDemo,
+    code: drawerCode,
   },
   {
     id: "theme-provider",

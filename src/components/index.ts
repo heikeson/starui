@@ -123,6 +123,9 @@ export type {
   PopoverTriggerProps,
 } from "./popover";
 
+export { Drawer, DrawerClose } from "./drawer";
+export type { DrawerContainerProps, DrawerMode, DrawerProps, DrawerSide } from "./drawer";
+
 export { Marquee } from "./marquee";
 export type { MarqueeProps } from "./marquee";
 

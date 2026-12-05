@@ -82,6 +82,7 @@ export function Demo() {
 | `Label` | 表单标签 | `htmlFor` |
 | `Breadcrumb` | 路径导航，当前页带 `aria-current` | — |
 | `Popover` | 锚定气泡，Esc / 外部点击关闭 | `side` `align` `animated` |
+| `Drawer` | 四向抽屉，遮罩可关，`overlay` 覆盖或 `push` 挤压布局 | `side` `mode` `mask` `size` `footer` |
 | `ThemeProvider` | 子树内覆盖 `--star-*` 令牌 | `tokens` `darkTokens` `colorScheme` |
 
 ## 动效
@@ -257,7 +258,7 @@ starui/
 - **iOS 输入缩放**：`Input` / `Textarea` 在窄屏用 16px 字号，避免聚焦时整页被放大；
 - **安全区**：`Toast` 与 `Dialog` 抽屉的底部内边距带 `env(safe-area-inset-bottom)`，全面屏的 home indicator 不会盖住内容；
 - **标签栏**：窄屏占满宽度并横向滚动，隐藏滚动条、滚动惯性不外溢；
-- **弹层**：`Dialog` 窄屏贴底成抽屉并从下方滑入；`Popover` 宽度取 `min(18rem, 100vw − 1.5rem)`，不会顶出视口；
+- **弹层**：`Dialog` 窄屏贴底成抽屉并从下方滑入；`Drawer` 四向滑入，底部抽屉同样让开安全区；`Popover` 宽度取 `min(18rem, 100vw − 1.5rem)`，不会顶出视口；
 - **点击反馈**：库内可交互元素关闭 Android 的蓝色点击高亮，统一走自己的按压反馈。
 
 ## 已知限制

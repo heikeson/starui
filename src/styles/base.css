@@ -227,6 +227,139 @@ dialog[data-star-dialog][data-animated="false"]::backdrop {
 /* 气泡与提示的进退场已交给 motion（AnimatePresence + 弹簧），这里不再写 CSS 动画，
    避免和 motion 的 transform 抢同一帧。Dialog 仍用原生 <dialog>，保持 CSS 关键帧。 */
 
+/* ── 抽屉 ─────────────────────────────────────────────────────────────
+   原生 <dialog> 只做全屏容器，面板绝对定位到四个方向之一；
+   退场统一 80ms 并向“出去的方向”缩 40%，不再整段滑回起点。 */
+@keyframes star-drawer-in-bottom {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes star-drawer-in-top {
+  from {
+    transform: translateY(-100%);
+  }
+}
+
+@keyframes star-drawer-in-left {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes star-drawer-in-right {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes star-drawer-out-bottom {
+  to {
+    opacity: 0;
+    transform: translateY(40%);
+  }
+}
+
+@keyframes star-drawer-out-top {
+  to {
+    opacity: 0;
+    transform: translateY(-40%);
+  }
+}
+
+@keyframes star-drawer-out-left {
+  to {
+    opacity: 0;
+    transform: translateX(-40%);
+  }
+}
+
+@keyframes star-drawer-out-right {
+  to {
+    opacity: 0;
+    transform: translateX(40%);
+  }
+}
+
+dialog[data-star-drawer][data-state="open"]::backdrop {
+  animation: star-backdrop-in var(--star-duration-slow) var(--star-ease-out) both;
+}
+
+dialog[data-star-drawer][data-state="closed"]::backdrop {
+  animation: star-backdrop-out var(--star-duration-instant) var(--star-ease-in) forwards;
+}
+
+dialog[data-star-drawer][data-state="open"][data-side="bottom"] [data-star-drawer-panel] {
+  animation: star-drawer-in-bottom var(--star-duration-slow) var(--star-ease-out) both;
+}
+
+dialog[data-star-drawer][data-state="open"][data-side="top"] [data-star-drawer-panel] {
+  animation: star-drawer-in-top var(--star-duration-slow) var(--star-ease-out) both;
+}
+
+dialog[data-star-drawer][data-state="open"][data-side="left"] [data-star-drawer-panel] {
+  animation: star-drawer-in-left var(--star-duration-slow) var(--star-ease-out) both;
+}
+
+dialog[data-star-drawer][data-state="open"][data-side="right"] [data-star-drawer-panel] {
+  animation: star-drawer-in-right var(--star-duration-slow) var(--star-ease-out) both;
+}
+
+dialog[data-star-drawer][data-state="closed"][data-side="bottom"] [data-star-drawer-panel] {
+  animation: star-drawer-out-bottom var(--star-duration-instant) var(--star-ease-in) forwards;
+}
+
+dialog[data-star-drawer][data-state="closed"][data-side="top"] [data-star-drawer-panel] {
+  animation: star-drawer-out-top var(--star-duration-instant) var(--star-ease-in) forwards;
+}
+
+dialog[data-star-drawer][data-state="closed"][data-side="left"] [data-star-drawer-panel] {
+  animation: star-drawer-out-left var(--star-duration-instant) var(--star-ease-in) forwards;
+}
+
+dialog[data-star-drawer][data-state="closed"][data-side="right"] [data-star-drawer-panel] {
+  animation: star-drawer-out-right var(--star-duration-instant) var(--star-ease-in) forwards;
+}
+
+dialog[data-star-drawer][data-animated="false"] [data-star-drawer-panel],
+dialog[data-star-drawer][data-animated="false"]::backdrop {
+  animation: none;
+}
+
+/* 挤压模式：外层收放，内层尺寸固定，动画期间内容不被压扁 */
+[data-star-drawer-push] {
+  transition:
+    width var(--star-duration) var(--star-ease-out),
+    height var(--star-duration) var(--star-ease-out);
+}
+
+[data-star-drawer-push][data-side="left"],
+[data-star-drawer-push][data-side="right"] {
+  width: 0;
+  height: 100%;
+}
+
+[data-star-drawer-push][data-side="top"],
+[data-star-drawer-push][data-side="bottom"] {
+  height: 0;
+  width: 100%;
+}
+
+[data-star-drawer-push][data-open="true"][data-side="left"],
+[data-star-drawer-push][data-open="true"][data-side="right"] {
+  width: var(--star-drawer-size, 20rem);
+}
+
+[data-star-drawer-push][data-open="true"][data-side="top"],
+[data-star-drawer-push][data-open="true"][data-side="bottom"] {
+  height: var(--star-drawer-size, 18rem);
+}
+
+[data-star-drawer-push][data-animated="false"] {
+  transition: none;
+}
+
 /* 骨架：底色由组件类给，这里只叠高光带与动画 */
 [data-star-skeleton] {
   background-image: linear-gradient(
