@@ -49,9 +49,9 @@ export function Demo() {
 | 组件 | 说明 | 关键 props |
 |---|---|---|
 | `Button` | 5 种变体、4 种尺寸、加载态 | `variant` `size` `loading` |
-| `Input` | 单行输入，支持校验态 | `invalid` |
+| `Input` | 单行输入：3 档尺寸、前后缀、清除按钮、校验态 | `size` `prefix` `suffix` `clearable` `invalid` |
 | `Badge` | 6 种语义徽标 | `variant` |
-| `Tag` | 胶囊标签，5 种语气，可带关闭 | `tone` `size` `closable` |
+| `Tag` | 4 外观（solid/outlined/dashed/soft）× 3 尺寸（24/32/40）× 13 色板，1.5px 描边 | `size` `variant` `color` `closable` `onClick` `disabled` |
 | `Image` | 加载淡入、失败占位，可选灯箱预览 | `src` `alt` `preview` `fit` |
 | `Title` | 小字 + 主标题 + 说明，可选细线 | `title` `eyebrow` `description` `as` |
 | `Card` | 容器 + Header/Title/Description/Content/Footer | — |
@@ -64,9 +64,9 @@ export function Demo() {
 | `Countdown` | 每秒刷新的倒计时，等宽数字 | `to` `showDays` `onEnd` |
 | `Spinner` | 转圈，可传无障碍文案 | `size` `label` |
 | `Separator` | 横 / 纵分隔线 | `orientation` |
-| `Avatar` | 图片失败自动降级首字 | `src` `alt` `size` |
+| `Avatar` | 预设 32/40/48 或任意像素（字号按 0.4 比例）；图片 → icon → 图标 children → 文字，文字超宽等比缩小；`Avatar.Group` 用 cloneElement 下发尺寸并折叠 `+N` | `src` `alt` `size` `shape` `icon` `gap` `onError` / `maxCount` `maxStyle` `gap` |
 | `Progress` | 带 `aria-valuenow` 的进度条 | `value` `max` |
-| `NotificationBadge` | 未读角标，超上限显示 `99+`，数字变化时重播弹跳 | `count` `max` `dot` `tone` |
+| `NotificationBadge` | 未读角标：`99+`、圆点、`showZero`、四角附件定位、外描边 | `count` `max` `dot` `showZero` `position` `ring` |
 | `SuccessCheck` | 圆圈淡入 + 勾选描边 | `size` `tone` `animated` |
 | `Tooltip` | CSS 驱动的轻量提示 | `content` `side` |
 | `Accordion` | 高度 0fr → 1fr 过渡，单开 / 多开 | `type` `defaultValue` |
@@ -89,7 +89,7 @@ export function Demo() {
 | `Textarea` | 多行输入，可自动撑高 | `autoResize` `invalid` |
 | `Label` | 表单标签 | `htmlFor` |
 | `Breadcrumb` | 路径导航，当前页带 `aria-current` | — |
-| `Pagination` | 首尾常驻 + 两侧留位，断开处省略号 | `total` `pageSize` `page` `onPageChange` |
+| `Pagination` | 首尾常驻 + 两侧留位；可选每页条数选择与跳页输入 | `total` `pageSize` `showPageSize` `showJumper` |
 | `Select` | combobox + listbox，键盘可选，点外部收起 | `options` `value` `onValueChange` `size` |
 | `Upload` | 拖拽 / 点选文件，按大小上限过滤并列出 | `accept` `multiple` `maxSize` `onFiles` |
 | `Calendar` | 周一起始、固定 42 格月历 | `value` `onSelect` `month` |

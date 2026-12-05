@@ -1,33 +1,36 @@
 import { useState } from "react";
-import { Avatar, Button, NotificationBadge } from "@heikeson/starui";
+import { Button, NotificationBadge } from "@heikeson/starui";
 
-/** 未读角标：数字形态、超上限、圆点、贴着头像；点「+1」可以看到数字变化时重播弹跳。 */
+/** 角标：数字 / 圆点 / showZero，数字变化时重播弹跳；也可作为附件贴到左上、右下。 */
 export function NotificationBadgeDemo() {
   const [count, setCount] = useState(3);
 
   return (
-    <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-center gap-8">
-        <NotificationBadge count={count} />
-        <NotificationBadge count={128} />
-        <NotificationBadge dot tone="primary" />
-
-        <span className="relative inline-flex">
-          <Avatar alt="Heikeson" size="lg" />
-          <NotificationBadge
-            count={count}
-            className="absolute -right-1 -top-1 ring-2 ring-[var(--star-surface)]"
-          />
-        </span>
-      </div>
-
+    <div className="flex flex-wrap items-center gap-8">
       <div className="flex items-center gap-2">
+        <NotificationBadge count={count} />
         <Button size="sm" variant="outline" onClick={() => setCount((value) => value + 1)}>
           未读 +1
         </Button>
         <Button size="sm" variant="ghost" onClick={() => setCount(0)}>
           清零
         </Button>
+      </div>
+
+      <div className="flex items-center gap-4">
+        <NotificationBadge count={0} />
+        <NotificationBadge count={0} showZero />
+        <NotificationBadge count={128} max={99} />
+        <NotificationBadge dot />
+      </div>
+
+      <div className="flex items-center gap-6">
+        {(["top-left", "top-right", "bottom-left"] as const).map((position) => (
+          <span key={position} className="relative inline-grid size-10 place-items-center rounded-[10px] bg-[var(--star-surface-2)]">
+            收件箱
+            <NotificationBadge count={position.length} position={position} ring />
+          </span>
+        ))}
       </div>
     </div>
   );

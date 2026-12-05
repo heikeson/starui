@@ -1,2 +1,2 @@
 export { Tag } from "./tag";
-export type { TagProps, TagTone } from "./tag";
+export type { TagColor, TagProps, TagSize, TagVariant } from "./tag";

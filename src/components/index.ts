@@ -2,7 +2,7 @@ export { Button, buttonVariants } from "./button";
 export type { ButtonProps } from "./button";
 
 export { Input } from "./input";
-export type { InputProps } from "./input";
+export type { InputProps, InputSize } from "./input";
 
 export { Badge, badgeVariants } from "./badge";
 export type { BadgeProps } from "./badge";
@@ -37,8 +37,8 @@ export type { SpinnerProps } from "./spinner";
 export { Separator } from "./separator";
 export type { SeparatorProps } from "./separator";
 
-export { Avatar } from "./avatar";
-export type { AvatarProps } from "./avatar";
+export { Avatar, AvatarGroup } from "./avatar";
+export type { AvatarGroupProps, AvatarProps, AvatarShape } from "./avatar";
 
 export { Progress } from "./progress";
 export type { ProgressProps } from "./progress";
@@ -148,7 +148,7 @@ export { Title } from "./title";
 export type { TitleProps } from "./title";
 
 export { Tag } from "./tag";
-export type { TagProps, TagTone } from "./tag";
+export type { TagColor, TagProps, TagSize, TagVariant } from "./tag";
 
 export { EmptyState } from "./empty-state";
 export type { EmptyStateProps } from "./empty-state";
@@ -184,7 +184,7 @@ export { ShimmerText } from "./shimmer-text";
 export type { ShimmerTextProps } from "./shimmer-text";
 
 export { NotificationBadge } from "./notification-badge";
-export type { NotificationBadgeProps } from "./notification-badge";
+export type { NotificationBadgePosition, NotificationBadgeProps } from "./notification-badge";
 
 export { SuccessCheck } from "./success-check";
 export type { SuccessCheckProps } from "./success-check";

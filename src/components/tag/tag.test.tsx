@@ -4,23 +4,62 @@ import userEvent from "@testing-library/user-event";
 import { Tag } from "./tag";
 
 describe("Tag", () => {
-  it("渲染文案与语气", () => {
-    const { container } = render(<Tag tone="success">已发布</Tag>);
+  it("三档尺寸对应 24 / 32 / 40", () => {
+    const { rerender } = render(<Tag size="small">小</Tag>);
+    expect(screen.getByText("小").parentElement).toHaveClass("h-6");
 
-    expect(screen.getByText("已发布")).toBeVisible();
-    expect(container.querySelector("span")).toHaveClass("text-[var(--star-success)]");
+    rerender(<Tag size="medium">中</Tag>);
+    expect(screen.getByText("中").parentElement).toHaveClass("h-8");
+
+    rerender(<Tag size="large">大</Tag>);
+    expect(screen.getByText("大").parentElement).toHaveClass("h-10");
   });
 
-  it("可关闭时点 × 触发回调", async () => {
+  it("颜色写进 CSS 变量：命名色与自定义 hex 都支持", () => {
+    const { container, rerender } = render(<Tag color="success">命名色</Tag>);
+    const root = () => container.querySelector<HTMLElement>("[data-star-motion]");
+    expect(root()?.style.getPropertyValue("--tag-color")).toBe("#2fa36b");
+
+    rerender(<Tag color="#7c3aed">自定义</Tag>);
+    expect(root()?.style.getPropertyValue("--tag-color")).toBe("#7c3aed");
+  });
+
+  it("可关闭时点 × 触发回调且不冒泡到整枚点击", async () => {
     const onClose = vi.fn();
+    const onClick = vi.fn();
     render(
-      <Tag closable onClose={onClose}>
+      <Tag closable onClose={onClose} onClick={onClick}>
         草稿
       </Tag>,
     );
 
-    await userEvent.click(screen.getByRole("button", { name: "移除" }));
+    await userEvent.click(screen.getByRole("button", { name: "关闭" }));
 
     expect(onClose).toHaveBeenCalledOnce();
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it("有 onClick 时升为按钮语义，Enter / 空格可触发", async () => {
+    const onClick = vi.fn();
+    render(<Tag onClick={onClick}>可点</Tag>);
+
+    const tag = screen.getByRole("button", { name: "可点" });
+    tag.focus();
+    await userEvent.keyboard("{Enter}");
+    await userEvent.keyboard(" ");
+
+    expect(onClick).toHaveBeenCalledTimes(2);
+  });
+
+  it("禁用时不可交互，也不渲染按钮语义", () => {
+    const onClick = vi.fn();
+    render(
+      <Tag disabled onClick={onClick} closable>
+        禁用
+      </Tag>,
+    );
+
+    expect(screen.queryByRole("button", { name: "禁用" })).toBeNull();
+    expect(screen.getByRole("button", { name: "关闭" })).toBeDisabled();
   });
 });

@@ -1,38 +1,32 @@
+import { useState } from "react";
 import { Input } from "@heikeson/starui";
 
-/** 输入框：常规、密码、校验失败、禁用。 */
+/** 输入框：三档尺寸、前后缀、清除按钮与校验态。 */
 export function InputDemo() {
+  const [keyword, setKeyword] = useState("starui");
+
   return (
-    <div className="grid gap-4">
-      <label className="flex flex-col gap-1.5">
-        <span className="text-xs font-medium text-[var(--star-fg-2)]">邮箱</span>
-        <Input type="email" placeholder="you@example.com" autoComplete="email" />
-      </label>
+    <div className="flex w-full max-w-md flex-col gap-3">
+      <Input size="sm" placeholder="小号 · 32" />
+      <Input placeholder="中号 · 40" />
+      <Input size="lg" placeholder="大号 · 48" />
 
-      <label className="flex flex-col gap-1.5">
-        <span className="text-xs font-medium text-[var(--star-fg-2)]">密码</span>
-        <Input type="password" defaultValue="starui-2026" autoComplete="current-password" />
-      </label>
+      <Input
+        value={keyword}
+        onChange={(event) => setKeyword(event.target.value)}
+        onClear={() => setKeyword("")}
+        clearable
+        prefix={
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="size-4">
+            <circle cx="11" cy="11" r="6.5" />
+            <path d="m16 16 4 4" strokeLinecap="round" />
+          </svg>
+        }
+        placeholder="搜索组件"
+      />
 
-      <div className="flex flex-col gap-1.5">
-        <label className="text-xs font-medium text-[var(--star-fg-2)]" htmlFor="input-invalid">
-          校验失败
-        </label>
-        <Input
-          id="input-invalid"
-          invalid
-          defaultValue="not-an-email"
-          aria-describedby="input-invalid-hint"
-        />
-        <p id="input-invalid-hint" className="text-xs text-[var(--star-danger)]">
-          请输入有效的邮箱地址。
-        </p>
-      </div>
-
-      <label className="flex flex-col gap-1.5">
-        <span className="text-xs font-medium text-[var(--star-fg-2)]">禁用</span>
-        <Input disabled placeholder="不可编辑" />
-      </label>
+      <Input prefix={<span className="text-xs">¥</span>} suffix="元" placeholder="金额" />
+      <Input invalid defaultValue="格式不对" />
     </div>
   );
 }

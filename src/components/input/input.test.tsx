@@ -1,0 +1,36 @@
+import { describe, expect, it, vi } from "vitest";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { Input } from "./input";
+
+describe("Input", () => {
+  it("无前后缀时只渲染一个 input", () => {
+    const { container } = render(<Input placeholder="搜索" />);
+
+    expect(container.querySelectorAll("input")).toHaveLength(1);
+    expect(container.firstChild).toBe(container.querySelector("input"));
+  });
+
+  it("有前缀时套容器并保留 input 语义", () => {
+    const { container } = render(<Input prefix={<span>¥</span>} placeholder="金额" />);
+
+    expect(screen.getByText("¥")).toBeVisible();
+    expect(screen.getByPlaceholderText("金额")).toBeInTheDocument();
+    expect(container.querySelector("input")).not.toBe(container.firstChild);
+  });
+
+  it("clearable 在有值时出现清除按钮并回调", async () => {
+    const onClear = vi.fn();
+    render(<Input clearable value="abc" onClear={onClear} onChange={() => {}} />);
+
+    await userEvent.click(screen.getByRole("button", { name: "清除" }));
+
+    expect(onClear).toHaveBeenCalledOnce();
+  });
+
+  it("尺寸切到 sm 时高度变 32", () => {
+    render(<Input size="sm" placeholder="小号" />);
+
+    expect(screen.getByPlaceholderText("小号")).toHaveClass("h-8");
+  });
+});

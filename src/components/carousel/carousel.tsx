@@ -116,7 +116,7 @@ export function Carousel({
               "absolute left-2 top-1/2 inline-flex size-8 -translate-y-1/2 items-center justify-center rounded-full",
               "border border-[var(--star-border)] bg-[var(--star-surface)]/90 text-[var(--star-fg-2)] shadow-[var(--star-shadow-pop)]",
               "transition-[color,background-color,opacity] duration-[var(--star-duration)]",
-              "opacity-0 focus-visible:opacity-100 group-hover:opacity-100 hover:text-[var(--star-fg)]",
+              "opacity-60 focus-visible:opacity-100 group-hover:opacity-100 hover:text-[var(--star-fg)]",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]",
             )}
           >
@@ -132,7 +132,7 @@ export function Carousel({
               "absolute right-2 top-1/2 inline-flex size-8 -translate-y-1/2 items-center justify-center rounded-full",
               "border border-[var(--star-border)] bg-[var(--star-surface)]/90 text-[var(--star-fg-2)] shadow-[var(--star-shadow-pop)]",
               "transition-[color,background-color,opacity] duration-[var(--star-duration)]",
-              "opacity-0 focus-visible:opacity-100 group-hover:opacity-100 hover:text-[var(--star-fg)]",
+              "opacity-60 focus-visible:opacity-100 group-hover:opacity-100 hover:text-[var(--star-fg)]",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]",
             )}
           >

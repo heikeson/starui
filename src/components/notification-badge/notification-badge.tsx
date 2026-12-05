@@ -1,6 +1,9 @@
 import type { HTMLAttributes } from "react";
 import { cn } from "../../lib/cn";
 
+/** 角标位置：作为附件贴在容器右上 / 左上 / 右下 / 左下 */
+export type NotificationBadgePosition = "top-right" | "top-left" | "bottom-right" | "bottom-left";
+
 /** 角标属性 */
 export interface NotificationBadgeProps extends HTMLAttributes<HTMLSpanElement> {
   /** 未读数；0 或省略时显示为小圆点 */
@@ -9,8 +12,14 @@ export interface NotificationBadgeProps extends HTMLAttributes<HTMLSpanElement> 
   max?: number;
   /** 强制小圆点，不看 count */
   dot?: boolean;
+  /** count 为 0 时是否也显示数字「0」，默认 false（显示圆点） */
+  showZero?: boolean;
   /** 语气色，默认 danger */
   tone?: "primary" | "danger";
+  /** 作为附件贴到父容器上（父元素需 `relative`）；不传则按行内元素渲染 */
+  position?: NotificationBadgePosition;
+  /** 外圈用页面底色描边，贴在深色或图片上时不会和背景糊在一起 */
+  ring?: boolean;
   /** 无障碍文案，默认按未读数自动生成 */
   label?: string;
   /** 是否播放入场弹跳，默认 true */
@@ -22,11 +31,19 @@ const TONE_CLASS = {
   danger: "bg-[var(--star-danger)] text-[var(--star-danger-fg)]",
 } as const;
 
+const POSITION_CLASS: Record<NotificationBadgePosition, string> = {
+  "top-right": "absolute right-0 top-0 translate-x-1/2 -translate-y-1/2",
+  "top-left": "absolute left-0 top-0 -translate-x-1/2 -translate-y-1/2",
+  "bottom-right": "absolute bottom-0 right-0 translate-x-1/2 translate-y-1/2",
+  "bottom-left": "absolute bottom-0 left-0 -translate-x-1/2 translate-y-1/2",
+};
+
 /**
  * 未读角标
- * 数字形态带最小宽度，超过上限显示 `99+`；纯色圆点用 `dot`。
- * 弹跳动画只在挂载时播一次，随后新增数字不会再抖。
- * @param props 未读数、上限、语气与动画开关
+ * 数字形态带最小宽度，超过上限显示 `99+`；纯色圆点用 `dot`，`count=0` 默认也退化为圆点，
+ * 需要显示 0 时传 `showZero`。传 `position` 时变成绝对定位的附件（父元素需 relative）。
+ * 弹跳只在数字变化时重播：圆点走本体，数字走内部 span 的 key。
+ * @param props 未读数、上限、位置、描边与动画开关
  * @returns 角标元素
  */
 export function NotificationBadge({
@@ -34,12 +51,15 @@ export function NotificationBadge({
   count = 0,
   max = 99,
   dot = false,
+  showZero = false,
   tone = "danger",
+  position,
+  ring = false,
   label,
   animated = true,
   ...props
 }: NotificationBadgeProps) {
-  const isDot = dot || count <= 0;
+  const isDot = dot || (count <= 0 && !showZero);
   const text = count > max ? `${max}+` : String(count);
   const ariaLabel = label ?? (isDot ? "有新通知" : `${text} 条未读`);
 
@@ -56,6 +76,8 @@ export function NotificationBadge({
         "inline-flex shrink-0 items-center justify-center rounded-[var(--star-radius-full)] text-[11px] font-semibold leading-none tabular-nums",
         TONE_CLASS[tone],
         isDot ? "size-2.5" : "h-5 min-w-5 px-1.5",
+        ring && "ring-2 ring-[var(--star-bg)]",
+        position && POSITION_CLASS[position],
         className,
       )}
       {...props}

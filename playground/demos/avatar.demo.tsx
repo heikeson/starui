@@ -1,28 +1,44 @@
 import { Avatar } from "@heikeson/starui";
 
-/** 内置一张离线图片，避免预览依赖外网。 */
-const PHOTO =
-  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Crect width='96' height='96' fill='%231f6f6b'/%3E%3Ccircle cx='48' cy='38' r='15' fill='%23f7fffe' fill-opacity='0.92'/%3E%3Cpath d='M20 92c4-17 15-26 28-26s24 9 28 26' fill='%23f7fffe' fill-opacity='0.78'/%3E%3C/svg%3E";
+const BASE = "https://i.pravatar.cc/96?img=";
 
-/** 头像：图片、尺寸与首字降级。 */
+/** 头像：三档预设 + 任意像素、圆 / 方、图标占位、文字缩放，组内叠放并折叠 +N。 */
 export function AvatarDemo() {
   return (
-    <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-end gap-3">
-        <Avatar src={PHOTO} alt="星野" size="sm" />
-        <Avatar src={PHOTO} alt="星野" size="md" />
-        <Avatar src={PHOTO} alt="星野" size="lg" />
-        <span className="text-xs text-[var(--star-fg-3)]">sm / md / lg</span>
+    <div className="flex flex-wrap items-center gap-8">
+      <div className="flex items-end gap-3">
+        <Avatar size="small" src={`${BASE}12`} alt="小号 32" />
+        <Avatar size="middle" src={`${BASE}32`} alt="中号 40" />
+        <Avatar size="large" src={`${BASE}45`} alt="大号 48" />
+        <Avatar size={64} src={`${BASE}8`} alt="自定义 64" />
+        <Avatar size="middle" shape="square" src={`${BASE}20`} alt="方形" />
       </div>
 
-      <div className="flex flex-wrap items-center gap-3">
-        <Avatar alt="林一" />
-        <Avatar alt="Ada" size="lg" />
-        <Avatar />
-        <span className="max-w-[16rem] text-xs leading-relaxed text-[var(--star-fg-3)]">
-          无图或图片加载失败时降级为 alt 首字；alt 为空时显示「?」并标 aria-hidden。
-        </span>
+      <div className="flex items-end gap-3">
+        <Avatar size="large" alt="张" />
+        <Avatar size={64} alt="欧阳" />
+        <Avatar
+          size="large"
+          icon={
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" className="size-5">
+              <circle cx="12" cy="8.5" r="3.5" />
+              <path d="M4.5 20c1.2-3.4 4-5 7.5-5s6.3 1.6 7.5 5" strokeLinecap="round" />
+            </svg>
+          }
+        />
       </div>
+
+      <Avatar.Group maxCount={3} gap={10}>
+        <Avatar src={`${BASE}5`} alt="成员 1" />
+        <Avatar src={`${BASE}8`} alt="成员 2" />
+        <Avatar src={`${BASE}20`} alt="成员 3" />
+        <Avatar src={`${BASE}33`} alt="成员 4" />
+        <Avatar src={`${BASE}45`} alt="成员 5" />
+      </Avatar.Group>
+
+      <p className="text-xs leading-relaxed text-[var(--star-fg-3)]">
+        数字尺寸的字号按「max(12, 直径 × 0.4)」换算；文字超宽时等比缩小；组内的 size 只下发给没写 size 的成员。
+      </p>
     </div>
   );
 }

@@ -1,8 +1,10 @@
 "use client";
 
-import { useId } from "react";
+import { useId, useState } from "react";
 import { useControllableState } from "../../hooks";
 import { cn } from "../../lib/cn";
+import { Input } from "../input";
+import { Select } from "../select";
 
 /** 页码项：数字或省略号 */
 export type PaginationItem = number | "ellipsis";
@@ -54,6 +56,14 @@ export interface PaginationProps {
   showPrevNext?: boolean;
   /** 紧凑模式：只显示上一页 / 页码 / 下一页 */
   compact?: boolean;
+  /** 显示「每页 N 条」选择器 */
+  showPageSize?: boolean;
+  /** 每页条数候选，默认 10 / 20 / 50 */
+  pageSizeOptions?: number[];
+  /** 每页条数变化回调 */
+  onPageSizeChange?: (pageSize: number) => void;
+  /** 显示「跳至 N 页」输入 */
+  showJumper?: boolean;
   className?: string;
 }
 
@@ -62,8 +72,8 @@ const BUTTON_BASE =
 
 /**
  * 分页
- * 页码按「首尾常驻 + 当前页左右 siblings 个」生成，断开处用省略号；
- * 当前页用 `aria-current="page"`，上一页 / 下一页在到头时禁用。
+ * 页码按「首尾常驻 + 当前页左右 siblings 个」生成，断开处用省略号；当前页 `aria-current="page"`。
+ * 可选的「每页 N 条」与「跳至 N 页」放在右侧：切换每页条数会回到第 1 页，跳页越界会被夹到合法范围。
  * @param props 总条数、每页条数、受控值与回调
  * @returns 分页导航
  */
@@ -76,6 +86,10 @@ export function Pagination({
   siblings = 1,
   showPrevNext = true,
   compact = false,
+  showPageSize = false,
+  pageSizeOptions = [10, 20, 50],
+  onPageSizeChange,
+  showJumper = false,
   className,
 }: PaginationProps) {
   const [current, setCurrent] = useControllableState({
@@ -83,8 +97,11 @@ export function Pagination({
     defaultValue: defaultPage,
     onChange: onPageChange,
   });
+  const [internalSize, setInternalSize] = useState(pageSize);
+  const [jumpValue, setJumpValue] = useState("");
   const baseId = useId();
-  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  const activePageSize = onPageSizeChange ? pageSize : internalSize;
+  const totalPages = Math.max(1, Math.ceil(total / activePageSize));
   const safePage = Math.min(Math.max(1, current), totalPages);
   const items = buildPaginationItems(safePage, totalPages, siblings);
 
@@ -93,8 +110,23 @@ export function Pagination({
     if (target !== safePage) setCurrent(target);
   }
 
+  function changePageSize(next: string) {
+    const size = Number(next);
+    if (!Number.isFinite(size) || size <= 0) return;
+    if (!onPageSizeChange) setInternalSize(size);
+    onPageSizeChange?.(size);
+    // 换页大小后原有的页码没有意义，回到第 1 页
+    setCurrent(1);
+  }
+
+  function jump() {
+    const parsed = Number(jumpValue);
+    if (Number.isFinite(parsed)) go(parsed);
+    setJumpValue("");
+  }
+
   return (
-    <nav aria-label="分页" className={cn("flex items-center gap-1", className)}>
+    <nav aria-label="分页" className={cn("flex flex-wrap items-center gap-1", className)}>
       {showPrevNext ? (
         <button
           type="button"
@@ -174,8 +206,39 @@ export function Pagination({
       ) : null}
 
       {!compact && total > 0 ? (
-        <span className="ml-2 text-xs tabular-nums text-[var(--star-fg-3)]">
-          共 {total} 条
+        <span className="ml-2 text-xs tabular-nums text-[var(--star-fg-3)]">共 {total} 条</span>
+      ) : null}
+
+      {showPageSize ? (
+        <span className="ml-2 flex items-center gap-1.5 text-xs text-[var(--star-fg-3)]">
+          每页
+          <Select
+            size="sm"
+            label="每页条数"
+            options={pageSizeOptions.map((size) => ({ value: String(size), label: String(size) }))}
+            value={String(activePageSize)}
+            onValueChange={changePageSize}
+            className="[&>button]:min-w-16"
+          />
+          条
+        </span>
+      ) : null}
+
+      {showJumper ? (
+        <span className="ml-2 flex items-center gap-1.5 text-xs text-[var(--star-fg-3)]">
+          跳至
+          <Input
+            size="sm"
+            inputMode="numeric"
+            aria-label="跳至页码"
+            value={jumpValue}
+            onChange={(event) => setJumpValue(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") jump();
+            }}
+            className="h-8 w-14 px-2 text-center"
+          />
+          页
         </span>
       ) : null}
     </nav>

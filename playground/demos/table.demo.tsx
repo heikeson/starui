@@ -18,6 +18,7 @@ const ROWS: DeployRow[] = Array.from({ length: 13 }, (_, index) => ({
 
 const TONE = { 成功: "success", 失败: "danger", 进行中: "warning" } as const;
 
+
 const columns: TableColumn<DeployRow>[] = [
   { key: "name", title: "部署", width: "10rem" },
   {
@@ -31,7 +32,7 @@ const columns: TableColumn<DeployRow>[] = [
     title: "状态",
     width: "8rem",
     render: (row) => (
-      <Tag size="sm" tone={TONE[row.status]}>
+      <Tag size="small" color={TONE[row.status]}>
         {row.status}
       </Tag>
     ),

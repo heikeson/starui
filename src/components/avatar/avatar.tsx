@@ -1,69 +1,259 @@
 "use client";
 
-import { useEffect, useState, type HTMLAttributes } from "react";
+import {
+  Children,
+  cloneElement,
+  isValidElement,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type HTMLAttributes,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 import { cn } from "../../lib/cn";
 
-const SIZE_CLASS = {
-  sm: "size-8 text-xs",
-  md: "size-10 text-sm",
-  lg: "size-12 text-base",
-} as const;
+/** 预设尺寸 */
+export type AvatarSize = "small" | "middle" | "large";
+
+/** 形状 */
+export type AvatarShape = "circle" | "square";
+
+const PRESET_SIZE: Record<AvatarSize, number> = { small: 32, middle: 40, large: 48 };
+const PRESET_FONT: Record<AvatarSize, number> = { small: 14, middle: 16, large: 20 };
+
+const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 /** 头像属性 */
-export interface AvatarProps extends HTMLAttributes<HTMLSpanElement> {
-  /** 图片地址；加载失败自动降级为文字 */
+export interface AvatarProps extends Omit<HTMLAttributes<HTMLSpanElement>, "onError" | "children"> {
+  /** 图片地址；失败（且 onError 未返回 false）时回退到 icon / 文字 */
   src?: string;
-  /** 替代文本，同时作为降级文字的来源 */
+  /** 替代文本 */
   alt?: string;
-  /** 尺寸 */
-  size?: keyof typeof SIZE_CLASS;
+  /** 预设档位或任意像素直径 */
+  size?: AvatarSize | number;
+  /** 形状，默认 circle；square 为 8px 圆角 */
+  shape?: AvatarShape;
+  /** 占位图标，优先级高于 children */
+  icon?: ReactNode;
+  /** 文字与边界的间距（px），参与缩放计算，默认 4 */
+  gap?: number;
+  /** 图片失败回调；返回 false 可阻止回退 */
+  onError?: () => boolean | void;
+  /** 文字或图标 */
+  children?: ReactNode;
 }
 
 /**
  * 头像
- * @param props 图片、替代文本、尺寸
- * @returns 头像元素（图片或首字降级）
+ * 与参考实现对齐：三档 32 / 40 / 48，字号 14 / 16 / 20；传数字时按 `max(12, round(px * 0.4))` 算字号。
+ * 内容优先级：图片 → `icon` → 图标型 children → 文字；文字超宽时按 `(px - gap*2) / 文字宽` 等比缩小，
+ * 在 layout 阶段同步测量，不会先渲染一次再跳。
+ * @param props 图片、尺寸、形状、图标与失败回调
+ * @returns 头像元素
  */
-export function Avatar({ className, src, alt = "", size = "md", ...props }: AvatarProps) {
-  const [failed, setFailed] = useState(false);
+function AvatarBase({
+  className,
+  src,
+  alt,
+  size = "middle",
+  shape = "circle",
+  icon,
+  gap = 4,
+  onError,
+  children,
+  style,
+  ...props
+}: AvatarProps) {
+  const px = typeof size === "number" ? size : PRESET_SIZE[size];
+  const fontPx = typeof size === "number" ? Math.max(12, Math.round(px * 0.4)) : PRESET_FONT[size];
+  const textRef = useRef<HTMLSpanElement>(null);
   const [loaded, setLoaded] = useState(false);
-  const showImage = Boolean(src) && !failed;
-  const fallback = alt.trim().slice(0, 1).toUpperCase() || "?";
+  const [failed, setFailed] = useState(false);
+  const [scale, setScale] = useState(1);
 
-  // 换图后重新走一遍淡入；失败态也一并复位
+  const showImage = Boolean(src) && loaded && !failed;
+  const firstChild = Children.toArray(children)[0];
+  // 函数组件或带 type 的元素视为图标
+  const isIconChild = isValidElement(firstChild) && typeof firstChild.type === "function";
+  const hasChildren = Children.count(children) > 0 && !isIconChild;
+  // 没写 children 但给了 alt 时，用 alt 首字兜底，避免失败态只剩一个空圆
+  const fallbackText = !hasChildren && alt ? alt.trim().slice(0, 1).toUpperCase() : null;
+  const hasText = hasChildren || Boolean(fallbackText);
+
   useEffect(() => {
     setLoaded(false);
     setFailed(false);
   }, [src]);
 
+  // 文字超宽时等比缩小；只对文字分支生效
+  useIsoLayoutEffect(() => {
+    if (!hasText) return;
+    const el = textRef.current;
+    if (!el) return;
+    const textWidth = el.offsetWidth;
+    const available = px - gap * 2;
+    setScale(textWidth > available && available > 0 ? available / textWidth : 1);
+  }, [children, hasText, gap, px]);
+
+  function handleError() {
+    const canFallback = onError?.() !== false;
+    if (canFallback) setFailed(true);
+  }
+
+  const sizeStyle: CSSProperties = {
+    width: px,
+    height: px,
+    lineHeight: `${px}px`,
+    fontSize: fontPx,
+    ...style,
+  };
+
   return (
     <span
+      data-star-avatar=""
+      data-star-motion=""
+      data-shape={shape}
+      style={sizeStyle}
       className={cn(
-        "inline-grid place-items-center overflow-hidden rounded-[var(--star-radius-full)]",
+        "relative inline-grid shrink-0 place-items-center overflow-hidden",
         "bg-[var(--star-surface-2)] text-[var(--star-fg-2)] font-medium",
-        SIZE_CLASS[size],
+        shape === "circle" ? "rounded-[var(--star-radius-full)]" : "rounded-[8px]",
         className,
       )}
       {...props}
     >
-      {showImage ? (
+      {src && !failed ? (
         <img
           src={src}
-          alt={alt}
-          data-star-motion=""
+          alt={alt ?? ""}
+          onLoad={() => setLoaded(true)}
+          onError={handleError}
           className={cn(
             "size-full object-cover",
             "transition-opacity duration-[var(--star-duration-slow)] ease-[var(--star-ease-out)]",
-            loaded ? "opacity-100" : "opacity-0",
+            showImage ? "opacity-100" : "opacity-0",
           )}
           loading="lazy"
           decoding="async"
-          onLoad={() => setLoaded(true)}
-          onError={() => setFailed(true)}
         />
-      ) : (
-        <span aria-hidden={alt ? undefined : true}>{fallback}</span>
-      )}
+      ) : null}
+
+      {!showImage ? (
+        <span
+          aria-hidden="true"
+          className="absolute inset-0 inline-grid place-items-center"
+          style={{ fontSize: Math.round(px * 0.5) }}
+        >
+          {icon ??
+            (isIconChild ? firstChild : hasText ? null : (
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true" className="size-full">
+                <circle cx="12" cy="8.5" r="3.5" />
+                <path d="M4.5 20c1.2-3.4 4-5 7.5-5s6.3 1.6 7.5 5" strokeLinecap="round" />
+              </svg>
+            ))}
+        </span>
+      ) : null}
+
+      {!showImage && hasText ? (
+        <span
+          ref={textRef}
+          aria-hidden={alt ? undefined : true}
+          className="relative whitespace-nowrap"
+          style={{ fontSize: scale < 1 ? fontPx * scale : fontPx }}
+        >
+          {hasChildren ? children : fallbackText}
+        </span>
+      ) : null}
+
+      {!src && !hasText && !icon && !isIconChild ? (
+        <span className="sr-only">avatar</span>
+      ) : null}
     </span>
   );
 }
+
+/** 头像组属性 */
+export interface AvatarGroupProps extends HTMLAttributes<HTMLDivElement> {
+  /** 成员 */
+  children: ReactNode;
+  /** 最多显示几个，超出折叠为 +N（0 / 不传表示不折叠） */
+  maxCount?: number;
+  /** 折叠节点自定义样式 */
+  maxStyle?: CSSProperties;
+  /** 下发给未显式指定尺寸的成员 */
+  size?: AvatarSize | number;
+  /** 下发给未显式指定形状的成员 */
+  shape?: AvatarShape;
+  /** 重叠间距（px），默认 8 */
+  gap?: number;
+}
+
+/**
+ * 头像组
+ * 与参考实现一致：用 `cloneElement` 把 `size` / `shape` 下发给**没有显式指定**的成员（子级优先），
+ * 成员按 `gap` 叠放，超出 `maxCount` 的数量作为最后一枚 `+N`。
+ * @param props 成员、上限、下发的尺寸与形状
+ * @returns 头像组
+ */
+export function AvatarGroup({
+  className,
+  children,
+  maxCount,
+  maxStyle,
+  size,
+  shape,
+  gap = 8,
+  style,
+  ...props
+}: AvatarGroupProps) {
+  const kids = Children.toArray(children) as ReactElement<AvatarProps>[];
+  const collapsed = Boolean(maxCount && maxCount > 0 && kids.length > maxCount);
+  const shown = collapsed ? kids.slice(0, maxCount) : kids;
+  const rest = collapsed ? kids.length - (maxCount as number) : 0;
+
+  const decorated = shown.map((kid, index) => {
+    if (!isValidElement(kid)) return kid;
+    const own = kid.props as AvatarProps;
+    const injected: Partial<AvatarProps> = {};
+    if (size !== undefined && own.size === undefined) injected.size = size;
+    if (shape !== undefined && own.shape === undefined) injected.shape = shape;
+    const cloned = Object.keys(injected).length ? cloneElement(kid, injected) : kid;
+    return (
+      <span key={index} className={cn(index > 0 && "-ml-[var(--star-avatar-gap)]")}>
+        {cloned}
+      </span>
+    );
+  });
+
+  return (
+    <div
+      data-star-avatar-group=""
+      style={{ "--star-avatar-gap": `${gap}px`, ...style } as CSSProperties}
+      className={cn("flex items-center", className)}
+      {...props}
+    >
+      {decorated}
+      {rest > 0 ? (
+        <span
+          aria-label={`还有 ${rest} 个`}
+          style={maxStyle}
+          className={cn(
+            "-ml-[var(--star-avatar-gap)] inline-grid place-items-center rounded-[var(--star-radius-full)]",
+            "bg-[var(--star-surface-2)] text-xs font-medium text-[var(--star-fg-2)] ring-2 ring-[var(--star-bg)]",
+            typeof size === "number" ? "" : "size-10",
+          )}
+        >
+          +{rest}
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
+/**
+ * 头像（附带 `Avatar.Group` 静态属性，支持 `<Avatar.Group>` 写法）
+ */
+export const Avatar = Object.assign(AvatarBase, { Group: AvatarGroup });

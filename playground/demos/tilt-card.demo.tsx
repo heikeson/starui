@@ -7,7 +7,7 @@ export function TiltCardDemo() {
       <TiltCard>
         <CardContent className="flex flex-col gap-3 p-5">
           <div className="flex items-center gap-3">
-            <Avatar alt="星野" size="lg" />
+            <Avatar alt="星野" size="large" />
             <div className="flex flex-col">
               <span className="text-sm font-semibold text-[var(--star-fg)]">星野的博客</span>
               <span className="text-xs text-[var(--star-fg-3)]">3D Tilt Card</span>
