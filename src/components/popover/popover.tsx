@@ -255,7 +255,8 @@ export function PopoverContent({
           exit={
             reduce
               ? { opacity: 0, transition: REDUCED_FADE }
-              : { opacity: 0, scale: 0.97, y: lift / 2, transition: EASE_IN_FAST }
+              : // 退场不做反向位移；同时立刻断开指针事件，避免「已经在关还能点」的黏滞感
+                { opacity: 0, scale: 0.99, pointerEvents: "none", transition: EASE_IN_FAST }
           }
           transition={reduce ? REDUCED_FADE : SPRING_POP}
           {...(props as HTMLMotionProps<"div">)}

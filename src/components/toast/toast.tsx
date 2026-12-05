@@ -152,7 +152,7 @@ export function ToastProvider({
                       animated
                         ? reduce
                           ? { opacity: 0, transition: REDUCED_FADE }
-                          : { opacity: 0, y: 8, scale: 0.98, transition: EASE_IN_FAST }
+                          : { opacity: 0, scale: 0.99, pointerEvents: "none", transition: EASE_IN_FAST }
                         : { opacity: 0, transition: { duration: 0 } }
                     }
                     transition={animated ? (reduce ? REDUCED_FADE : SPRING_POP) : { duration: 0 }}

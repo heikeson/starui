@@ -172,8 +172,8 @@ export function AccordionTrigger({ className, children, ...props }: AccordionTri
         aria-hidden="true"
         className={cn(
           "size-4 shrink-0 text-[var(--star-fg-3)]",
-          "transition-transform duration-[var(--star-duration-slow)] ease-[var(--star-ease-spring)]",
-          open && "rotate-180",
+          "transition-transform ease-[var(--star-ease-out)]",
+          open ? "rotate-180 duration-[var(--star-duration-slow)]" : "duration-[var(--star-duration)]",
         )}
       >
         <path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
@@ -203,8 +203,11 @@ export function AccordionContent({ className, children, ...props }: AccordionCon
       data-state={open ? "open" : "closed"}
       data-star-motion=""
       className={cn(
-        "grid transition-[grid-template-rows] duration-[var(--star-duration-slow)]",
-        open ? "grid-rows-[1fr] ease-[var(--star-ease-out)]" : "grid-rows-[0fr] ease-[var(--star-ease-in)]",
+        "grid transition-[grid-template-rows]",
+        // 展开慢一点让内容读得清，收起更快；同长会显得拖
+        open
+          ? "grid-rows-[1fr] duration-[var(--star-duration-slow)] ease-[var(--star-ease-out)]"
+          : "grid-rows-[0fr] duration-[var(--star-duration)] ease-[var(--star-ease-in)]",
         className,
       )}
       {...props}

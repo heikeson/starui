@@ -42,7 +42,7 @@ export function Tooltip({ className, content, side = "top", children, ...props }
           className={cn(
             "block rounded-[6px] px-2 py-1",
             "bg-[var(--star-fg)] text-xs text-[var(--star-bg)] shadow-sm",
-            "transition-[opacity,transform] duration-[var(--star-duration-fast)] ease-[var(--star-ease-out)]",
+            "transition-[opacity,transform] duration-[var(--star-duration-instant)] ease-[var(--star-ease-out)]",
             "opacity-0 delay-0 group-hover:opacity-100 group-focus-within:opacity-100",
             "group-hover:delay-[var(--star-duration-instant)] group-focus-within:delay-[var(--star-duration-instant)]",
             SIDE_OFFSET[side],

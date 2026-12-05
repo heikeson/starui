@@ -81,7 +81,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       )}
       disabled={Boolean(disabled) || loading}
       aria-busy={loading || undefined}
-      whileTap={pressable ? { scale: 0.97 } : undefined}
+      whileTap={pressable ? { scale: 0.95 } : undefined}
       transition={SPRING_SNAPPY}
       data-star-motion=""
       {...props}

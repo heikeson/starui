@@ -114,14 +114,13 @@
   }
 }
 
+/* 退场只淡出：不位移、不缩放，避免「先缩/先滑一下再消失」的黏滞感 */
 @keyframes star-dialog-out {
   from {
     opacity: 1;
-    transform: none;
   }
   to {
     opacity: 0;
-    transform: translateY(6px) scale(0.98);
   }
 }
 
@@ -156,7 +155,7 @@
 
 /* 弹层 / 气泡 / 提示的入场与退场：进场减速、退场加速，data-animated="false" 时整体关闭 */
 dialog[data-star-dialog][data-state="open"] {
-  animation: star-dialog-in var(--star-duration-slow) var(--star-ease-out) both;
+  animation: star-dialog-in calc(var(--star-duration-slow) * 0.8) var(--star-ease-out) both;
 }
 
 dialog[data-star-dialog][data-state="open"]::backdrop {
@@ -164,11 +163,44 @@ dialog[data-star-dialog][data-state="open"]::backdrop {
 }
 
 dialog[data-star-dialog][data-state="closed"] {
-  animation: star-dialog-out var(--star-duration) var(--star-ease-in) forwards;
+  animation: star-dialog-out var(--star-duration-instant) var(--star-ease-in) forwards;
 }
 
 dialog[data-star-dialog][data-state="closed"]::backdrop {
-  animation: star-backdrop-out var(--star-duration) var(--star-ease-in) forwards;
+  animation: star-backdrop-out var(--star-duration-instant) var(--star-ease-in) forwards;
+}
+
+/* 窄屏：面板贴底，等同于抽屉，从下方滑上来 */
+@keyframes star-dialog-sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes star-dialog-sheet-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+}
+
+@media (max-width: 640px) {
+  dialog[data-star-dialog][data-state="open"] {
+    animation: star-dialog-sheet-in calc(var(--star-duration-slow) * 0.95) var(--star-ease-out) both;
+  }
+
+  dialog[data-star-dialog][data-state="closed"] {
+    animation: star-dialog-sheet-out var(--star-duration-instant) var(--star-ease-in) forwards;
+  }
 }
 
 dialog[data-star-dialog][data-animated="false"],
@@ -311,10 +343,11 @@ dialog[data-star-dialog][data-animated="false"]::backdrop {
 @keyframes star-badge-pop {
   0% {
     opacity: 0;
-    transform: scale(0.4);
+    transform: scale(0.6);
   }
-  60% {
+  62% {
     opacity: 1;
+    transform: scale(1.06);
   }
   100% {
     opacity: 1;
@@ -323,13 +356,14 @@ dialog[data-star-dialog][data-animated="false"]::backdrop {
 }
 
 /* 圆点没有数字，靠本体弹；数字形态只让数值那一段弹，改数字时重新挂载即重播 */
+/* 过冲写在关键帧里（62% 处 1.06），曲线本身用顺滑减速，避免「弹簧感」显得发飘 */
 [data-star-notification-badge][data-dot="true"] {
-  animation: star-badge-pop var(--star-duration-slow) var(--star-ease-spring) both;
+  animation: star-badge-pop var(--star-duration-slow) var(--star-ease-out) both;
 }
 
 [data-star-badge-value] {
   display: block;
-  animation: star-badge-pop var(--star-duration) var(--star-ease-spring) both;
+  animation: star-badge-pop var(--star-duration) var(--star-ease-out) both;
 }
 
 [data-star-notification-badge][data-animated="false"],

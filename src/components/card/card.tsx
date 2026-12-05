@@ -42,8 +42,8 @@ export function Card({ className, variant = "default", interactive = false, ...p
   return (
     <motion.div
       {...props}
-      whileHover={reactive ? { y: -2 } : undefined}
-      whileTap={reactive ? { scale: 0.99 } : undefined}
+      whileHover={reactive ? { y: -3 } : undefined}
+      whileTap={reactive ? { scale: 0.985 } : undefined}
       transition={SPRING_SOFT}
       data-star-motion={interactive ? "" : undefined}
       className={cn(

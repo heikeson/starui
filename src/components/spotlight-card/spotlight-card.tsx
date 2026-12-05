@@ -60,7 +60,7 @@ export function SpotlightCard({
       {animated ? (
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-[var(--star-duration-slow)] ease-[var(--star-ease-standard)] group-data-[spot=true]:opacity-100"
+          className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-[var(--star-duration)] ease-[var(--star-ease-standard)] group-data-[spot=true]:opacity-100 group-data-[spot=true]:duration-[var(--star-duration-slow)]"
           style={{
             background: `radial-gradient(${radius}px circle at var(--star-spot-x, 50%) var(--star-spot-y, 50%), color-mix(in oklab, ${color} 24%, transparent), transparent 70%)`,
           }}

@@ -69,7 +69,8 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
         aria-invalid={invalid || undefined}
         className={cn(
           "peer size-4 appearance-none rounded-[4px] border border-[var(--star-border-strong)] bg-[var(--star-surface)]",
-          "transition-[background-color,border-color] duration-[var(--star-duration)] ease-[var(--star-ease-standard)]",
+          /* 勾选（出现）用常规时长，取消（消失）用更短的 fast，避免取消时拖 */
+          "transition-[background-color,border-color] duration-[var(--star-duration-fast)] ease-[var(--star-ease-standard)] peer-checked:duration-[var(--star-duration)]",
           "checked:border-[var(--star-primary)] checked:bg-[var(--star-primary)]",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--star-bg)]",
           "disabled:cursor-not-allowed",
@@ -80,13 +81,13 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
       />
       <span
         data-star-motion=""
-        className="pointer-events-none absolute scale-50 text-[var(--star-primary-fg)] opacity-0 transition-[opacity,transform] duration-[var(--star-duration)] ease-[var(--star-ease-spring)] peer-checked:scale-100 peer-checked:opacity-100 group-data-[indeterminate=true]:hidden"
+        className="pointer-events-none absolute scale-50 text-[var(--star-primary-fg)] opacity-0 transition-[opacity,transform] duration-[var(--star-duration-fast)] ease-[var(--star-ease-out)] peer-checked:scale-100 peer-checked:opacity-100 peer-checked:duration-[var(--star-duration)] group-data-[indeterminate=true]:hidden"
       >
         <CheckIcon />
       </span>
       <span
         data-star-motion=""
-        className="pointer-events-none absolute scale-50 text-[var(--star-primary-fg)] opacity-0 transition-[opacity,transform] duration-[var(--star-duration)] ease-[var(--star-ease-spring)] group-data-[indeterminate=true]:scale-100 group-data-[indeterminate=true]:opacity-100"
+        className="pointer-events-none absolute scale-50 text-[var(--star-primary-fg)] opacity-0 transition-[opacity,transform] duration-[var(--star-duration-fast)] ease-[var(--star-ease-out)] group-data-[indeterminate=true]:scale-100 group-data-[indeterminate=true]:opacity-100"
       >
         <MinusIcon />
       </span>

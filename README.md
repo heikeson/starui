@@ -54,7 +54,7 @@ export function Demo() {
 | `Card` | 容器 + Header/Title/Description/Content/Footer | — |
 | `Switch` | `role="switch"`，受控 / 非受控 | `checked` `onCheckedChange` |
 | `Tabs` | 方向键切换，选中指示条滑动，面板用 `hidden` 保留状态 | `value` `defaultValue` `animated` |
-| `Dialog` | 原生 `<dialog>` + `showModal`，Esc 自动关闭 | `open` `title` |
+| `Dialog` | 原生 `<dialog>` + `showModal`；固定标题栏与底部操作区、正文滚动，窄屏贴底成抽屉 | `open` `title` `footer` `showClose` |
 | `Toast` | Provider + `useToast()`，portal 渲染 | `position` |
 | `Skeleton` | 三种形态占位，流光扫过 | `shape` `animated` |
 | `Spinner` | 转圈，可传无障碍文案 | `size` `label` |
@@ -89,13 +89,14 @@ export function Demo() {
 动效分两层：**弹簧与挂载/卸载动画交给 `motion`**，颜色、阴影、渐变这类便宜的变化仍走 CSS 过渡。`motion` 是包依赖，`npm install` 会自动带上，使用时不需要额外配置。
 
 - 弹簧参数集中在 `src/lib/motion.ts`：交互级 `SPRING_SNAPPY`、容器级 `SPRING_SOFT`、浮层级 `SPRING_POP`，退场只用短曲线（`EASE_IN_FAST`）避免「弹回去」；数值按阻尼比 ζ = `damping / (2·√(stiffness·mass))` 校准——按压档 ζ ≈ 1（不回弹），布局与浮层留一点回弹（ζ ≈ 0.87 / bounce 0.16）；
+- **退场必须明显比进场短**：面板进场约 256ms、气泡 / 提示约 230ms（弹簧），退场只用 **80ms** 短曲线，且不做反向位移（反向位移会让元素「缩回去」，显黏），退场期间同时断开指针事件；`Accordion` 收起、`SpotlightCard` 聚光离场、`Checkbox` 取消勾选、`Tooltip` 消失同样各走更短的 fast / instant 档；
 - 减弱动效不是「全部关掉」：弹簧退回 `REDUCED_FADE`（只淡入淡出），按钮按压改用亮度变化，循环动画（`Marquee` / `ShimmerText` / `Skeleton`）直接停；
 - `Marquee` 滚出视口自动暂停，回到视口接着走；
 - CSS 过渡全部带 `data-star-motion`，`base.css` 在 `prefers-reduced-motion: reduce` 下统一压到 1ms；motion 组件统一走 `useReducedMotion()`，命中时关掉手势与弹簧；
 - JS 动画（`NumberTicker`、`HoldToConfirm`）先调 `prefersReducedMotion()`，要求减弱动效时直接跳到终态；
 - `ShineBorder` 的边框环与内层底色可单独定制：`--star-shine-color`、`--star-shine-width`、`--star-shine-radius`、`--star-shine-bg`（内层透明时传 `transparent`，叠在图片或渐变上）；
 - 时长分四档：`--star-duration-instant` / `-fast` / `--star-duration` / `-slow`；
-- 缓动分四档：进场 `--star-ease-out`、退场 `--star-ease-in`、回弹 `--star-ease-spring`、颜色与描边 `--star-ease-standard`（`--star-ease` 保留为进场的别名）。
+- 缓动分四档：进场 `--star-ease-out`、退场 `--star-ease-in`、颜色与描边 `--star-ease-standard`，以及可选的 `--star-ease-spring`（默认组件不再用它——过冲交给弹簧或关键帧，弹性曲线容易显得发飘）；`--star-ease` 保留为进场的别名。
 
 交互形态参考 Spectrum UI（Animated / Loading / Hold 这类状态化组件），微交互细节参考 bencho.dev（复制反馈、加载占位、长按确认）。拖拽、物理弹性这类需要手势与弹簧动画的组件，等基础层稳定后再评估是否引入动画库。
 

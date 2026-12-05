@@ -1,7 +1,15 @@
 import { useState } from "react";
 import { Button, Dialog, DialogClose, Switch } from "@heikeson/starui";
 
-/** 弹层：原生 dialog + showModal；可关掉入场 / 退场动画。 */
+const RECORDS = [
+  "deploy-20261205-0931 · 成功 · 2m 14s",
+  "deploy-20261204-2210 · 成功 · 1m 58s",
+  "deploy-20261204-1502 · 失败 · 构建缓存缺失",
+  "deploy-20261203-2044 · 成功 · 3m 02s",
+  "deploy-20261203-1140 · 成功 · 1m 47s",
+];
+
+/** 弹层：原生 dialog + showModal；固定头尾、正文滚动，窄屏贴底成抽屉。 */
 export function DialogDemo() {
   const [open, setOpen] = useState(false);
   const [animated, setAnimated] = useState(true);
@@ -21,7 +29,7 @@ export function DialogDemo() {
         </span>
       </div>
       <span className="text-xs text-[var(--star-fg-3)]">
-        Esc、点击遮罩均可关闭；关闭时先播退场动画再真正 close()，遮罩与面板一起淡出。
+        Esc、点击遮罩、右上角 × 均可关闭；关闭时先播退场再 close()，遮罩与面板一起淡出。
       </span>
 
       <Dialog
@@ -30,16 +38,33 @@ export function DialogDemo() {
         animated={animated}
         title="删除这个项目？"
         description="删除后 30 天内可在回收站恢复，之后不可找回。"
+        footer={
+          <>
+            <DialogClose onClick={() => setOpen(false)}>取消</DialogClose>
+            <Button variant="danger" onClick={() => setOpen(false)}>
+              确认删除
+            </Button>
+          </>
+        }
       >
-        <div className="mt-2 rounded-[var(--star-radius-sm)] border border-[var(--star-danger)] bg-[var(--star-danger-soft)] p-3 text-xs leading-relaxed text-[var(--star-danger)]">
+        <div className="rounded-[var(--star-radius-sm)] border border-[var(--star-danger)] bg-[var(--star-danger-soft)] p-3 text-xs leading-relaxed text-[var(--star-danger)]">
           将同时移除 12 条部署记录与全部构建缓存。
         </div>
-        <div className="mt-3 flex items-center justify-end gap-2">
-          <DialogClose onClick={() => setOpen(false)}>取消</DialogClose>
-          <Button variant="danger" onClick={() => setOpen(false)}>
-            确认删除
-          </Button>
-        </div>
+
+        <p className="mt-4 text-xs font-medium text-[var(--star-fg-2)]">受影响的部署记录</p>
+        <ul className="mt-2 flex flex-col gap-1.5 text-xs leading-relaxed text-[var(--star-fg-2)]">
+          {RECORDS.map((record) => (
+            <li
+              key={record}
+              className="rounded-[6px] border border-[var(--star-border)] bg-[var(--star-surface-2)] px-2.5 py-1.5 font-mono"
+            >
+              {record}
+            </li>
+          ))}
+        </ul>
+        <p className="mt-3 text-xs leading-relaxed text-[var(--star-fg-3)]">
+          正文可以继续滚，标题与底部按钮保持不动：长表单里「取消 / 确认」永远在拇指区。
+        </p>
       </Dialog>
     </div>
   );
