@@ -4,16 +4,16 @@ import { Button, Stagger } from "@heikeson/starui";
 const NOTES = [
   { title: "延迟写在子元素上", desc: "每个直接子元素各自带 transition-delay，不额外包一层容器。" },
   { title: "进入视口才播放", desc: "useInView 观察容器，滚动到可见范围内再一次性放行。" },
-  { title: "任意组件都能用", desc: "子元素可以是卡片、列表项或自定义组件，样式不受限制。" },
+  { title: "可以带一点模糊", desc: "blur={3} 时从虚到实，代价是每帧重绘，长列表建议关掉。" },
 ];
 
-/** 错峰入场：整组按 90ms 递进淡入上移，可点「重播」再看一遍。 */
+/** 错峰入场：整组按 70ms 递进淡入上移，可点「重播」再看一遍。 */
 export function StaggerDemo() {
   const [round, setRound] = useState(0);
 
   return (
     <div className="flex flex-col gap-4">
-      <Stagger key={round} step={90} className="flex flex-col gap-2">
+      <Stagger key={round} step={70} blur={3} className="flex flex-col gap-2">
         {NOTES.map((note) => (
           <div
             key={note.title}

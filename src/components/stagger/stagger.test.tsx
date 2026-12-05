@@ -31,6 +31,18 @@ describe("Stagger", () => {
     expect(items[2]?.style.transitionDelay).toBe("200ms");
   });
 
+  it("blur 与 duration 写进 CSS 变量", () => {
+    const { container } = render(
+      <Stagger blur={4} duration={300}>
+        <div>一</div>
+      </Stagger>,
+    );
+    const root = container.querySelector<HTMLElement>("[data-star-stagger]");
+
+    expect(root?.style.getPropertyValue("--star-stagger-blur")).toBe("4px");
+    expect(root?.style.getPropertyValue("--star-stagger-duration")).toBe("300ms");
+  });
+
   it("animated 为 false 时首帧即为 in", () => {
     const { container } = render(
       <Stagger animated={false}>

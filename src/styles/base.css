@@ -246,23 +246,35 @@ dialog[data-star-dialog][data-animated="false"]::backdrop {
   animation: none;
 }
 
-/* 错峰入场：延迟由每个子元素的 transition-delay 决定 */
+/* 跑马灯是无限循环，通用的「压到 1ms」会把它定格在半程，这里直接停 */
+@media (prefers-reduced-motion: reduce) {
+  [data-star-marquee-copy] {
+    animation: none;
+  }
+}
+
+/* 错峰入场：延迟由每个子元素的 transition-delay 决定；
+   blur 默认 0（不清屏不重绘），需要「从模糊里浮出来」时传 blur={4} */
 [data-star-stagger] > * {
   opacity: 0;
-  transform: translateY(var(--star-stagger-offset, 12px));
+  transform: translateY(var(--star-stagger-offset, 10px));
+  filter: blur(var(--star-stagger-blur, 0px));
   transition:
-    opacity var(--star-stagger-duration, 420ms) var(--star-ease-out),
-    transform var(--star-stagger-duration, 420ms) var(--star-ease-out);
+    opacity var(--star-stagger-duration, 360ms) var(--star-ease-out),
+    transform var(--star-stagger-duration, 360ms) var(--star-ease-out),
+    filter var(--star-stagger-duration, 360ms) var(--star-ease-out);
 }
 
 [data-star-stagger][data-state="in"] > * {
   opacity: 1;
   transform: none;
+  filter: none;
 }
 
 [data-star-stagger][data-animated="false"] > * {
   opacity: 1;
   transform: none;
+  filter: none;
   transition: none;
 }
 
@@ -271,9 +283,9 @@ dialog[data-star-dialog][data-animated="false"]::backdrop {
   background-image: linear-gradient(
     100deg,
     currentColor 0%,
-    currentColor 38%,
+    currentColor 44%,
     var(--star-shimmer-highlight, var(--star-primary)) 50%,
-    currentColor 62%,
+    currentColor 56%,
     currentColor 100%
   );
   background-size: 200% 100%;
@@ -281,7 +293,7 @@ dialog[data-star-dialog][data-animated="false"]::backdrop {
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  animation: star-shimmer var(--star-shimmer-duration, 2.4s) linear infinite;
+  animation: star-shimmer var(--star-shimmer-duration, 2.8s) linear infinite;
 }
 
 [data-star-shimmer-text][data-animated="false"] {
@@ -305,11 +317,18 @@ dialog[data-star-dialog][data-animated="false"]::backdrop {
   }
 }
 
-[data-star-notification-badge] {
+/* 圆点没有数字，靠本体弹；数字形态只让数值那一段弹，改数字时重新挂载即重播 */
+[data-star-notification-badge][data-dot="true"] {
   animation: star-badge-pop var(--star-duration-slow) var(--star-ease-spring) both;
 }
 
-[data-star-notification-badge][data-animated="false"] {
+[data-star-badge-value] {
+  display: block;
+  animation: star-badge-pop var(--star-duration) var(--star-ease-spring) both;
+}
+
+[data-star-notification-badge][data-animated="false"],
+[data-star-notification-badge][data-animated="false"] [data-star-badge-value] {
   animation: none;
 }
 
@@ -338,8 +357,8 @@ dialog[data-star-dialog][data-animated="false"]::backdrop {
 [data-star-success-check] [data-star-check-mark] {
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
-  animation: star-check-draw var(--star-duration-slow) var(--star-ease-out) var(--star-duration-fast)
-    forwards;
+  /* 圈先出来一点再描线，避免两者同时起步显得糊成一团 */
+  animation: star-check-draw 300ms var(--star-ease-out) 100ms forwards;
 }
 
 [data-star-success-check][data-animated="false"] {

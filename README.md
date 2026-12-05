@@ -61,7 +61,7 @@ export function Demo() {
 | `Separator` | 横 / 纵分隔线 | `orientation` |
 | `Avatar` | 图片失败自动降级首字 | `src` `alt` `size` |
 | `Progress` | 带 `aria-valuenow` 的进度条 | `value` `max` |
-| `NotificationBadge` | 未读角标，超上限显示 `99+` | `count` `max` `dot` `tone` |
+| `NotificationBadge` | 未读角标，超上限显示 `99+`，数字变化时重播弹跳 | `count` `max` `dot` `tone` |
 | `SuccessCheck` | 圆圈淡入 + 勾选描边 | `size` `tone` `animated` |
 | `Tooltip` | CSS 驱动的轻量提示 | `content` `side` |
 | `Accordion` | 高度 0fr → 1fr 过渡，单开 / 多开 | `type` `defaultValue` |
@@ -75,7 +75,7 @@ export function Demo() {
 | `ShineBorder` | 沿边缘旋转的流光边框，边框常驻底色 | `color` `duration` `borderWidth` `radius` |
 | `Magnetic` | 把子元素吸向指针 | `strength` |
 | `Marquee` | 首尾相接的滚动条，悬停暂停 | `duration` `reverse` `vertical` |
-| `Stagger` | 子元素按序淡入上移 | `step` `delay` `offset` |
+| `Stagger` | 子元素按序淡入上移，可选模糊 | `step` `delay` `offset` `blur` |
 | `ShimmerText` | 渐变按文字裁切的流光 | `duration` `highlight` `animated` |
 | `Checkbox` | 原生 input，支持半选与校验态 | `indeterminate` `invalid` |
 | `Textarea` | 多行输入，可自动撑高 | `autoResize` `invalid` |

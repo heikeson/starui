@@ -113,7 +113,7 @@ export function Dialog({
         className,
       )}
     >
-      <div className="flex max-h-[85vh] flex-col gap-2 overflow-y-auto p-5">
+      <div className="flex max-h-[85vh] flex-col gap-2 overflow-y-auto overscroll-contain p-5">
         <DialogTitle>{title}</DialogTitle>
         {description ? <DialogDescription>{description}</DialogDescription> : null}
         {children}

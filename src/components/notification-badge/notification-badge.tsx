@@ -60,7 +60,12 @@ export function NotificationBadge({
       )}
       {...props}
     >
-      {isDot ? null : <span aria-hidden="true">{text}</span>}
+      {isDot ? null : (
+        // key 跟着数字走：数字一变就重新挂载，弹一下表示"有新东西"
+        <span key={text} aria-hidden="true" data-star-badge-value="">
+          {text}
+        </span>
+      )}
     </span>
   );
 }

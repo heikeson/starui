@@ -18,10 +18,12 @@ export interface StaggerProps extends HTMLAttributes<HTMLDivElement> {
   step?: number;
   /** 整体起始延迟，默认 0 */
   delay?: number;
-  /** 单项过渡时长，默认 420 */
+  /** 单项过渡时长，默认 360 */
   duration?: number;
-  /** 起始下移距离（px），默认 12 */
+  /** 起始下移距离（px），默认 10 */
   offset?: number;
+  /** 起始模糊（px），默认 0；传 4 ~ 8 会从模糊里浮出来，代价是每帧重绘 */
+  blur?: number;
   /** 只在首次进入视口时播放，默认 true */
   once?: boolean;
   /** 是否播放动画，默认 true；传 false 时直接显示 */
@@ -40,8 +42,9 @@ export function Stagger({
   children,
   step = 60,
   delay = 0,
-  duration = 420,
-  offset = 12,
+  duration = 360,
+  offset = 10,
+  blur = 0,
   once = true,
   animated = true,
   style,
@@ -74,6 +77,7 @@ export function Stagger({
         {
           "--star-stagger-duration": `${duration}ms`,
           "--star-stagger-offset": `${offset}px`,
+          "--star-stagger-blur": `${blur}px`,
           ...style,
         } as CSSProperties
       }
