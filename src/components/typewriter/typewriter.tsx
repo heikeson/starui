@@ -1,0 +1,96 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { cn } from "../../lib/cn";
+import { prefersReducedMotion } from "../../lib/reduced-motion";
+
+/** 打字机属性 */
+export interface TypewriterProps {
+  /** 单段文本，或多段轮流播放 */
+  text: string | string[];
+  /** 每字间隔毫秒，默认 55 */
+  speed?: number;
+  /** 首字前的等待，默认 0 */
+  startDelay?: number;
+  /** 一段打完后停留多久；多段文本之间也用它，默认 1200 */
+  hold?: number;
+  /** 多段文本是否循环，默认 false */
+  loop?: boolean;
+  /** 是否显示光标，默认 true */
+  cursor?: boolean;
+  /** 额外类名 */
+  className?: string;
+}
+
+/**
+ * 打字机
+ * 逐字追加，遇到多段文本时按 hold 切换下一段；系统要求减弱动效时直接整段显示，
+ * 不启动定时器，也不会出现光标闪烁。
+ * @param props 文本、速度与光标开关
+ * @returns 文本元素
+ */
+export function Typewriter({
+  text,
+  speed = 55,
+  startDelay = 0,
+  hold = 1200,
+  loop = false,
+  cursor = true,
+  className,
+}: TypewriterProps) {
+  // 用字符串做 key：调用方传内联数组时也不会每次渲染都重建依赖，导致动画不停重头开始
+  const segmentsKey = Array.isArray(text) ? text.join("\u0001") : text;
+  const reduce = prefersReducedMotion();
+  const [segment, setSegment] = useState(0);
+  const [typed, setTyped] = useState("");
+  const timerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    const segments = segmentsKey.split("\u0001");
+
+    if (reduce) {
+      setTyped(segments.join(" "));
+      return;
+    }
+
+    const content = segments[segment] ?? "";
+    let index = 0;
+    setTyped("");
+
+    function step() {
+      index += 1;
+      setTyped(content.slice(0, index));
+      if (index < content.length) {
+        timerRef.current = window.setTimeout(step, speed);
+        return;
+      }
+      // 打完后等一会：多段就切下一段，单段按 loop 决定是否重播
+      const isMulti = segments.length > 1;
+      const isLast = segment === segments.length - 1;
+      if (!isMulti && !loop) return;
+      if (isMulti && isLast && !loop) return;
+
+      timerRef.current = window.setTimeout(() => {
+        setSegment((current) => (current + 1) % segments.length);
+      }, hold);
+    }
+
+    timerRef.current = window.setTimeout(step, segment === 0 ? startDelay : 0);
+    return () => {
+      if (timerRef.current) window.clearTimeout(timerRef.current);
+    };
+  }, [segmentsKey, segment, speed, startDelay, hold, loop, reduce]);
+
+  return (
+    <span className={cn("inline-flex items-baseline text-[var(--star-fg)]", className)}>
+      <span aria-live="polite">{typed}</span>
+      {cursor && !reduce ? (
+        <span
+          aria-hidden="true"
+          data-star-caret=""
+          className="ml-0.5 inline-block h-[1em] w-[2px] translate-y-[0.1em] bg-[var(--star-primary)]"
+        />
+      ) : null}
+    </span>
+  );
+}

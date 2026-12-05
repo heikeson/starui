@@ -384,6 +384,32 @@ dialog[data-star-drawer][data-dragging="true"] [data-star-drawer-panel] {
   transition: none;
 }
 
+/* 打字机光标：1.05s 一跳，减弱动效时直接隐藏（不闪） */
+@keyframes star-caret-blink {
+  0%,
+  45% {
+    opacity: 1;
+  }
+  50%,
+  95% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+[data-star-caret] {
+  animation: star-caret-blink 1.05s steps(1, end) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-star-caret] {
+    animation: none;
+    opacity: 0;
+  }
+}
+
 /* 骨架：底色由组件类给，这里只叠高光带与动画 */
 [data-star-skeleton] {
   background-image: linear-gradient(

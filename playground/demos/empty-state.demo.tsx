@@ -1,0 +1,15 @@
+import { Button, EmptyState } from "@heikeson/starui";
+
+/** 空状态：默认虚线圆 + 自定义图标，配合一个主操作。 */
+export function EmptyStateDemo() {
+  return (
+    <div className="flex flex-col gap-4">
+      <EmptyState
+        title="还没有部署记录"
+        description="连上仓库后，每次推送都会自动出现在这里。"
+        action={<Button size="sm">连接仓库</Button>}
+      />
+      <EmptyState compact title="没有匹配项" description="换个关键词试试。" />
+    </div>
+  );
+}

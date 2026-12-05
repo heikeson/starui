@@ -71,15 +71,32 @@ import { SuccessCheckDemo } from "./demos/success-check.demo";
 import successCheckCode from "./demos/success-check.demo.tsx?raw";
 import { DrawerDemo } from "./demos/drawer.demo";
 import drawerCode from "./demos/drawer.demo.tsx?raw";
+import { TagDemo } from "./demos/tag.demo";
+import tagCode from "./demos/tag.demo.tsx?raw";
+import { EmptyStateDemo } from "./demos/empty-state.demo";
+import emptyStateCode from "./demos/empty-state.demo.tsx?raw";
+import { PaginationDemo } from "./demos/pagination.demo";
+import paginationCode from "./demos/pagination.demo.tsx?raw";
+import { RadioGroupDemo } from "./demos/radio-group.demo";
+import radioGroupCode from "./demos/radio-group.demo.tsx?raw";
+import { RateDemo } from "./demos/rate.demo";
+import rateCode from "./demos/rate.demo.tsx?raw";
+import { TypewriterDemo } from "./demos/typewriter.demo";
+import typewriterCode from "./demos/typewriter.demo.tsx?raw";
+import { CountdownDemo } from "./demos/countdown.demo";
+import countdownCode from "./demos/countdown.demo.tsx?raw";
+import { BackTopDemo } from "./demos/back-top.demo";
+import backTopCode from "./demos/back-top.demo.tsx?raw";
 
 /** 左侧导航分组，顺序即页面呈现顺序 */
 export const demoGroups = [
-  { id: "basic", label: "基础", hint: "按钮、徽标、头像、分隔、路径" },
-  { id: "form", label: "表单", hint: "输入、多行、勾选、标签页" },
-  { id: "feedback", label: "反馈", hint: "提示、加载、进度、骨架、对勾与角标" },
-  { id: "motion", label: "动效", hint: "跑马灯、错峰入场、流光、3D 与聚光" },
+  { id: "basic", label: "基础", hint: "按钮、徽标、头像、分隔、路径、标签" },
+  { id: "form", label: "表单", hint: "输入、多行、勾选、单选、评分、标签页" },
+  { id: "feedback", label: "反馈", hint: "提示、加载、进度、骨架、空状态、倒计时" },
+  { id: "motion", label: "动效", hint: "跑马灯、错峰、流光、打字机、3D 与聚光" },
   { id: "layout", label: "布局", hint: "容器与内容分区" },
   { id: "overlay", label: "浮层", hint: "弹层、抽屉、气泡与提示" },
+  { id: "navigation", label: "导航", hint: "分页与回到顶部" },
   { id: "theme", label: "主题", hint: "令牌覆盖与明暗" },
 ] as const;
 
@@ -375,6 +392,70 @@ export const demos: DemoEntry[] = [
     summary: "渐变按文字裁切，只动 background-position，不抖布局。",
     Demo: ShimmerTextDemo,
     code: shimmerTextCode,
+  },
+  {
+    id: "tag",
+    name: "Tag",
+    group: "basic",
+    summary: "胶囊标签，五种语气，可带关闭按钮。",
+    Demo: TagDemo,
+    code: tagCode,
+  },
+  {
+    id: "empty-state",
+    name: "Empty State",
+    group: "feedback",
+    summary: "虚线圆 + 居中排版的空状态，图标与操作可自定义。",
+    Demo: EmptyStateDemo,
+    code: emptyStateCode,
+  },
+  {
+    id: "pagination",
+    name: "Pagination",
+    group: "navigation",
+    summary: "首尾常驻、当前页两侧留位，断开处省略号。",
+    Demo: PaginationDemo,
+    code: paginationCode,
+  },
+  {
+    id: "back-top",
+    name: "Back Top",
+    group: "navigation",
+    summary: "滚动超过阈值浮出，点击平滑回顶；可指定滚动容器。",
+    Demo: BackTopDemo,
+    code: backTopCode,
+  },
+  {
+    id: "radio-group",
+    name: "Radio Group",
+    group: "form",
+    summary: "原生 radio 承载语义，圆点与焦点环自绘，支持横排。",
+    Demo: RadioGroupDemo,
+    code: radioGroupCode,
+  },
+  {
+    id: "rate",
+    name: "Rate",
+    group: "form",
+    summary: "悬停预览、点击落值，只读形态用于展示。",
+    Demo: RateDemo,
+    code: rateCode,
+  },
+  {
+    id: "typewriter",
+    name: "Typewriter",
+    group: "motion",
+    summary: "逐字打出，多段轮流播放；减弱动效时整段显示。",
+    Demo: TypewriterDemo,
+    code: typewriterCode,
+  },
+  {
+    id: "countdown",
+    name: "Countdown",
+    group: "feedback",
+    summary: "每秒刷新、等宽数字，到点停在 00:00 并回调一次。",
+    Demo: CountdownDemo,
+    code: countdownCode,
   },
   {
     id: "drawer",

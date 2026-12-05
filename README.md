@@ -51,12 +51,15 @@ export function Demo() {
 | `Button` | 5 种变体、4 种尺寸、加载态 | `variant` `size` `loading` |
 | `Input` | 单行输入，支持校验态 | `invalid` |
 | `Badge` | 6 种语义徽标 | `variant` |
+| `Tag` | 胶囊标签，5 种语气，可带关闭 | `tone` `size` `closable` |
 | `Card` | 容器 + Header/Title/Description/Content/Footer | — |
 | `Switch` | `role="switch"`，受控 / 非受控 | `checked` `onCheckedChange` |
 | `Tabs` | 方向键切换，选中指示条滑动，面板用 `hidden` 保留状态 | `value` `defaultValue` `animated` |
 | `Dialog` | 原生 `<dialog>` + `showModal`；固定标题栏与底部操作区、正文滚动，窄屏贴底成抽屉并可下拉收起 | `open` `title` `footer` `showClose` |
 | `Toast` | Provider + `useToast()`，portal 渲染 | `position` |
 | `Skeleton` | 三种形态占位，流光扫过 | `shape` `animated` |
+| `EmptyState` | 虚线圆 + 居中排版，图标与操作可自定义 | `title` `description` `action` `compact` |
+| `Countdown` | 每秒刷新的倒计时，等宽数字 | `to` `showDays` `onEnd` |
 | `Spinner` | 转圈，可传无障碍文案 | `size` `label` |
 | `Separator` | 横 / 纵分隔线 | `orientation` |
 | `Avatar` | 图片失败自动降级首字 | `src` `alt` `size` |
@@ -77,10 +80,15 @@ export function Demo() {
 | `Marquee` | 首尾相接的滚动条，悬停暂停 | `duration` `reverse` `vertical` |
 | `Stagger` | 子元素按序淡入上移，可选模糊 | `step` `delay` `offset` `blur` |
 | `ShimmerText` | 渐变按文字裁切的流光 | `duration` `highlight` `animated` |
+| `Typewriter` | 逐字打出，多段轮流播放 | `text` `speed` `loop` `cursor` |
 | `Checkbox` | 原生 input，支持半选与校验态 | `indeterminate` `invalid` |
+| `RadioGroup` | 原生 radio 互斥选择，可横排 | `value` `onValueChange` `orientation` |
+| `Rate` | 悬停预览的星级评分 | `value` `max` `readOnly` `size` |
 | `Textarea` | 多行输入，可自动撑高 | `autoResize` `invalid` |
 | `Label` | 表单标签 | `htmlFor` |
 | `Breadcrumb` | 路径导航，当前页带 `aria-current` | — |
+| `Pagination` | 首尾常驻 + 两侧留位，断开处省略号 | `total` `pageSize` `page` `onPageChange` |
+| `BackTop` | 滚动超阈值浮出，点击平滑回顶 | `threshold` `target` |
 | `Popover` | 锚定气泡，Esc / 外部点击关闭 | `side` `align` `animated` |
 | `Drawer` | 四向抽屉，遮罩可关，`overlay` 覆盖或 `push` 挤压布局，四向都能拖拽收起 | `side` `mode` `mask` `size` `dragToClose` |
 | `ThemeProvider` | 子树内覆盖 `--star-*` 令牌 | `tokens` `darkTokens` `colorScheme` |
