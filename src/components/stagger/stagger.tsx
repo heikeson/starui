@@ -81,7 +81,8 @@ export function Stagger({
         {
           "--star-stagger-duration": `${duration}ms`,
           "--star-stagger-offset": `${offset}px`,
-          "--star-stagger-blur": `${blur}px`,
+          // 只有显式要模糊时才写变量，避免每个子元素都挂一层滤镜
+          ...(blur > 0 ? { "--star-stagger-filter": `blur(${blur}px)` } : null),
           ...style,
         } as CSSProperties
       }

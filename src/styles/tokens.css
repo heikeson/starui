@@ -50,8 +50,10 @@
   /* 骨架流光高光 */
   --star-shimmer: rgb(255 255 255 / 0.6);
 
-  /* 弹层景深：遮罩背后的背景模糊半径 */
-  --star-depth-blur: 8px;
+  /* 浮起面板：三层阴影（贴边硬影 / 中距扩散 / 远距投影）+ 顶部受光 */
+  --star-shadow-float:
+    0 1px 2px rgb(0 0 0 / 0.1), 0 8px 24px -8px rgb(0 0 0 / 0.24),
+    0 32px 56px -32px rgb(0 0 0 / 0.42), inset 0 1px 0 rgb(255 255 255 / 0.06);
 
   /* 动效 */
   --star-duration-instant: 80ms;
@@ -62,7 +64,7 @@
   --star-ease: cubic-bezier(0.16, 1, 0.3, 1);
   --star-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --star-ease-in: cubic-bezier(0.7, 0, 0.84, 0);
-  --star-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* 弹性曲线已移除：过冲交给弹簧或关键帧，CSS 用弹性缓动会显得发飘 */
   --star-ease-standard: cubic-bezier(0.2, 0, 0, 1);
 }
 

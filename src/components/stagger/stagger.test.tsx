@@ -31,16 +31,23 @@ describe("Stagger", () => {
     expect(items[2]?.style.transitionDelay).toBe("200ms");
   });
 
-  it("blur 与 duration 写进 CSS 变量", () => {
-    const { container } = render(
+  it("blur 写进滤镜变量，duration 写进时长变量；blur=0 时不写", () => {
+    const { container, rerender } = render(
       <Stagger blur={4} duration={300}>
         <div>一</div>
       </Stagger>,
     );
-    const root = container.querySelector<HTMLElement>("[data-star-stagger]");
 
-    expect(root?.style.getPropertyValue("--star-stagger-blur")).toBe("4px");
-    expect(root?.style.getPropertyValue("--star-stagger-duration")).toBe("300ms");
+    const root = () => container.querySelector<HTMLElement>("[data-star-stagger]");
+    expect(root()?.style.getPropertyValue("--star-stagger-filter")).toBe("blur(4px)");
+    expect(root()?.style.getPropertyValue("--star-stagger-duration")).toBe("300ms");
+
+    rerender(
+      <Stagger blur={0}>
+        <div>一</div>
+      </Stagger>,
+    );
+    expect(root()?.style.getPropertyValue("--star-stagger-filter")).toBe("");
   });
 
   it("animated 为 false 时首帧即为 in", () => {

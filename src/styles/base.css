@@ -119,10 +119,11 @@
   }
 }
 
+/* 只做位移 + 淡入：缩放会造成文字重采样抖动，关键帧过冲会「抖一下」，都去掉 */
 @keyframes star-dialog-in {
   from {
     opacity: 0;
-    transform: translateY(12px) scale(0.96);
+    transform: translateY(14px);
   }
   to {
     opacity: 1;
@@ -140,7 +141,7 @@
   }
 }
 
-@keyframes star-backdrop-in {
+@keyframes star-mask-in {
   from {
     opacity: 0;
   }
@@ -149,13 +150,24 @@
   }
 }
 
-@keyframes star-backdrop-out {
+@keyframes star-mask-out {
   from {
     opacity: 1;
   }
   to {
     opacity: 0;
   }
+}
+
+/* 遮罩：只压暗，不做模糊、不做渐变、不做页面位移。 */
+[data-star-mask] {
+  position: absolute;
+  inset: 0;
+  background-color: rgb(0 0 0 / 0.5);
+}
+
+[data-star-mask][data-visible="false"] {
+  background-color: transparent;
 }
 
 
@@ -169,21 +181,22 @@
   }
 }
 
-/* 弹层 / 气泡 / 提示的入场与退场：进场减速、退场加速，data-animated="false" 时整体关闭 */
-dialog[data-star-dialog][data-state="open"] {
-  animation: star-dialog-in calc(var(--star-duration-slow) * 0.8) var(--star-ease-out) both;
+/* dialog 只当全屏容器（不做动画），遮罩与面板分别动画：
+   遮罩先 200ms 到位，面板延迟 40ms 再浮起。 */
+dialog[data-star-dialog] [data-star-mask] {
+  animation: star-mask-in 200ms var(--star-ease-out) both;
 }
 
-dialog[data-star-dialog][data-state="open"]::backdrop {
-  animation: star-backdrop-in var(--star-duration-slow) var(--star-ease-out) both;
+dialog[data-star-dialog][data-state="open"] [data-star-dialog-panel] {
+  animation: star-dialog-in calc(var(--star-duration-slow) * 0.75) var(--star-ease-out) 40ms both;
 }
 
-dialog[data-star-dialog][data-state="closed"] {
+dialog[data-star-dialog][data-state="closed"] [data-star-mask] {
+  animation: star-mask-out var(--star-duration-instant) var(--star-ease-in) forwards;
+}
+
+dialog[data-star-dialog][data-state="closed"] [data-star-dialog-panel] {
   animation: star-dialog-out var(--star-duration-instant) var(--star-ease-in) forwards;
-}
-
-dialog[data-star-dialog][data-state="closed"]::backdrop {
-  animation: star-backdrop-out var(--star-duration-instant) var(--star-ease-in) forwards;
 }
 
 /* 窄屏：面板贴底，等同于抽屉，从下方滑上来 */
@@ -210,28 +223,23 @@ dialog[data-star-dialog][data-state="closed"]::backdrop {
 }
 
 @media (max-width: 640px) {
-  dialog[data-star-dialog][data-state="open"] {
-    animation: star-dialog-sheet-in calc(var(--star-duration-slow) * 0.95) var(--star-ease-out) both;
+  dialog[data-star-dialog][data-state="open"] [data-star-dialog-panel] {
+    animation: star-dialog-sheet-in calc(var(--star-duration-slow) * 0.95) var(--star-ease-out) 32ms
+      both;
   }
 
-  dialog[data-star-dialog][data-state="closed"] {
+  dialog[data-star-dialog][data-state="closed"] [data-star-dialog-panel] {
     animation: star-dialog-sheet-out var(--star-duration-instant) var(--star-ease-in) forwards;
   }
 }
 
-/* 景深：只在打开态模糊背景，退场立刻撤销，避免淡出过程中整屏「糊着」显黏 */
-dialog[data-star-dialog][data-state="open"][data-depth="true"]::backdrop,
-dialog[data-star-drawer][data-state="open"][data-depth="true"]::backdrop {
-  backdrop-filter: blur(var(--star-depth-blur, 8px)) saturate(1.06);
-}
-
 /* 拖拽期间取消入场动画的填充值，否则 `both` 会压住行内 transform */
-dialog[data-star-dialog][data-dragging="true"] {
+dialog[data-star-dialog][data-dragging="true"] [data-star-dialog-panel] {
   animation: none;
 }
 
-dialog[data-star-dialog][data-animated="false"],
-dialog[data-star-dialog][data-animated="false"]::backdrop {
+dialog[data-star-dialog][data-animated="false"] [data-star-dialog-panel],
+dialog[data-star-dialog][data-animated="false"] [data-star-mask] {
   animation: none;
 }
 
@@ -293,12 +301,12 @@ dialog[data-star-dialog][data-animated="false"]::backdrop {
   }
 }
 
-dialog[data-star-drawer][data-state="open"]::backdrop {
-  animation: star-backdrop-in var(--star-duration-slow) var(--star-ease-out) both;
+dialog[data-star-drawer] [data-star-mask] {
+  animation: star-mask-in 200ms var(--star-ease-out) both;
 }
 
-dialog[data-star-drawer][data-state="closed"]::backdrop {
-  animation: star-backdrop-out var(--star-duration-instant) var(--star-ease-in) forwards;
+dialog[data-star-drawer][data-state="closed"] [data-star-mask] {
+  animation: star-mask-out var(--star-duration-instant) var(--star-ease-in) forwards;
 }
 
 dialog[data-star-drawer][data-state="open"][data-side="bottom"] [data-star-drawer-panel] {
@@ -334,7 +342,7 @@ dialog[data-star-drawer][data-state="closed"][data-side="right"] [data-star-draw
 }
 
 dialog[data-star-drawer][data-animated="false"] [data-star-drawer-panel],
-dialog[data-star-drawer][data-animated="false"]::backdrop {
+dialog[data-star-drawer][data-animated="false"] [data-star-mask] {
   animation: none;
 }
 
@@ -460,7 +468,8 @@ dialog[data-star-drawer][data-dragging="true"] [data-star-drawer-panel] {
 [data-star-stagger] > * {
   opacity: 0;
   transform: translateY(var(--star-stagger-offset, 10px));
-  filter: blur(var(--star-stagger-blur, 0px));
+  /* 默认 none：filter: blur(0) 也会占一个滤镜层，列表长时白掉帧 */
+  filter: var(--star-stagger-filter, none);
   transition:
     opacity var(--star-stagger-duration, 360ms) var(--star-ease-out),
     transform var(--star-stagger-duration, 360ms) var(--star-ease-out),

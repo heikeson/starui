@@ -44,8 +44,6 @@ export interface DrawerProps {
   mode?: DrawerMode;
   /** 是否显示遮罩，默认 true */
   mask?: boolean;
-  /** 遮罩开启时是否加背景景深模糊，默认 true */
-  depth?: boolean;
   /** 点击面板外是否收起，默认 true */
   closeOnBackdrop?: boolean;
   /** 是否允许 Esc 收起，默认 true */
@@ -163,7 +161,7 @@ function DrawerSections({
  * `overlay` 用原生 `<dialog>` + `showModal`：焦点陷阱、Esc、遮罩都由浏览器负责；
  * `push` 不占 top layer，而是插进文档流把相邻内容挤开（宽度 / 高度过渡，内层尺寸固定不抖动）。
  * 四个方向都能拖拽收起：上下用手柄，左右用内侧一条 12px 的拖拽带。
- * @param props 方向、模式、遮罩、景深、尺寸与内容
+ * @param props 方向、模式、遮罩、尺寸与内容
  * @returns 抽屉元素
  */
 export function Drawer({
@@ -173,7 +171,6 @@ export function Drawer({
   side = "bottom",
   mode = "overlay",
   mask = true,
-  depth = true,
   closeOnBackdrop = true,
   closeOnEscape = true,
   size,
@@ -351,7 +348,6 @@ export function Drawer({
       data-star-motion=""
       data-side={side}
       data-mask={String(mask)}
-      data-depth={String(mask && depth)}
       data-state={isOpen ? "open" : "closed"}
       data-animated={String(animated)}
       data-dragging={String(dragging)}
@@ -369,17 +365,27 @@ export function Drawer({
       }}
       className={cn(
         "m-0 h-[100dvh] max-h-none w-screen max-w-none overflow-hidden border-0 bg-transparent p-0",
-        "backdrop:bg-black/45",
-        !mask && "backdrop:bg-transparent",
+        "backdrop:bg-transparent",
       )}
     >
+      {/* 遮罩层：只压暗，不参与模糊或页面位移 */}
+      <div
+        data-star-mask=""
+        data-visible={String(mask)}
+        aria-hidden="true"
+        onClick={() => {
+          if (closeOnBackdrop) setIsOpen(false);
+        }}
+        className="z-0"
+      />
+
       <div
         data-star-drawer-panel=""
         onClick={(event) => event.stopPropagation()}
         style={{ "--star-drawer-size": resolvedSize, ...dragStyle } as CSSProperties}
         className={cn(
-          "absolute flex flex-col overflow-hidden bg-[var(--star-surface)] text-[var(--star-fg)]",
-          "shadow-[var(--star-shadow-pop)]",
+          "absolute z-10 flex flex-col overflow-hidden bg-[var(--star-surface)] text-[var(--star-fg)]",
+          "shadow-[var(--star-shadow-float)]",
           side === "bottom" &&
             "inset-x-0 bottom-0 max-h-[85dvh] rounded-t-[var(--star-radius-lg)] border-t border-[var(--star-border)]",
           side === "top" &&

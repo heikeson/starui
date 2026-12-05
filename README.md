@@ -54,7 +54,7 @@ export function Demo() {
 | `Card` | 容器 + Header/Title/Description/Content/Footer | — |
 | `Switch` | `role="switch"`，受控 / 非受控 | `checked` `onCheckedChange` |
 | `Tabs` | 方向键切换，选中指示条滑动，面板用 `hidden` 保留状态 | `value` `defaultValue` `animated` |
-| `Dialog` | 原生 `<dialog>` + `showModal`；固定标题栏与底部操作区、正文滚动，窄屏贴底成抽屉并可下拉收起 | `open` `title` `footer` `showClose` `depth` |
+| `Dialog` | 原生 `<dialog>` + `showModal`；固定标题栏与底部操作区、正文滚动，窄屏贴底成抽屉并可下拉收起 | `open` `title` `footer` `showClose` |
 | `Toast` | Provider + `useToast()`，portal 渲染 | `position` |
 | `Skeleton` | 三种形态占位，流光扫过 | `shape` `animated` |
 | `Spinner` | 转圈，可传无障碍文案 | `size` `label` |
@@ -82,7 +82,7 @@ export function Demo() {
 | `Label` | 表单标签 | `htmlFor` |
 | `Breadcrumb` | 路径导航，当前页带 `aria-current` | — |
 | `Popover` | 锚定气泡，Esc / 外部点击关闭 | `side` `align` `animated` |
-| `Drawer` | 四向抽屉，遮罩与景深可关，`overlay` 覆盖或 `push` 挤压布局，四向都能拖拽收起 | `side` `mode` `mask` `depth` `size` `dragToClose` |
+| `Drawer` | 四向抽屉，遮罩可关，`overlay` 覆盖或 `push` 挤压布局，四向都能拖拽收起 | `side` `mode` `mask` `size` `dragToClose` |
 | `ThemeProvider` | 子树内覆盖 `--star-*` 令牌 | `tokens` `darkTokens` `colorScheme` |
 
 ## 动效
@@ -90,7 +90,9 @@ export function Demo() {
 动效分两层：**弹簧与挂载/卸载动画交给 `motion`**，颜色、阴影、渐变这类便宜的变化仍走 CSS 过渡。`motion` 是包依赖，`npm install` 会自动带上，使用时不需要额外配置。
 
 - 弹簧参数集中在 `src/lib/motion.ts`：交互级 `SPRING_SNAPPY`、容器级 `SPRING_SOFT`、浮层级 `SPRING_POP`，退场只用短曲线（`EASE_IN_FAST`）避免「弹回去」；数值按阻尼比 ζ = `damping / (2·√(stiffness·mass))` 校准——按压档 ζ ≈ 1（不回弹），布局与浮层留一点回弹（ζ ≈ 0.87 / bounce 0.16）；
-- **景深**：`Dialog` / `Drawer` 打开态给遮罩加 `backdrop-filter: blur(var(--star-depth-blur))`，退场立即撤销——模糊只属于「打开」，淡出过程保持干净；`depth={false}` 可关；
+- **弹层分层**：`<dialog>` 只当全屏容器、**自身不做动画**；动画只落在遮罩与内部面板上，且只有 `translate` / `opacity`——不用整页 `scale`（文字逐帧重采样）、不用 `filter` / `backdrop-filter`（每帧重栅格化）；
+- **遮罩只压暗**：不做模糊、不做渐变、不做页面位移，避免任何会逐帧重算的效果；
+- **只动合成属性**：面板与遮罩的动画只有 `transform` / `opacity`，`Stagger` 默认不挂 `filter`（`blur=0` 时不写变量），保证 60fps；
 - **退场必须明显比进场短**：面板进场约 256ms、气泡 / 提示约 230ms（弹簧），退场只用 **80ms** 短曲线，且不做反向位移（反向位移会让元素「缩回去」，显黏），退场期间同时断开指针事件；`Accordion` 收起、`SpotlightCard` 聚光离场、`Checkbox` 取消勾选、`Tooltip` 消失同样各走更短的 fast / instant 档；
 - 减弱动效不是「全部关掉」：弹簧退回 `REDUCED_FADE`（只淡入淡出），按钮按压改用亮度变化，循环动画（`Marquee` / `ShimmerText` / `Skeleton`）直接停；
 - `Marquee` 滚出视口自动暂停，回到视口接着走；
@@ -98,7 +100,7 @@ export function Demo() {
 - JS 动画（`NumberTicker`、`HoldToConfirm`）先调 `prefersReducedMotion()`，要求减弱动效时直接跳到终态；
 - `ShineBorder` 的边框环与内层底色可单独定制：`--star-shine-color`、`--star-shine-width`、`--star-shine-radius`、`--star-shine-bg`（内层透明时传 `transparent`，叠在图片或渐变上）；
 - 时长分四档：`--star-duration-instant` / `-fast` / `--star-duration` / `-slow`；
-- 缓动分四档：进场 `--star-ease-out`、退场 `--star-ease-in`、颜色与描边 `--star-ease-standard`，以及可选的 `--star-ease-spring`（默认组件不再用它——过冲交给弹簧或关键帧，弹性曲线容易显得发飘）；`--star-ease` 保留为进场的别名。
+- 缓动三档：进场 `--star-ease-out`、退场 `--star-ease-in`、颜色与描边 `--star-ease-standard`；`--star-ease` 保留为进场的别名。过冲一律交给弹簧或关键帧，不再提供 CSS 弹性曲线（`--star-ease-spring` 已移除）。
 
 交互形态参考 Spectrum UI（Animated / Loading / Hold 这类状态化组件），微交互细节参考 bencho.dev（复制反馈、加载占位、长按确认）。拖拽、物理弹性这类需要手势与弹簧动画的组件，等基础层稳定后再评估是否引入动画库。
 
