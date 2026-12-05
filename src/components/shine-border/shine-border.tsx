@@ -1,4 +1,4 @@
-import type { HTMLAttributes, ReactNode } from "react";
+import type { CSSProperties, HTMLAttributes, ReactNode } from "react";
 import { cn } from "../../lib/cn";
 
 /** 流光边框属性 */
@@ -9,6 +9,8 @@ export interface ShineBorderProps extends HTMLAttributes<HTMLDivElement> {
   duration?: number;
   /** 边框宽度（px），默认 1 */
   borderWidth?: number;
+  /** 圆角；默认跟随 --star-radius-lg */
+  radius?: string;
   /** 是否旋转光带，默认 true；传 false 时为静态渐变边框 */
   animated?: boolean;
   children?: ReactNode;
@@ -16,8 +18,10 @@ export interface ShineBorderProps extends HTMLAttributes<HTMLDivElement> {
 
 /**
  * 流光边框
- * 用可动画的角度变量驱动锥形渐变旋转，表现为沿边缘流动的光带；不支持 @property 的浏览器退化为静态渐变。
- * @param props 颜色、时长、边框宽度与原生 div 属性
+ * 三层结构：外层只负责内边距与圆角，中层是铺满的锥形渐变（`@property` 驱动角度旋转），
+ * 内层不透明并抬到 z-index 1，把渐变中间遮住，只露出 `borderWidth` 宽的一圈。
+ * 边框的可见性不依赖使用方的 Tailwind 扫描结果——核心规则都在库自己的 `base.css` 里。
+ * @param props 颜色、时长、边框宽度、圆角与动画开关
  * @returns 带流光边框的容器
  */
 export function ShineBorder({
@@ -26,28 +30,30 @@ export function ShineBorder({
   color = "var(--star-primary)",
   duration = 3,
   borderWidth = 1,
+  radius,
   animated = true,
   style,
   ...props
 }: ShineBorderProps) {
   return (
     <div
+      data-star-shine-border=""
       data-star-motion=""
-      className={cn("relative rounded-[var(--star-radius-lg)]", className)}
-      style={{ padding: borderWidth, ...style }}
+      data-animated={String(animated)}
+      className={cn("relative", className)}
+      style={
+        {
+          "--star-shine-color": color,
+          "--star-shine-width": `${borderWidth}px`,
+          "--star-shine-duration": `${duration}s`,
+          ...(radius ? { "--star-shine-radius": radius } : null),
+          ...style,
+        } as CSSProperties
+      }
       {...props}
     >
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 rounded-[inherit]"
-        style={{
-          background: `conic-gradient(from var(--star-shine-angle), transparent 0 78%, ${color} 100%)`,
-          animation: animated ? `star-shine-rotate ${duration}s linear infinite` : undefined,
-        }}
-      />
-      <div className="relative rounded-[calc(var(--star-radius-lg)-1px)] bg-[var(--star-surface)]">
-        {children}
-      </div>
+      <span aria-hidden="true" data-star-shine-layer="" />
+      <div data-star-shine-inner="">{children}</div>
     </div>
   );
 }

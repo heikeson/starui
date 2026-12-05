@@ -30,7 +30,8 @@
   }
 }
 
-/* 流光边框：注册可动画的角度变量，ShineBorder 用它做锥形渐变旋转 */
+/* 流光边框：光带铺满外层，内层不透明把它盖住，只露 --star-shine-width 宽的一圈。
+   边框是否可见不依赖使用方的 Tailwind 扫描结果，核心样式全部写在库自己的 styles.css 里。 */
 @property --star-shine-angle {
   syntax: "<angle>";
   inherits: false;
@@ -40,6 +41,50 @@
 @keyframes star-shine-rotate {
   to {
     --star-shine-angle: 360deg;
+  }
+}
+
+[data-star-shine-border] {
+  position: relative;
+  /* grid 单格：内层两个方向都会 stretch，宿主把它拉高时内层跟着填满，不会露底 */
+  display: grid;
+  /* 独立层叠上下文，避免被宿主的 z-index 打乱 */
+  isolation: isolate;
+  border-radius: var(--star-shine-radius, var(--star-radius-lg));
+  padding: var(--star-shine-width, 1px);
+}
+
+[data-star-shine-layer] {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  /* 底色常驻 + 高光扫过：scroll 之外的角度也有可见边框，不会时隐时现 */
+  background: conic-gradient(
+    from var(--star-shine-angle),
+    color-mix(in oklab, var(--star-shine-color, var(--star-primary)) 20%, transparent) 0 70%,
+    var(--star-shine-color, var(--star-primary)) 86%,
+    color-mix(in oklab, var(--star-shine-color, var(--star-primary)) 60%, transparent) 100%
+  );
+  animation: star-shine-rotate var(--star-shine-duration, 3s) linear infinite;
+}
+
+[data-star-shine-inner] {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  border-radius: calc(var(--star-shine-radius, var(--star-radius-lg)) - var(--star-shine-width, 1px));
+  background: var(--star-surface);
+}
+
+[data-star-shine-border][data-animated="false"] [data-star-shine-layer] {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-star-shine-layer] {
+    animation: none;
   }
 }
 

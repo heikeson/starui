@@ -72,7 +72,7 @@ export function Demo() {
 | `TiltCard` | 3D 倾斜 + 跟随指针的高光 | `maxTilt` `scale` `glare` |
 | `SpotlightCard` | 指针聚光卡片 | `color` `radius` |
 | `BlurFade` | 进入视口后模糊淡入 | `delay` `offset` `once` |
-| `ShineBorder` | 沿边缘旋转的流光边框 | `color` `duration` `borderWidth` |
+| `ShineBorder` | 沿边缘旋转的流光边框，边框常驻底色 | `color` `duration` `borderWidth` `radius` |
 | `Magnetic` | 把子元素吸向指针 | `strength` |
 | `Marquee` | 首尾相接的滚动条，悬停暂停 | `duration` `reverse` `vertical` |
 | `Stagger` | 子元素按序淡入上移 | `step` `delay` `offset` |
