@@ -202,7 +202,8 @@ export function PopoverContent({
   const lift = side === "bottom" ? -4 : side === "top" ? 4 : 0;
 
   const classes = cn(
-    "absolute z-40 w-max max-w-72 focus-visible:outline-none",
+    // 窄屏不超出视口：宽度取 18rem 与「屏宽 − 1.5rem」的较小值
+    "absolute z-40 w-max max-w-[min(18rem,calc(100vw-1.5rem))] focus-visible:outline-none",
     SIDE_CLASS[side],
     ALIGN_CLASS[`${side}:${align}`],
     className,

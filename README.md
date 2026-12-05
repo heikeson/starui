@@ -251,6 +251,15 @@ starui/
 - **明确不取的两类**：React Bits 与 Animate UI 采用 MIT + Commons Clause，条款禁止把组件移植进另一个对外发布的库，因此既不安装它的包，也不搬它的源码；需要同类效果时按形态重写。
 - **运行时依赖许可**：`motion`（MIT）、`clsx`（MIT）、`tailwind-merge`（MIT）、`class-variance-authority`（Apache-2.0）；构建与测试工具只在 devDependencies，不进 npm 产物。
 
+## 移动端
+
+- **命中区**：`Switch` 用伪元素把可点区域上下各扩 8px（外观尺寸不变）；`Dialog` 关闭按钮与 `Tabs` 选项在窄屏放大到 40px；
+- **iOS 输入缩放**：`Input` / `Textarea` 在窄屏用 16px 字号，避免聚焦时整页被放大；
+- **安全区**：`Toast` 与 `Dialog` 抽屉的底部内边距带 `env(safe-area-inset-bottom)`，全面屏的 home indicator 不会盖住内容；
+- **标签栏**：窄屏占满宽度并横向滚动，隐藏滚动条、滚动惯性不外溢；
+- **弹层**：`Dialog` 窄屏贴底成抽屉并从下方滑入；`Popover` 宽度取 `min(18rem, 100vw − 1.5rem)`，不会顶出视口；
+- **点击反馈**：库内可交互元素关闭 Android 的蓝色点击高亮，统一走自己的按压反馈。
+
 ## 已知限制
 
 - `Accordion` 关闭后内容仍保留在 DOM（为了高度过渡），里面不要放必填表单控件。

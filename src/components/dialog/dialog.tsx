@@ -148,7 +148,9 @@ export function Dialog({
               data-star-dialog-close=""
               onClick={() => setIsOpen(false)}
               className={cn(
-                "absolute right-3 top-3 inline-flex size-8 items-center justify-center rounded-[var(--star-radius-sm)]",
+                "absolute right-3 top-3 inline-flex size-8 touch-manipulation items-center justify-center rounded-[var(--star-radius-sm)]",
+                // 窄屏放大到 40px，符合手指命中区
+                "max-sm:right-2 max-sm:top-2 max-sm:size-10",
                 "text-[var(--star-fg-3)] transition-colors duration-[var(--star-duration)] ease-[var(--star-ease-standard)]",
                 "hover:bg-[var(--star-surface-2)] hover:text-[var(--star-fg)]",
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]",
@@ -170,14 +172,14 @@ export function Dialog({
 
         <div
           ref={bodyRef}
-          className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4"
+          className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4 max-sm:pb-[calc(1rem+env(safe-area-inset-bottom))]"
           data-star-motion=""
         >
           {children}
         </div>
 
         {footer ? (
-          <footer className="flex shrink-0 items-center justify-end gap-2 border-t border-[var(--star-border)] px-5 py-3">
+          <footer className="flex shrink-0 items-center justify-end gap-2 border-t border-[var(--star-border)] px-5 py-3 max-sm:pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
             {footer}
           </footer>
         ) : null}

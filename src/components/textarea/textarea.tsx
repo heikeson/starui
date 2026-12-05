@@ -57,7 +57,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
         resize();
       }}
       className={cn(
-        "w-full rounded-[var(--star-radius-sm)] border bg-[var(--star-surface)] px-3 py-2 text-sm leading-relaxed",
+        "w-full rounded-[var(--star-radius-sm)] border bg-[var(--star-surface)] px-3 py-2 text-sm leading-relaxed max-sm:text-base",
         "text-[var(--star-fg)] placeholder:text-[var(--star-fg-3)]",
         "border-[var(--star-border-strong)]",
         "transition-[border-color,box-shadow] duration-[var(--star-duration)] ease-[var(--star-ease)]",

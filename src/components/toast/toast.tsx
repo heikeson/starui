@@ -112,12 +112,14 @@ export function ToastProvider({
 
   const value = useMemo(() => ({ toast }), [toast]);
 
+  // 加安全区：全面屏底部 home indicator 不会盖住提示
+  const insetBottom = "bottom-[calc(1rem+env(safe-area-inset-bottom))]";
   const positionClass =
     position === "top-right"
-      ? "top-4 right-4"
+      ? "top-[calc(1rem+env(safe-area-inset-top))] right-4"
       : position === "bottom-center"
-        ? "bottom-4 left-1/2 -translate-x-1/2"
-        : "bottom-4 right-4";
+        ? `${insetBottom} left-1/2 -translate-x-1/2`
+        : `${insetBottom} right-4`;
 
   return (
     <ToastContext.Provider value={value}>

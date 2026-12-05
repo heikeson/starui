@@ -30,6 +30,22 @@
   }
 }
 
+/* 移动端：去掉 Android 点击时的蓝色方块高亮（只作用于库内组件，不碰宿主） */
+[data-star-motion],
+[data-star-tabs-list] button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 标签栏横向滚动时不显示滚动条，也不把滚动惯性传给页面 */
+[data-star-tabs-list] {
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+
+[data-star-tabs-list]::-webkit-scrollbar {
+  display: none;
+}
+
 /* 流光边框：光带铺满外层，内层不透明把它盖住，只露 --star-shine-width 宽的一圈。
    边框是否可见不依赖使用方的 Tailwind 扫描结果，核心样式全部写在库自己的 styles.css 里。 */
 @property --star-shine-angle {

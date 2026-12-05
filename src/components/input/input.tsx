@@ -22,7 +22,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
       type={type}
       aria-invalid={invalid || undefined}
       className={cn(
-        "h-10 w-full rounded-[var(--star-radius-sm)] border bg-[var(--star-surface)] px-3 text-sm",
+        // 移动端字号 ≥16px，否则 iOS 聚焦时会自动放大整页
+        "h-10 w-full rounded-[var(--star-radius-sm)] border bg-[var(--star-surface)] px-3 text-sm max-sm:h-11 max-sm:text-base",
         "text-[var(--star-fg)] placeholder:text-[var(--star-fg-3)]",
         "border-[var(--star-border-strong)]",
         "transition-[border-color,box-shadow] duration-[var(--star-duration)] ease-[var(--star-ease-standard)]",

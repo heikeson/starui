@@ -39,6 +39,34 @@ export function TabsDemo() {
       </Tabs>
 
       <div className="flex flex-col gap-2">
+        <p className="text-xs text-[var(--star-fg-3)]">多标签：窄屏（320）下占满宽度并横向滚动，滚动条不显示</p>
+        <Tabs defaultValue="all">
+          <TabsList>
+            <TabsTrigger value="all">全部</TabsTrigger>
+            <TabsTrigger value="draft">草稿</TabsTrigger>
+            <TabsTrigger value="review">待审核</TabsTrigger>
+            <TabsTrigger value="published">已发布</TabsTrigger>
+            <TabsTrigger value="archived">已归档</TabsTrigger>
+          </TabsList>
+          <TabsContent value="all" className="text-sm text-[var(--star-fg-2)]">
+            共 128 条
+          </TabsContent>
+          <TabsContent value="draft" className="text-sm text-[var(--star-fg-2)]">
+            草稿 12 条
+          </TabsContent>
+          <TabsContent value="review" className="text-sm text-[var(--star-fg-2)]">
+            待审核 5 条
+          </TabsContent>
+          <TabsContent value="published" className="text-sm text-[var(--star-fg-2)]">
+            已发布 108 条
+          </TabsContent>
+          <TabsContent value="archived" className="text-sm text-[var(--star-fg-2)]">
+            已归档 3 条
+          </TabsContent>
+        </Tabs>
+      </div>
+
+      <div className="flex flex-col gap-2">
         <p className="text-xs text-[var(--star-fg-3)]">
           <code className="rounded bg-[var(--star-surface-2)] px-1">animated=&#123;false&#125;</code>：不渲染指示条，选中项直接换底色
         </p>

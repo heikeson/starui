@@ -116,8 +116,10 @@ export function TabsList({
       ref={listRef}
       role="tablist"
       aria-orientation="horizontal"
+      data-star-tabs-list=""
       className={cn(
-        "relative inline-flex items-center gap-1 rounded-[var(--star-radius-sm)] bg-[var(--star-surface-2)] p-1",
+        // 窄屏标签多时横向滚动，不换行、不挤压
+        "relative inline-flex max-sm:w-full items-center gap-1 overflow-x-auto rounded-[var(--star-radius-sm)] bg-[var(--star-surface-2)] p-1",
         className,
       )}
       onKeyDown={handleKeyDown}
@@ -159,7 +161,7 @@ export function TabsTrigger({ className, value, children, ...props }: TabsTrigge
       data-state={selected ? "active" : "inactive"}
       onClick={() => ctx.setValue(value)}
       className={cn(
-        "relative inline-flex h-8 items-center justify-center rounded-[6px] px-3 text-sm font-medium",
+        "relative inline-flex h-8 shrink-0 touch-manipulation items-center justify-center whitespace-nowrap rounded-[6px] px-3 text-sm font-medium max-sm:h-10",
         "transition-colors duration-[var(--star-duration)] ease-[var(--star-ease-standard)]",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]",
         selected
