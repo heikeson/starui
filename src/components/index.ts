@@ -123,6 +123,18 @@ export type {
   PopoverTriggerProps,
 } from "./popover";
 
+export { Select } from "./select";
+export type { SelectOption, SelectProps } from "./select";
+
+export { Upload } from "./upload";
+export type { UploadProps } from "./upload";
+
+export { Carousel } from "./carousel";
+export type { CarouselProps } from "./carousel";
+
+export { buildMonthGrid, Calendar } from "./calendar";
+export type { CalendarProps } from "./calendar";
+
 export { ScrollArea } from "./scroll-area";
 export type { ScrollAreaProps } from "./scroll-area";
 

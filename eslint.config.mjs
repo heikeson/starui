@@ -4,7 +4,8 @@ import reactHooks from "eslint-plugin-react-hooks";
 
 /** ESLint 扁平配置：TS 推荐规则 + React Hooks 规则，忽略构建产物。 */
 export default tseslint.config(
-  { ignores: ["dist/**", "node_modules/**", "coverage/**"] },
+  // .tmp 是预览页临时构建产物，里面的打包 JS 不该被当源码检查
+  { ignores: ["dist/**", "node_modules/**", "coverage/**", ".tmp/**"] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

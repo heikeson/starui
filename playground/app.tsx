@@ -15,9 +15,14 @@ function readTheme(): Theme {
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
-/** 读取地址栏锚点，兼容 `#dialog` 与 `#/dialog` 两种写法 */
+/** 读取地址栏锚点，兼容 `#dialog` 与 `#/dialog`；非法百分号编码时退回原文，不能让整页白屏 */
 function readHashId(): string {
-  return decodeURIComponent(window.location.hash.replace(/^#\/?/, ""));
+  const raw = window.location.hash.replace(/^#\/?/, "");
+  try {
+    return decodeURIComponent(raw);
+  } catch {
+    return raw;
+  }
 }
 
 /** 菜单图标 */
@@ -68,8 +73,19 @@ export function App() {
 
   const activeIndex = demos.findIndex((item) => item.id === activeId);
   const active = activeIndex >= 0 ? demos[activeIndex] : undefined;
-  const prev = activeIndex > 0 ? demos[activeIndex - 1] : undefined;
-  const next = activeIndex >= 0 ? demos[activeIndex + 1] : undefined;
+  // 上一页 / 下一页按「当前搜索结果」走，避免翻到被过滤掉的组件
+  const visibleIndex = visible.findIndex((item) => item.id === activeId);
+  const prev = visibleIndex > 0 ? visible[visibleIndex - 1] : undefined;
+  const next = visibleIndex >= 0 ? visible[visibleIndex + 1] : undefined;
+
+  // 搜索把当前组件过滤掉时，自动落到第一条结果，而不是显示「没有匹配」
+  useEffect(() => {
+    if (visible.length === 0) return;
+    if (visible.some((item) => item.id === activeId)) return;
+    const first = visible[0].id;
+    setActiveId(first);
+    window.history.replaceState(null, "", `#${first}`);
+  }, [visible, activeId]);
 
   const navigate = useCallback((id: string) => {
     setActiveId(id);
@@ -189,7 +205,7 @@ export function App() {
           </aside>
 
           <main className="min-w-0 flex-1 px-4 pb-20 pt-6 sm:px-6 lg:px-10">
-            {active && visible.some((item) => item.id === active.id) ? (
+            {active ? (
               <DemoDetail
                 entry={active}
                 viewport={viewport}

@@ -23,18 +23,20 @@ const columns: TableColumn<DeployRow>[] = [
   {
     key: "branch",
     title: "分支",
+    width: "14rem",
     render: (row) => <code className="text-xs text-[var(--star-fg-2)]">{row.branch}</code>,
   },
   {
     key: "status",
     title: "状态",
+    width: "8rem",
     render: (row) => (
       <Tag size="sm" tone={TONE[row.status]}>
         {row.status}
       </Tag>
     ),
   },
-  { key: "duration", title: "耗时", align: "right" },
+  { key: "duration", title: "耗时", align: "right", width: "6rem" },
 ];
 
 /** 表格：虚线分行、hover 整行铺底，开启客户端分页时底部自动接分页器。 */

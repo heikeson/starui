@@ -88,6 +88,8 @@
     display: grid;
     place-items: center;
     min-height: 300px;
+    /* 320 档位下组件可能宽于舞台，横向滚动而不是撑破页面 */
+    overflow-x: auto;
     padding: clamp(1.5rem, 4vw, 3rem) clamp(1rem, 3vw, 2.5rem);
     background-color: var(--star-surface);
     background-image: radial-gradient(circle at 1px 1px, var(--star-border) 1px, transparent 0);
