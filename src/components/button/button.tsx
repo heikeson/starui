@@ -1,6 +1,10 @@
-import { forwardRef, type ButtonHTMLAttributes } from "react";
+"use client";
+
+import { forwardRef, type ReactNode } from "react";
+import { motion, useReducedMotion, type HTMLMotionProps } from "motion/react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
+import { SPRING_SNAPPY } from "../../lib/motion";
 import { Spinner } from "../spinner";
 
 /** 按钮外观变体；通过 data 属性暴露，便于使用方做二次覆盖 */
@@ -8,11 +12,10 @@ export const buttonVariants = cva(
   [
     "inline-flex select-none items-center justify-center gap-2 whitespace-nowrap font-medium",
     "rounded-[var(--star-radius-sm)]",
-    "transition-[background-color,border-color,color,box-shadow,transform]",
+    "transition-[background-color,border-color,color,box-shadow]",
     "duration-[var(--star-duration)] ease-[var(--star-ease-standard)]",
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--star-bg)]",
     "disabled:pointer-events-none disabled:opacity-50",
-    "active:scale-[0.98]",
   ].join(" "),
   {
     variants: {
@@ -45,14 +48,17 @@ export const buttonVariants = cva(
 
 /** 按钮属性 */
 export interface ButtonProps
-  extends ButtonHTMLAttributes<HTMLButtonElement>,
+  extends Omit<HTMLMotionProps<"button">, "children">,
     VariantProps<typeof buttonVariants> {
   /** 加载态：禁用交互并前置转圈，保留原宽度不跳动 */
   loading?: boolean;
+  children?: ReactNode;
 }
 
 /**
  * 按钮
+ * 按下用 motion 的弹簧缩放（可中断，指针快速点按时手感连续），
+ * 颜色与描边仍走 CSS 过渡，避免每帧重算样式。
  * @param props 变体、尺寸、加载态与原生按钮属性
  * @returns 按钮元素
  */
@@ -60,18 +66,23 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   { className, variant, size, fullWidth, loading = false, disabled, type = "button", children, ...props },
   ref,
 ) {
+  const reduce = useReducedMotion();
+  const pressable = !disabled && !loading && !reduce;
+
   return (
-    <button
+    <motion.button
       ref={ref}
       type={type}
       className={cn(buttonVariants({ variant, size, fullWidth }), className)}
       disabled={Boolean(disabled) || loading}
       aria-busy={loading || undefined}
+      whileTap={pressable ? { scale: 0.97 } : undefined}
+      transition={SPRING_SNAPPY}
       data-star-motion=""
       {...props}
     >
       {loading ? <Spinner size="sm" label="加载中" /> : null}
       {children}
-    </button>
+    </motion.button>
   );
 });

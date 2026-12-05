@@ -1,12 +1,13 @@
 "use client";
 
-import { forwardRef, type ButtonHTMLAttributes } from "react";
+import { forwardRef } from "react";
+import { motion, useReducedMotion, type HTMLMotionProps } from "motion/react";
 import { useControllableState } from "../../hooks";
 import { cn } from "../../lib/cn";
+import { SPRING_SNAPPY } from "../../lib/motion";
 
 /** 开关属性 */
-export interface SwitchProps
-  extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "onChange" | "value"> {
+export interface SwitchProps extends Omit<HTMLMotionProps<"button">, "onChange" | "value"> {
   /** 受控选中态 */
   checked?: boolean;
   /** 非受控初始值 */
@@ -17,9 +18,13 @@ export interface SwitchProps
   size?: "sm" | "md";
 }
 
+/** 滑块位移：容器宽度 − 滑块宽度 − 两侧留白 */
+const OFFSET = { sm: 18, md: 22 } as const;
+
 /**
  * 开关
  * 用 button + role="switch" 而非 checkbox，键盘空格与回车都由原生按钮负责。
+ * 滑块位移交给 motion 弹簧，按住时整体再轻微下压，形成「捏一下」的手感。
  * @param props 受控值、回调、尺寸
  * @returns 开关按钮
  */
@@ -40,18 +45,21 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(function Switch
     defaultValue: defaultChecked,
     onChange: onCheckedChange,
   });
+  const reduce = useReducedMotion();
 
   return (
-    <button
+    <motion.button
       ref={ref}
       type="button"
       role="switch"
       aria-checked={on}
       disabled={disabled}
       onClick={() => setOn(!on)}
+      whileTap={disabled || reduce ? undefined : { scale: 0.97 }}
+      transition={SPRING_SNAPPY}
       data-star-motion=""
       className={cn(
-        "group relative inline-flex shrink-0 items-center rounded-[var(--star-radius-full)]",
+        "relative inline-flex shrink-0 items-center rounded-[var(--star-radius-full)]",
         "transition-colors duration-[var(--star-duration)] ease-[var(--star-ease-standard)]",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--star-bg)]",
         "disabled:cursor-not-allowed disabled:opacity-50",
@@ -61,21 +69,16 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(function Switch
       )}
       {...props}
     >
-      <span
+      <motion.span
         aria-hidden="true"
         data-star-motion=""
+        animate={{ x: on ? OFFSET[size] : 2 }}
+        transition={reduce ? { duration: 0 } : SPRING_SNAPPY}
         className={cn(
           "pointer-events-none block rounded-full bg-white shadow-sm",
-          "transition-transform duration-[var(--star-duration-slow)] ease-[var(--star-ease-spring)]",
-          "group-active:scale-90",
           size === "sm" ? "size-4" : "size-5",
-          on
-            ? size === "sm"
-              ? "translate-x-[18px]"
-              : "translate-x-[22px]"
-            : "translate-x-[2px]",
         )}
       />
-    </button>
+    </motion.button>
   );
 });

@@ -86,10 +86,12 @@ export function Demo() {
 
 ## 动效
 
-动效优先，但不引入 Motion / framer-motion 这类运行时：能 CSS 就 CSS，需要逐帧才用 `requestAnimationFrame`。
+动效分两层：**弹簧与挂载/卸载动画交给 `motion`**，颜色、阴影、渐变这类便宜的变化仍走 CSS 过渡。`motion` 是包依赖，`npm install` 会自动带上，使用时不需要额外配置。
 
-- CSS 过渡全部带 `data-star-motion`，`base.css` 在 `prefers-reduced-motion: reduce` 下统一压到 1ms；
+- 弹簧参数集中在 `src/lib/motion.ts`：交互级 `SPRING_SNAPPY`、容器级 `SPRING_SOFT`、浮层级 `SPRING_POP`，退场只用短曲线（`EASE_IN_FAST`）避免「弹回去」；
+- CSS 过渡全部带 `data-star-motion`，`base.css` 在 `prefers-reduced-motion: reduce` 下统一压到 1ms；motion 组件统一走 `useReducedMotion()`，命中时关掉手势与弹簧；
 - JS 动画（`NumberTicker`、`HoldToConfirm`）先调 `prefersReducedMotion()`，要求减弱动效时直接跳到终态；
+- `ShineBorder` 的边框环与内层底色可单独定制：`--star-shine-color`、`--star-shine-width`、`--star-shine-radius`、`--star-shine-bg`（内层透明时传 `transparent`，叠在图片或渐变上）；
 - 时长分四档：`--star-duration-instant` / `-fast` / `--star-duration` / `-slow`；
 - 缓动分四档：进场 `--star-ease-out`、退场 `--star-ease-in`、回弹 `--star-ease-spring`、颜色与描边 `--star-ease-standard`（`--star-ease` 保留为进场的别名）。
 
@@ -225,7 +227,7 @@ starui/
 2. **颜色只走变量**：组件里不出现字面色值，全部 `var(--star-*)`，换主题只改 `tokens.css`。
 3. **动效可关**：所有过渡带 `data-star-motion`，`prefers-reduced-motion: reduce` 下统一压到 1ms。
 4. **可访问性优先**：键盘可达、`aria-*` 完整、遮罩与弹层交给原生元素。
-5. **零运行时依赖**：只依赖 `clsx` / `tailwind-merge` / `cva`，不引 Radix、Base UI 等底座。
+5. **运行时克制**：只依赖 `motion`（弹簧与挂载动画）+ `clsx` / `tailwind-merge` / `cva`，不引 Radix、Base UI 等底座，也不引 GSAP / Three。
 
 ## 实现来源与许可
 
@@ -244,7 +246,7 @@ starui/
 - **未移植第三方源码**：`src/` 内没有 vendored 的组件文件，也没有从其他组件库拷来的代码；仓库内检索不到 `motion` / `framer-motion` / `gsap` / `three` / `ogl` / `@radix-ui` / `@base-ui` 的导入或依赖。
 - **只参考交互形态**：组件形态参考 Spectrum UI（Animated / Loading / Hold 这类状态化组件）与 bencho.dev（复制反馈、加载占位、长按确认）；Magic UI 与 animate-ui 是下游消费方已在用的库，本库只按效果自行用 CSS 变量、指针事件与 `requestAnimationFrame` 实现，未复制其源码。
 - **明确不取的两类**：React Bits 与 Animate UI 采用 MIT + Commons Clause，条款禁止把组件移植进另一个对外发布的库，因此既不安装它的包，也不搬它的源码；需要同类效果时按形态重写。
-- **运行时依赖许可**：`clsx`（MIT）、`tailwind-merge`（MIT）、`class-variance-authority`（Apache-2.0）；构建与测试工具只在 devDependencies，不进 npm 产物。
+- **运行时依赖许可**：`motion`（MIT）、`clsx`（MIT）、`tailwind-merge`（MIT）、`class-variance-authority`（Apache-2.0）；构建与测试工具只在 devDependencies，不进 npm 产物。
 
 ## 已知限制
 

@@ -36,6 +36,19 @@ if (typeof window !== "undefined" && typeof window.matchMedia !== "function") {
 }
 
 /**
+ * motion 的布局动画（layoutId）会用到 ResizeObserver，jsdom 没有实现，补一个空桩。
+ * 注意不要给 IntersectionObserver 补桩：useInView 靠「环境不支持」判断为可见。
+ */
+if (typeof window !== "undefined" && typeof ResizeObserver !== "function") {
+  class ResizeObserverStub {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  }
+  window.ResizeObserver = ResizeObserverStub as unknown as typeof ResizeObserver;
+}
+
+/**
  * jsdom 不实现 HTMLDialogElement 的 showModal / close，
  * 组件里用原生 <dialog>，这里补最小可用实现，避免测试环境报错。
  */

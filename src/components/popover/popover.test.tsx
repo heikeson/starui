@@ -20,7 +20,7 @@ describe("Popover", () => {
     expect(screen.getByRole("dialog")).toHaveTextContent("气泡内容");
   });
 
-  it("Esc 关闭：先播退场动画再卸载", async () => {
+  it("Esc 关闭：退场动画播完才卸载", async () => {
     render(
       <Popover defaultOpen>
         <PopoverTrigger>打开</PopoverTrigger>
@@ -31,7 +31,8 @@ describe("Popover", () => {
     expect(screen.getByRole("dialog")).toHaveAttribute("data-state", "open");
     await userEvent.keyboard("{Escape}");
 
-    expect(screen.getByRole("dialog")).toHaveAttribute("data-state", "closed");
+    // AnimatePresence 在退场期间保留节点，播完才真正移出 DOM
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 

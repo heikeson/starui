@@ -1,15 +1,24 @@
-import type { HTMLAttributes } from "react";
+"use client";
+
+import type { HTMLAttributes, ReactNode } from "react";
+import {
+  motion,
+  useReducedMotion,
+  type HTMLMotionProps,
+} from "motion/react";
 import { cn } from "../../lib/cn";
+import { SPRING_SOFT } from "../../lib/motion";
 
 /** 卡片外观 */
 export type CardVariant = "default" | "outline" | "ghost";
 
 /** 卡片容器属性 */
-export interface CardProps extends HTMLAttributes<HTMLDivElement> {
+export interface CardProps extends Omit<HTMLMotionProps<"div">, "children"> {
   /** 外观：默认带阴影、描边、幽灵 */
   variant?: CardVariant;
   /** 可点击态：悬停上浮并加深阴影，键盘聚焦时带焦点环 */
   interactive?: boolean;
+  children?: ReactNode;
 }
 
 const VARIANT_CLASS: Record<CardVariant, string> = {
@@ -22,30 +31,31 @@ const VARIANT_CLASS: Record<CardVariant, string> = {
 /**
  * 卡片容器
  * 内边距统一走 `--star-card-pad`，想在某处更紧凑或更宽松只改这个变量即可。
+ * `interactive` 时上浮由 motion 弹簧驱动，指针在中途离开也会平滑收住。
  * @param props 外观、可点击态与原生 div 属性
  * @returns 卡片元素
  */
-export function Card({
-  className,
-  variant = "default",
-  interactive = false,
-  ...props
-}: CardProps) {
+export function Card({ className, variant = "default", interactive = false, ...props }: CardProps) {
+  const reduce = useReducedMotion();
+  const reactive = interactive && !reduce;
+
   return (
-    <div
+    <motion.div
+      {...props}
+      whileHover={reactive ? { y: -2 } : undefined}
+      whileTap={reactive ? { scale: 0.99 } : undefined}
+      transition={SPRING_SOFT}
       data-star-motion={interactive ? "" : undefined}
       className={cn(
         "overflow-hidden rounded-[var(--star-radius-lg)] text-[var(--star-fg)]",
         VARIANT_CLASS[variant],
         interactive && [
-          "transition-[transform,box-shadow,border-color] duration-[var(--star-duration)] ease-[var(--star-ease-out)]",
-          "hover:-translate-y-0.5 hover:border-[var(--star-border-strong)] hover:shadow-[var(--star-shadow-pop)]",
-          "active:scale-[0.99]",
+          "transition-[box-shadow,border-color] duration-[var(--star-duration)] ease-[var(--star-ease-out)]",
+          "hover:border-[var(--star-border-strong)] hover:shadow-[var(--star-shadow-pop)]",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]",
         ],
         className,
       )}
-      {...props}
     />
   );
 }
@@ -57,10 +67,7 @@ export function Card({
  */
 export function CardHeader({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
   return (
-    <div
-      className={cn("flex flex-col gap-1.5 p-[var(--star-card-pad)]", className)}
-      {...props}
-    />
+    <div className={cn("flex flex-col gap-1.5 p-[var(--star-card-pad)]", className)} {...props} />
   );
 }
 
@@ -94,10 +101,7 @@ export function CardDescription({ className, ...props }: HTMLAttributes<HTMLPara
  */
 export function CardContent({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
   return (
-    <div
-      className={cn("px-[var(--star-card-pad)] pb-[var(--star-card-pad)]", className)}
-      {...props}
-    />
+    <div className={cn("px-[var(--star-card-pad)] pb-[var(--star-card-pad)]", className)} {...props} />
   );
 }
 
@@ -109,10 +113,7 @@ export function CardContent({ className, ...props }: HTMLAttributes<HTMLDivEleme
 export function CardFooter({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn(
-        "flex items-center gap-2 px-[var(--star-card-pad)] pb-[var(--star-card-pad)]",
-        className,
-      )}
+      className={cn("flex items-center gap-2 px-[var(--star-card-pad)] pb-[var(--star-card-pad)]", className)}
       {...props}
     />
   );

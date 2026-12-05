@@ -53,7 +53,7 @@ src/components/<name>/
 4. **交互态可关**：带过渡的元素加 `data-star-motion`；`prefers-reduced-motion` 下由 `base.css` 统一压平。
 5. **键盘可达**：不是原生按钮 / 链接的可点击元素，必须补 `role`、`tabIndex`、`onKeyDown`。
 6. **不动宿主**：不写 `body`、`html`、`*` 选择器；不引全局 reset。
-7. **零新依赖**：新增运行时依赖需要在 PR 里说明理由，优先自己实现。
+7. **运行时克制**：现有运行时只有 `motion` + `clsx` / `tailwind-merge` / `cva`；再加依赖需要单独说明理由，能用一个 CSS 变量或一个弹簧预设解决的不加包。
 
 ## 测试
 

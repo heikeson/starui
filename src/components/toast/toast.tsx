@@ -11,10 +11,9 @@ import {
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
+import { AnimatePresence, motion } from "motion/react";
 import { cn } from "../../lib/cn";
-
-/** 退场动画时长（毫秒），需与 base.css 的 star-toast-out 对齐 */
-const EXIT_MS = 180;
+import { EASE_IN_FAST, SPRING_POP } from "../../lib/motion";
 
 /** 提示语气 */
 export type ToastVariant = "info" | "success" | "error";
@@ -33,8 +32,6 @@ export interface ToastOptions {
 
 interface ToastItem extends ToastOptions {
   id: number;
-  /** 正在播退场动画 */
-  leaving?: boolean;
 }
 
 interface ToastContextValue {
@@ -70,7 +67,8 @@ export interface ToastProviderProps {
 
 /**
  * 提示提供者：维护队列并渲染到 body
- * 退场分两步：先标记 leaving 播动画，再从队列移除；计时器在卸载时统一清理。
+ * 队列只负责「在不在」，进退场交给 AnimatePresence：退场时元素仍在 DOM 里播完动画再卸载，
+ * 剩余条目用 layout 弹簧自动补位，不会突然跳一格。
  * @param props 子节点、位置与动画开关
  * @returns 提供者元素
  */
@@ -93,22 +91,9 @@ export function ToastProvider({
     };
   }, []);
 
-  const remove = useCallback(
-    (id: number) => {
-      if (!animated) {
-        setItems((prev) => prev.filter((item) => item.id !== id));
-        return;
-      }
-
-      setItems((prev) => prev.map((item) => (item.id === id ? { ...item, leaving: true } : item)));
-      const timer = setTimeout(() => {
-        setItems((prev) => prev.filter((item) => item.id !== id));
-        timersRef.current.delete(timer);
-      }, EXIT_MS);
-      timersRef.current.add(timer);
-    },
-    [animated],
-  );
+  const remove = useCallback((id: number) => {
+    setItems((prev) => prev.filter((item) => item.id !== id));
+  }, []);
 
   const toast = useCallback(
     (options: ToastOptions) => {
@@ -143,27 +128,37 @@ export function ToastProvider({
               role="region"
               aria-label="通知"
             >
-              {items.map((item) => (
-                <div
-                  key={item.id}
-                  role="status"
-                  aria-live="polite"
-                  data-star-toast=""
-                  data-star-motion=""
-                  data-state={item.leaving ? "closed" : "open"}
-                  data-animated={String(animated)}
-                  className={cn(
-                    "rounded-[var(--star-radius-md)] border bg-[var(--star-surface)] p-3",
-                    "shadow-[var(--star-shadow-pop)]",
-                    VARIANT_CLASS[item.variant ?? "info"],
-                  )}
-                >
-                  <p className="text-sm font-medium text-[var(--star-fg)]">{item.title}</p>
-                  {item.description ? (
-                    <p className="mt-0.5 text-xs text-[var(--star-fg-2)]">{item.description}</p>
-                  ) : null}
-                </div>
-              ))}
+              <AnimatePresence initial={false}>
+                {items.map((item) => (
+                  <motion.div
+                    key={item.id}
+                    layout
+                    role="status"
+                    aria-live="polite"
+                    data-star-toast=""
+                    data-star-motion=""
+                    data-animated={String(animated)}
+                    className={cn(
+                      "rounded-[var(--star-radius-md)] border bg-[var(--star-surface)] p-3",
+                      "shadow-[var(--star-shadow-pop)]",
+                      VARIANT_CLASS[item.variant ?? "info"],
+                    )}
+                    initial={animated ? { opacity: 0, y: 12, scale: 0.96 } : false}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={
+                      animated
+                        ? { opacity: 0, y: 8, scale: 0.98, transition: EASE_IN_FAST }
+                        : { opacity: 0, transition: { duration: 0 } }
+                    }
+                    transition={animated ? SPRING_POP : { duration: 0 }}
+                  >
+                    <p className="text-sm font-medium text-[var(--star-fg)]">{item.title}</p>
+                    {item.description ? (
+                      <p className="mt-0.5 text-xs text-[var(--star-fg-2)]">{item.description}</p>
+                    ) : null}
+                  </motion.div>
+                ))}
+              </AnimatePresence>
             </div>,
             document.body,
           )

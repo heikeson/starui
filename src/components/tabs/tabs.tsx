@@ -2,17 +2,17 @@
 
 import {
   createContext,
-  useCallback,
   useContext,
-  useEffect,
   useId,
   useRef,
-  useState,
   type HTMLAttributes,
   type KeyboardEvent,
+  type ReactNode,
 } from "react";
+import { motion, useReducedMotion } from "motion/react";
 import { useControllableState } from "../../hooks";
 import { cn } from "../../lib/cn";
+import { SPRING_SOFT } from "../../lib/motion";
 
 interface TabsContextValue {
   value: string;
@@ -41,7 +41,7 @@ export interface TabsProps extends HTMLAttributes<HTMLDivElement> {
   defaultValue: string;
   /** 切换回调 */
   onValueChange?: (value: string) => void;
-  /** 是否播放选中指示条的滑动动画，默认 true；传 false 时指示条不渲染，选中项直接换底色 */
+  /** 是否让选中指示块滑动，默认 true；传 false 时选中项直接换底色 */
   animated?: boolean;
 }
 
@@ -72,15 +72,8 @@ export function Tabs({
   );
 }
 
-/** 指示条位置：left / width 以像素计，ready 为 false 时不显示 */
-interface IndicatorRect {
-  left: number;
-  width: number;
-  ready: boolean;
-}
-
 /**
- * 标签栏；左右方向键在选项间移动并激活，选中指示条跟随滑动
+ * 标签栏；左右方向键在选项间移动并激活
  * @param props 原生 div 属性
  * @returns 标签栏元素
  */
@@ -91,31 +84,7 @@ export function TabsList({
   ...props
 }: HTMLAttributes<HTMLDivElement>) {
   const listRef = useRef<HTMLDivElement>(null);
-  const { value, setValue, animated } = useTabsContext();
-  const [indicator, setIndicator] = useState<IndicatorRect>({ left: 0, width: 0, ready: false });
-
-  const measure = useCallback(() => {
-    const list = listRef.current;
-    if (!list) return;
-    const active = list.querySelector<HTMLElement>('[role="tab"][data-state="active"]');
-    if (!active) {
-      setIndicator((prev) => (prev.ready ? { ...prev, ready: false } : prev));
-      return;
-    }
-    setIndicator({ left: active.offsetLeft, width: active.offsetWidth, ready: true });
-  }, []);
-
-  // 选中项变化后重新测量；ResizeObserver 负责字体加载、容器缩放等引起的宽度变化
-  useEffect(() => {
-    if (!animated) return;
-    measure();
-
-    const list = listRef.current;
-    if (!list || typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(() => measure());
-    observer.observe(list);
-    return () => observer.disconnect();
-  }, [animated, measure, value, children]);
+  const { value, setValue } = useTabsContext();
 
   function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     onKeyDown?.(event);
@@ -154,23 +123,6 @@ export function TabsList({
       onKeyDown={handleKeyDown}
       {...props}
     >
-      {animated ? (
-        <span
-          aria-hidden="true"
-          data-star-motion=""
-          data-star-tabs-indicator=""
-          className={cn(
-            "pointer-events-none absolute top-1 bottom-1 left-0 rounded-[6px]",
-            "bg-[var(--star-surface)] shadow-sm",
-            "transition-[transform,width,opacity] duration-[var(--star-duration)] ease-[var(--star-ease-out)]",
-          )}
-          style={{
-            width: `${indicator.width}px`,
-            transform: `translateX(${indicator.left}px)`,
-            opacity: indicator.ready ? 1 : 0,
-          }}
-        />
-      ) : null}
       {children}
     </div>
   );
@@ -184,12 +136,16 @@ export interface TabsTriggerProps extends HTMLAttributes<HTMLButtonElement> {
 
 /**
  * 标签选项
+ * 选中块的滑动交给 motion 的 `layoutId`：新旧指示块共享同一个布局身份，
+ * 切换时自动在两者位置之间做弹簧动画，不再需要测量 offsetLeft / offsetWidth。
  * @param props 标识与原生按钮属性
  * @returns 选项按钮
  */
-export function TabsTrigger({ className, value, ...props }: TabsTriggerProps) {
+export function TabsTrigger({ className, value, children, ...props }: TabsTriggerProps) {
   const ctx = useTabsContext();
+  const reduce = useReducedMotion();
   const selected = ctx.value === value;
+  const sliding = selected && ctx.animated;
 
   return (
     <button
@@ -207,12 +163,24 @@ export function TabsTrigger({ className, value, ...props }: TabsTriggerProps) {
         "transition-colors duration-[var(--star-duration)] ease-[var(--star-ease-standard)]",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]",
         selected
-          ? cn("text-[var(--star-fg)]", !ctx.animated && "bg-[var(--star-surface)] shadow-sm")
+          ? cn("text-[var(--star-fg)]", !sliding && "bg-[var(--star-surface)] shadow-sm")
           : "text-[var(--star-fg-3)] hover:text-[var(--star-fg)]",
         className,
       )}
       {...props}
-    />
+    >
+      {sliding ? (
+        <motion.span
+          aria-hidden="true"
+          layoutId={`${ctx.baseId}-tab-indicator`}
+          data-star-tabs-indicator=""
+          data-star-motion=""
+          className="absolute inset-0 rounded-[6px] bg-[var(--star-surface)] shadow-sm"
+          transition={reduce ? { duration: 0 } : SPRING_SOFT}
+        />
+      ) : null}
+      <span className="relative">{children as ReactNode}</span>
+    </button>
   );
 }
 

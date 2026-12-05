@@ -1,6 +1,7 @@
+import type { CSSProperties } from "react";
 import { Button, ShineBorder } from "@heikeson/starui";
 
-/** 流光边框：沿边缘旋转的光带，可换色与时长。 */
+/** 流光边框：沿边缘旋转的窄高光，边框常驻底色；可换色、改宽度与圆角、给内层换底。 */
 export function ShineBorderDemo() {
   return (
     <div className="grid items-start gap-4 sm:grid-cols-2">
@@ -20,6 +21,20 @@ export function ShineBorderDemo() {
           <Button size="sm" className="self-start">
             立即升级
           </Button>
+        </div>
+      </ShineBorder>
+
+      <ShineBorder
+        radius="16px"
+        borderWidth={2}
+        animated={false}
+        style={{ "--star-shine-bg": "transparent" } as CSSProperties}
+      >
+        <div className="flex flex-col gap-2 p-5">
+          <span className="text-sm font-semibold text-[var(--star-fg)]">透明内层 · 静态</span>
+          <p className="text-xs leading-relaxed text-[var(--star-fg-2)]">
+            关掉动画后高光停在右下；内层传 transparent 就能叠在图片或渐变上。
+          </p>
         </div>
       </ShineBorder>
     </div>

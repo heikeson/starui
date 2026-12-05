@@ -11,10 +11,9 @@ import {
   type HTMLAttributes,
   type ReactNode,
 } from "react";
+import { AnimatePresence, motion, type HTMLMotionProps } from "motion/react";
 import { cn } from "../../lib/cn";
-
-/** 退场动画时长（毫秒），需与 base.css 的 star-pop-out 对齐 */
-const EXIT_MS = 180;
+import { SPRING_POP, EASE_IN_FAST } from "../../lib/motion";
 
 interface PopoverContextValue {
   open: boolean;
@@ -152,9 +151,11 @@ export interface PopoverContentProps extends HTMLAttributes<HTMLDivElement> {
 
 /**
  * 气泡内容
- * 展开时把焦点移入内容区；收起时先播退场动画再卸载，Esc 与点击外部都会关闭。
+ * 展开时把焦点移入内容区，Esc 与点击外部都会关闭。
+ * 进场用弹簧（从触发器一侧推出来），退场走短曲线——弹性只留在「出现」上，
+ * 消失时干脆收住，不会拖泥带水。
  * @param props 方向、对齐、动画开关与原生 div 属性
- * @returns 内容容器（收起动画结束后不再渲染）
+ * @returns 内容容器（退场动画结束后由 AnimatePresence 卸载）
  */
 export function PopoverContent({
   className,
@@ -166,21 +167,6 @@ export function PopoverContent({
 }: PopoverContentProps) {
   const { open, setOpen, triggerId, contentId } = usePopover();
   const ref = useRef<HTMLDivElement>(null);
-  const [rendered, setRendered] = useState(open);
-
-  useEffect(() => {
-    if (open) setRendered(true);
-  }, [open]);
-
-  useEffect(() => {
-    if (open || !rendered) return;
-    if (!animated) {
-      setRendered(false);
-      return;
-    }
-    const timer = window.setTimeout(() => setRendered(false), EXIT_MS);
-    return () => window.clearTimeout(timer);
-  }, [open, rendered, animated]);
 
   useEffect(() => {
     if (!open) return;
@@ -206,32 +192,67 @@ export function PopoverContent({
     };
   }, [open, setOpen, triggerId]);
 
-  if (!rendered) return null;
+  // 从触发器那一侧推出来：bottom 面板先在下方 4px，再升到原位
+  const lift = side === "bottom" ? -4 : side === "top" ? 4 : 0;
+
+  const classes = cn(
+    "absolute z-40 w-max max-w-72 focus-visible:outline-none",
+    SIDE_CLASS[side],
+    ALIGN_CLASS[`${side}:${align}`],
+    className,
+  );
+  const body = (
+    <div
+      data-star-motion=""
+      className="rounded-[var(--star-radius-md)] border border-[var(--star-border)] bg-[var(--star-surface)] p-3 text-sm text-[var(--star-fg)] shadow-[var(--star-shadow-pop)]"
+    >
+      {children}
+    </div>
+  );
+
+  // 关动画时直接挂载 / 卸载，不进 AnimatePresence，避免多一帧的残留
+  if (!animated) {
+    if (!open) return null;
+    return (
+      <div
+        ref={ref}
+        id={contentId}
+        role="dialog"
+        tabIndex={-1}
+        data-star-popover=""
+        data-state="open"
+        data-animated="false"
+        className={classes}
+        {...props}
+      >
+        {body}
+      </div>
+    );
+  }
 
   return (
-    <div
-      ref={ref}
-      id={contentId}
-      role="dialog"
-      tabIndex={-1}
-      data-star-popover=""
-      data-state={open ? "open" : "closed"}
-      data-animated={String(animated)}
-      className={cn(
-        "absolute z-40 w-max max-w-72 focus-visible:outline-none",
-        SIDE_CLASS[side],
-        ALIGN_CLASS[`${side}:${align}`],
-        className,
-      )}
-      {...props}
-    >
-      <div
-        data-star-motion=""
-        className="rounded-[var(--star-radius-md)] border border-[var(--star-border)] bg-[var(--star-surface)] p-3 text-sm text-[var(--star-fg)] shadow-[var(--star-shadow-pop)]"
-      >
-        {children}
-      </div>
-    </div>
+    <AnimatePresence>
+      {open ? (
+        <motion.div
+          ref={ref}
+          key="content"
+          id={contentId}
+          role="dialog"
+          tabIndex={-1}
+          data-star-popover=""
+          data-state={open ? "open" : "closed"}
+          data-animated="true"
+          className={classes}
+          initial={{ opacity: 0, scale: 0.96, y: lift }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          exit={{ opacity: 0, scale: 0.97, y: lift / 2, transition: EASE_IN_FAST }}
+          transition={SPRING_POP}
+          {...(props as HTMLMotionProps<"div">)}
+        >
+          {body}
+        </motion.div>
+      ) : null}
+    </AnimatePresence>
   );
 }
 
