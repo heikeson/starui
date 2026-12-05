@@ -90,6 +90,10 @@ export function Demo() {
 | `Label` | 表单标签 | `htmlFor` |
 | `Breadcrumb` | 路径导航，当前页带 `aria-current` | — |
 | `Pagination` | 首尾常驻 + 两侧留位，断开处省略号 | `total` `pageSize` `page` `onPageChange` |
+| `Select` | combobox + listbox，键盘可选，点外部收起 | `options` `value` `onValueChange` `size` |
+| `Upload` | 拖拽 / 点选文件，按大小上限过滤并列出 | `accept` `multiple` `maxSize` `onFiles` |
+| `Calendar` | 周一起始、固定 42 格月历 | `value` `onSelect` `month` |
+| `Carousel` | 弹簧换页，悬停暂停 | `autoPlay` `interval` `loop` `showDots` |
 | `BackTop` | 滚动超阈值浮出，点击平滑回顶 | `threshold` `target` |
 | `ScrollArea` | 细圆角滚动条，惯性留在容器内 | `orientation` `maxHeight` |
 | `Table` | 虚线分行 + hover 整行，可选客户端分页 | `columns` `dataSource` `pagination` |

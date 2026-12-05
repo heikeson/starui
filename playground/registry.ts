@@ -75,6 +75,14 @@ import { TagDemo } from "./demos/tag.demo";
 import tagCode from "./demos/tag.demo.tsx?raw";
 import { ScrollAreaDemo } from "./demos/scroll-area.demo";
 import scrollAreaCode from "./demos/scroll-area.demo.tsx?raw";
+import { SelectDemo } from "./demos/select.demo";
+import selectCode from "./demos/select.demo.tsx?raw";
+import { UploadDemo } from "./demos/upload.demo";
+import uploadCode from "./demos/upload.demo.tsx?raw";
+import { CarouselDemo } from "./demos/carousel.demo";
+import carouselCode from "./demos/carousel.demo.tsx?raw";
+import { CalendarDemo } from "./demos/calendar.demo";
+import calendarCode from "./demos/calendar.demo.tsx?raw";
 import { TableDemo } from "./demos/table.demo";
 import tableCode from "./demos/table.demo.tsx?raw";
 import { ImageDemo } from "./demos/image.demo";
@@ -99,10 +107,10 @@ import backTopCode from "./demos/back-top.demo.tsx?raw";
 /** 左侧导航分组，顺序即页面呈现顺序 */
 export const demoGroups = [
   { id: "basic", label: "基础", hint: "按钮、徽标、头像、图片、标题、标签" },
-  { id: "form", label: "表单", hint: "输入、多行、勾选、单选、评分、标签页" },
+  { id: "form", label: "表单", hint: "输入、多行、勾选、单选、评分、选择、上传、日历" },
   { id: "feedback", label: "反馈", hint: "提示、加载、进度、骨架、空状态、倒计时" },
   { id: "motion", label: "动效", hint: "跑马灯、错峰、流光、打字机、3D 与聚光" },
-  { id: "layout", label: "布局", hint: "容器、滚动区、表格" },
+  { id: "layout", label: "布局", hint: "容器、滚动区、表格、轮播" },
   { id: "overlay", label: "浮层", hint: "弹层、抽屉、气泡与提示" },
   { id: "navigation", label: "导航", hint: "分页与回到顶部" },
   { id: "theme", label: "主题", hint: "令牌覆盖与明暗" },
@@ -424,6 +432,38 @@ export const demos: DemoEntry[] = [
     summary: "把系统滚动条换成细圆角样式，滚动惯性留在容器内。",
     Demo: ScrollAreaDemo,
     code: scrollAreaCode,
+  },
+  {
+    id: "select",
+    name: "Select",
+    group: "form",
+    summary: "combobox + listbox：方向键 / Enter / Esc，点外部收起。",
+    Demo: SelectDemo,
+    code: selectCode,
+  },
+  {
+    id: "upload",
+    name: "Upload",
+    group: "form",
+    summary: "拖拽或点击选文件，按大小上限过滤并列出已选。",
+    Demo: UploadDemo,
+    code: uploadCode,
+  },
+  {
+    id: "calendar",
+    name: "Calendar",
+    group: "form",
+    summary: "周一起始、固定 42 格，今天描边、选中实心。",
+    Demo: CalendarDemo,
+    code: calendarCode,
+  },
+  {
+    id: "carousel",
+    name: "Carousel",
+    group: "layout",
+    summary: "弹簧滑动换页，悬停暂停，箭头 / 圆点 / 方向键可用。",
+    Demo: CarouselDemo,
+    code: carouselCode,
   },
   {
     id: "table",
