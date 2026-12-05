@@ -327,6 +327,11 @@ dialog[data-star-drawer][data-animated="false"]::backdrop {
   animation: none;
 }
 
+/* 拖拽期间取消入场动画的填充值，否则 `both` 会压住行内 transform */
+dialog[data-star-drawer][data-dragging="true"] [data-star-drawer-panel] {
+  animation: none;
+}
+
 /* 挤压模式：外层收放，内层尺寸固定，动画期间内容不被压扁 */
 [data-star-drawer-push] {
   transition:

@@ -79,6 +79,17 @@ describe("Drawer", () => {
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 
+  it("上下抽屉渲染拖拽手柄，左右抽屉与关闭开关时不渲染", () => {
+    const { container, rerender } = render(<Drawer open title="筛选" side="bottom" />);
+    expect(container.querySelector("[data-star-drawer-grabber]")).not.toBeNull();
+
+    rerender(<Drawer open title="筛选" side="left" />);
+    expect(container.querySelector("[data-star-drawer-grabber]")).toBeNull();
+
+    rerender(<Drawer open title="筛选" side="bottom" dragToClose={false} />);
+    expect(container.querySelector("[data-star-drawer-grabber]")).toBeNull();
+  });
+
   it("push 模式渲染为 region，收起时 inert", () => {
     const { container, rerender } = render(
       <Drawer mode="push" side="right" open={false} title="导航">
