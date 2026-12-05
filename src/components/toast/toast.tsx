@@ -11,9 +11,9 @@ import {
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { cn } from "../../lib/cn";
-import { EASE_IN_FAST, SPRING_POP } from "../../lib/motion";
+import { EASE_IN_FAST, REDUCED_FADE, SPRING_POP } from "../../lib/motion";
 
 /** 提示语气 */
 export type ToastVariant = "info" | "success" | "error";
@@ -79,6 +79,7 @@ export function ToastProvider({
 }: ToastProviderProps) {
   const [items, setItems] = useState<ToastItem[]>([]);
   const [mounted, setMounted] = useState(false);
+  const reduce = useReducedMotion();
   const idRef = useRef(0);
   const timersRef = useRef<Set<ReturnType<typeof setTimeout>>>(new Set());
 
@@ -143,14 +144,18 @@ export function ToastProvider({
                       "shadow-[var(--star-shadow-pop)]",
                       VARIANT_CLASS[item.variant ?? "info"],
                     )}
-                    initial={animated ? { opacity: 0, y: 12, scale: 0.96 } : false}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    initial={
+                      animated ? (reduce ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.96 }) : false
+                    }
+                    animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
                     exit={
                       animated
-                        ? { opacity: 0, y: 8, scale: 0.98, transition: EASE_IN_FAST }
+                        ? reduce
+                          ? { opacity: 0, transition: REDUCED_FADE }
+                          : { opacity: 0, y: 8, scale: 0.98, transition: EASE_IN_FAST }
                         : { opacity: 0, transition: { duration: 0 } }
                     }
-                    transition={animated ? SPRING_POP : { duration: 0 }}
+                    transition={animated ? (reduce ? REDUCED_FADE : SPRING_POP) : { duration: 0 }}
                   >
                     <p className="text-sm font-medium text-[var(--star-fg)]">{item.title}</p>
                     {item.description ? (

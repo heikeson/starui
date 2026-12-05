@@ -88,7 +88,9 @@ export function Demo() {
 
 动效分两层：**弹簧与挂载/卸载动画交给 `motion`**，颜色、阴影、渐变这类便宜的变化仍走 CSS 过渡。`motion` 是包依赖，`npm install` 会自动带上，使用时不需要额外配置。
 
-- 弹簧参数集中在 `src/lib/motion.ts`：交互级 `SPRING_SNAPPY`、容器级 `SPRING_SOFT`、浮层级 `SPRING_POP`，退场只用短曲线（`EASE_IN_FAST`）避免「弹回去」；
+- 弹簧参数集中在 `src/lib/motion.ts`：交互级 `SPRING_SNAPPY`、容器级 `SPRING_SOFT`、浮层级 `SPRING_POP`，退场只用短曲线（`EASE_IN_FAST`）避免「弹回去」；数值按阻尼比 ζ = `damping / (2·√(stiffness·mass))` 校准——按压档 ζ ≈ 1（不回弹），布局与浮层留一点回弹（ζ ≈ 0.87 / bounce 0.16）；
+- 减弱动效不是「全部关掉」：弹簧退回 `REDUCED_FADE`（只淡入淡出），按钮按压改用亮度变化，循环动画（`Marquee` / `ShimmerText` / `Skeleton`）直接停；
+- `Marquee` 滚出视口自动暂停，回到视口接着走；
 - CSS 过渡全部带 `data-star-motion`，`base.css` 在 `prefers-reduced-motion: reduce` 下统一压到 1ms；motion 组件统一走 `useReducedMotion()`，命中时关掉手势与弹簧；
 - JS 动画（`NumberTicker`、`HoldToConfirm`）先调 `prefersReducedMotion()`，要求减弱动效时直接跳到终态；
 - `ShineBorder` 的边框环与内层底色可单独定制：`--star-shine-color`、`--star-shine-width`、`--star-shine-radius`、`--star-shine-bg`（内层透明时传 `transparent`，叠在图片或渐变上）；

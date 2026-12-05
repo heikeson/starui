@@ -11,6 +11,7 @@ import {
 } from "react";
 import { useInView } from "../../hooks";
 import { cn } from "../../lib/cn";
+import { STAGGER_MAX_DELAY } from "../../lib/motion";
 
 /** 错峰入场属性 */
 export interface StaggerProps extends HTMLAttributes<HTMLDivElement> {
@@ -57,9 +58,12 @@ export function Stagger({
   const items = Children.toArray(children).map((child, index) => {
     if (!isValidElement(child)) return child;
     const element = child as ReactElement<{ style?: CSSProperties }>;
+    // 总延迟封顶：列表很长时后面的元素不再继续加延迟，否则整组要等一秒以上
+    const itemDelay = Math.min(delay + index * step, STAGGER_MAX_DELAY);
+
     return cloneElement(element, {
       style: {
-        transitionDelay: `${delay + index * step}ms`,
+        transitionDelay: `${itemDelay}ms`,
         ...element.props.style,
       },
     });

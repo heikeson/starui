@@ -73,7 +73,12 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     <motion.button
       ref={ref}
       type={type}
-      className={cn(buttonVariants({ variant, size, fullWidth }), className)}
+      className={cn(
+        buttonVariants({ variant, size, fullWidth }),
+        // 减弱动效时不做缩放，改用一个不占位移的亮度变化保住按压反馈
+        reduce && "active:brightness-[0.97]",
+        className,
+      )}
       disabled={Boolean(disabled) || loading}
       aria-busy={loading || undefined}
       whileTap={pressable ? { scale: 0.97 } : undefined}

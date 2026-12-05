@@ -1,4 +1,7 @@
-import type { CSSProperties, HTMLAttributes, ReactNode } from "react";
+"use client";
+
+import { useRef, type CSSProperties, type HTMLAttributes, type ReactNode } from "react";
+import { useInView } from "../../hooks";
 import { cn } from "../../lib/cn";
 
 /** 跑马灯属性 */
@@ -45,11 +48,16 @@ export function Marquee({
   ...props
 }: MarqueeProps) {
   const copies = Math.max(2, repeat);
+  const ref = useRef<HTMLDivElement>(null);
+  // 循环动画不做无谓耗电：滚出视口就暂停
+  const inView = useInView(ref, { once: false, rootMargin: "0px", threshold: 0 });
 
   return (
     <div
+      ref={ref}
       data-star-marquee=""
       data-star-motion=""
+      data-offscreen={String(!inView)}
       data-reverse={String(reverse)}
       data-pause={String(pauseOnHover)}
       data-fade={String(fade)}

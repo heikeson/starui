@@ -11,9 +11,14 @@ import {
   type HTMLAttributes,
   type ReactNode,
 } from "react";
-import { AnimatePresence, motion, type HTMLMotionProps } from "motion/react";
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+  type HTMLMotionProps,
+} from "motion/react";
 import { cn } from "../../lib/cn";
-import { SPRING_POP, EASE_IN_FAST } from "../../lib/motion";
+import { SPRING_POP, EASE_IN_FAST, REDUCED_FADE } from "../../lib/motion";
 
 interface PopoverContextValue {
   open: boolean;
@@ -167,6 +172,7 @@ export function PopoverContent({
 }: PopoverContentProps) {
   const { open, setOpen, triggerId, contentId } = usePopover();
   const ref = useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion();
 
   useEffect(() => {
     if (!open) return;
@@ -243,10 +249,15 @@ export function PopoverContent({
           data-state={open ? "open" : "closed"}
           data-animated="true"
           className={classes}
-          initial={{ opacity: 0, scale: 0.96, y: lift }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.97, y: lift / 2, transition: EASE_IN_FAST }}
-          transition={SPRING_POP}
+          /* 减弱动效时只留淡入淡出：状态变化仍然可读，但不做位移与缩放 */
+          initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: lift }}
+          animate={reduce ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0 }}
+          exit={
+            reduce
+              ? { opacity: 0, transition: REDUCED_FADE }
+              : { opacity: 0, scale: 0.97, y: lift / 2, transition: EASE_IN_FAST }
+          }
+          transition={reduce ? REDUCED_FADE : SPRING_POP}
           {...(props as HTMLMotionProps<"div">)}
         >
           {body}

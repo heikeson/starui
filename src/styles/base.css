@@ -253,6 +253,11 @@ dialog[data-star-dialog][data-animated="false"]::backdrop {
   }
 }
 
+/* 滚出视口暂停，回来接着走（不重置进度） */
+[data-star-marquee][data-offscreen="true"] [data-star-marquee-copy] {
+  animation-play-state: paused;
+}
+
 /* 错峰入场：延迟由每个子元素的 transition-delay 决定；
    blur 默认 0（不清屏不重绘），需要「从模糊里浮出来」时传 blur={4} */
 [data-star-stagger] > * {
