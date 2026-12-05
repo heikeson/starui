@@ -1,4 +1,5 @@
-import type { DrawerSide } from "./drawer";
+/** 抽屉 / 弹层方向 */
+export type DragSide = "top" | "bottom" | "left" | "right";
 
 /** 二维坐标点（只用到 x / y） */
 export interface DragPoint {
@@ -9,12 +10,12 @@ export interface DragPoint {
 /**
  * 沿「关闭方向」计算的位移：向下关 bottom 为正，向上关 top 为正，向左关 left 为正，向右关 right 为正。
  * 这样四个方向可以共用一套阈值判断与 transform 映射。
- * @param side 抽屉方向
+ * @param side 方向
  * @param start 按下时的坐标
  * @param current 当前坐标
  * @returns 位移（px，关闭方向为正）
  */
-export function dragDelta(side: DrawerSide, start: DragPoint, current: DragPoint): number {
+export function dragDelta(side: DragSide, start: DragPoint, current: DragPoint): number {
   if (side === "bottom") return current.y - start.y;
   if (side === "top") return start.y - current.y;
   if (side === "left") return start.x - current.x;
@@ -23,11 +24,11 @@ export function dragDelta(side: DrawerSide, start: DragPoint, current: DragPoint
 
 /**
  * 位移映射成面板 transform
- * @param side 抽屉方向
+ * @param side 方向
  * @param offset 关闭方向的位移（px）
  * @returns CSS transform
  */
-export function dragTransform(side: DrawerSide, offset: number): string {
+export function dragTransform(side: DragSide, offset: number): string {
   const value = Math.max(0, offset);
   if (side === "bottom") return `translateY(${value}px)`;
   if (side === "top") return `translateY(${-value}px)`;

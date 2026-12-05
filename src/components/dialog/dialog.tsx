@@ -8,8 +8,9 @@ import {
   type HTMLAttributes,
   type ReactNode,
 } from "react";
-import { useControllableState } from "../../hooks";
+import { useControllableState, useDragDismiss } from "../../hooks";
 import { cn } from "../../lib/cn";
+import { dragTransform } from "../../lib/drag";
 
 /** 退场动画时长（毫秒），与 base.css 的 star-dialog-out / sheet-out 一致（--star-duration-instant） */
 const EXIT_MS = 90;
@@ -32,6 +33,12 @@ export interface DialogProps {
   footer?: ReactNode;
   /** 点击遮罩是否关闭，默认 true */
   closeOnBackdrop?: boolean;
+  /** 遮罩是否带景深模糊，默认 true */
+  depth?: boolean;
+  /** 窄屏是否允许下拉收起，默认 true（桌面居中形态不显示手柄，自然不触发） */
+  dragToClose?: boolean;
+  /** 下拉收起阈值（px），默认 96 */
+  dragThreshold?: number;
   /** 是否播放入场 / 退场动画，默认 true */
   animated?: boolean;
   /** 内容 */
@@ -58,6 +65,9 @@ export function Dialog({
   showClose = true,
   footer,
   closeOnBackdrop = true,
+  depth = true,
+  dragToClose = true,
+  dragThreshold = 96,
   animated = true,
   children,
   className,
@@ -73,6 +83,19 @@ export function Dialog({
   const titleId = `${baseId}-title`;
   const descriptionId = `${baseId}-description`;
 
+  const {
+    offset,
+    dragging,
+    handlers,
+    consumeSkipExit,
+    reset: resetDrag,
+  } = useDragDismiss({
+    side: "bottom",
+    enabled: dragToClose,
+    threshold: dragThreshold,
+    onDismiss: () => setIsOpen(false),
+  });
+
   // 同步外部状态与原生 dialog 的 open 状态；关闭时等退场动画结束
   useEffect(() => {
     const el = ref.current;
@@ -85,15 +108,16 @@ export function Dialog({
       return;
     }
 
+    resetDrag();
     if (!el.open) return;
-    if (!animated) {
+    if (!animated || consumeSkipExit()) {
       el.close();
       return;
     }
 
     const timer = window.setTimeout(() => el.close(), EXIT_MS);
     return () => window.clearTimeout(timer);
-  }, [isOpen, animated]);
+  }, [isOpen, animated, resetDrag, consumeSkipExit]);
 
   // Esc / 浏览器主动关闭时回写状态
   useEffect(() => {
@@ -115,6 +139,16 @@ export function Dialog({
       data-star-motion=""
       data-state={isOpen ? "open" : "closed"}
       data-animated={String(animated)}
+      data-depth={String(depth)}
+      data-dragging={String(dragging)}
+      style={
+        offset > 0 || dragging
+          ? {
+              transform: dragTransform("bottom", offset),
+              transition: dragging ? "none" : "transform 200ms var(--star-ease-out)",
+            }
+          : undefined
+      }
       onCancel={(event) => {
         event.preventDefault();
         setIsOpen(false);
@@ -133,6 +167,18 @@ export function Dialog({
       )}
     >
       <div className="flex max-h-[inherit] flex-col">
+        {/* 只在窄屏（贴底形态）显示拖拽手柄，桌面居中弹窗不出现 */}
+        {dragToClose ? (
+          <div
+            data-star-dialog-grabber=""
+            aria-hidden="true"
+            {...handlers}
+            className="hidden h-6 shrink-0 cursor-grab touch-none items-center justify-center active:cursor-grabbing max-sm:flex"
+          >
+            <span className="h-1 w-10 rounded-full bg-[var(--star-border-strong)]" />
+          </div>
+        ) : null}
+
         <header className="relative shrink-0 border-b border-[var(--star-border)] px-5 py-4 pr-14">
           <DialogTitle id={titleId}>{title}</DialogTitle>
           {description ? (

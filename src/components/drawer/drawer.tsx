@@ -4,24 +4,17 @@ import {
   useEffect,
   useId,
   useRef,
-  useState,
   type ButtonHTMLAttributes,
   type CSSProperties,
   type HTMLAttributes,
-  type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react";
-import { useControllableState } from "../../hooks";
+import { useControllableState, useDragDismiss } from "../../hooks";
 import { cn } from "../../lib/cn";
-import {
-  dragDelta,
-  dragTransform,
-  shouldCloseOnDrag,
-  type DragPoint,
-} from "./drawer-drag";
+import { dragTransform, type DragSide } from "../../lib/drag";
 
 /** 抽屉方向 */
-export type DrawerSide = "top" | "bottom" | "left" | "right";
+export type DrawerSide = DragSide;
 
 /** 抽屉模式：浮层覆盖，或压进布局里推开内容 */
 export type DrawerMode = "overlay" | "push";
@@ -49,8 +42,10 @@ export interface DrawerProps {
   side?: DrawerSide;
   /** 覆盖式还是挤压式，默认 overlay */
   mode?: DrawerMode;
-  /** 是否显示遮罩，默认 true；关闭后仍可点面板外区域收起（`closeOnBackdrop`） */
+  /** 是否显示遮罩，默认 true */
   mask?: boolean;
+  /** 遮罩开启时是否加背景景深模糊，默认 true */
+  depth?: boolean;
   /** 点击面板外是否收起，默认 true */
   closeOnBackdrop?: boolean;
   /** 是否允许 Esc 收起，默认 true */
@@ -65,7 +60,7 @@ export interface DrawerProps {
   showClose?: boolean;
   /** 固定底部操作区 */
   footer?: ReactNode;
-  /** 是否允许拖动手柄收起（仅 overlay 的上下方向生效），默认 true */
+  /** 是否允许拖动手柄 / 边缘收起，默认 true */
   dragToClose?: boolean;
   /** 拖拽关闭的距离阈值（px），默认 96 */
   dragThreshold?: number;
@@ -167,8 +162,8 @@ function DrawerSections({
  * 抽屉
  * `overlay` 用原生 `<dialog>` + `showModal`：焦点陷阱、Esc、遮罩都由浏览器负责；
  * `push` 不占 top layer，而是插进文档流把相邻内容挤开（宽度 / 高度过渡，内层尺寸固定不抖动）。
- * 四个方向共用同一套内容骨架；窄屏头部与底部自动让开安全区。
- * @param props 方向、模式、遮罩、尺寸与内容
+ * 四个方向都能拖拽收起：上下用手柄，左右用内侧一条 12px 的拖拽带。
+ * @param props 方向、模式、遮罩、景深、尺寸与内容
  * @returns 抽屉元素
  */
 export function Drawer({
@@ -178,6 +173,7 @@ export function Drawer({
   side = "bottom",
   mode = "overlay",
   mask = true,
+  depth = true,
   closeOnBackdrop = true,
   closeOnEscape = true,
   size,
@@ -197,62 +193,19 @@ export function Drawer({
     onChange: onOpenChange,
   });
   const ref = useRef<HTMLDialogElement>(null);
+  const pushRef = useRef<HTMLDivElement>(null);
   const baseId = useId();
   const titleId = `${baseId}-drawer-title`;
   const descriptionId = `${baseId}-drawer-description`;
   const resolvedSize = size ?? DEFAULT_SIZE[side];
 
-  const [dragOffset, setDragOffset] = useState(0);
-  const [dragging, setDragging] = useState(false);
-  const dragStartRef = useRef<DragPoint | null>(null);
-  const dragMetricRef = useRef({ delta: 0, time: 0, velocity: 0 });
-  /** 拖拽关闭时元素已经移出视口，跳过 CSS 退场直接 close，避免跳回原位 */
-  const skipExitRef = useRef(false);
-
-  const dragEnabled =
-    dragToClose && mode === "overlay" && (side === "bottom" || side === "top");
-
-  function handleDragStart(event: ReactPointerEvent<HTMLDivElement>) {
-    event.currentTarget.setPointerCapture?.(event.pointerId);
-    dragStartRef.current = { x: event.clientX, y: event.clientY };
-    dragMetricRef.current = { delta: 0, time: event.timeStamp, velocity: 0 };
-    setDragging(true);
-    setDragOffset(0);
-  }
-
-  function handleDragMove(event: ReactPointerEvent<HTMLDivElement>) {
-    const start = dragStartRef.current;
-    if (!start) return;
-    const delta = Math.max(0, dragDelta(side, start, { x: event.clientX, y: event.clientY }));
-    const previous = dragMetricRef.current;
-    const elapsed = Math.max(1, event.timeStamp - previous.time);
-    dragMetricRef.current = {
-      delta,
-      time: event.timeStamp,
-      velocity: (delta - previous.delta) / elapsed,
-    };
-    setDragOffset(delta);
-  }
-
-  function handleDragEnd() {
-    if (!dragStartRef.current) return;
-    dragStartRef.current = null;
-    setDragging(false);
-
-    const { velocity } = dragMetricRef.current;
-    if (shouldCloseOnDrag(dragOffset, velocity, dragThreshold)) {
-      // 顺着拖拽方向继续移出，120ms 后直接关闭（跳过退场动画）
-      setDragOffset(Math.max(dragOffset, 360));
-      window.setTimeout(() => {
-        skipExitRef.current = true;
-        setIsOpen(false);
-        setDragOffset(0);
-      }, 120);
-      return;
-    }
-
-    setDragOffset(0);
-  }
+  const dragEnabled = dragToClose && mode === "overlay";
+  const { offset, dragging, handlers, consumeSkipExit, reset } = useDragDismiss({
+    side,
+    enabled: dragEnabled,
+    threshold: dragThreshold,
+    onDismiss: () => setIsOpen(false),
+  });
 
   // 原生 dialog 的 open 状态同步；关闭时等退场动画结束再 close()
   useEffect(() => {
@@ -264,16 +217,16 @@ export function Drawer({
       return;
     }
 
+    reset();
     if (!el.open) return;
-    if (!animated || skipExitRef.current) {
-      skipExitRef.current = false;
+    if (!animated || consumeSkipExit()) {
       el.close();
       return;
     }
 
     const timer = window.setTimeout(() => el.close(), EXIT_MS);
     return () => window.clearTimeout(timer);
-  }, [isOpen, animated, mode]);
+  }, [isOpen, animated, mode, reset, consumeSkipExit]);
 
   // Esc 关闭：jsdom 不会派发原生 cancel，这里统一挂一层键盘监听，真实浏览器也不会重复关闭
   useEffect(() => {
@@ -298,6 +251,12 @@ export function Drawer({
     return () => el.removeEventListener("close", handleClose);
   }, [setIsOpen]);
 
+  // 挤压模式没有焦点陷阱，展开时把焦点落到面板上，键盘用户不必从头 Tab
+  useEffect(() => {
+    if (mode !== "push" || !isOpen) return;
+    pushRef.current?.focus();
+  }, [mode, isOpen]);
+
   const sections = (
     <DrawerSections
       titleId={titleId}
@@ -312,21 +271,6 @@ export function Drawer({
     </DrawerSections>
   );
 
-  // 上下抽屉才有拖拽手柄；左右抽屉靠遮罩或关闭按钮收起
-  const grabber = dragEnabled ? (
-    <div
-      data-star-drawer-grabber=""
-      aria-hidden="true"
-      onPointerDown={handleDragStart}
-      onPointerMove={handleDragMove}
-      onPointerUp={handleDragEnd}
-      onPointerCancel={handleDragEnd}
-      className="flex h-6 shrink-0 cursor-grab touch-none items-center justify-center active:cursor-grabbing"
-    >
-      <span className="h-1 w-10 rounded-full bg-[var(--star-border-strong)]" />
-    </div>
-  ) : null;
-
   // 挤压模式：不在 top layer，跟着宿主布局走，用宽度 / 高度过渡推开邻居
   if (mode === "push") {
     const horizontal = side === "left" || side === "right";
@@ -338,11 +282,17 @@ export function Drawer({
         data-open={String(isOpen)}
         data-animated={String(animated)}
         role="region"
+        tabIndex={-1}
         aria-label={title ?? "抽屉"}
         aria-hidden={isOpen ? undefined : true}
         {...{ inert: isOpen ? undefined : true }}
         style={{ "--star-drawer-size": resolvedSize } as CSSProperties}
-        className={cn("shrink-0 overflow-hidden", className)}
+        className={cn(
+          "shrink-0 overflow-hidden outline-none",
+          !isOpen && "pointer-events-none",
+          className,
+        )}
+        ref={pushRef}
       >
         <div
           className={cn(
@@ -359,6 +309,39 @@ export function Drawer({
     );
   }
 
+  // 上下用手柄，左右用内侧拖拽带：都不与正文滚动抢手势
+  const vertical = side === "top" || side === "bottom";
+  const grabber = dragEnabled && vertical ? (
+    <div
+      data-star-drawer-grabber=""
+      aria-hidden="true"
+      {...handlers}
+      className="flex h-6 shrink-0 cursor-grab touch-none items-center justify-center active:cursor-grabbing"
+    >
+      <span className="h-1 w-10 rounded-full bg-[var(--star-border-strong)]" />
+    </div>
+  ) : null;
+
+  const dragBand = dragEnabled && !vertical ? (
+    <div
+      data-star-drawer-dragband=""
+      aria-hidden="true"
+      {...handlers}
+      className={cn(
+        "absolute inset-y-0 z-10 w-3 touch-none",
+        side === "left" ? "right-0 cursor-col-resize" : "left-0 cursor-col-resize",
+      )}
+    />
+  ) : null;
+
+  const dragStyle =
+    offset > 0 || dragging
+      ? {
+          transform: dragTransform(side, offset),
+          transition: dragging ? "none" : "transform 200ms var(--star-ease-out)",
+        }
+      : null;
+
   return (
     <dialog
       ref={ref}
@@ -368,6 +351,7 @@ export function Drawer({
       data-star-motion=""
       data-side={side}
       data-mask={String(mask)}
+      data-depth={String(mask && depth)}
       data-state={isOpen ? "open" : "closed"}
       data-animated={String(animated)}
       data-dragging={String(dragging)}
@@ -381,7 +365,6 @@ export function Drawer({
       }}
       onClick={(event) => {
         if (!closeOnBackdrop) return;
-        // 面板本身的事件不会走到这里（stopPropagation 在面板上）
         if (event.target === ref.current) setIsOpen(false);
       }}
       className={cn(
@@ -393,17 +376,7 @@ export function Drawer({
       <div
         data-star-drawer-panel=""
         onClick={(event) => event.stopPropagation()}
-        style={
-          {
-            "--star-drawer-size": resolvedSize,
-            ...(dragOffset > 0 || dragging
-              ? {
-                  transform: dragTransform(side, dragOffset),
-                  transition: dragging ? "none" : "transform 200ms var(--star-ease-out)",
-                }
-              : null),
-          } as CSSProperties
-        }
+        style={{ "--star-drawer-size": resolvedSize, ...dragStyle } as CSSProperties}
         className={cn(
           "absolute flex flex-col overflow-hidden bg-[var(--star-surface)] text-[var(--star-fg)]",
           "shadow-[var(--star-shadow-pop)]",
@@ -421,6 +394,7 @@ export function Drawer({
         {side === "bottom" ? grabber : null}
         {sections}
         {side === "top" ? grabber : null}
+        {dragBand}
       </div>
     </dialog>
   );

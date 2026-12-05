@@ -219,6 +219,17 @@ dialog[data-star-dialog][data-state="closed"]::backdrop {
   }
 }
 
+/* 景深：只在打开态模糊背景，退场立刻撤销，避免淡出过程中整屏「糊着」显黏 */
+dialog[data-star-dialog][data-state="open"][data-depth="true"]::backdrop,
+dialog[data-star-drawer][data-state="open"][data-depth="true"]::backdrop {
+  backdrop-filter: blur(var(--star-depth-blur, 8px)) saturate(1.06);
+}
+
+/* 拖拽期间取消入场动画的填充值，否则 `both` 会压住行内 transform */
+dialog[data-star-dialog][data-dragging="true"] {
+  animation: none;
+}
+
 dialog[data-star-dialog][data-animated="false"],
 dialog[data-star-dialog][data-animated="false"]::backdrop {
   animation: none;

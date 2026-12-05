@@ -50,6 +50,9 @@
   /* 骨架流光高光 */
   --star-shimmer: rgb(255 255 255 / 0.6);
 
+  /* 弹层景深：遮罩背后的背景模糊半径 */
+  --star-depth-blur: 8px;
+
   /* 动效 */
   --star-duration-instant: 80ms;
   --star-duration-fast: 120ms;

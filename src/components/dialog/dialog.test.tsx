@@ -94,6 +94,18 @@ describe("Dialog", () => {
     expect(screen.queryByRole("button", { name: "关闭" })).toBeNull();
   });
 
+  it("默认带景深与窄屏拖拽手柄，均可关闭", () => {
+    const { container, rerender } = render(<Dialog open title="标题" />);
+
+    expect(container.querySelector("[data-star-dialog]")).toHaveAttribute("data-depth", "true");
+    expect(container.querySelector("[data-star-dialog-grabber]")).not.toBeNull();
+
+    rerender(<Dialog open title="标题" depth={false} dragToClose={false} />);
+
+    expect(container.querySelector("[data-star-dialog]")).toHaveAttribute("data-depth", "false");
+    expect(container.querySelector("[data-star-dialog-grabber]")).toBeNull();
+  });
+
   it("animated 为 false 时立即关闭", async () => {
     function Demo() {
       const [open, setOpen] = useState(true);

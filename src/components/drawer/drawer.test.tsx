@@ -90,6 +90,20 @@ describe("Drawer", () => {
     expect(container.querySelector("[data-star-drawer-grabber]")).toBeNull();
   });
 
+  it("左右抽屉用内侧拖拽带，上下用手柄；景深可关", () => {
+    const { container, rerender } = render(<Drawer open title="筛选" side="right" />);
+
+    expect(container.querySelector("[data-star-drawer-dragband]")).not.toBeNull();
+    expect(container.querySelector("[data-star-drawer-grabber]")).toBeNull();
+    expect(container.querySelector("[data-star-drawer]")).toHaveAttribute("data-depth", "true");
+
+    rerender(<Drawer open title="筛选" side="bottom" depth={false} />);
+
+    expect(container.querySelector("[data-star-drawer-grabber]")).not.toBeNull();
+    expect(container.querySelector("[data-star-drawer-dragband]")).toBeNull();
+    expect(container.querySelector("[data-star-drawer]")).toHaveAttribute("data-depth", "false");
+  });
+
   it("push 模式渲染为 region，收起时 inert", () => {
     const { container, rerender } = render(
       <Drawer mode="push" side="right" open={false} title="导航">

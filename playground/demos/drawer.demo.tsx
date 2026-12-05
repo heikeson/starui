@@ -13,6 +13,7 @@ export function DrawerDemo() {
   const [side, setSide] = useState<DrawerSide>("bottom");
   const [open, setOpen] = useState(false);
   const [mask, setMask] = useState(true);
+  const [depth, setDepth] = useState(true);
   const [pushOpen, setPushOpen] = useState(true);
 
   return (
@@ -36,9 +37,13 @@ export function DrawerDemo() {
             <Switch size="sm" checked={mask} onCheckedChange={setMask} aria-label="显示遮罩" />
             遮罩 {mask ? "开" : "关"}
           </span>
+          <span className="flex items-center gap-2 text-xs text-[var(--star-fg-2)]">
+            <Switch size="sm" checked={depth} onCheckedChange={setDepth} aria-label="景深模糊" />
+            景深 {depth ? "开" : "关"}
+          </span>
         </div>
         <p className="text-xs leading-relaxed text-[var(--star-fg-3)]">
-          窄屏下底部抽屉贴底、内容区自动让开安全区；Esc、点面板外、右上角 × 都能收起，退场比进场短得多。
+          上下抽屉拖顶部手柄、左右拖内侧边缘即可收起；Esc、点面板外、右上角 × 同样有效，退场比进场短得多。
         </p>
       </div>
 
@@ -47,6 +52,7 @@ export function DrawerDemo() {
         onOpenChange={setOpen}
         side={side}
         mask={mask}
+        depth={depth}
         title={`${SIDES.find((item) => item.side === side)?.label}抽屉`}
         description="四个方向共用同一套头部、正文与底部结构。"
         footer={

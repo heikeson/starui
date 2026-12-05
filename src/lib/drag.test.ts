@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { dragDelta, dragTransform, shouldCloseOnDrag } from "./drawer-drag";
+import { dragDelta, dragTransform, shouldCloseOnDrag } from "./drag";
 
-describe("drawer-drag", () => {
+describe("drag", () => {
   it("位移按关闭方向计为正", () => {
     const from = { x: 100, y: 100 };
 

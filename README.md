@@ -54,7 +54,7 @@ export function Demo() {
 | `Card` | 容器 + Header/Title/Description/Content/Footer | — |
 | `Switch` | `role="switch"`，受控 / 非受控 | `checked` `onCheckedChange` |
 | `Tabs` | 方向键切换，选中指示条滑动，面板用 `hidden` 保留状态 | `value` `defaultValue` `animated` |
-| `Dialog` | 原生 `<dialog>` + `showModal`；固定标题栏与底部操作区、正文滚动，窄屏贴底成抽屉 | `open` `title` `footer` `showClose` |
+| `Dialog` | 原生 `<dialog>` + `showModal`；固定标题栏与底部操作区、正文滚动，窄屏贴底成抽屉并可下拉收起 | `open` `title` `footer` `showClose` `depth` |
 | `Toast` | Provider + `useToast()`，portal 渲染 | `position` |
 | `Skeleton` | 三种形态占位，流光扫过 | `shape` `animated` |
 | `Spinner` | 转圈，可传无障碍文案 | `size` `label` |
@@ -82,7 +82,7 @@ export function Demo() {
 | `Label` | 表单标签 | `htmlFor` |
 | `Breadcrumb` | 路径导航，当前页带 `aria-current` | — |
 | `Popover` | 锚定气泡，Esc / 外部点击关闭 | `side` `align` `animated` |
-| `Drawer` | 四向抽屉，遮罩可关，`overlay` 覆盖或 `push` 挤压布局，上下抽屉可拖手柄收起 | `side` `mode` `mask` `size` `dragToClose` |
+| `Drawer` | 四向抽屉，遮罩与景深可关，`overlay` 覆盖或 `push` 挤压布局，四向都能拖拽收起 | `side` `mode` `mask` `depth` `size` `dragToClose` |
 | `ThemeProvider` | 子树内覆盖 `--star-*` 令牌 | `tokens` `darkTokens` `colorScheme` |
 
 ## 动效
@@ -90,6 +90,7 @@ export function Demo() {
 动效分两层：**弹簧与挂载/卸载动画交给 `motion`**，颜色、阴影、渐变这类便宜的变化仍走 CSS 过渡。`motion` 是包依赖，`npm install` 会自动带上，使用时不需要额外配置。
 
 - 弹簧参数集中在 `src/lib/motion.ts`：交互级 `SPRING_SNAPPY`、容器级 `SPRING_SOFT`、浮层级 `SPRING_POP`，退场只用短曲线（`EASE_IN_FAST`）避免「弹回去」；数值按阻尼比 ζ = `damping / (2·√(stiffness·mass))` 校准——按压档 ζ ≈ 1（不回弹），布局与浮层留一点回弹（ζ ≈ 0.87 / bounce 0.16）；
+- **景深**：`Dialog` / `Drawer` 打开态给遮罩加 `backdrop-filter: blur(var(--star-depth-blur))`，退场立即撤销——模糊只属于「打开」，淡出过程保持干净；`depth={false}` 可关；
 - **退场必须明显比进场短**：面板进场约 256ms、气泡 / 提示约 230ms（弹簧），退场只用 **80ms** 短曲线，且不做反向位移（反向位移会让元素「缩回去」，显黏），退场期间同时断开指针事件；`Accordion` 收起、`SpotlightCard` 聚光离场、`Checkbox` 取消勾选、`Tooltip` 消失同样各走更短的 fast / instant 档；
 - 减弱动效不是「全部关掉」：弹簧退回 `REDUCED_FADE`（只淡入淡出），按钮按压改用亮度变化，循环动画（`Marquee` / `ShimmerText` / `Skeleton`）直接停；
 - `Marquee` 滚出视口自动暂停，回到视口接着走；
@@ -258,7 +259,7 @@ starui/
 - **iOS 输入缩放**：`Input` / `Textarea` 在窄屏用 16px 字号，避免聚焦时整页被放大；
 - **安全区**：`Toast` 与 `Dialog` 抽屉的底部内边距带 `env(safe-area-inset-bottom)`，全面屏的 home indicator 不会盖住内容；
 - **标签栏**：窄屏占满宽度并横向滚动，隐藏滚动条、滚动惯性不外溢；
-- **弹层**：`Dialog` 窄屏贴底成抽屉并从下方滑入；`Drawer` 四向滑入，底部抽屉同样让开安全区，上下抽屉带拖拽手柄（拖过 96px 或甩动即关闭，未过阈值回弹）；`Popover` 宽度取 `min(18rem, 100vw − 1.5rem)`，不会顶出视口；
+- **弹层**：`Dialog` 窄屏贴底成抽屉并从下方滑入，同样可以下拉收起；`Drawer` 四向滑入，底部抽屉让开安全区，上下用手柄、左右用内侧 12px 拖拽带（拖过 96px 或甩动即关闭，未过阈值回弹）；`Popover` 宽度取 `min(18rem, 100vw − 1.5rem)`，不会顶出视口；
 - **点击反馈**：库内可交互元素关闭 Android 的蓝色点击高亮，统一走自己的按压反馈。
 
 ## 已知限制
