@@ -123,6 +123,18 @@ export type {
   PopoverTriggerProps,
 } from "./popover";
 
+export { ScrollArea } from "./scroll-area";
+export type { ScrollAreaProps } from "./scroll-area";
+
+export { Table } from "./table";
+export type { TableColumn, TablePagination, TableProps } from "./table";
+
+export { Image } from "./image";
+export type { ImageProps } from "./image";
+
+export { Title } from "./title";
+export type { TitleProps } from "./title";
+
 export { Tag } from "./tag";
 export type { TagProps, TagTone } from "./tag";
 

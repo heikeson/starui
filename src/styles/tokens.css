@@ -50,6 +50,12 @@
   /* 骨架流光高光 */
   --star-shimmer: rgb(255 255 255 / 0.6);
 
+  /* 滚动条：细、圆角、半透明，悬停加深；轨道透明不画凹槽 */
+  --star-scrollbar-size: 8px;
+  --star-scrollbar-thumb: color-mix(in oklab, var(--star-fg-3) 38%, transparent);
+  --star-scrollbar-thumb-hover: color-mix(in oklab, var(--star-fg-3) 62%, transparent);
+  --star-scrollbar-track: transparent;
+
   /* 浮起面板：三层阴影（贴边硬影 / 中距扩散 / 远距投影）+ 顶部受光 */
   --star-shadow-float:
     0 1px 2px rgb(0 0 0 / 0.1), 0 8px 24px -8px rgb(0 0 0 / 0.24),

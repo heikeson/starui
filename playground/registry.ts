@@ -73,6 +73,14 @@ import { DrawerDemo } from "./demos/drawer.demo";
 import drawerCode from "./demos/drawer.demo.tsx?raw";
 import { TagDemo } from "./demos/tag.demo";
 import tagCode from "./demos/tag.demo.tsx?raw";
+import { ScrollAreaDemo } from "./demos/scroll-area.demo";
+import scrollAreaCode from "./demos/scroll-area.demo.tsx?raw";
+import { TableDemo } from "./demos/table.demo";
+import tableCode from "./demos/table.demo.tsx?raw";
+import { ImageDemo } from "./demos/image.demo";
+import imageCode from "./demos/image.demo.tsx?raw";
+import { TitleDemo } from "./demos/title.demo";
+import titleCode from "./demos/title.demo.tsx?raw";
 import { EmptyStateDemo } from "./demos/empty-state.demo";
 import emptyStateCode from "./demos/empty-state.demo.tsx?raw";
 import { PaginationDemo } from "./demos/pagination.demo";
@@ -90,11 +98,11 @@ import backTopCode from "./demos/back-top.demo.tsx?raw";
 
 /** 左侧导航分组，顺序即页面呈现顺序 */
 export const demoGroups = [
-  { id: "basic", label: "基础", hint: "按钮、徽标、头像、分隔、路径、标签" },
+  { id: "basic", label: "基础", hint: "按钮、徽标、头像、图片、标题、标签" },
   { id: "form", label: "表单", hint: "输入、多行、勾选、单选、评分、标签页" },
   { id: "feedback", label: "反馈", hint: "提示、加载、进度、骨架、空状态、倒计时" },
   { id: "motion", label: "动效", hint: "跑马灯、错峰、流光、打字机、3D 与聚光" },
-  { id: "layout", label: "布局", hint: "容器与内容分区" },
+  { id: "layout", label: "布局", hint: "容器、滚动区、表格" },
   { id: "overlay", label: "浮层", hint: "弹层、抽屉、气泡与提示" },
   { id: "navigation", label: "导航", hint: "分页与回到顶部" },
   { id: "theme", label: "主题", hint: "令牌覆盖与明暗" },
@@ -392,6 +400,38 @@ export const demos: DemoEntry[] = [
     summary: "渐变按文字裁切，只动 background-position，不抖布局。",
     Demo: ShimmerTextDemo,
     code: shimmerTextCode,
+  },
+  {
+    id: "image",
+    name: "Image",
+    group: "basic",
+    summary: "加载淡入、失败占位；preview 开启后点击进灯箱。",
+    Demo: ImageDemo,
+    code: imageCode,
+  },
+  {
+    id: "title",
+    name: "Title",
+    group: "basic",
+    summary: "小字 + 主标题 + 说明的三段排版，可选底部细线。",
+    Demo: TitleDemo,
+    code: titleCode,
+  },
+  {
+    id: "scroll-area",
+    name: "Scroll Area",
+    group: "layout",
+    summary: "把系统滚动条换成细圆角样式，滚动惯性留在容器内。",
+    Demo: ScrollAreaDemo,
+    code: scrollAreaCode,
+  },
+  {
+    id: "table",
+    name: "Table",
+    group: "layout",
+    summary: "虚线分行、hover 整行铺底，可选客户端分页。",
+    Demo: TableDemo,
+    code: tableCode,
   },
   {
     id: "tag",

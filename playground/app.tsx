@@ -15,9 +15,9 @@ function readTheme(): Theme {
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
-/** 读取地址栏锚点 */
+/** 读取地址栏锚点，兼容 `#dialog` 与 `#/dialog` 两种写法 */
 function readHashId(): string {
-  return decodeURIComponent(window.location.hash.replace(/^#/, ""));
+  return decodeURIComponent(window.location.hash.replace(/^#\/?/, ""));
 }
 
 /** 菜单图标 */

@@ -52,6 +52,8 @@ export function Demo() {
 | `Input` | 单行输入，支持校验态 | `invalid` |
 | `Badge` | 6 种语义徽标 | `variant` |
 | `Tag` | 胶囊标签，5 种语气，可带关闭 | `tone` `size` `closable` |
+| `Image` | 加载淡入、失败占位，可选灯箱预览 | `src` `alt` `preview` `fit` |
+| `Title` | 小字 + 主标题 + 说明，可选细线 | `title` `eyebrow` `description` `as` |
 | `Card` | 容器 + Header/Title/Description/Content/Footer | — |
 | `Switch` | `role="switch"`，受控 / 非受控 | `checked` `onCheckedChange` |
 | `Tabs` | 方向键切换，选中指示条滑动，面板用 `hidden` 保留状态 | `value` `defaultValue` `animated` |
@@ -89,6 +91,8 @@ export function Demo() {
 | `Breadcrumb` | 路径导航，当前页带 `aria-current` | — |
 | `Pagination` | 首尾常驻 + 两侧留位，断开处省略号 | `total` `pageSize` `page` `onPageChange` |
 | `BackTop` | 滚动超阈值浮出，点击平滑回顶 | `threshold` `target` |
+| `ScrollArea` | 细圆角滚动条，惯性留在容器内 | `orientation` `maxHeight` |
+| `Table` | 虚线分行 + hover 整行，可选客户端分页 | `columns` `dataSource` `pagination` |
 | `Popover` | 锚定气泡，Esc / 外部点击关闭 | `side` `align` `animated` |
 | `Drawer` | 四向抽屉，遮罩可关，`overlay` 覆盖或 `push` 挤压布局，四向都能拖拽收起 | `side` `mode` `mask` `size` `dragToClose` |
 | `ThemeProvider` | 子树内覆盖 `--star-*` 令牌 | `tokens` `darkTokens` `colorScheme` |

@@ -30,6 +30,40 @@
   }
 }
 
+/* 滚动条：统一成细圆角半透明，悬停加深。
+   Chromium 走 ::-webkit-scrollbar，Firefox 走 scrollbar-width / scrollbar-color。
+   使用方只要给滚动容器加 data-star-scroll，或直接用 ScrollArea。 */
+[data-star-scroll] {
+  scrollbar-width: thin;
+  scrollbar-color: var(--star-scrollbar-thumb) var(--star-scrollbar-track);
+}
+
+[data-star-scroll]::-webkit-scrollbar {
+  width: var(--star-scrollbar-size, 8px);
+  height: var(--star-scrollbar-size, 8px);
+}
+
+[data-star-scroll]::-webkit-scrollbar-track {
+  background: var(--star-scrollbar-track, transparent);
+}
+
+/* 2px 透明边框 + background-clip 让滑块比轨道细一圈，两端留白不顶格 */
+[data-star-scroll]::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background-color: var(--star-scrollbar-thumb);
+  background-clip: padding-box;
+}
+
+[data-star-scroll]::-webkit-scrollbar-thumb:hover {
+  background-color: var(--star-scrollbar-thumb-hover);
+  background-clip: padding-box;
+}
+
+[data-star-scroll]::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
 /* 移动端：去掉 Android 点击时的蓝色方块高亮（只作用于库内组件，不碰宿主） */
 [data-star-motion],
 [data-star-tabs-list] button {
@@ -179,6 +213,14 @@
   to {
     background-position: -200% 0;
   }
+}
+
+/* 未打开时必须回到 display:none。
+   组件上用了 Tailwind 的 grid / flex（utilities 层），会盖掉浏览器默认的
+   `dialog:not([open]) { display: none }`，结果「没打开也全屏显示 + 遮罩盖住页面」。 */
+dialog[data-star-dialog]:not([open]),
+dialog[data-star-drawer]:not([open]) {
+  display: none;
 }
 
 /* dialog 只当全屏容器（不做动画），遮罩与面板分别动画：

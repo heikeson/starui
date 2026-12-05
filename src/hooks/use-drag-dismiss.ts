@@ -1,6 +1,11 @@
 "use client";
 
-import { useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import {
+  useCallback,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
 import { dragDelta, shouldCloseOnDrag, type DragPoint, type DragSide } from "../lib/drag";
 
 /** 拖拽收起参数 */
@@ -94,17 +99,19 @@ export function useDragDismiss({
     setOffset(0);
   }
 
-  function consumeSkipExit(): boolean {
+  // 这两个函数会被组件的 effect 依赖：引用必须稳定，否则 effect 每次渲染都重跑，
+  // 拖拽中的 offset 会被 reset 清掉，表现为「拖一下就回弹/抖」。
+  const consumeSkipExit = useCallback((): boolean => {
     const skipped = skipExitRef.current;
     skipExitRef.current = false;
     return skipped;
-  }
+  }, []);
 
-  function reset() {
+  const reset = useCallback(() => {
     startRef.current = null;
     setDragging(false);
     setOffset(0);
-  }
+  }, []);
 
   return {
     offset,

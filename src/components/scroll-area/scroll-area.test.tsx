@@ -1,0 +1,24 @@
+import { describe, expect, it } from "vitest";
+import { render, screen } from "@testing-library/react";
+import { ScrollArea } from "./scroll-area";
+
+describe("ScrollArea", () => {
+  it("默认纵向滚动并挂上库的滚动条标记", () => {
+    const { container } = render(
+      <ScrollArea maxHeight="12rem">
+        <p>内容</p>
+      </ScrollArea>,
+    );
+    const root = container.querySelector("[data-star-scroll]");
+
+    expect(screen.getByText("内容")).toBeVisible();
+    expect(root).toHaveClass("overflow-y-auto");
+    expect(root).toHaveStyle({ maxHeight: "12rem" });
+  });
+
+  it("可切换横竖双向", () => {
+    const { container } = render(<ScrollArea orientation="both">内容</ScrollArea>);
+
+    expect(container.querySelector("[data-star-scroll]")).toHaveClass("overflow-auto");
+  });
+});

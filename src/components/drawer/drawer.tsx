@@ -138,7 +138,10 @@ function DrawerSections({
         </header>
       ) : null}
 
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4 max-sm:pb-[calc(1rem+env(safe-area-inset-bottom))]">
+      <div
+        data-star-scroll=""
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4 max-sm:pb-[calc(1rem+env(safe-area-inset-bottom))]"
+      >
         {children}
       </div>
 

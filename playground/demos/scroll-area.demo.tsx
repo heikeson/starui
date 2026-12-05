@@ -1,0 +1,34 @@
+import { ScrollArea } from "@heikeson/starui";
+
+/** 滚动区域：把系统默认滚动条换成细圆角样式，滚动惯性留在容器内。 */
+export function ScrollAreaDemo() {
+  return (
+    <div className="flex flex-col gap-4">
+      <ScrollArea maxHeight="11rem" className="rounded-[var(--star-radius-lg)] border border-[var(--star-border)] p-3">
+        <div className="flex flex-col gap-2 text-xs leading-relaxed text-[var(--star-fg-2)]">
+          {Array.from({ length: 24 }, (_, index) => (
+            <p key={index}>
+              第 {index + 1} 行：滚动条现在是 8px 细圆角，悬停会加深，滚到底不会带动页面。
+            </p>
+          ))}
+        </div>
+      </ScrollArea>
+
+      <ScrollArea
+        orientation="horizontal"
+        className="rounded-[var(--star-radius-lg)] border border-[var(--star-border)] p-3"
+      >
+        <div className="flex w-max gap-2">
+          {Array.from({ length: 12 }, (_, index) => (
+            <div
+              key={index}
+              className="grid h-16 w-24 shrink-0 place-items-center rounded-[var(--star-radius-sm)] bg-[var(--star-surface-2)] text-xs text-[var(--star-fg-3)]"
+            >
+              卡片 {index + 1}
+            </div>
+          ))}
+        </div>
+      </ScrollArea>
+    </div>
+  );
+}
