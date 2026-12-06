@@ -15,7 +15,7 @@ export default defineConfig({
   treeshake: true,
   splitting: false,
   target: "es2022",
-  external: ["react", "react-dom"],
+  external: ["react", "react-dom", "motion", "motion/react", "dayjs"],
   outExtension({ format }) {
     return { js: format === "cjs" ? ".cjs" : ".js" };
   },

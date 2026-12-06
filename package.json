@@ -35,9 +35,9 @@
     "./package.json": "./package.json"
   },
   "scripts": {
-    "build": "tsup && node scripts/copy-styles.mjs",
+    "build": "node scripts/run-tsup.mjs && node scripts/copy-styles.mjs",
     "dev": "vite",
-    "dev:lib": "tsup --watch",
+    "dev:lib": "node scripts/run-tsup.mjs --watch",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "node scripts/run-vitest.mjs run",
@@ -58,6 +58,7 @@
   "dependencies": {
     "class-variance-authority": "^0.7.0",
     "clsx": "^2.1.0",
+    "dayjs": "^1.11.23",
     "motion": "^15.0.1",
     "tailwind-merge": "^3.0.0"
   },
