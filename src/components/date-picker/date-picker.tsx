@@ -421,6 +421,7 @@ export function DatePicker({
           role="dialog"
           aria-label={label}
           data-star-motion=""
+          data-star-picker-panel=""
           onKeyDown={(event) => {
             if (event.key === "Escape") {
               event.preventDefault();

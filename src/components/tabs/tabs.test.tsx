@@ -25,6 +25,7 @@ describe("Tabs", () => {
     expect(screen.getByRole("tab", { name: "第一" })).toHaveAttribute("aria-selected", "true");
     expect(screen.getByText("面板一")).toBeVisible();
     expect(screen.queryByText("面板二")).not.toBeVisible();
+    expect(screen.getByRole("tabpanel")).toHaveAttribute("data-star-tabs-panel");
   });
 
   it("点击切换选中项", async () => {

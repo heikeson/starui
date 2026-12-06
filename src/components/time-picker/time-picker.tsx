@@ -214,6 +214,7 @@ export function TimePicker({
           role="dialog"
           aria-label={label}
           data-star-motion=""
+          data-star-picker-panel=""
           className={cn(
             "absolute left-0 top-full z-40 mt-1 w-64 rounded-[var(--star-radius-md)] border",
             "border-[var(--star-border)] bg-[var(--star-surface)] p-3 shadow-[var(--star-shadow-pop)]",

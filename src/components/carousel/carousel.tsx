@@ -27,7 +27,7 @@ export interface CarouselProps {
   showArrows?: boolean;
   /** 切换效果，默认 slide */
   effect?: CarouselEffect;
-  /** 方向，默认 horizontal */
+  /** 方向，默认 horizontal；vertical 需要给根节点一个固定高度 */
   orientation?: CarouselOrientation;
   /** 支持指针拖拽，默认 false */
   draggable?: boolean;
@@ -60,11 +60,15 @@ export function Carousel({
 }: CarouselProps) {
   const slides = Children.toArray(children);
   const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const [dragging, setDragging] = useState(false);
   const dragStart = useRef<{ x: number; y: number } | null>(null);
+  const suppressClick = useRef(false);
   const reduce = useReducedMotion();
   const total = slides.length;
   const motionOn = animated && !reduce;
+  const paused = hovered || focused || dragging;
 
   function go(next: number) {
     if (!total) return;
@@ -74,12 +78,12 @@ export function Carousel({
   }
 
   useEffect(() => {
-    if (!autoPlay || paused || total <= 1) return;
+    if (!autoPlay || paused || total <= 1 || reduce) return;
     const timer = window.setInterval(() => {
       setIndex((current) => (loop ? (current + 1) % total : Math.min(current + 1, total - 1)));
     }, interval);
     return () => window.clearInterval(timer);
-  }, [autoPlay, paused, interval, loop, total]);
+  }, [autoPlay, paused, interval, loop, total, reduce]);
 
   if (!total) return null;
 
@@ -95,26 +99,58 @@ export function Carousel({
       data-star-motion=""
       data-effect={effect}
       data-orientation={orientation}
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
+      onPointerEnter={(event) => {
+        if (event.pointerType === "mouse") setHovered(true);
+      }}
+      onPointerLeave={(event) => {
+        if (event.pointerType === "mouse") setHovered(false);
+      }}
+      onFocus={() => setFocused(true)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false);
+      }}
       onKeyDown={(event) => {
-        if (event.key === "ArrowLeft" || (vertical && event.key === "ArrowUp")) go(index - 1);
-        if (event.key === "ArrowRight" || (vertical && event.key === "ArrowDown")) go(index + 1);
+        const previous = vertical ? event.key === "ArrowUp" : event.key === "ArrowLeft";
+        const next = vertical ? event.key === "ArrowDown" : event.key === "ArrowRight";
+        if (previous) go(index - 1);
+        if (next) go(index + 1);
       }}
       onPointerDown={(event) => {
         if (!draggable) return;
+        suppressClick.current = false;
+        if (event.button !== 0) return;
+        if ((event.target as Element).closest("button")) return;
         dragStart.current = { x: event.clientX, y: event.clientY };
+        setDragging(true);
+        event.currentTarget.setPointerCapture?.(event.pointerId);
       }}
       onPointerUp={(event) => {
-        if (!draggable || !dragStart.current) return;
+        if (!draggable || !dragStart.current) {
+          setDragging(false);
+          return;
+        }
         const delta = vertical ? event.clientY - dragStart.current.y : event.clientX - dragStart.current.x;
         dragStart.current = null;
+        setDragging(false);
+        if (Math.abs(delta) > 8) suppressClick.current = true;
         if (Math.abs(delta) > 40) go(index + (delta < 0 ? 1 : -1));
+      }}
+      onPointerCancel={() => {
+        dragStart.current = null;
+        suppressClick.current = false;
+        setDragging(false);
+      }}
+      onClickCapture={(event) => {
+        if (!draggable || !suppressClick.current) return;
+        event.preventDefault();
+        event.stopPropagation();
+        suppressClick.current = false;
       }}
       tabIndex={0}
       className={cn(
         "group relative overflow-hidden rounded-[var(--star-radius-lg)] border border-[var(--star-border)] bg-[var(--star-surface)]",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]",
+        draggable && "select-none",
         draggable && (vertical ? "touch-pan-x cursor-grab active:cursor-grabbing" : "touch-pan-y cursor-grab active:cursor-grabbing"),
         className,
       )}
@@ -141,7 +177,8 @@ export function Carousel({
         </div>
       ) : (
         <motion.div
-          className={cn("flex", vertical && "flex-col")}
+          data-star-carousel-track=""
+          className={cn("flex", vertical && "h-full flex-col")}
           animate={vertical ? { y: `${-index * 100}%` } : { x: `${-index * 100}%` }}
           transition={motionOn ? SPRING_SOFT : { duration: 0 }}
         >
@@ -152,7 +189,7 @@ export function Carousel({
               aria-roledescription="slide"
               aria-label={`${slideIndex + 1} / ${total}`}
               aria-hidden={slideIndex !== index}
-              className="w-full shrink-0"
+              className={cn("w-full shrink-0", vertical && "h-full")}
             >
               {slide}
             </div>
@@ -190,7 +227,7 @@ export function Carousel({
       {showDots && total > 1 ? (
         <div
           className={cn(
-            "absolute flex gap-1.5",
+            "absolute flex",
             vertical ? "right-2 top-1/2 -translate-y-1/2 flex-col" : "inset-x-0 bottom-2 justify-center",
           )}
         >
@@ -201,18 +238,24 @@ export function Carousel({
               aria-label={`第 ${dotIndex + 1} 张`}
               aria-current={dotIndex === index ? "true" : undefined}
               onClick={() => go(dotIndex)}
-              className={cn(
-                "rounded-full transition-[width,height,background-color] duration-[var(--star-duration)] ease-[var(--star-ease-out)]",
-                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]",
-                dotIndex === index
-                  ? vertical
-                    ? "h-5 w-1.5 bg-[var(--star-primary)]"
-                    : "h-1.5 w-5 bg-[var(--star-primary)]"
-                  : vertical
-                    ? "h-1.5 w-1.5 bg-[var(--star-border-strong)] hover:bg-[var(--star-fg-3)]"
-                    : "h-1.5 w-1.5 bg-[var(--star-border-strong)] hover:bg-[var(--star-fg-3)]",
-              )}
-            />
+              className="group/dot grid size-5 place-items-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
+            >
+              <span
+                aria-hidden="true"
+                data-star-motion=""
+                className={cn(
+                  "block rounded-full transition-[width,height,background-color] ease-[var(--star-ease-out)]",
+                  animated ? "duration-[var(--star-duration)]" : "duration-0",
+                  dotIndex === index
+                    ? vertical
+                      ? "h-4 w-1.5 bg-[var(--star-primary)]"
+                      : "h-1.5 w-4 bg-[var(--star-primary)]"
+                    : vertical
+                      ? "size-1.5 bg-[var(--star-border-strong)] group-hover/dot:bg-[var(--star-fg-3)]"
+                      : "size-1.5 bg-[var(--star-border-strong)] group-hover/dot:bg-[var(--star-fg-3)]",
+                )}
+              />
+            </button>
           ))}
         </div>
       ) : null}

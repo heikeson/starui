@@ -38,6 +38,8 @@ export type BadgeProps = HTMLAttributes<HTMLSpanElement> &
     dot?: boolean;
     /** 作为附件贴到父容器 */
     position?: BadgePosition;
+    /** 是否播放一次轻微入场，默认 true */
+    animated?: boolean;
   };
 
 const POSITION_CLASS: Record<BadgePosition, string> = {
@@ -59,6 +61,7 @@ export function Badge({
   max = 99,
   dot = false,
   position,
+  animated = true,
   children,
   ...props
 }: BadgeProps) {
@@ -66,7 +69,10 @@ export function Badge({
   const text = count === undefined ? children : count > max ? `${max}+` : String(count);
   return (
     <span
+      data-star-badge=""
+      data-star-motion=""
       data-dot={String(isDot)}
+      data-animated={String(animated)}
       className={cn(
         badgeVariants({ variant }),
         isDot && "size-2.5 min-w-2.5 border-0 p-0",

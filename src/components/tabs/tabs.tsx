@@ -3,6 +3,7 @@
 import {
   createContext,
   useContext,
+  useEffect,
   useId,
   useRef,
   type HTMLAttributes,
@@ -13,6 +14,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { useControllableState } from "../../hooks";
 import { cn } from "../../lib/cn";
 import { SPRING_SOFT } from "../../lib/motion";
+import { attachVerticalWheelChain } from "../../lib/scroll";
 
 interface TabsContextValue {
   value: string;
@@ -109,6 +111,11 @@ export function TabsList({
 }: HTMLAttributes<HTMLDivElement>) {
   const listRef = useRef<HTMLDivElement>(null);
   const { value, setValue, orientation, variant, size } = useTabsContext();
+
+  useEffect(() => {
+    if (orientation !== "horizontal") return;
+    return attachVerticalWheelChain(listRef.current);
+  }, [orientation]);
 
   function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     onKeyDown?.(event);
@@ -256,6 +263,9 @@ export function TabsContent({ className, value, ...props }: TabsContentProps) {
       aria-labelledby={`${ctx.baseId}-tab-${value}`}
       hidden={!selected}
       tabIndex={0}
+      data-star-tabs-panel=""
+      data-animated={String(ctx.animated)}
+      data-star-motion=""
       data-star-scroll={vertical ? "" : undefined}
       className={cn(
         "min-w-0 focus-visible:outline-none",

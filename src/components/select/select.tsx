@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useControllableState } from "../../hooks";
 import { cn } from "../../lib/cn";
-import { EASE_IN_FAST, SPRING_POP } from "../../lib/motion";
+import { EASE_IN_FAST, REDUCED_FADE, SPRING_POP } from "../../lib/motion";
 
 /** 选项 */
 export interface SelectOption {
@@ -94,6 +94,7 @@ export function Select<V extends SelectValue = string>({
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
   const [query, setQuery] = useState("");
+  const reduce = useReducedMotion();
   const baseId = useId();
   const listId = `${baseId}-listbox`;
   const triggerRef = useRef<HTMLDivElement>(null);
@@ -282,10 +283,14 @@ export function Select<V extends SelectValue = string>({
             role="listbox"
             aria-label={label}
             aria-multiselectable={multiple || undefined}
-            initial={{ opacity: 0, y: -4, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.98, transition: EASE_IN_FAST }}
-            transition={SPRING_POP}
+            initial={reduce ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.98 }}
+            animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
+            exit={
+              reduce
+                ? { opacity: 0, transition: REDUCED_FADE }
+                : { opacity: 0, scale: 0.98, pointerEvents: "none", transition: EASE_IN_FAST }
+            }
+            transition={reduce ? REDUCED_FADE : SPRING_POP}
             className={cn(
               "absolute left-0 top-full z-40 mt-1 max-h-64 w-full min-w-full overflow-y-auto [scrollbar-gutter:stable]",
               "rounded-[var(--star-radius-md)] border border-[var(--star-border)] bg-[var(--star-surface)] p-1",

@@ -10,10 +10,13 @@
 
   /* 所有组件统一：动效可被系统偏好关闭 */
   @media (prefers-reduced-motion: reduce) {
-    [data-star-motion] {
+    [data-star-motion],
+    [data-star-motion] * {
       transition-duration: 1ms !important;
       animation-duration: 1ms !important;
       animation-iteration-count: 1 !important;
+      transition-delay: 0ms !important;
+      animation-delay: 0ms !important;
     }
   }
 
@@ -121,6 +124,22 @@
 
 [data-star-tabs-list]::-webkit-scrollbar-thumb:hover {
   background-color: var(--star-scrollbar-thumb-hover);
+}
+
+/* 面板切换：指示块滑动的同时，内容从下方 4px 淡入，避免只换文字 */
+@keyframes star-tab-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+[data-star-tabs-panel][data-animated="true"]:not([hidden]) {
+  animation: star-tab-panel-in var(--star-duration) var(--star-ease-out);
 }
 
 /* 流光边框：光带铺满外层，内层不透明把它盖住，只露 --star-shine-width 宽的一圈。
@@ -515,6 +534,23 @@ dialog[data-star-drawer][data-dragging="true"] [data-star-drawer-panel] {
   }
 }
 
+/* 日期 / 时间选择器：从触发器下方轻轻展开，和 Select / Popover 的浮层节奏一致 */
+@keyframes star-picker-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+[data-star-picker-panel] {
+  transform-origin: top center;
+  animation: star-picker-in var(--star-duration) var(--star-ease-out);
+}
+
 /* 骨架：底色由组件类给，这里只叠高光带与动画 */
 [data-star-skeleton] {
   background-image: linear-gradient(
@@ -684,6 +720,26 @@ dialog[data-star-drawer][data-dragging="true"] [data-star-drawer-panel] {
     opacity: 1;
     transform: none;
   }
+}
+
+/* 静态徽标：比角标更克制，只从 0.9 淡入，不做明显回弹 */
+@keyframes star-badge-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+[data-star-badge][data-animated="true"] {
+  animation: star-badge-in var(--star-duration) var(--star-ease-out) both;
+}
+
+[data-star-badge][data-animated="false"] {
+  animation: none;
 }
 
 /* 圆点没有数字，靠本体弹；数字形态只让数值那一段弹，改数字时重新挂载即重播 */

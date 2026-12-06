@@ -44,4 +44,10 @@ describe("Badge", () => {
     render(<Badge className="custom-badge">x</Badge>);
     expect(screen.getByText("x")).toHaveClass("custom-badge");
   });
+
+  it("animated=false 关闭入场动画", () => {
+    render(<Badge animated={false}>静态</Badge>);
+
+    expect(screen.getByText("静态")).toHaveAttribute("data-animated", "false");
+  });
 });

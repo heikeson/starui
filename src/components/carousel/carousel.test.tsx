@@ -34,4 +34,17 @@ describe("Carousel", () => {
 
     expect(slides(container)[1]).toHaveAttribute("aria-hidden", "false");
   });
+
+  it("纵向轮播的轨道与每页都撑满容器高度", () => {
+    const { container } = render(
+      <Carousel orientation="vertical" className="h-40">
+        <div>第一页</div>
+        <div>第二页</div>
+      </Carousel>,
+    );
+
+    expect(container.querySelector("[data-star-carousel-track]")).toHaveClass("h-full");
+    expect(slides(container)[0]).toHaveClass("h-full");
+    expect(slides(container)[1]).toHaveClass("h-full");
+  });
 });
