@@ -17,10 +17,9 @@
     }
   }
 
-  /* 弹层容器：统一层级，避免使用方各自造 z-index */
+  /* 弹层容器：统一层级与指针事件；定位交给具体弹层自己决定，
+     避免 inset-0 覆盖 Toast 的右下角定位。 */
   [data-star-portal] {
-    position: fixed;
-    inset: 0;
     z-index: 60;
     pointer-events: none;
   }
@@ -38,9 +37,22 @@
   scrollbar-color: var(--star-scrollbar-thumb) var(--star-scrollbar-track);
 }
 
+/* 显式声明的滚动区域预留滚动条槽位，内容出现 / 消失时不横向抖动 */
+[data-star-scroll][data-size="thin"],
+[data-star-scroll][data-size="default"] {
+  scrollbar-gutter: stable;
+}
+
 [data-star-scroll]::-webkit-scrollbar {
   width: var(--star-scrollbar-size, 8px);
   height: var(--star-scrollbar-size, 8px);
+}
+
+/* Windows 默认会画上下 / 左右箭头，去掉后滚动条只保留滑块 */
+[data-star-scroll]::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 [data-star-scroll]::-webkit-scrollbar-track {
@@ -49,10 +61,20 @@
 
 /* 2px 透明边框 + background-clip 让滑块比轨道细一圈，两端留白不顶格 */
 [data-star-scroll]::-webkit-scrollbar-thumb {
+  min-width: 2.5rem;
+  min-height: 2.5rem;
   border: 2px solid transparent;
   border-radius: 999px;
   background-color: var(--star-scrollbar-thumb);
   background-clip: padding-box;
+}
+
+[data-star-scroll]::-webkit-scrollbar-thumb:horizontal {
+  min-width: 2.5rem;
+}
+
+[data-star-scroll]::-webkit-scrollbar-thumb:vertical {
+  min-height: 2.5rem;
 }
 
 [data-star-scroll]::-webkit-scrollbar-thumb:hover {
@@ -70,14 +92,30 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-/* 标签栏横向滚动时不显示滚动条，也不把滚动惯性传给页面 */
+/* 标签栏：横向 / 纵向都用 4px 细滚动条，滚动惯性不传给页面 */
 [data-star-tabs-list] {
-  scrollbar-width: none;
+  scrollbar-width: thin;
+  scrollbar-color: var(--star-scrollbar-thumb) transparent;
   overscroll-behavior-x: contain;
 }
 
 [data-star-tabs-list]::-webkit-scrollbar {
-  display: none;
+  width: 4px;
+  height: 4px;
+}
+
+[data-star-tabs-list]::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+[data-star-tabs-list]::-webkit-scrollbar-thumb {
+  border: 0;
+  border-radius: 999px;
+  background-color: var(--star-scrollbar-thumb);
+}
+
+[data-star-tabs-list]::-webkit-scrollbar-thumb:hover {
+  background-color: var(--star-scrollbar-thumb-hover);
 }
 
 /* 流光边框：光带铺满外层，内层不透明把它盖住，只露 --star-shine-width 宽的一圈。

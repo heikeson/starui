@@ -1,14 +1,16 @@
-import { useRef } from "react";
-import { BackTop } from "@heikeson/starui";
+import { useRef, useState } from "react";
+import { BackTop, Switch } from "@heikeson/starui";
 
 /** 回到顶部：这里用一个内部滚动容器演示，避免和页面滚动打架。 */
 export function BackTopDemo() {
   const boxRef = useRef<HTMLDivElement>(null);
+  const [progress, setProgress] = useState(false);
 
   return (
     <div className="flex flex-col gap-3">
       <div
         ref={boxRef}
+        data-star-scroll=""
         className="relative h-56 overflow-y-auto rounded-[var(--star-radius-lg)] border border-[var(--star-border)] bg-[var(--star-surface)] p-4"
       >
         <div className="flex flex-col gap-2 text-xs leading-relaxed text-[var(--star-fg-2)]">
@@ -19,13 +21,20 @@ export function BackTopDemo() {
           ))}
         </div>
       </div>
-      <BackTop threshold={100} target={() => boxRef.current} label="回到列表顶部" />
+      <label className="flex items-center gap-2 text-xs text-[var(--star-fg-2)]">
+        <Switch
+          size="sm"
+          checked={progress}
+          onCheckedChange={setProgress}
+          aria-label="显示进度环"
+        />
+        进度环 {progress ? "开" : "关"}
+      </label>
       <BackTop
         threshold={100}
         target={() => boxRef.current}
-        position="top-left"
-        variant="progress"
-        label="带进度回到顶部"
+        label="回到列表顶部"
+        variant={progress ? "progress" : "icon"}
       />
     </div>
   );

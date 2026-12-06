@@ -64,6 +64,15 @@ describe("Toast", () => {
     expect(screen.getByRole("region", { name: "通知" })).toHaveClass("left-1/2");
   });
 
+  it("默认固定在右下角", () => {
+    render(<Root options={[{ title: "右下角" }]} />);
+    fireEvent.click(screen.getByRole("button", { name: "发提示" }));
+
+    const region = screen.getByRole("region", { name: "通知" });
+    expect(region).toHaveClass("right-4");
+    expect(region.className).toContain("bottom-[calc(1rem+env(safe-area-inset-bottom))]");
+  });
+
   it("animated=false 写入标记", () => {
     render(
       <ToastProvider animated={false}>

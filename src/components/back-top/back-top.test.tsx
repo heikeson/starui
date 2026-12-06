@@ -18,6 +18,11 @@ describe("BackTop", () => {
     await waitFor(() =>
       expect(screen.getByRole("button", { name: "回到顶部" })).toBeInTheDocument(),
     );
+    expect(screen.getByRole("button", { name: "回到顶部" })).toHaveAttribute(
+      "data-position",
+      "bottom-right",
+    );
+    expect(screen.getByRole("button", { name: "回到顶部" })).toHaveClass("right-4");
     window.scrollY = 0;
   });
 });
