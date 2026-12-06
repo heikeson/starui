@@ -19,6 +19,16 @@ export type CardSize = "sm" | "md" | "lg";
 /** 卡片语气 */
 export type CardTone = "default" | "primary" | "success" | "warning" | "danger";
 
+/** 卡片圆角：预设令牌，或任意 CSS 长度 / 函数 */
+export type CardRadius = "sm" | "md" | "lg" | "full" | (string & {});
+
+const RADIUS_VALUE: Record<"sm" | "md" | "lg" | "full", string> = {
+  sm: "var(--star-radius-sm)",
+  md: "var(--star-radius-md)",
+  lg: "var(--star-radius-lg)",
+  full: "var(--star-radius-full)",
+};
+
 /** 卡片容器属性 */
 export interface CardProps extends Omit<HTMLMotionProps<"div">, "children"> {
   /** 外观：默认带阴影、描边、幽灵 */
@@ -27,6 +37,8 @@ export interface CardProps extends Omit<HTMLMotionProps<"div">, "children"> {
   size?: CardSize;
   /** 语义色调 */
   tone?: CardTone;
+  /** 圆角：sm / md / lg / full，或任意 CSS 值；默认跟随令牌 lg */
+  radius?: CardRadius;
   /** 可点击态：悬停上浮并加深阴影，键盘聚焦时带焦点环 */
   interactive?: boolean;
   /** 头部槽位 */
@@ -73,6 +85,7 @@ export function Card({
   variant = "default",
   size = "md",
   tone = "default",
+  radius,
   interactive = false,
   header,
   footer,
@@ -88,7 +101,15 @@ export function Card({
   return (
     <motion.div
       {...props}
-      style={{ "--star-card-pad": SIZE_PAD[size], ...style } as CSSProperties}
+      style={
+        {
+          "--star-card-pad": SIZE_PAD[size],
+          ...(radius
+            ? { borderRadius: RADIUS_VALUE[radius as keyof typeof RADIUS_VALUE] ?? radius }
+            : null),
+          ...style,
+        } as CSSProperties
+      }
       whileHover={reactive ? { y: -3 } : undefined}
       whileTap={reactive ? { scale: 0.985 } : undefined}
       transition={SPRING_SOFT}

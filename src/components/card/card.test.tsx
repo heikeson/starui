@@ -33,6 +33,16 @@ describe("Card", () => {
     expect(container.firstElementChild).toHaveAttribute("data-tone", "danger");
   });
 
+  it("radius 预设映射到令牌，自定义值原样生效", () => {
+    const { container, rerender } = render(<Card radius="full">圆角</Card>);
+    expect((container.firstElementChild as HTMLElement).style.borderRadius).toBe(
+      "var(--star-radius-full)",
+    );
+
+    rerender(<Card radius="22px">圆角</Card>);
+    expect((container.firstElementChild as HTMLElement).style.borderRadius).toBe("22px");
+  });
+
   it("variant=outline 使用透明底", () => {
     const { container } = render(<Card variant="outline">x</Card>);
     expect(container.firstElementChild).toHaveClass("bg-transparent");

@@ -30,4 +30,12 @@ describe("Button", () => {
 
     expect(screen.getByRole("button")).toHaveClass("custom-x");
   });
+
+  it("radius 预设映射到令牌，自定义值原样生效", () => {
+    const { rerender } = render(<Button radius="full">圆角</Button>);
+    expect(screen.getByRole("button").style.borderRadius).toBe("var(--star-radius-full)");
+
+    rerender(<Button radius="18px">圆角</Button>);
+    expect(screen.getByRole("button").style.borderRadius).toBe("18px");
+  });
 });

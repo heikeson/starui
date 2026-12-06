@@ -48,14 +48,14 @@ export function Demo() {
 
 | 组件 | 说明 | 关键 props |
 |---|---|---|
-| `Button` | 5 语义类型 × 5 尺寸，`danger` / `block` / `icon` / `loading` 独立 | `type` `size` `danger` `block` `icon` `htmlType` `loading` |
+| `Button` | 5 语义类型 × 5 尺寸，`danger` / `block` / `icon` / `loading` 独立，圆角可编程 | `type` `size` `danger` `block` `icon` `htmlType` `loading` `radius` |
 | `Input` | 3 尺寸、4 状态、前后缀 / 附加区 / 字数 / 清除 | `size` `status` `prefix` `suffix` `addonBefore` `addonAfter` `showCount` `clearable` |
 | `Badge` | 6 语义徽标 + 数字上限 / 圆点 / 四角附件，轻微入场 | `variant` `count` `max` `dot` `position` `animated` |
 | `Tag` | 4 外观 × 3 尺寸 × 13 色板，胶囊 / 矩形与状态点 | `size` `variant` `shape` `dot` `color` `closable` `disabled` |
 | `Image` | 加载淡入、失败槽位、尺寸预设 / 像素宽高、灯箱缩放拖拽、多图预览 | `src` `alt` `size` `width` `height` `variant` `ratio` `fallback` `zoom` `preview` `previewImages` `previewIndex` |
 | `ImageLightbox` | 独立灯箱：滚轮 / 按钮缩放、拖拽平移、双击切换、左右切图、焦点恢复 | `open` `onOpenChange` `src` `alt` `caption` `images` `index` `onIndexChange` |
 | `Title` | 三段排版 + 对齐 / 字重 / 截断 / 右侧槽位 | `title` `eyebrow` `description` `align` `weight` `truncate` `extra` |
-| `Card` | 3 外观 × 3 内边距 × 5 语气，header / extra / footer / loading | `variant` `size` `tone` `header` `extra` `footer` `loading` |
+| `Card` | 3 外观 × 3 内边距 × 5 语气，header / extra / footer / loading，圆角可编程 | `variant` `size` `tone` `header` `extra` `footer` `loading` `radius` |
 | `Switch` | `role="switch"`，3 尺寸、加载、轨道文案 | `checked` `onCheckedChange` `size` `loading` `checkedChildren` `unCheckedChildren` |
 | `Tabs` | line / segmented / card × 3 尺寸 × 横纵方向 | `value` `defaultValue` `variant` `size` `orientation` `animated` |
 | `Dialog` | 原生 `<dialog>` + `showModal`；4 尺寸、语气、居中开关 | `open` `title` `size` `tone` `centered` `footer` |

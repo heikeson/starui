@@ -31,6 +31,7 @@ import { Button } from "@heikeson/starui";
 |---|---|---|---|
 | `variant` | 见上表 | `primary` | 外观 |
 | `size` | 见上表 | `md` | 尺寸 |
+| `radius` | `sm` \| `md` \| `lg` \| `full` \| CSS 值 | `sm` | 圆角；预设映射到 `--star-radius-*`，也可传 `12px` 等任意值 |
 | `fullWidth` | `boolean` | `false` | 占满父级宽度 |
 | `loading` | `boolean` | `false` | 禁用交互、前置转圈、设置 `aria-busy` |
 | `disabled` | `boolean` | — | 原生禁用；与 `loading` 同时存在时以 `loading` 为准 |
@@ -43,6 +44,7 @@ import { Button } from "@heikeson/starui";
 <Button>保存</Button>
 <Button variant="outline" size="sm">取消</Button>
 <Button variant="danger" loading>正在删除</Button>
+<Button radius="full">胶囊按钮</Button>
 <Button size="icon" aria-label="关闭">×</Button>
 ```
 

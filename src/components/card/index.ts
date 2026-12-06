@@ -6,4 +6,4 @@ export {
   CardHeader,
   CardTitle,
 } from "./card";
-export type { CardProps, CardSize, CardTone, CardVariant } from "./card";
+export type { CardProps, CardRadius, CardSize, CardTone, CardVariant } from "./card";

@@ -15,6 +15,16 @@ export type ButtonVariant = "primary" | "secondary" | "outline" | "ghost" | "dan
 /** 按钮尺寸 */
 export type ButtonSize = "sm" | "md" | "lg" | "xl" | "icon";
 
+/** 按钮圆角：预设令牌，或任意 CSS 长度 / 函数 */
+export type ButtonRadius = "sm" | "md" | "lg" | "full" | (string & {});
+
+const RADIUS_VALUE: Record<"sm" | "md" | "lg" | "full", string> = {
+  sm: "var(--star-radius-sm)",
+  md: "var(--star-radius-md)",
+  lg: "var(--star-radius-lg)",
+  full: "var(--star-radius-full)",
+};
+
 interface ButtonVariantOptions {
   type?: ButtonType;
   variant?: ButtonVariant;
@@ -92,6 +102,8 @@ export interface ButtonProps extends Omit<HTMLMotionProps<"button">, "children" 
   variant?: ButtonVariant;
   /** 尺寸，默认 md */
   size?: ButtonSize;
+  /** 圆角：sm / md / lg / full，或任意 CSS 值；默认跟随令牌 sm */
+  radius?: ButtonRadius;
   /** 危险操作 */
   danger?: boolean;
   /** 撑满容器 */
@@ -120,6 +132,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     type,
     variant,
     size = "md",
+    radius,
     danger = false,
     block = false,
     fullWidth = false,
@@ -127,6 +140,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     icon,
     loading = false,
     disabled,
+    style,
     children,
     ...props
   },
@@ -146,6 +160,12 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       )}
       disabled={Boolean(disabled) || loading}
       aria-busy={loading || undefined}
+      style={{
+        ...(radius
+          ? { borderRadius: RADIUS_VALUE[radius as keyof typeof RADIUS_VALUE] ?? radius }
+          : null),
+        ...style,
+      }}
       data-type={type ?? variant ?? "primary"}
       data-size={size}
       data-danger={String(danger)}

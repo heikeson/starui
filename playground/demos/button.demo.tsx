@@ -33,6 +33,12 @@ export function ButtonDemo() {
         <Button variant="ghost">旧版 ghost</Button>
         <Button variant="danger">旧版 danger</Button>
       </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <Button radius="sm">小圆角</Button>
+        <Button radius="lg">大圆角</Button>
+        <Button radius="full">胶囊</Button>
+        <Button radius="12px">自定义 12px</Button>
+      </div>
     </div>
   );
 }

@@ -47,6 +47,21 @@ export function CardDemo() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
+        <Card radius="sm">
+          <CardHeader>
+            <CardTitle>小圆角</CardTitle>
+            <CardDescription>radius=&quot;sm&quot;</CardDescription>
+          </CardHeader>
+        </Card>
+        <Card radius="24px">
+          <CardHeader>
+            <CardTitle>自定义圆角</CardTitle>
+            <CardDescription>radius=&quot;24px&quot;</CardDescription>
+          </CardHeader>
+        </Card>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
         <Card interactive tabIndex={0}>
           <CardHeader>
             <div className="flex items-center justify-between gap-2">
