@@ -48,58 +48,81 @@ export function Demo() {
 
 | 组件 | 说明 | 关键 props |
 |---|---|---|
-| `Button` | 5 种变体、4 种尺寸、加载态 | `variant` `size` `loading` |
-| `Input` | 单行输入：3 档尺寸、前后缀、清除按钮、校验态 | `size` `prefix` `suffix` `clearable` `invalid` |
-| `Badge` | 6 种语义徽标 | `variant` |
-| `Tag` | 4 外观（solid/outlined/dashed/soft）× 3 尺寸（24/32/40）× 13 色板，1.5px 描边 | `size` `variant` `color` `closable` `onClick` `disabled` |
-| `Image` | 加载淡入、失败占位，可选灯箱预览 | `src` `alt` `preview` `fit` |
-| `Title` | 小字 + 主标题 + 说明，可选细线 | `title` `eyebrow` `description` `as` |
-| `Card` | 容器 + Header/Title/Description/Content/Footer | — |
-| `Switch` | `role="switch"`，受控 / 非受控 | `checked` `onCheckedChange` |
-| `Tabs` | 方向键切换，选中指示条滑动，面板用 `hidden` 保留状态 | `value` `defaultValue` `animated` |
-| `Dialog` | 原生 `<dialog>` + `showModal`；固定标题栏与底部操作区、正文滚动，窄屏贴底成抽屉并可下拉收起 | `open` `title` `footer` `showClose` |
-| `Toast` | Provider + `useToast()`，portal 渲染 | `position` |
-| `Skeleton` | 三种形态占位，流光扫过 | `shape` `animated` |
-| `EmptyState` | 虚线圆 + 居中排版，图标与操作可自定义 | `title` `description` `action` `compact` |
-| `Countdown` | 每秒刷新的倒计时，等宽数字 | `to` `showDays` `onEnd` |
-| `Spinner` | 转圈，可传无障碍文案 | `size` `label` |
-| `Separator` | 横 / 纵分隔线 | `orientation` |
-| `Avatar` | 预设 32/40/48 或任意像素（字号按 0.4 比例）；图片 → icon → 图标 children → 文字，文字超宽等比缩小；`Avatar.Group` 用 cloneElement 下发尺寸并折叠 `+N` | `src` `alt` `size` `shape` `icon` `gap` `onError` / `maxCount` `maxStyle` `gap` |
-| `Progress` | 带 `aria-valuenow` 的进度条 | `value` `max` |
-| `NotificationBadge` | 未读角标：`99+`、圆点、`showZero`、四角附件定位、外描边 | `count` `max` `dot` `showZero` `position` `ring` |
-| `SuccessCheck` | 圆圈淡入 + 勾选描边 | `size` `tone` `animated` |
-| `Tooltip` | CSS 驱动的轻量提示 | `content` `side` |
-| `Accordion` | 高度 0fr → 1fr 过渡，单开 / 多开 | `type` `defaultValue` |
-| `NumberTicker` | rAF 缓出的数字滚动 | `value` `decimals` `duration` |
-| `HoldToConfirm` | 按住 1.2s 走满环形进度才触发 | `onConfirm` `duration` |
-| `CopyButton` | 复制三态切换 + 自动复原 | `text` `resetAfter` |
-| `LoadingButton` | 加载时宽度不跳的按钮 | `loading` `loadingLabel` |
-| `TiltCard` | 3D 倾斜 + 跟随指针的高光 | `maxTilt` `scale` `glare` |
-| `SpotlightCard` | 指针聚光卡片 | `color` `radius` |
-| `BlurFade` | 进入视口后模糊淡入 | `delay` `offset` `once` |
-| `ShineBorder` | 沿边缘旋转的流光边框，边框常驻底色 | `color` `duration` `borderWidth` `radius` |
-| `Magnetic` | 把子元素吸向指针 | `strength` |
-| `Marquee` | 首尾相接的滚动条，悬停暂停 | `duration` `reverse` `vertical` |
-| `Stagger` | 子元素按序淡入上移，可选模糊 | `step` `delay` `offset` `blur` |
-| `ShimmerText` | 渐变按文字裁切的流光 | `duration` `highlight` `animated` |
-| `Typewriter` | 逐字打出，多段轮流播放 | `text` `speed` `loop` `cursor` |
-| `Checkbox` | 原生 input，支持半选与校验态 | `indeterminate` `invalid` |
-| `RadioGroup` | 原生 radio 互斥选择，可横排 | `value` `onValueChange` `orientation` |
-| `Rate` | 悬停预览的星级评分 | `value` `max` `readOnly` `size` |
-| `Textarea` | 多行输入，可自动撑高 | `autoResize` `invalid` |
-| `Label` | 表单标签 | `htmlFor` |
-| `Breadcrumb` | 路径导航，当前页带 `aria-current` | — |
-| `Pagination` | 首尾常驻 + 两侧留位；可选每页条数选择与跳页输入 | `total` `pageSize` `showPageSize` `showJumper` |
-| `Select` | combobox + listbox，键盘可选，点外部收起 | `options` `value` `onValueChange` `size` |
-| `Upload` | 拖拽 / 点选文件，按大小上限过滤并列出 | `accept` `multiple` `maxSize` `onFiles` |
-| `Calendar` | 周一起始、固定 42 格月历 | `value` `onSelect` `month` |
-| `Carousel` | 弹簧换页，悬停暂停 | `autoPlay` `interval` `loop` `showDots` |
-| `BackTop` | 滚动超阈值浮出，点击平滑回顶 | `threshold` `target` |
-| `ScrollArea` | 细圆角滚动条，惯性留在容器内 | `orientation` `maxHeight` |
-| `Table` | 虚线分行 + hover 整行，可选客户端分页 | `columns` `dataSource` `pagination` |
-| `Popover` | 锚定气泡，Esc / 外部点击关闭 | `side` `align` `animated` |
-| `Drawer` | 四向抽屉，遮罩可关，`overlay` 覆盖或 `push` 挤压布局，四向都能拖拽收起 | `side` `mode` `mask` `size` `dragToClose` |
-| `ThemeProvider` | 子树内覆盖 `--star-*` 令牌 | `tokens` `darkTokens` `colorScheme` |
+| `Button` | 5 语义类型 × 5 尺寸，`danger` / `block` / `icon` / `loading` 独立 | `type` `size` `danger` `block` `icon` `htmlType` `loading` |
+| `Input` | 3 尺寸、4 状态、前后缀 / 附加区 / 字数 / 清除 | `size` `status` `prefix` `suffix` `addonBefore` `addonAfter` `showCount` `clearable` |
+| `Badge` | 6 语义徽标 + 数字上限 / 圆点 / 四角附件 | `variant` `count` `max` `dot` `position` |
+| `Tag` | 4 外观 × 3 尺寸 × 13 色板，胶囊 / 矩形与状态点 | `size` `variant` `shape` `dot` `color` `closable` `disabled` |
+| `Image` | 加载淡入、失败槽位、灯箱、比例 / 边框 / 缩放 | `src` `alt` `variant` `ratio` `fallback` `zoom` `preview` |
+| `Title` | 三段排版 + 对齐 / 字重 / 截断 / 右侧槽位 | `title` `eyebrow` `description` `align` `weight` `truncate` `extra` |
+| `Card` | 3 外观 × 3 内边距 × 5 语气，header / extra / footer / loading | `variant` `size` `tone` `header` `extra` `footer` `loading` |
+| `Switch` | `role="switch"`，3 尺寸、加载、轨道文案 | `checked` `onCheckedChange` `size` `loading` `checkedChildren` `unCheckedChildren` |
+| `Tabs` | line / segmented / card × 3 尺寸 × 横纵方向 | `value` `defaultValue` `variant` `size` `orientation` `animated` |
+| `Dialog` | 原生 `<dialog>` + `showModal`；4 尺寸、语气、居中开关 | `open` `title` `size` `tone` `centered` `footer` |
+| `Toast` | Provider + `useToast()`，portal 渲染，4 语气 | `position` `max` `closable` `duration` `variant` |
+| `Skeleton` | 4 形态、重复数量、宽高覆盖、流光开关 | `variant` `count` `width` `height` `animated` |
+| `EmptyState` | default / inline / card 三版式，2 尺寸 | `title` `description` `variant` `size` `action` |
+| `Countdown` | 每秒刷新，text / blocks 与格式串 | `to` `format` `variant` `size` `onEnd` |
+| `Spinner` | 3 尺寸 × 3 语气，可选可见标签 | `size` `tone` `label` `showLabel` |
+| `Separator` | 横 / 纵、实线 / 虚线、2 尺寸、中央标签 | `orientation` `variant` `size` `label` |
+| `Avatar` | 预设 32/40/48 或任意像素；状态点 / 自定义徽标 / 组折叠 | `src` `alt` `size` `shape` `status` `badge` `onError` / `maxCount` `gap` |
+| `Progress` | line / circle × 3 尺寸 × 5 语气，wave / 读数 / 时长 | `value` `max` `variant` `size` `tone` `wave` `showInfo` `infoFormat` |
+| `NotificationBadge` | `99+`、圆点、`showZero`、四角、2 尺寸 / 2 外观 | `count` `max` `dot` `position` `size` `variant` `ring` |
+| `SuccessCheck` | check / cross / warning，3 尺寸、标签槽位 | `variant` `tone` `size` `label` `showLabel` `animated` |
+| `Tooltip` | 4 方向、dark / light、箭头 / 最大宽度 / 3 触发方式 | `content` `side` `variant` `arrow` `maxWidth` `trigger` |
+| `Accordion` | 3 外观 × 2 尺寸，图标位置、单开 / 多开 | `type` `variant` `size` `expandIconPosition` `value` |
+| `NumberTicker` | rAF 缓出，decimal / percent / compact × 3 尺寸 | `value` `format` `size` `decimals` `duration` |
+| `HoldToConfirm` | fill / ring × 3 尺寸 × 2 语气 | `onConfirm` `variant` `tone` `size` `duration` |
+| `CopyButton` | 继承 Button 全部档位，三态 + 可调复原时长 | `text` `type` `size` `danger` `duration` `resetAfter` |
+| `LoadingButton` | 加载宽度不跳，支持文案槽位与防闪烁延迟 | `loading` `loadingText` `loadingLabel` `delay` |
+| `TiltCard` | 3D 倾斜 + 高光幅度三档 | `maxTilt` `scale` `glare` `glareIntensity` |
+| `SpotlightCard` | 指针聚光，色 / 半径 / 强度三档 | `color` `radius` `intensity` `animated` |
+| `BlurFade` | 进入视口后模糊淡入，4 方向 | `delay` `offset` `direction` `once` |
+| `ShineBorder` | conic / beam 流光边框 | `color` `duration` `borderWidth` `variant` |
+| `Magnetic` | 磁吸，weak / medium / strong 或 0 ~ 1 | `strength` `animated` |
+| `Marquee` | 首尾相接滚动，speed / variant / 纵向 | `duration` `speed` `variant` `reverse` `vertical` |
+| `Stagger` | fade-up / fade-in / scale 错峰入场 | `step` `delay` `offset` `blur` `variant` |
+| `ShimmerText` | shine / glow × 左右方向 | `duration` `highlight` `variant` `direction` |
+| `Typewriter` | type / delete 与 line / block 光标 | `text` `variant` `cursorStyle` `speed` `loop` |
+| `Checkbox` | 原生 input，半选 / 校验态 / 2 尺寸 / 说明槽位 | `indeterminate` `invalid` `size` `description` |
+| `RadioGroup` | 原生 radio，2 尺寸、dot / card、组级禁用 | `value` `onValueChange` `size` `variant` `disabled` |
+| `Rate` | 半星、自定义字符、可清空、键盘 | `value` `allowHalf` `character` `clearable` `readOnly` |
+| `Textarea` | 3 尺寸 × 4 状态 × 3 缩放，字数 / 自动撑高 | `size` `status` `resize` `showCount` `autoResize` |
+| `Label` | 2 尺寸、可选标记、3 语气 | `size` `optional` `tone` `htmlFor` |
+| `Breadcrumb` | 路径导航，最大项数折叠、2 尺寸 | `maxItems` `size` |
+| `Pagination` | 首尾常驻 + 省略号，simple / 对齐 / 单页隐藏 | `total` `pageSize` `simple` `hideOnSinglePage` `align` |
+| `Select` | combobox + listbox，多选 / 搜索 / 清空 / 4 状态 | `options` `value` `multiple` `searchable` `clearable` `status` |
+| `Upload` | 拖拽 / 点选，数量 / 大小 / beforeUpload / 5 状态 | `accept` `maxCount` `listType` `beforeUpload` `status` |
+| `Calendar` | 周一起始 42 格，月 / 年模式、禁用日、事件条 | `mode` `disabledDate` `events` `value` `month` |
+| `Carousel` | slide / fade × 横纵方向，拖拽与自动播放 | `effect` `orientation` `draggable` `autoPlay` `loop` |
+| `BackTop` | 四角位置，icon / progress 外观 | `threshold` `position` `variant` `target` |
+| `ScrollArea` | 细圆角滚动条，2 尺寸、边缘渐隐 | `orientation` `size` `fade` `maxHeight` |
+| `Table` | 3 尺寸、斑马纹 / 边框 / 吸顶、选择 / 排序 / 展开 | `columns` `size` `striped` `bordered` `stickyHeader` `rowSelection` `sortable` `expandable` |
+| `Popover` | 锚定气泡，click / hover / focus、偏移 / 箭头 / 尺寸 | `trigger` `offset` `arrow` `size` `side` `align` |
+| `Drawer` | 四向抽屉，overlay / push，4 尺寸预设 | `side` `mode` `size` `mask` `dragToClose` |
+| `ThemeProvider` | 令牌覆盖 + 多主题并联 | `tokens` `darkTokens` `colorScheme` `scopes` `activeScope` |
+| `DatePicker` | date / month / year / range，键盘、禁用日、footer 槽位 | `mode` `size` `value` `format` `disabledDate` `footer` |
+| `TimePicker` | 时 / 分 / 秒三列，步长与清空 | `format` `step` `size` `value` `clearable` |
+| `Form` | horizontal / vertical / inline，校验时机与 useForm | `form` `layout` `labelAlign` `labelWidth` `requiredMark` `validateTrigger` |
+| `CodeBlock` | 5 语言、明暗主题、行号 / 换行 / 复制 / 高亮 | `code` `language` `theme` `lineNumbers` `highlight` `maxHeight` |
+| `Cursor` | dot / ring / underline / crosshair × 3 尺寸，拖尾 | `variant` `size` `trail` `blendMode` |
+| `Icon` | 5 尺寸 × 3 线宽 × 4 语气，可旋转 | `size` `strokeWidth` `tone` `spin` `label` |
+| `Time` | relative / absolute / calendar，live 刷新 | `value` `format` `live` `interval` `title` |
+| `Background` | dot / grid / ray / gradient × 3 密度 × 3 渐隐 | `pattern` `density` `fade` |
+| `Footer` | simple / columns / social，链接 / 列 / 社交槽位 | `variant` `divider` `links` `columns` `social` |
+
+## A5 对齐口径
+
+当前共 **61 个组件**。A5 指 **API、状态、行为、槽位、密度** 五维与参考库齐平，不是视觉复刻；颜色、字体、圆角与阴影继续只走 `--star-*` 令牌。
+
+| 维度 | 本轮落地 |
+|---|---|
+| API | props 名称、类型、默认值与参考源码逐字段对照；新增 `DatePicker` / `TimePicker` / `Form` / `CodeBlock` / `Cursor` / `Icon` / `Time` / `Background` / `Footer` |
+| 状态 | default / hover / active / focus / disabled / loading / invalid / selected / indeterminate / readOnly 各有独立视觉与 `data-*` |
+| 行为 | Enter / Space / 方向键 / Esc、点外关闭、受控 + 非受控、多选 / 搜索、焦点归还、`aria-*` |
+| 槽位 | `icon` / `prefix` / `suffix` / `header` / `footer` / `extra` / 自定义 `render` 可替换 |
+| 密度 | 3 档尺寸 + 统一间距阶梯；展示型组件按需补 `xl`，不为了凑档位加无语义枚举 |
+
+**不做清单**：不复制参考库的 hex / 字体 / 圆角 / 阴影；不引入 Radix / Base UI / Prism / 图标库 / 日期组件库（日期只加 `dayjs`）；不做虚拟化、拖拽排序与 schema 校验。
 
 ## 动效
 
@@ -202,7 +225,7 @@ npm run dev        # http://localhost:5173
 
 页面能力：
 
-- 左侧按「基础 / 表单 / 反馈 / 动效 / 布局 / 浮层 / 主题」分组导航，`/` 聚焦搜索框、`Esc` 清空；
+- 左侧按「基础 / 表单 / 反馈 / 动效 / 布局 / 浮层 / 导航 / 主题」分组导航，`/` 聚焦搜索框、`Esc` 清空；
 - 主区一次只显示一个组件：标题与说明 + 点阵预览舞台 + 可折叠源码 + 前后翻阅，`#button` 这类锚点即当前组件，浏览器前进后退跟着走；
 - 顶栏切换亮暗主题（写 `html.dark`）与预览视口（320 / 768 / 1024 / 全宽），只改 `max-width`，不缩放。
 
@@ -250,7 +273,7 @@ starui/
 2. **颜色只走变量**：组件里不出现字面色值，全部 `var(--star-*)`，换主题只改 `tokens.css`。
 3. **动效可关**：所有过渡带 `data-star-motion`，`prefers-reduced-motion: reduce` 下统一压到 1ms。
 4. **可访问性优先**：键盘可达、`aria-*` 完整、遮罩与弹层交给原生元素。
-5. **运行时克制**：只依赖 `motion`（弹簧与挂载动画）+ `clsx` / `tailwind-merge` / `cva`，不引 Radix、Base UI 等底座，也不引 GSAP / Three。
+5. **运行时克制**：只依赖 `motion`（弹簧与挂载动画）、`dayjs`（日期解析）+ `clsx` / `tailwind-merge` / `cva`，不引 Radix、Base UI 等底座，也不引 GSAP / Three。
 
 ## 实现来源与许可
 
@@ -266,10 +289,10 @@ starui/
 | React Bits | MIT + Commons Clause | [DavidHDev/react-bits](https://github.com/DavidHDev/react-bits) · [reactbits.dev](https://www.reactbits.dev) |
 | shadcn/ui | MIT | [shadcn-ui/ui](https://github.com/shadcn-ui/ui) · [ui.shadcn.com](https://ui.shadcn.com) |
 
-- **未移植第三方源码**：`src/` 内没有 vendored 的组件文件，也没有从其他组件库拷来的代码；仓库内检索不到 `motion` / `framer-motion` / `gsap` / `three` / `ogl` / `@radix-ui` / `@base-ui` 的导入或依赖。
-- **只参考交互形态**：组件形态参考 Spectrum UI（Animated / Loading / Hold 这类状态化组件）与 bencho.dev（复制反馈、加载占位、长按确认）；Magic UI 与 animate-ui 是下游消费方已在用的库，本库只按效果自行用 CSS 变量、指针事件与 `requestAnimationFrame` 实现，未复制其源码。
+- **未移植第三方源码**：`src/` 内没有 vendored 的组件文件，也没有从其他组件库拷来的代码；运行时只显式依赖 `motion` / `dayjs` 等基础库，不引 `gsap` / `three` / `ogl` / `@radix-ui` / `@base-ui`。
+- **只参考交互形态**：组件形态参考 Spectrum UI（Animated / Loading / Hold 这类状态化组件）与 bencho.dev（复制反馈、加载占位、长按确认）；Magic UI 与 animate-ui 是下游消费方已在用的库，本库只按效果自行用 CSS 变量、指针事件、`requestAnimationFrame` 与 `motion` 弹簧实现，未复制其源码。
 - **明确不取的两类**：React Bits 与 Animate UI 采用 MIT + Commons Clause，条款禁止把组件移植进另一个对外发布的库，因此既不安装它的包，也不搬它的源码；需要同类效果时按形态重写。
-- **运行时依赖许可**：`motion`（MIT）、`clsx`（MIT）、`tailwind-merge`（MIT）、`class-variance-authority`（Apache-2.0）；构建与测试工具只在 devDependencies，不进 npm 产物。
+- **运行时依赖许可**：`motion`（MIT）、`dayjs`（MIT）、`clsx`（MIT）、`tailwind-merge`（MIT）、`class-variance-authority`（Apache-2.0）；构建与测试工具只在 devDependencies，不进 npm 产物。
 
 ## 移动端
 
