@@ -1,5 +1,12 @@
 import { useState } from "react";
-import { Button, Drawer, DrawerClose, Switch, type DrawerSide } from "@heikeson/starui";
+import {
+  Button,
+  Drawer,
+  DrawerClose,
+  Switch,
+  type DrawerSide,
+  type DrawerSize,
+} from "@heikeson/starui";
 
 const SIDES: { side: DrawerSide; label: string }[] = [
   { side: "bottom", label: "底部" },
@@ -8,11 +15,14 @@ const SIDES: { side: DrawerSide; label: string }[] = [
   { side: "right", label: "右侧" },
 ];
 
+const SIZES: DrawerSize[] = ["sm", "md", "lg", "full"];
+
 /** 抽屉：四向弹出、遮罩可关；下面另有一个 push 模式，把内容挤开而不是盖住。 */
 export function DrawerDemo() {
   const [side, setSide] = useState<DrawerSide>("bottom");
   const [open, setOpen] = useState(false);
   const [mask, setMask] = useState(true);
+  const [size, setSize] = useState<DrawerSize>("md");
   const [pushOpen, setPushOpen] = useState(true);
 
   return (
@@ -36,6 +46,16 @@ export function DrawerDemo() {
             <Switch size="sm" checked={mask} onCheckedChange={setMask} aria-label="显示遮罩" />
             遮罩 {mask ? "开" : "关"}
           </span>
+          {SIZES.map((item) => (
+            <Button
+              key={item}
+              size="sm"
+              type={size === item ? "primary" : "default"}
+              onClick={() => setSize(item)}
+            >
+              {item}
+            </Button>
+          ))}
         </div>
 
         <p className="text-xs leading-relaxed text-[var(--star-fg-3)]">
@@ -48,6 +68,7 @@ export function DrawerDemo() {
         onOpenChange={setOpen}
         side={side}
         mask={mask}
+        size={size}
         title={`${SIDES.find((item) => item.side === side)?.label}抽屉`}
         description="四个方向共用同一套头部、正文与底部结构。"
         footer={

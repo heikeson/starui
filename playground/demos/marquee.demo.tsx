@@ -27,6 +27,22 @@ export function MarqueeDemo() {
           </span>
         ))}
       </Marquee>
+
+      <Marquee speed="fast" variant="gradient" gap="1.25rem">
+        {TAGS.map((tag) => (
+          <span key={tag} className="whitespace-nowrap text-lg font-semibold">
+            {tag}
+          </span>
+        ))}
+      </Marquee>
+
+      <Marquee speed="slow" repeat={3} gap="1rem">
+        {TAGS.map((tag) => (
+          <span key={tag} className="whitespace-nowrap text-xs text-[var(--star-fg-3)]">
+            {tag} ·
+          </span>
+        ))}
+      </Marquee>
     </div>
   );
 }

@@ -87,6 +87,33 @@ export function TabsDemo() {
           </TabsContent>
         </Tabs>
       </div>
+
+      <div className="grid gap-4 lg:grid-cols-3">
+        <Tabs defaultValue="a" variant="line" size="sm">
+          <TabsList>
+            <TabsTrigger value="a">line</TabsTrigger>
+            <TabsTrigger value="b">小号</TabsTrigger>
+          </TabsList>
+          <TabsContent value="a" className="text-xs text-[var(--star-fg-2)]">line 外观</TabsContent>
+          <TabsContent value="b" className="text-xs text-[var(--star-fg-2)]">size=sm</TabsContent>
+        </Tabs>
+        <Tabs defaultValue="a" variant="card" size="lg">
+          <TabsList>
+            <TabsTrigger value="a">card</TabsTrigger>
+            <TabsTrigger value="b">大号</TabsTrigger>
+          </TabsList>
+          <TabsContent value="a" className="text-xs text-[var(--star-fg-2)]">card 外观</TabsContent>
+          <TabsContent value="b" className="text-xs text-[var(--star-fg-2)]">size=lg</TabsContent>
+        </Tabs>
+        <Tabs defaultValue="a" orientation="vertical">
+          <TabsList>
+            <TabsTrigger value="a">纵向</TabsTrigger>
+            <TabsTrigger value="b">导航</TabsTrigger>
+          </TabsList>
+          <TabsContent value="a" className="text-xs text-[var(--star-fg-2)]">orientation=vertical</TabsContent>
+          <TabsContent value="b" className="text-xs text-[var(--star-fg-2)]">方向键上下切换</TabsContent>
+        </Tabs>
+      </div>
     </div>
   );
 }

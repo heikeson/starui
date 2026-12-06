@@ -103,14 +103,32 @@ import { CountdownDemo } from "./demos/countdown.demo";
 import countdownCode from "./demos/countdown.demo.tsx?raw";
 import { BackTopDemo } from "./demos/back-top.demo";
 import backTopCode from "./demos/back-top.demo.tsx?raw";
+import { DatePickerDemo } from "./demos/date-picker.demo";
+import datePickerCode from "./demos/date-picker.demo.tsx?raw";
+import { TimePickerDemo } from "./demos/time-picker.demo";
+import timePickerCode from "./demos/time-picker.demo.tsx?raw";
+import { FormDemo } from "./demos/form.demo";
+import formCode from "./demos/form.demo.tsx?raw";
+import { CodeBlockDemo } from "./demos/code-block.demo";
+import codeBlockCode from "./demos/code-block.demo.tsx?raw";
+import { CursorDemo } from "./demos/cursor.demo";
+import cursorCode from "./demos/cursor.demo.tsx?raw";
+import { IconDemo } from "./demos/icon.demo";
+import iconCode from "./demos/icon.demo.tsx?raw";
+import { TimeDemo } from "./demos/time.demo";
+import timeCode from "./demos/time.demo.tsx?raw";
+import { BackgroundDemo } from "./demos/background.demo";
+import backgroundCode from "./demos/background.demo.tsx?raw";
+import { FooterDemo } from "./demos/footer.demo";
+import footerCode from "./demos/footer.demo.tsx?raw";
 
 /** 左侧导航分组，顺序即页面呈现顺序 */
 export const demoGroups = [
-  { id: "basic", label: "基础", hint: "按钮、徽标、头像、图片、标题、标签" },
-  { id: "form", label: "表单", hint: "输入、多行、勾选、单选、评分、选择、上传、日历" },
+  { id: "basic", label: "基础", hint: "按钮、徽标、头像、图片、标题、标签、图标、时间" },
+  { id: "form", label: "表单", hint: "输入、多行、勾选、单选、评分、选择、上传、日历、日期、时间与表单" },
   { id: "feedback", label: "反馈", hint: "提示、加载、进度、骨架、空状态、倒计时" },
-  { id: "motion", label: "动效", hint: "跑马灯、错峰、流光、打字机、3D 与聚光" },
-  { id: "layout", label: "布局", hint: "容器、滚动区、表格、轮播" },
+  { id: "motion", label: "动效", hint: "跑马灯、错峰、流光、打字机、3D、聚光与光标" },
+  { id: "layout", label: "布局", hint: "容器、滚动区、表格、轮播、背景、页脚与代码块" },
   { id: "overlay", label: "浮层", hint: "弹层、抽屉、气泡与提示" },
   { id: "navigation", label: "导航", hint: "分页与回到顶部" },
   { id: "theme", label: "主题", hint: "令牌覆盖与明暗" },
@@ -552,6 +570,78 @@ export const demos: DemoEntry[] = [
     summary: "在子树根节点覆盖 --star-* 令牌，亮暗各一份。",
     Demo: ThemeProviderDemo,
     code: themeProviderCode,
+  },
+  {
+    id: "date-picker",
+    name: "Date Picker",
+    group: "form",
+    summary: "date / month / year / range 四模式，3 档尺寸、禁用日与 footer 槽位。",
+    Demo: DatePickerDemo,
+    code: datePickerCode,
+  },
+  {
+    id: "time-picker",
+    name: "Time Picker",
+    group: "form",
+    summary: "时 / 分 / 秒三列，step 控制分钟粒度，支持此刻、确定与清空。",
+    Demo: TimePickerDemo,
+    code: timePickerCode,
+  },
+  {
+    id: "form",
+    name: "Form",
+    group: "form",
+    summary: "horizontal / vertical / inline 布局，必填标记、校验时机与 useForm。",
+    Demo: FormDemo,
+    code: formCode,
+  },
+  {
+    id: "code-block",
+    name: "Code Block",
+    group: "layout",
+    summary: "轻量分词、行号 / 换行 / 复制开关、高亮行与最大高度。",
+    Demo: CodeBlockDemo,
+    code: codeBlockCode,
+  },
+  {
+    id: "cursor",
+    name: "Cursor",
+    group: "motion",
+    summary: "4 种光标形态 × 3 档尺寸，可开拖尾与差值混合。",
+    Demo: CursorDemo,
+    code: cursorCode,
+  },
+  {
+    id: "icon",
+    name: "Icon",
+    group: "basic",
+    summary: "统一 SVG 尺寸、线宽、语气与旋转，不绑定图标库。",
+    Demo: IconDemo,
+    code: iconCode,
+  },
+  {
+    id: "time",
+    name: "Time",
+    group: "basic",
+    summary: "relative / absolute / calendar 三档，live 自动刷新相对时间。",
+    Demo: TimeDemo,
+    code: timeCode,
+  },
+  {
+    id: "background",
+    name: "Background",
+    group: "layout",
+    summary: "dot / grid / ray / gradient 四图案 × 3 密度 × 3 渐隐，纯 CSS。",
+    Demo: BackgroundDemo,
+    code: backgroundCode,
+  },
+  {
+    id: "footer",
+    name: "Footer",
+    group: "layout",
+    summary: "simple / columns / social 三种版式，分隔线与槽位可换。",
+    Demo: FooterDemo,
+    code: footerCode,
   },
 ];
 

@@ -19,6 +19,14 @@ export function CountdownDemo() {
         </span>
         <span className="text-xs text-[var(--star-fg-3)]">含天数</span>
       </div>
+      <div className="flex items-baseline gap-3">
+        <Countdown to={inOneHour} format="HH:mm:ss" size="lg" />
+        <span className="text-xs text-[var(--star-fg-3)]">format=HH:mm:ss · size=lg</span>
+      </div>
+      <div className="flex items-center gap-3">
+        <Countdown to={inThreeDays} variant="blocks" size="sm" />
+        <span className="text-xs text-[var(--star-fg-3)]">blocks 版式</span>
+      </div>
     </div>
   );
 }

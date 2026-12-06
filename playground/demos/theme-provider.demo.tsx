@@ -1,7 +1,10 @@
+import { useState } from "react";
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle, ThemeProvider } from "@heikeson/starui";
 
 /** 配色自定义：在子树根节点覆盖 --star-* 令牌，作用域内所有组件跟着换色。 */
 export function ThemeProviderDemo() {
+  const [activeScope, setActiveScope] = useState("violet");
+
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       <ThemeProvider
@@ -31,6 +34,45 @@ export function ThemeProviderDemo() {
           </CardContent>
         </Card>
       </ThemeProvider>
+
+      <div className="sm:col-span-2">
+        <div className="mb-3 flex flex-wrap gap-2">
+          {["violet", "amber", "teal"].map((scope) => (
+            <Button
+              key={scope}
+              size="sm"
+              type={activeScope === scope ? "primary" : "default"}
+              onClick={() => setActiveScope(scope)}
+            >
+              {scope}
+            </Button>
+          ))}
+        </div>
+        <ThemeProvider
+          activeScope={activeScope}
+          scopes={[
+            { name: "violet", tokens: { primary: "#7c3aed", "primary-soft": "#f3e8ff" } },
+            { name: "amber", tokens: { primary: "#d97706", "primary-soft": "#fef3c7" } },
+            { name: "teal", tokens: { primary: "#0f766e", "primary-soft": "#ccfbf1" } },
+          ]}
+        >
+          <Card>
+            <CardHeader>
+              <div className="flex items-center justify-between gap-2">
+                <CardTitle>并联主题</CardTitle>
+                <Badge variant="primary">activeScope={activeScope}</Badge>
+              </div>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-3 text-sm text-[var(--star-fg-2)]">
+              <p>scopes 一次注册多套令牌，切换 activeScope 只改 data 属性。</p>
+              <div className="flex gap-2">
+                <Button size="sm">主要操作</Button>
+                <Button size="sm" variant="outline">次要</Button>
+              </div>
+            </CardContent>
+          </Card>
+        </ThemeProvider>
+      </div>
 
       <ThemeProvider
         colorScheme="dark"

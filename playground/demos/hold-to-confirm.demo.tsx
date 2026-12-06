@@ -9,10 +9,23 @@ export function HoldToConfirmDemo() {
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-3">
         <HoldToConfirm
-          variant="danger"
+          tone="danger"
           label="按住删除工作区"
           holdingLabel="继续按住…"
           doneLabel="已删除"
+          onConfirm={() => setCount((current) => current + 1)}
+        />
+        <HoldToConfirm
+          variant="ring"
+          tone="primary"
+          size="sm"
+          label="ring · 小号"
+          onConfirm={() => setCount((current) => current + 1)}
+        />
+        <HoldToConfirm
+          variant="fill"
+          size="lg"
+          label="fill · 大号"
           onConfirm={() => setCount((current) => current + 1)}
         />
         <HoldToConfirm

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Button, Dialog, DialogClose, Switch } from "@heikeson/starui";
+import type { DialogProps } from "@heikeson/starui";
 
 const RECORDS = [
   "deploy-20261205-0931 · 成功 · 2m 14s",
@@ -13,6 +14,9 @@ const RECORDS = [
 export function DialogDemo() {
   const [open, setOpen] = useState(false);
   const [animated, setAnimated] = useState(true);
+  const [size, setSize] = useState<NonNullable<DialogProps["size"]>>("md");
+  const [tone, setTone] = useState<NonNullable<DialogProps["tone"]>>("danger");
+  const [centered, setCentered] = useState(true);
 
   return (
     <div className="flex flex-col gap-4">
@@ -27,6 +31,20 @@ export function DialogDemo() {
           />
           动画 {animated ? "开" : "关"}（animated={String(animated)}）
         </span>
+        <span className="flex items-center gap-2 text-xs text-[var(--star-fg-2)]">
+          <Switch size="sm" checked={centered} onCheckedChange={setCentered} aria-label="垂直居中" />
+          居中 {centered ? "开" : "关"}
+        </span>
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        {(["sm", "md", "lg", "full"] as const).map((item) => (
+          <Button key={item} size="sm" type={size === item ? "primary" : "default"} onClick={() => setSize(item)}>
+            {item}
+          </Button>
+        ))}
+        <Button size="sm" type={tone === "danger" ? "primary" : "default"} onClick={() => setTone(tone === "danger" ? "default" : "danger")}>
+          tone={tone}
+        </Button>
       </div>
       <span className="text-xs text-[var(--star-fg-3)]">
         Esc、点击遮罩、右上角 × 均可关闭；关闭时先播退场再 close()，遮罩与面板一起淡出。
@@ -36,6 +54,9 @@ export function DialogDemo() {
         open={open}
         onOpenChange={setOpen}
         animated={animated}
+        size={size}
+        tone={tone}
+        centered={centered}
         title="删除这个项目？"
         description="删除后 30 天内可在回收站恢复，之后不可找回。"
         footer={

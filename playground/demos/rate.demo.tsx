@@ -16,6 +16,18 @@ export function RateDemo() {
         <Rate readOnly defaultValue={4} size="sm" label="平均评分" />
       </div>
       <Rate readOnly defaultValue={5} size="lg" label="精选推荐" />
+      <div className="flex items-center gap-3">
+        <span className="text-xs text-[var(--star-fg-3)]">半星 / 可清空</span>
+        <Rate allowHalf clearable defaultValue={2.5} label="半星评分" />
+      </div>
+      <div className="flex items-center gap-3">
+        <span className="text-xs text-[var(--star-fg-3)]">自定义字符</span>
+        <Rate
+          defaultValue={3}
+          character={<span className="text-sm">♥</span>}
+          label="爱心评分"
+        />
+      </div>
     </div>
   );
 }

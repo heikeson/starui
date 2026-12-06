@@ -20,6 +20,13 @@ export function BackTopDemo() {
         </div>
       </div>
       <BackTop threshold={100} target={() => boxRef.current} label="回到列表顶部" />
+      <BackTop
+        threshold={100}
+        target={() => boxRef.current}
+        position="top-left"
+        variant="progress"
+        label="带进度回到顶部"
+      />
     </div>
   );
 }

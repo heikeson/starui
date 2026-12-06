@@ -37,6 +37,15 @@ export function ShineBorderDemo() {
           </p>
         </div>
       </ShineBorder>
+
+      <ShineBorder variant="beam" color="var(--star-success)">
+        <div className="flex flex-col gap-2 p-5">
+          <span className="text-sm font-semibold text-[var(--star-fg)]">beam 光带</span>
+          <p className="text-xs leading-relaxed text-[var(--star-fg-2)]">
+            variant=&quot;beam&quot; 时改用线性光带，适合横向卡片。
+          </p>
+        </div>
+      </ShineBorder>
     </div>
   );
 }

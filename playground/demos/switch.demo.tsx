@@ -21,6 +21,23 @@ export function SwitchDemo() {
           <Switch defaultChecked aria-label="通知中号" />
           中号
         </span>
+        <span className="flex items-center gap-2">
+          <Switch size="large" defaultChecked aria-label="通知大号" />
+          大号
+        </span>
+        <span className="flex items-center gap-2">
+          <Switch
+            defaultChecked
+            checkedChildren="开"
+            unCheckedChildren="关"
+            aria-label="带文案"
+          />
+          轨道文案
+        </span>
+        <span className="flex items-center gap-2">
+          <Switch loading aria-label="加载中" />
+          加载中
+        </span>
         <span className="flex items-center gap-2 opacity-60">
           <Switch disabled aria-label="禁用示例" />
           禁用

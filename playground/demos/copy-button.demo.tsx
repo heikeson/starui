@@ -25,6 +25,8 @@ export function CopyButtonDemo() {
           label="复制参考链接"
           variant="ghost"
         />
+        <CopyButton text="pnpm add dayjs" label="复制依赖" type="dashed" duration={2600} />
+        <CopyButton text="rm -rf dist" label="危险命令" danger size="sm" />
         <span className="text-xs text-[var(--star-fg-3)]">图标 + 文案三态切换，宽度用 min-w 固定</span>
       </div>
     </div>

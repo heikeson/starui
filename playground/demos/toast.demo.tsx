@@ -39,9 +39,35 @@ export function ToastDemo() {
         >
           错误提示
         </Button>
+        <Button
+          variant="secondary"
+          onClick={() =>
+            toast({
+              title: "容量接近上限",
+              description: "warning 语气，1.8 秒后自动消失。",
+              variant: "warning",
+              duration: 1800,
+            })
+          }
+        >
+          警告提示
+        </Button>
+        <Button
+          variant="secondary"
+          onClick={() =>
+            toast({
+              title: "可手动关闭",
+              description: "closable=true，不自动消失。",
+              duration: 60 * 60 * 1000,
+              closable: true,
+            })
+          }
+        >
+          可关闭
+        </Button>
       </div>
       <p className="text-xs text-[var(--star-fg-3)]">
-        默认 4000ms 自动消失，位置由 ToastProvider 的 position 决定。
+        默认 4000ms 自动消失；duration / closable / max 均可按条或按 Provider 配置。
       </p>
     </div>
   );

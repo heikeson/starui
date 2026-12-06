@@ -42,6 +42,12 @@ export function CheckboxDemo() {
       </div>
 
       <div className="flex flex-wrap items-center gap-5 text-sm text-[var(--star-fg-2)]">
+        <Checkbox size="sm" aria-label="小号" />
+        <Checkbox
+          aria-label="带说明"
+          description="description 槽位会排在控件右侧。"
+        />
+        <Checkbox defaultChecked aria-label="已选说明" description="已勾选的说明文案。" />
         <span className="inline-flex items-center gap-2 opacity-60">
           <Checkbox disabled aria-label="禁用" />
           禁用

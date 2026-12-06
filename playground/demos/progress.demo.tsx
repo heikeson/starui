@@ -34,6 +34,27 @@ export function ProgressDemo() {
           <Progress value={100} label="配额已满" />
         </div>
       </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="flex flex-col gap-3">
+          <Progress value={36} size="sm" tone="success" showInfo label="小号成功" />
+          <Progress value={58} size="md" tone="warning" wave showInfo label="中号警告" />
+          <Progress value={82} size="lg" tone="danger" showInfo label="大号危险" />
+          <Progress
+            value={64}
+            tone="primary"
+            duration={800}
+            showInfo
+            infoFormat={(current, max) => `${current} / ${max}`}
+            label="自定义读数"
+          />
+        </div>
+        <div className="flex flex-wrap items-center gap-5">
+          <Progress variant="circle" value={72} size="sm" showInfo label="圆环小号" />
+          <Progress variant="circle" value={72} size="md" tone="success" showInfo label="圆环中号" />
+          <Progress variant="circle" value={72} size="lg" tone="warning" showInfo label="圆环大号" />
+        </div>
+      </div>
     </div>
   );
 }

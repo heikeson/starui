@@ -29,6 +29,23 @@ export function ScrollAreaDemo() {
           ))}
         </div>
       </ScrollArea>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <ScrollArea size="thin" maxHeight="7rem" fade className="rounded-[var(--star-radius-md)] border border-[var(--star-border)] p-3">
+          <div className="flex flex-col gap-2 text-xs text-[var(--star-fg-2)]">
+            {Array.from({ length: 12 }, (_, index) => (
+              <p key={index}>thin + fade：第 {index + 1} 行</p>
+            ))}
+          </div>
+        </ScrollArea>
+        <ScrollArea size="default" maxHeight="7rem" className="rounded-[var(--star-radius-md)] border border-[var(--star-border)] p-3">
+          <div className="flex flex-col gap-2 text-xs text-[var(--star-fg-2)]">
+            {Array.from({ length: 12 }, (_, index) => (
+              <p key={index}>default：第 {index + 1} 行</p>
+            ))}
+          </div>
+        </ScrollArea>
+      </div>
     </div>
   );
 }

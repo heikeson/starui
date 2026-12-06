@@ -19,6 +19,21 @@ export function RadioGroupDemo() {
         <Radio value="b" label="网格" />
       </RadioGroup>
 
+      <RadioGroup defaultValue="team" name="size" size="sm">
+        <Radio value="free" label="小号 · 免费版" />
+        <Radio value="team" label="小号 · 团队版" />
+      </RadioGroup>
+
+      <RadioGroup defaultValue="team" name="card" variant="card">
+        <Radio value="free" label="免费版" description="1 个项目，社区支持" />
+        <Radio value="team" label="团队版" description="10 个项目，优先支持" />
+      </RadioGroup>
+
+      <RadioGroup defaultValue="free" name="disabled" disabled>
+        <Radio value="free" label="整组禁用" />
+        <Radio value="team" label="不可选择" />
+      </RadioGroup>
+
       <p className="text-xs text-[var(--star-fg-3)]">当前选择：{plan}</p>
     </div>
   );

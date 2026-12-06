@@ -22,6 +22,9 @@ export function NotificationBadgeDemo() {
         <NotificationBadge count={0} showZero />
         <NotificationBadge count={128} max={99} />
         <NotificationBadge dot />
+        <NotificationBadge count={5} size="sm" />
+        <NotificationBadge count={5} variant="outline" tone="primary" />
+        <NotificationBadge count={12} variant="outline" />
       </div>
 
       <div className="flex items-center gap-6">

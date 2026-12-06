@@ -21,6 +21,14 @@ export function BlurFadeDemo() {
           <p className="mt-1 text-xs leading-relaxed text-[var(--star-fg-2)]">{step.desc}</p>
         </BlurFade>
       ))}
+
+      <div className="grid gap-3 sm:grid-cols-3">
+        {(["down", "left", "right"] as const).map((direction, index) => (
+          <BlurFade key={direction} direction={direction} delay={index * 100} className="rounded-[var(--star-radius-md)] border border-[var(--star-border)] p-4 text-sm">
+            direction={direction}
+          </BlurFade>
+        ))}
+      </div>
     </div>
   );
 }

@@ -28,6 +28,13 @@ export function SkeletonDemo() {
         <Skeleton shape="text" className="h-3 w-3/4" />
         <Skeleton className="mt-2 h-9 w-28" />
       </div>
+
+      <div className="flex flex-1 flex-col gap-2">
+        <Skeleton variant="rectangular" width="100%" height={24} />
+        <Skeleton variant="rounded" width={160} height={36} />
+        <Skeleton variant="circular" width={40} height={40} />
+        <Skeleton variant="text" count={3} width="80%" />
+      </div>
     </div>
   );
 }

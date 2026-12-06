@@ -34,6 +34,12 @@ export function LoadingButtonDemo() {
         <LoadingButton loading variant="secondary">
           常驻加载态
         </LoadingButton>
+        <LoadingButton loading loadingText="正在同步…" delay={300} type="primary">
+          延迟 300ms
+        </LoadingButton>
+        <LoadingButton loading loadingText="校验中" type="dashed">
+          自定义加载文案
+        </LoadingButton>
       </div>
       <p className="text-xs text-[var(--star-fg-3)]">
         原文案透明占位、转圈叠在中间，所以按钮宽度与同行元素都不会被推开。

@@ -44,6 +44,9 @@ export function TagDemo() {
       <div className="flex flex-wrap items-center gap-2">
         <Tag color="#7c3aed">自定义 hex</Tag>
         <Tag variant="outlined" color="#0ea5e9">自定义描边</Tag>
+        <Tag shape="rect">矩形</Tag>
+        <Tag shape="rect" variant="solid" color="primary" dot>带状态点</Tag>
+        <Tag shape="rect" variant="outlined" color="success" dot>在线</Tag>
         <Tag onClick={() => {}}>可点击</Tag>
         <Tag closable onClose={() => {}}>可移除</Tag>
         <Tag variant="solid" color="success" closable onClose={() => {}}>

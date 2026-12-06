@@ -27,6 +27,15 @@ export function InputDemo() {
 
       <Input prefix={<span className="text-xs">¥</span>} suffix="元" placeholder="金额" />
       <Input invalid defaultValue="格式不对" />
+      <Input status="success" defaultValue="校验通过" />
+      <Input status="warning" defaultValue="需要确认" />
+      <div className="flex w-full">
+        <Input addonBefore="https://" placeholder="域名" />
+      </div>
+      <div className="flex w-full">
+        <Input addonAfter=".com" placeholder="站点名" />
+      </div>
+      <Input showCount maxLength={24} defaultValue="最多 24 个字符" />
     </div>
   );
 }

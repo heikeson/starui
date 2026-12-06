@@ -35,6 +35,20 @@ export function PopoverDemo() {
           </p>
         </PopoverContent>
       </Popover>
+
+      <Popover trigger="hover" size="sm" arrow={false}>
+        <PopoverTrigger>hover 触发</PopoverTrigger>
+        <PopoverContent side="top" offset={14}>
+          <p className="text-xs text-[var(--star-fg-2)]">trigger=hover，offset=14，arrow=false。</p>
+        </PopoverContent>
+      </Popover>
+
+      <Popover trigger="focus" size="sm">
+        <PopoverTrigger>focus 触发</PopoverTrigger>
+        <PopoverContent side="bottom" align="end">
+          <p className="text-xs text-[var(--star-fg-2)]">Tab 聚焦时出现，失焦收起。</p>
+        </PopoverContent>
+      </Popover>
     </div>
   );
 }

@@ -30,6 +30,14 @@ export function NumberTickerDemo() {
             className="text-2xl font-semibold text-[var(--star-fg)]"
           />
         </div>
+        <div className="flex flex-col gap-1">
+          <span className="text-xs text-[var(--star-fg-3)]">percent</span>
+          <NumberTicker value={99.6} format="percent" size="sm" />
+        </div>
+        <div className="flex flex-col gap-1">
+          <span className="text-xs text-[var(--star-fg-3)]">compact</span>
+          <NumberTicker value={1284000} format="compact" size="lg" />
+        </div>
       </div>
 
       <div className="flex flex-wrap items-center gap-2">

@@ -26,13 +26,40 @@ const FAQ = [
 /** 折叠面板：单开模式，默认展开第一项。 */
 export function AccordionDemo() {
   return (
-    <Accordion type="single" defaultValue={["install"]} className="max-w-xl">
-      {FAQ.map((item) => (
-        <AccordionItem key={item.value} value={item.value}>
-          <AccordionTrigger>{item.title}</AccordionTrigger>
-          <AccordionContent>{item.body}</AccordionContent>
-        </AccordionItem>
-      ))}
-    </Accordion>
+    <div className="flex flex-col gap-5">
+      <Accordion type="single" defaultValue={["install"]} className="max-w-xl">
+        {FAQ.map((item) => (
+          <AccordionItem key={item.value} value={item.value}>
+            <AccordionTrigger>{item.title}</AccordionTrigger>
+            <AccordionContent>{item.body}</AccordionContent>
+          </AccordionItem>
+        ))}
+      </Accordion>
+
+      <div className="grid gap-4 lg:grid-cols-3">
+        <Accordion variant="bordered" size="sm" expandIconPosition="start">
+          <AccordionItem value="a">
+            <AccordionTrigger>bordered / 图标在左</AccordionTrigger>
+            <AccordionContent>size=sm，展开图标在起始侧。</AccordionContent>
+          </AccordionItem>
+        </Accordion>
+        <Accordion variant="ghost">
+          <AccordionItem value="a">
+            <AccordionTrigger>ghost</AccordionTrigger>
+            <AccordionContent>无外框，只保留内容层级。</AccordionContent>
+          </AccordionItem>
+        </Accordion>
+        <Accordion type="multiple" defaultValue={["a", "b"]}>
+          <AccordionItem value="a">
+            <AccordionTrigger>多开 A</AccordionTrigger>
+            <AccordionContent>可同时展开。</AccordionContent>
+          </AccordionItem>
+          <AccordionItem value="b">
+            <AccordionTrigger>多开 B</AccordionTrigger>
+            <AccordionContent>type=multiple。</AccordionContent>
+          </AccordionItem>
+        </Accordion>
+      </div>
+    </div>
   );
 }

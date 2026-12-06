@@ -8,6 +8,8 @@ export function SuccessCheckDemo() {
       <SuccessCheck />
       <SuccessCheck size="lg" label="保存成功" />
       <SuccessCheck tone="danger" label="校验失败" />
+      <SuccessCheck variant="cross" showLabel label="删除失败" />
+      <SuccessCheck variant="warning" showLabel label="需要确认" />
       <SuccessCheck animated={false} label="静态对勾" />
     </div>
   );

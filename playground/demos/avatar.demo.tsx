@@ -17,6 +17,15 @@ export function AvatarDemo() {
       <div className="flex items-end gap-3">
         <Avatar size="large" alt="张" />
         <Avatar size={64} alt="欧阳" />
+        <Avatar size="large" status="online" src={`${BASE}15`} alt="在线" />
+        <Avatar size="large" status="away" src={`${BASE}25`} alt="离开" />
+        <Avatar size="large" status="busy" src={`${BASE}35`} alt="忙碌" />
+        <Avatar
+          size="large"
+          badge={<span className="rounded-full bg-[var(--star-warning)] px-1 text-[9px] font-medium text-[var(--star-warning-fg)]">VIP</span>}
+          src={`${BASE}48`}
+          alt="会员"
+        />
         <Avatar
           size="large"
           icon={
@@ -37,7 +46,7 @@ export function AvatarDemo() {
       </Avatar.Group>
 
       <p className="text-xs leading-relaxed text-[var(--star-fg-3)]">
-        数字尺寸的字号按「max(12, 直径 × 0.4)」换算；文字超宽时等比缩小；组内的 size 只下发给没写 size 的成员。
+        数字尺寸的字号按「max(12, 直径 × 0.4)」换算；右下角可挂 status 或自定义 badge；组内的 size 只下发给没写 size 的成员。
       </p>
     </div>
   );

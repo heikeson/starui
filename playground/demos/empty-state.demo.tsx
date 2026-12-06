@@ -10,6 +10,14 @@ export function EmptyStateDemo() {
         action={<Button size="sm">连接仓库</Button>}
       />
       <EmptyState compact title="没有匹配项" description="换个关键词试试。" />
+      <EmptyState variant="inline" title="行内空态" description="适合表格或列表内部。" />
+      <EmptyState
+        variant="card"
+        size="sm"
+        title="卡片空态"
+        description="带实线边框与卡片阴影。"
+        action={<Button size="sm" type="default">新建</Button>}
+      />
     </div>
   );
 }

@@ -15,6 +15,14 @@ export function TypewriterDemo() {
           text={["先写令牌，再写组件。", "动画只走合成属性。", "细节决定体感。"]}
         />
       </p>
+      <p className="text-lg">
+        <Typewriter
+          variant="delete"
+          cursorStyle="block"
+          speed={35}
+          text="逐字删除，再重新打出。"
+        />
+      </p>
     </div>
   );
 }

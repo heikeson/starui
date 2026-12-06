@@ -7,6 +7,8 @@ export function SeparatorDemo() {
       <div className="flex flex-col gap-3">
         <span>上部内容</span>
         <Separator />
+        <Separator variant="dashed" size="md" />
+        <Separator label="带标签的分隔" />
         <span>下部内容（水平方向占满整行）</span>
       </div>
 

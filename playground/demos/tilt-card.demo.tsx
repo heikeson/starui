@@ -32,6 +32,17 @@ export function TiltCardDemo() {
           <span className="text-xs text-[var(--star-fg-2)]">本月构建次数</span>
         </CardContent>
       </TiltCard>
+
+      <TiltCard glareIntensity="subtle">
+        <CardContent className="p-5 text-sm text-[var(--star-fg-2)]">
+          glareIntensity=&quot;subtle&quot;
+        </CardContent>
+      </TiltCard>
+      <TiltCard glareIntensity="strong">
+        <CardContent className="p-5 text-sm text-[var(--star-fg-2)]">
+          glareIntensity=&quot;strong&quot;
+        </CardContent>
+      </TiltCard>
     </div>
   );
 }

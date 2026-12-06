@@ -80,6 +80,26 @@ export function CardDemo() {
           </CardContent>
         </Card>
       </div>
+
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Card
+          size="sm"
+          tone="primary"
+          header={<CardTitle>header 槽位</CardTitle>}
+          extra={<Badge variant="primary">extra</Badge>}
+          footer={<Button size="sm">操作</Button>}
+        >
+          <CardContent className="text-sm text-[var(--star-fg-2)]">
+            size=sm · tone=primary
+          </CardContent>
+        </Card>
+        <Card size="lg" tone="success" header={<CardTitle>大号内边距</CardTitle>}>
+          <CardContent className="text-sm text-[var(--star-fg-2)]">size=lg</CardContent>
+        </Card>
+        <Card loading header={<CardTitle>加载态</CardTitle>}>
+          <CardContent className="text-sm text-[var(--star-fg-2)]">内容降低透明度并叠转圈</CardContent>
+        </Card>
+      </div>
     </div>
   );
 }

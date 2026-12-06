@@ -11,6 +11,9 @@ export function ShimmerTextDemo() {
       <ShimmerText duration={3.2} highlight="var(--star-danger)" className="text-lg">
         自定义高光色
       </ShimmerText>
+      <ShimmerText variant="glow" direction="right" className="text-lg">
+        glow · 反向
+      </ShimmerText>
       <ShimmerText animated={false} className="text-lg">
         关闭动画后就是普通文字
       </ShimmerText>
