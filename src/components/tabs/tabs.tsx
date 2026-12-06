@@ -145,10 +145,10 @@ export function TabsList({
       data-star-tabs-list=""
       data-star-scroll=""
       className={cn(
-        "relative inline-flex items-center gap-1",
+        "relative inline-flex gap-1",
         orientation === "horizontal"
-          ? "max-sm:w-full overflow-x-auto overscroll-x-contain"
-          : "min-h-0 max-h-full flex-col overflow-y-auto overscroll-y-contain",
+          ? "items-center max-sm:w-full overflow-x-auto overscroll-x-contain"
+          : "min-h-0 max-h-full flex-col items-stretch overflow-y-auto",
         variant === "segmented" && "rounded-[var(--star-radius-sm)] bg-[var(--star-surface-2)] p-1",
         variant === "card" && "rounded-[var(--star-radius-sm)] border border-[var(--star-border)] p-1",
         variant === "line" && "gap-3 border-b border-[var(--star-border)]",
@@ -195,9 +195,11 @@ export function TabsTrigger({ className, value, children, ...props }: TabsTrigge
       tabIndex={selected ? 0 : -1}
       data-value={value}
       data-state={selected ? "active" : "inactive"}
+      data-star-motion=""
       onClick={() => ctx.setValue(value)}
       className={cn(
         "relative inline-flex shrink-0 touch-manipulation items-center justify-center whitespace-nowrap font-medium max-sm:min-h-10",
+        ctx.orientation === "vertical" && "w-full justify-start",
         sizeClass,
         ctx.variant === "line" && "rounded-none",
         ctx.variant === "card" && "rounded-[6px]",
@@ -245,6 +247,7 @@ export interface TabsContentProps extends HTMLAttributes<HTMLDivElement> {
 export function TabsContent({ className, value, ...props }: TabsContentProps) {
   const ctx = useTabsContext();
   const selected = ctx.value === value;
+  const vertical = ctx.orientation === "vertical";
 
   return (
     <div
@@ -253,7 +256,12 @@ export function TabsContent({ className, value, ...props }: TabsContentProps) {
       aria-labelledby={`${ctx.baseId}-tab-${value}`}
       hidden={!selected}
       tabIndex={0}
-      className={cn("min-w-0 focus-visible:outline-none", className)}
+      data-star-scroll={vertical ? "" : undefined}
+      className={cn(
+        "min-w-0 focus-visible:outline-none",
+        vertical && "min-h-0 flex-1 overflow-y-auto",
+        className,
+      )}
       {...props}
     />
   );

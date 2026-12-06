@@ -76,5 +76,6 @@ describe("Table 进阶能力", () => {
 
     expect(scroll.style.maxHeight).toBe("12rem");
     expect(scroll).toHaveClass("overflow-auto");
+    expect(scroll).not.toHaveClass("overscroll-contain");
   });
 });

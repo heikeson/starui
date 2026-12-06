@@ -122,7 +122,7 @@ export function TimePicker({
         </p>
         <div
           data-star-scroll=""
-          className="overflow-y-auto overscroll-contain rounded-[6px] bg-[var(--star-surface-2)] p-1"
+          className="overflow-y-auto rounded-[6px] bg-[var(--star-surface-2)] p-1"
           style={{ height: COLUMN_HEIGHT }}
         >
           {items.map((item) => (

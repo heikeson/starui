@@ -69,6 +69,7 @@ describe("Toast", () => {
     fireEvent.click(screen.getByRole("button", { name: "发提示" }));
 
     const region = screen.getByRole("region", { name: "通知" });
+    expect(region).toHaveAttribute("data-position", "bottom-right");
     expect(region).toHaveClass("right-4");
     expect(region.className).toContain("bottom-[calc(1rem+env(safe-area-inset-bottom))]");
   });

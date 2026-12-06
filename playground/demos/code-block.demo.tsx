@@ -20,6 +20,8 @@ const CSS = `@theme {
   --star-radius-md: 10px;
 }`;
 
+const LONG_LINE = `const message = "${"这是一条很长的日志，用来演示代码块横向滚动，不会再把右侧内容裁掉。".repeat(3)}";`;
+
 /** 代码块：语言、主题、行号 / 换行 / 复制开关、高亮行与最大高度。 */
 export function CodeBlockDemo() {
   return (
@@ -38,6 +40,7 @@ export function CodeBlockDemo() {
         maxHeight="8rem"
         highlight={[2, 3]}
       />
+      <CodeBlock title="long-line.ts" code={LONG_LINE} maxHeight="5rem" />
     </div>
   );
 }

@@ -90,7 +90,7 @@ export function ToastProvider({
   const [mounted, setMounted] = useState(false);
   const reduce = useReducedMotion();
   const idRef = useRef(0);
-  const timersRef = useRef<Set<ReturnType<typeof setTimeout>>>(new Set());
+  const timersRef = useRef<Map<number, ReturnType<typeof setTimeout>>>(new Map());
 
   useEffect(() => {
     setMounted(true);
@@ -100,6 +100,17 @@ export function ToastProvider({
       timers.clear();
     };
   }, []);
+
+  // 条目被手动关闭、被 max 挤掉或自然到期后，把对应定时器一起回收
+  useEffect(() => {
+    const ids = new Set(items.map((item) => item.id));
+    timersRef.current.forEach((timer, id) => {
+      if (!ids.has(id)) {
+        clearTimeout(timer);
+        timersRef.current.delete(id);
+      }
+    });
+  }, [items]);
 
   const remove = useCallback((id: number) => {
     setItems((prev) => prev.filter((item) => item.id !== id));
@@ -112,9 +123,9 @@ export function ToastProvider({
       setItems((prev) => [...prev, { ...options, id }].slice(-Math.max(1, max)));
       const timer = setTimeout(() => {
         remove(id);
-        timersRef.current.delete(timer);
+        timersRef.current.delete(id);
       }, options.duration ?? 4000);
-      timersRef.current.add(timer);
+      timersRef.current.set(id, timer);
     },
     [remove, max],
   );
@@ -141,6 +152,7 @@ export function ToastProvider({
               className={cn("fixed z-[60] flex w-[min(92vw,22rem)] flex-col gap-2", positionClass)}
               role="region"
               aria-label="通知"
+              data-position={position}
             >
               <AnimatePresence initial={false}>
                 {items.map((item) => (
@@ -180,7 +192,16 @@ export function ToastProvider({
                           onClick={() => remove(item.id)}
                           className="-mr-1 -mt-1 inline-flex size-6 shrink-0 items-center justify-center rounded-[4px] text-[var(--star-fg-3)] hover:bg-[var(--star-surface-2)] hover:text-[var(--star-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
                         >
-                          ×
+                          <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="1.8"
+                            aria-hidden="true"
+                            className="size-3.5"
+                          >
+                            <path d="m6 6 12 12M18 6 6 18" strokeLinecap="round" />
+                          </svg>
                         </button>
                       ) : null}
                     </div>

@@ -1,10 +1,11 @@
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { BackTop, Switch } from "@heikeson/starui";
 
 /** 回到顶部：这里用一个内部滚动容器演示，避免和页面滚动打架。 */
 export function BackTopDemo() {
   const boxRef = useRef<HTMLDivElement>(null);
   const [progress, setProgress] = useState(false);
+  const getTarget = useCallback(() => boxRef.current, []);
 
   return (
     <div className="flex flex-col gap-3">
@@ -32,7 +33,7 @@ export function BackTopDemo() {
       </label>
       <BackTop
         threshold={100}
-        target={() => boxRef.current}
+        target={getTarget}
         label="回到列表顶部"
         variant={progress ? "progress" : "icon"}
       />

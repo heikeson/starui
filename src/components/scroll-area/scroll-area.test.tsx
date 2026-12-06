@@ -13,7 +13,14 @@ describe("ScrollArea", () => {
 
     expect(screen.getByText("内容")).toBeVisible();
     expect(root).toHaveClass("overflow-y-auto");
+    expect(root).not.toHaveClass("overscroll-contain");
     expect(root).toHaveStyle({ maxHeight: "12rem" });
+  });
+
+  it("显式 contain 时阻止滚动链传到外层", () => {
+    const { container } = render(<ScrollArea contain>内容</ScrollArea>);
+
+    expect(container.querySelector("[data-star-scroll]")).toHaveClass("overscroll-contain");
   });
 
   it("可切换横竖双向", () => {
@@ -31,5 +38,18 @@ describe("ScrollArea", () => {
     expect(root).toHaveClass("overflow-x-auto");
     expect(root).toHaveAttribute("data-orientation", "horizontal");
     expect(root).toHaveAttribute("tabindex", "0");
+  });
+
+  it("双向 fade 同时遮罩横纵边缘", () => {
+    const { container } = render(
+      <ScrollArea orientation="both" fade>
+        内容
+      </ScrollArea>,
+    );
+    const root = container.querySelector("[data-star-scroll]") as HTMLElement;
+
+    expect(root.style.maskImage).toContain("to right");
+    expect(root.style.maskImage).toContain("to bottom");
+    expect(root.style.maskComposite).toBe("intersect");
   });
 });

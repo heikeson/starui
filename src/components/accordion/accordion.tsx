@@ -172,6 +172,25 @@ export type AccordionTriggerProps = ButtonHTMLAttributes<HTMLButtonElement>;
 export function AccordionTrigger({ className, children, ...props }: AccordionTriggerProps) {
   const { toggle, expandIconPosition, size } = useAccordionContext();
   const { value, open, triggerId, contentId } = useAccordionItem();
+  const icon = (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      aria-hidden="true"
+      data-star-motion=""
+      className={cn(
+        "size-4 shrink-0 text-[var(--star-fg-3)]",
+        "transition-transform ease-[var(--star-ease-out)]",
+        open
+          ? "rotate-180 duration-[var(--star-duration)]"
+          : "duration-[var(--star-duration-fast)]",
+      )}
+    >
+      <path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
 
   return (
     <button
@@ -181,6 +200,7 @@ export function AccordionTrigger({ className, children, ...props }: AccordionTri
       aria-controls={contentId}
       data-state={open ? "open" : "closed"}
       data-icon-position={expandIconPosition}
+      data-star-motion=""
       onClick={() => toggle(value)}
       className={cn(
         "flex w-full items-center gap-3 text-left font-medium text-[var(--star-fg)]",
@@ -193,39 +213,9 @@ export function AccordionTrigger({ className, children, ...props }: AccordionTri
       )}
       {...props}
     >
-      {expandIconPosition === "start" ? (
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.8"
-          aria-hidden="true"
-          className={cn(
-            "size-4 shrink-0 text-[var(--star-fg-3)]",
-            "transition-transform ease-[var(--star-ease-out)]",
-            open ? "rotate-180 duration-[var(--star-duration-slow)]" : "duration-[var(--star-duration)]",
-          )}
-        >
-          <path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      ) : null}
+      {expandIconPosition === "start" ? icon : null}
       <span className="min-w-0 flex-1">{children}</span>
-      {expandIconPosition === "end" ? (
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        aria-hidden="true"
-        className={cn(
-          "size-4 shrink-0 text-[var(--star-fg-3)]",
-          "transition-transform ease-[var(--star-ease-out)]",
-          open ? "rotate-180 duration-[var(--star-duration-slow)]" : "duration-[var(--star-duration)]",
-        )}
-      >
-        <path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-      ) : null}
+      {expandIconPosition === "end" ? icon : null}
     </button>
   );
 }
@@ -240,6 +230,7 @@ export type AccordionContentProps = HTMLAttributes<HTMLDivElement>;
  * @returns 内容区
  */
 export function AccordionContent({ className, children, ...props }: AccordionContentProps) {
+  const { size } = useAccordionContext();
   const { open, triggerId, contentId } = useAccordionItem();
 
   return (
@@ -265,7 +256,8 @@ export function AccordionContent({ className, children, ...props }: AccordionCon
         <div
           data-star-motion=""
           className={cn(
-            "pb-3 text-sm leading-relaxed text-[var(--star-fg-2)]",
+            "leading-relaxed text-[var(--star-fg-2)]",
+            size === "sm" ? "pb-2 text-xs" : "pb-3 text-sm",
             "transition-[opacity,transform] ease-[var(--star-ease-out)]",
             open
               ? "translate-y-0 opacity-100 duration-[var(--star-duration)]"

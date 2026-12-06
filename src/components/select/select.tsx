@@ -287,7 +287,7 @@ export function Select<V extends SelectValue = string>({
             exit={{ opacity: 0, scale: 0.98, transition: EASE_IN_FAST }}
             transition={SPRING_POP}
             className={cn(
-              "absolute left-0 top-full z-40 mt-1 max-h-64 w-full min-w-full overflow-y-auto",
+              "absolute left-0 top-full z-40 mt-1 max-h-64 w-full min-w-full overflow-y-auto [scrollbar-gutter:stable]",
               "rounded-[var(--star-radius-md)] border border-[var(--star-border)] bg-[var(--star-surface)] p-1",
               "shadow-[var(--star-shadow-pop)]",
             )}

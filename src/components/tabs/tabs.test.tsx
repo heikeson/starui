@@ -66,4 +66,21 @@ describe("Tabs", () => {
     expect(container.querySelector("[data-star-tabs-indicator]")).toBeNull();
     expect(screen.getByRole("tab", { name: "第一" })).toHaveAttribute("aria-selected", "true");
   });
+
+  it("纵向标签铺满列表宽度并让面板内部滚动", () => {
+    render(
+      <Tabs defaultValue="one" orientation="vertical">
+        <TabsList aria-label="纵向示例">
+          <TabsTrigger value="one">第一</TabsTrigger>
+          <TabsTrigger value="two">第二</TabsTrigger>
+        </TabsList>
+        <TabsContent value="one">面板一</TabsContent>
+        <TabsContent value="two">面板二</TabsContent>
+      </Tabs>,
+    );
+
+    expect(screen.getByRole("tab", { name: "第一" })).toHaveClass("w-full");
+    expect(screen.getByRole("tabpanel")).toHaveAttribute("data-star-scroll");
+    expect(screen.getByRole("tabpanel")).toHaveClass("overflow-y-auto");
+  });
 });

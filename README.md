@@ -95,7 +95,7 @@ export function Demo() {
 | `Calendar` | 周一起始 42 格，月 / 年模式、禁用日、事件条 | `mode` `disabledDate` `events` `value` `month` |
 | `Carousel` | slide / fade × 横纵方向，拖拽与自动播放 | `effect` `orientation` `draggable` `autoPlay` `loop` |
 | `BackTop` | 默认右下角，icon / progress 外观 | `threshold` `position` `variant` `target` |
-| `ScrollArea` | 横 / 纵 / 双向细圆角滚动条，2 尺寸、边缘渐隐 | `orientation` `size` `fade` `maxHeight` |
+| `ScrollArea` | 横 / 纵 / 双向细圆角滚动条，2 尺寸、边缘渐隐；默认允许滚动链 | `orientation` `size` `fade` `maxHeight` `contain` |
 | `Table` | 3 尺寸、斑马纹 / 边框 / 吸顶 / 表体滚动、选择 / 排序 / 展开 | `columns` `size` `striped` `bordered` `stickyHeader` `maxHeight` `rowSelection` `sortable` `expandable` |
 | `Popover` | 锚定气泡，click / hover / focus、偏移 / 箭头 / 尺寸 | `trigger` `offset` `arrow` `size` `side` `align` |
 | `Drawer` | 四向抽屉，overlay / push，4 尺寸预设 | `side` `mode` `size` `mask` `dragToClose` |

@@ -7,7 +7,7 @@ export interface ScrollAreaProps extends HTMLAttributes<HTMLDivElement> {
   orientation?: "vertical" | "horizontal" | "both";
   /** 最大高度，常用 `min(60vh, 24rem)` 这类写法 */
   maxHeight?: string;
-  /** 是否保留滚动惯性到最后（`overscroll-contain`），默认 true */
+  /** 是否阻止滚动链传到外层（`overscroll-contain`），默认 false */
   contain?: boolean;
   /** 滚动条尺寸，默认 default */
   size?: "thin" | "default";
@@ -23,9 +23,9 @@ const OVERFLOW_CLASS = {
 
 /**
  * 滚动区域
- * 只负责两件事：把原生滚动容器的滚动条换成库的细圆角样式（`data-star-scroll`），
- * 以及把滚动惯性限制在容器内（`overscroll-contain`），不接管滚动本身——
- * 因此滚动性能、键盘、触屏惯性都和浏览器原生一致。
+ * 把原生滚动容器的滚动条换成库的细圆角样式（`data-star-scroll`），不接管滚动本身。
+ * 默认允许滚动链：内层没有可滚动内容时，滚轮继续带动外层页面；
+ * 需要锁住外层时再显式传 `contain`。
  * @param props 方向、最大高度与原生 div 属性
  * @returns 滚动容器
  */
@@ -33,12 +33,19 @@ export function ScrollArea({
   className,
   orientation = "vertical",
   maxHeight,
-  contain = true,
+  contain = false,
   size = "default",
   fade = false,
   style,
   ...props
 }: ScrollAreaProps) {
+  const fadeMask =
+    orientation === "horizontal"
+      ? "linear-gradient(to right, transparent, black 4%, black 96%, transparent)"
+      : orientation === "both"
+        ? "linear-gradient(to right, transparent, black 4%, black 96%, transparent), linear-gradient(to bottom, transparent, black 4%, black 96%, transparent)"
+        : "linear-gradient(to bottom, transparent, black 4%, black 96%, transparent)";
+
   return (
     <div
       data-star-scroll=""
@@ -59,10 +66,10 @@ export function ScrollArea({
           "--star-scrollbar-size": size === "thin" ? "6px" : "10px",
           ...(fade
             ? {
-                maskImage:
-                  orientation === "horizontal"
-                    ? "linear-gradient(to right, transparent, black 4%, black 96%, transparent)"
-                    : "linear-gradient(to bottom, transparent, black 4%, black 96%, transparent)",
+                maskImage: fadeMask,
+                ...(orientation === "both"
+                  ? { maskComposite: "intersect" as const, WebkitMaskComposite: "source-in" as const }
+                  : null),
               }
             : null),
           ...style,

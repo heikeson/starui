@@ -214,7 +214,7 @@ export function Table<T>({
       <div
         data-star-scroll=""
         data-star-table-scroll=""
-        className="overflow-auto overscroll-contain"
+        className="overflow-auto"
         style={maxHeight ? { maxHeight } : undefined}
       >
         <table

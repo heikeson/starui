@@ -114,6 +114,31 @@ export function TabsDemo() {
           <TabsContent value="b" className="text-xs text-[var(--star-fg-2)]">方向键上下切换</TabsContent>
         </Tabs>
       </div>
+
+      <div className="flex flex-col gap-2">
+        <p className="text-xs text-[var(--star-fg-3)]">纵向 Tabs 限高后，标签栏与面板各自内部滚动</p>
+        <Tabs defaultValue="tab-1" orientation="vertical" className="h-40">
+          <TabsList className="w-28">
+            {Array.from({ length: 8 }, (_, index) => (
+              <TabsTrigger key={index} value={`tab-${index + 1}`}>
+                标签 {index + 1}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+          <TabsContent value="tab-1" className="text-xs leading-relaxed text-[var(--star-fg-2)]">
+            面板内容也会在自身区域内滚动。纵向标签栏使用 4px 细滚动条，方向键仍可切换。
+          </TabsContent>
+          {Array.from({ length: 7 }, (_, index) => (
+            <TabsContent
+              key={index}
+              value={`tab-${index + 2}`}
+              className="text-xs leading-relaxed text-[var(--star-fg-2)]"
+            >
+              第 {index + 2} 个面板。内容超过高度时在面板内部滚动，不会撑开外层布局。
+            </TabsContent>
+          ))}
+        </Tabs>
+      </div>
     </div>
   );
 }

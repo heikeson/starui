@@ -266,7 +266,7 @@ export function PopoverContent({
     >
       <div
         data-star-scroll=""
-        className="max-h-[min(24rem,calc(100dvh-2rem))] overflow-y-auto overscroll-contain"
+        className="max-h-[min(24rem,calc(100dvh-2rem))] overflow-y-auto [scrollbar-gutter:stable]"
       >
         {children}
       </div>

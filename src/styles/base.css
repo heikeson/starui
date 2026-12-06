@@ -82,6 +82,11 @@
   background-clip: padding-box;
 }
 
+[data-star-scroll]::-webkit-scrollbar-thumb:active {
+  background-color: var(--star-scrollbar-thumb-hover);
+  background-clip: padding-box;
+}
+
 [data-star-scroll]::-webkit-scrollbar-corner {
   background: transparent;
 }

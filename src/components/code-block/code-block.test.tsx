@@ -44,5 +44,6 @@ describe("CodeBlock", () => {
     expect(scroll.style.maxHeight).toBe("12rem");
     expect(scroll).toHaveClass("overflow-auto");
     expect(scroll).toHaveAttribute("data-orientation", "both");
+    expect(scroll).not.toHaveClass("overscroll-contain");
   });
 });
