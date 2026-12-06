@@ -20,6 +20,17 @@ describe("Image", () => {
     expect(container.querySelector("svg")).not.toBeNull();
   });
 
+  it("加载期间显示流光占位，完成后淡出", () => {
+    const { container } = render(<Image src="/a.png" alt="封面图" />);
+    const skeleton = container.querySelector("[data-star-skeleton]");
+
+    expect(skeleton).toHaveAttribute("data-animated", "true");
+    fireEvent.load(container.querySelector("img") as HTMLImageElement);
+
+    expect(skeleton).toHaveAttribute("data-animated", "false");
+    expect(skeleton).toHaveClass("opacity-0");
+  });
+
   it("开启 preview 时点击进入灯箱，Esc 关闭", async () => {
     render(<Image src="/a.png" alt="封面图" preview />);
 

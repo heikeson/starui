@@ -60,6 +60,7 @@ export function Image({
   const [mounted, setMounted] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const imageRef = useRef<HTMLImageElement>(null);
   const reduce = useReducedMotion();
 
   useEffect(() => {
@@ -70,6 +71,12 @@ export function Image({
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  // 缓存命中的图片可能在 React 挂上 onLoad 之前就已经 complete，补一次状态检查
+  useEffect(() => {
+    const node = imageRef.current;
+    if (node?.complete && node.naturalWidth > 0) setLoaded(true);
+  }, [src]);
 
   useEffect(() => {
     if (!open) return;
@@ -83,6 +90,15 @@ export function Image({
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
       trigger?.focus();
+    };
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previous;
     };
   }, [open]);
 
@@ -110,22 +126,36 @@ export function Image({
       )}
     </span>
   ) : (
-    // 组件库本身就要渲染 <img>：src 由使用方传入、失败已由 onError 兜住，
-    // 机械检查把 <img> 一律视为占位图，这里是刻意保留。
-    <img
-      src={src}
-      alt={alt}
-      data-star-motion=""
-      onLoad={() => setLoaded(true)}
-      onError={() => setFailed(true)}
-      className={cn(
-        "h-full w-full",
-        fit === "cover" ? "object-cover" : "object-contain",
-        "transition-[opacity,transform] duration-[var(--star-duration-slow)] ease-[var(--star-ease-out)]",
-        loaded ? "opacity-100" : "opacity-0",
-      )}
-      style={{ "--star-image-zoom": zoom } as CSSProperties}
-    />
+    <>
+      {/* 组件库本身就要渲染 <img>：src 由使用方传入、失败已由 onError 兜住，
+          机械检查把 <img> 一律视为占位图，这里是刻意保留。 */}
+      <img
+        ref={imageRef}
+        src={src}
+        alt={alt}
+        data-star-motion=""
+        onLoad={() => setLoaded(true)}
+        onError={() => setFailed(true)}
+        className={cn(
+          "h-full w-full",
+          fit === "cover" ? "object-cover" : "object-contain",
+          "will-change-[opacity,scale]",
+          "transition-[opacity,scale] duration-[var(--star-duration-slow)] ease-[var(--star-ease-out)]",
+          loaded ? "scale-100 opacity-100" : "scale-[1.02] opacity-0",
+        )}
+        style={{ "--star-image-zoom": zoom } as CSSProperties}
+      />
+      <span
+        aria-hidden="true"
+        data-star-skeleton=""
+        data-star-motion=""
+        data-animated={String(!loaded)}
+        className={cn(
+          "pointer-events-none absolute inset-0 transition-opacity duration-[var(--star-duration-slow)] ease-[var(--star-ease-out)]",
+          loaded ? "opacity-0" : "opacity-100",
+        )}
+      />
+    </>
   );
 
   const frameClass = cn(
@@ -181,7 +211,11 @@ export function Image({
                   data-star-motion=""
                   initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.98, transition: EASE_IN_FAST }}
+                  exit={
+                    reduce
+                      ? { opacity: 0, pointerEvents: "none" }
+                      : { opacity: 0, scale: 0.98, pointerEvents: "none", transition: EASE_IN_FAST }
+                  }
                   transition={reduce ? { duration: 0.12 } : SPRING_POP}
                   onClick={() => setOpen(false)}
                   className="fixed inset-0 z-[70] flex items-center justify-center bg-black/70 p-6 backdrop-blur-[2px]"

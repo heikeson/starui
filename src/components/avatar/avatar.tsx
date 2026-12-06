@@ -79,6 +79,7 @@ function AvatarBase({
   const px = typeof size === "number" ? size : PRESET_SIZE[size];
   const fontPx = typeof size === "number" ? Math.max(12, Math.round(px * 0.4)) : PRESET_FONT[size];
   const textRef = useRef<HTMLSpanElement>(null);
+  const imageRef = useRef<HTMLImageElement>(null);
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
   const [scale, setScale] = useState(1);
@@ -95,6 +96,12 @@ function AvatarBase({
   useEffect(() => {
     setLoaded(false);
     setFailed(false);
+  }, [src]);
+
+  // 缓存图片可能在 onLoad 绑定前就 complete；补一次检查，避免一直停在占位层
+  useEffect(() => {
+    const node = imageRef.current;
+    if (node?.complete && node.naturalWidth > 0) setLoaded(true);
   }, [src]);
 
   // 文字超宽时等比缩小；只对文字分支生效
@@ -137,6 +144,7 @@ function AvatarBase({
     >
       {src && !failed ? (
         <img
+          ref={imageRef}
           src={src}
           alt={alt ?? ""}
           onLoad={() => setLoaded(true)}
