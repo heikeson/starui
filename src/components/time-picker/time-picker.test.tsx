@@ -66,4 +66,22 @@ describe("TimePicker", () => {
     await userEvent.keyboard("{Escape}");
     expect(screen.queryByRole("dialog")).toBeNull();
   });
+
+  it("infiniteScroll 默认关闭，开启后渲染三份时间列", async () => {
+    const { unmount } = render(<TimePicker />);
+    await userEvent.click(screen.getByRole("combobox"));
+    expect(
+      screen.getByRole("group", { name: "时" }).querySelector("[data-star-scroll]"),
+    ).toHaveAttribute("data-time-infinite", "false");
+    unmount();
+
+    render(<TimePicker infiniteScroll />);
+    await userEvent.click(screen.getByRole("combobox"));
+    const column = screen.getByRole("group", { name: "时" });
+    expect(column.querySelector("[data-star-scroll]")).toHaveAttribute(
+      "data-time-infinite",
+      "true",
+    );
+    expect(column.querySelectorAll("button")).toHaveLength(72);
+  });
 });

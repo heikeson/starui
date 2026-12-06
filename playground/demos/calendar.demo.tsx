@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Calendar } from "@heikeson/starui";
+import { Calendar, Switch } from "@heikeson/starui";
 
 const WEEKDAY = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
 
@@ -14,6 +14,7 @@ export function CalendarDemo() {
   const today = new Date();
   const selectedDay = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1);
   const [picked, setPicked] = useState<Date>(selectedDay);
+  const [disableSunday, setDisableSunday] = useState(false);
   const review = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 2);
   const launch = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 5);
   const events = {
@@ -27,7 +28,7 @@ export function CalendarDemo() {
       <Calendar
         value={picked}
         onSelect={setPicked}
-        disabledDate={(date) => date.getDay() === 0}
+        disabledDate={disableSunday ? (date) => date.getDay() === 0 : undefined}
         events={events}
       />
       <Calendar mode="year" value={picked} onSelect={setPicked} />
@@ -70,8 +71,26 @@ export function CalendarDemo() {
           </span>
           <span className="flex items-center gap-2">
             <span className="size-3 rounded-full border border-dashed border-[var(--star-border-strong)] opacity-50" />
-            周日禁用
+            禁用日期
           </span>
+        </div>
+
+        <div className="mt-4 flex items-center justify-between gap-3 border-t border-[var(--star-border)] pt-4">
+          <span className="flex flex-col gap-0.5">
+            <span className="text-xs font-medium text-[var(--star-fg)]">禁用周日</span>
+            <span className="text-[10px] text-[var(--star-fg-3)]">disabledDate 示例</span>
+          </span>
+          <Switch
+            size="sm"
+            checked={disableSunday}
+            onCheckedChange={(next) => {
+              setDisableSunday(next);
+              if (next && picked.getDay() === 0) {
+                setPicked(new Date(picked.getFullYear(), picked.getMonth(), picked.getDate() + 1));
+              }
+            }}
+            aria-label="禁用周日"
+          />
         </div>
       </aside>
     </div>

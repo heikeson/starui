@@ -15,14 +15,20 @@ export function TimePickerDemo() {
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        <TimePicker format="HH:mm:ss" value={precise} onValueChange={setPrecise} label="精确到秒" />
+        <TimePicker
+          format="HH:mm:ss"
+          value={precise}
+          onValueChange={setPrecise}
+          infiniteScroll
+          label="精确到秒 · 无限滚动"
+        />
         <TimePicker step={15} defaultValue="10:15" label="15 分钟步长" />
         <TimePicker step={30} clearable={false} defaultValue="12:30" label="不可清空" />
         <TimePicker disabled placeholder="禁用" />
       </div>
 
       <p className="text-xs text-[var(--star-fg-3)]">
-        当前值：{time} / {precise}
+        当前值：{time} / {precise}；带「无限滚动」的列滚到首尾会无缝续到另一端。
       </p>
     </div>
   );

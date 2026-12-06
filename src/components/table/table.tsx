@@ -1,10 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Pagination } from "../pagination";
 import { Checkbox } from "../checkbox";
 import { cn } from "../../lib/cn";
-import { attachVerticalWheelChain } from "../../lib/scroll";
 
 /** 列定义 */
 export interface TableColumn<T> {
@@ -132,10 +131,6 @@ export function Table<T>({
   const [internalExpanded, setInternalExpanded] = useState<Array<string | number>>(
     expandable?.defaultExpandedRowKeys ?? [],
   );
-  const scrollRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => attachVerticalWheelChain(scrollRef.current), []);
-
   const page = pagination && pagination.page ? pagination.page : internalPage;
   const totalPages = Math.max(1, Math.ceil(dataSource.length / pageSize));
   const safePage = Math.min(page, totalPages);
@@ -219,7 +214,6 @@ export function Table<T>({
       className={cn("flex min-w-0 flex-col gap-1", className)}
     >
       <div
-        ref={scrollRef}
         data-star-scroll=""
         data-star-table-scroll=""
         className="min-w-0 overflow-auto"

@@ -22,7 +22,7 @@ export interface NotificationBadgeProps extends HTMLAttributes<HTMLSpanElement> 
   variant?: "solid" | "outline";
   /** 作为附件贴到父容器上（父元素需 `relative`）；不传则按行内元素渲染 */
   position?: NotificationBadgePosition;
-  /** 外圈用页面底色描边，贴在深色或图片上时不会和背景糊在一起 */
+  /** 外圈描边，颜色可用 `--star-badge-ring` 覆盖，默认页面底色 */
   ring?: boolean;
   /** 无障碍文案，默认按未读数自动生成 */
   label?: string;
@@ -89,7 +89,7 @@ export function NotificationBadge({
         "inline-flex shrink-0 items-center justify-center rounded-[var(--star-radius-full)] text-[11px] font-semibold leading-none tabular-nums",
         variant === "solid" ? TONE_CLASS[tone] : OUTLINE_CLASS[tone],
         isDot ? (size === "sm" ? "size-2" : "size-2.5") : size === "sm" ? "h-4 min-w-4 px-1 text-[10px]" : "h-5 min-w-5 px-1.5",
-        ring && "ring-2 ring-[var(--star-bg)]",
+        ring && "ring-2 ring-[var(--star-badge-ring,var(--star-bg))]",
         position && POSITION_CLASS[position],
         className,
       )}

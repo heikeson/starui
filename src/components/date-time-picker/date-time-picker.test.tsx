@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { DateTimePicker } from "./date-time-picker";
 
@@ -87,5 +87,43 @@ describe("DateTimePicker", () => {
     await userEvent.click(screen.getByRole("combobox", { name: "选择日期时间" }));
 
     expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("默认关闭无限滚动，开启后时间列循环并跨段平移", async () => {
+    const { unmount } = render(
+      <DateTimePicker defaultValue={new Date(2026, 11, 1, 9, 30)} label="选择日期时间" />,
+    );
+    await userEvent.click(screen.getByRole("combobox", { name: "选择日期时间" }));
+
+    const plainColumn = screen.getByRole("group", { name: "时" });
+    const plainScroller = plainColumn.querySelector("[data-star-scroll]") as HTMLElement;
+    expect(plainScroller).toHaveAttribute("data-time-infinite", "false");
+    expect(within(plainColumn).getAllByRole("button")).toHaveLength(24);
+    unmount();
+
+    render(
+      <DateTimePicker
+        defaultValue={new Date(2026, 11, 1, 9, 30)}
+        infiniteScroll
+        label="选择日期时间"
+      />,
+    );
+    await userEvent.click(screen.getByRole("combobox", { name: "选择日期时间" }));
+
+    const column = screen.getByRole("group", { name: "时" });
+    const scroller = column.querySelector("[data-star-scroll]") as HTMLElement;
+    expect(scroller).toHaveAttribute("data-time-infinite", "true");
+    // 三份列表里只有中间一份进入无障碍树
+    expect(within(column).getAllByRole("button")).toHaveLength(24);
+    expect(column.querySelectorAll("button")).toHaveLength(72);
+
+    Object.defineProperty(scroller, "clientHeight", { configurable: true, value: 300 });
+    scroller.scrollTop = 100;
+    fireEvent.scroll(scroller);
+    expect(scroller.scrollTop).toBe(820);
+
+    scroller.scrollTop = 1700;
+    fireEvent.scroll(scroller);
+    expect(scroller.scrollTop).toBe(980);
   });
 });

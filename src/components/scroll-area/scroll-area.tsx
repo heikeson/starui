@@ -1,6 +1,5 @@
-import { useEffect, useRef, type CSSProperties, type HTMLAttributes } from "react";
+import type { CSSProperties, HTMLAttributes } from "react";
 import { cn } from "../../lib/cn";
-import { attachVerticalWheelChain } from "../../lib/scroll";
 
 /** 滚动区域属性 */
 export interface ScrollAreaProps extends HTMLAttributes<HTMLDivElement> {
@@ -18,14 +17,15 @@ export interface ScrollAreaProps extends HTMLAttributes<HTMLDivElement> {
 
 const OVERFLOW_CLASS = {
   vertical: "overflow-y-auto overflow-x-hidden",
-  horizontal: "overflow-x-auto overflow-y-hidden",
+  // clip 让纵向滚轮直接交给外层，避免横向容器锁住纵向手势
+  horizontal: "overflow-x-auto overflow-y-clip",
   both: "overflow-auto",
 } as const;
 
 /**
  * 滚动区域
  * 把原生滚动容器的滚动条换成库的细圆角样式（`data-star-scroll`），不接管滚动本身。
- * 默认允许滚动链：内层没有可滚动内容时，滚轮继续带动外层页面；
+ * 默认允许滚动链：内层没有可滚动内容时由浏览器原生带动外层；
  * 需要锁住外层时再显式传 `contain`。
  * @param props 方向、最大高度与原生 div 属性
  * @returns 滚动容器
@@ -40,13 +40,6 @@ export function ScrollArea({
   style,
   ...props
 }: ScrollAreaProps) {
-  const scrollRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (orientation === "vertical") return;
-    return attachVerticalWheelChain(scrollRef.current);
-  }, [orientation]);
-
   const fadeMask =
     orientation === "horizontal"
       ? "linear-gradient(to right, transparent, black 4%, black 96%, transparent)"
@@ -56,7 +49,6 @@ export function ScrollArea({
 
   return (
     <div
-      ref={scrollRef}
       data-star-scroll=""
       data-orientation={orientation}
       data-size={size}

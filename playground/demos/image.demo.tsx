@@ -30,6 +30,13 @@ const IMAGES = [
   poster("#304c5a", "#b1c8c6", "#e8e4c4", "#233a40", "#3b6065"),
 ] as const;
 
+const GALLERY = [
+  { src: IMAGES[0], alt: "山湖暮色", caption: "01 · 山湖暮色" },
+  { src: IMAGES[1], alt: "森林晨雾", caption: "02 · 森林晨雾" },
+  { src: IMAGES[2], alt: "峡谷公路", caption: "03 · 峡谷公路" },
+  { src: IMAGES[3], alt: "海岸晨光", caption: "04 · 海岸晨光" },
+] as const;
+
 const PRESETS = [
   { size: "xs" as const, label: "xs · 96" },
   { size: "sm" as const, label: "sm · 128" },
@@ -49,6 +56,8 @@ export function ImageDemo() {
             width="100%"
             height={260}
             preview
+            previewImages={GALLERY}
+            previewIndex={0}
             previewCaption="自定义 width / height，点击进入可缩放灯箱"
           />
           <figcaption className="mt-3 flex items-center justify-between gap-3 px-1">
@@ -81,6 +90,33 @@ export function ImageDemo() {
             />
             <figcaption className="mt-3 text-[10px] text-[var(--star-fg-3)]">size=sm · ratio 4/3</figcaption>
           </figure>
+        </div>
+      </section>
+
+      <section className="rounded-[var(--star-radius-lg)] border border-[var(--star-border)] bg-[var(--star-surface)] p-5 shadow-[var(--star-shadow-card)]">
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-[var(--star-fg-3)]">
+              Gallery
+            </p>
+            <h3 className="mt-1 text-sm font-semibold text-[var(--star-fg)]">灯箱多图切换</h3>
+          </div>
+          <span className="text-[11px] text-[var(--star-fg-3)]">点击任意一张，灯箱内 ← → 或按钮循环切换</span>
+        </div>
+        <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {GALLERY.map((item, index) => (
+            <Image
+              key={item.src}
+              src={item.src}
+              alt={item.alt}
+              ratio="4 / 3"
+              preview
+              previewImages={GALLERY}
+              previewIndex={index}
+              variant="frame"
+              className="w-full"
+            />
+          ))}
         </div>
       </section>
 

@@ -142,7 +142,12 @@ export { Table } from "./table";
 export type { TableColumn, TablePagination, TableProps } from "./table";
 
 export { Image, ImageLightbox } from "./image";
-export type { ImageLightboxProps, ImageProps, ImageSize } from "./image";
+export type {
+  ImageLightboxItem,
+  ImageLightboxProps,
+  ImageProps,
+  ImageSize,
+} from "./image";
 
 export { Title } from "./title";
 export type { TitleProps } from "./title";

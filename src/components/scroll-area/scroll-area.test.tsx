@@ -36,6 +36,7 @@ describe("ScrollArea", () => {
     const root = container.querySelector("[data-star-scroll]");
 
     expect(root).toHaveClass("overflow-x-auto");
+    expect(root).toHaveClass("overflow-y-clip");
     expect(root).toHaveAttribute("data-orientation", "horizontal");
     expect(root).toHaveAttribute("tabindex", "0");
   });

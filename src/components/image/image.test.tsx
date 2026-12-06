@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { Image } from "./image";
+import { Image, ImageLightbox } from "./image";
 
 describe("Image", () => {
   it("渲染图片与替代文本", () => {
@@ -59,5 +59,49 @@ describe("Image", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "重置缩放" }));
     expect(screen.getByRole("button", { name: "重置缩放" })).toHaveTextContent("100%");
+  });
+
+  it("灯箱支持按钮与方向键循环切换图片", async () => {
+    const images = [
+      { src: "/a.png", alt: "第一张" },
+      { src: "/b.png", alt: "第二张" },
+      { src: "/c.png", alt: "第三张" },
+    ];
+    render(<ImageLightbox open onOpenChange={() => {}} images={images} />);
+
+    expect(screen.getByRole("dialog", { name: "第一张" })).toBeInTheDocument();
+    expect(screen.getByText("1 / 3")).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "下一张" }));
+    expect(screen.getByRole("dialog", { name: "第二张" })).toBeInTheDocument();
+
+    await userEvent.keyboard("{ArrowRight}");
+    expect(screen.getByRole("dialog", { name: "第三张" })).toBeInTheDocument();
+
+    await userEvent.keyboard("{ArrowRight}");
+    expect(screen.getByRole("dialog", { name: "第一张" })).toBeInTheDocument();
+
+    await userEvent.keyboard("{ArrowLeft}");
+    expect(screen.getByRole("dialog", { name: "第三张" })).toBeInTheDocument();
+  });
+
+  it("Image 多图预览从 previewIndex 打开", async () => {
+    const images = [
+      { src: "/a.png", alt: "第一张" },
+      { src: "/b.png", alt: "第二张" },
+    ];
+    render(
+      <Image
+        src="/a.png"
+        alt="封面图"
+        preview
+        previewImages={images}
+        previewIndex={1}
+      />,
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "放大查看：封面图" }));
+
+    expect(await screen.findByRole("dialog", { name: "第二张" })).toBeInTheDocument();
   });
 });

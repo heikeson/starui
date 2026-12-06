@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import dayjs from "dayjs";
 import { Calendar } from "../calendar";
+import { TimeColumn } from "../time-picker/time-column";
 import { useControllableState } from "../../hooks";
 import { cn } from "../../lib/cn";
 
@@ -30,6 +31,8 @@ export interface DateTimePickerProps {
   disabled?: boolean;
   /** 占位 */
   placeholder?: string;
+  /** 时间列循环滚动，默认关闭 */
+  infiniteScroll?: boolean;
   /** 禁用日期 */
   disabledDate?: (date: Date) => boolean;
   /** 无障碍名称 */
@@ -45,7 +48,8 @@ const SIZE_CLASS: Record<DateTimePickerSize, string> = {
 
 const COLUMN_HEIGHT = 300;
 const ITEM_HEIGHT = 30;
-const pad = (value: number) => String(value).padStart(2, "0");
+const HOURS = Array.from({ length: 24 }, (_, index) => index);
+const SECONDS = Array.from({ length: 60 }, (_, index) => index);
 const startOfMonth = (date: Date) => new Date(date.getFullYear(), date.getMonth(), 1);
 
 function normalize(date: Date, showSeconds: boolean) {
@@ -53,64 +57,6 @@ function normalize(date: Date, showSeconds: boolean) {
   next.setMilliseconds(0);
   if (!showSeconds) next.setSeconds(0);
   return next;
-}
-
-interface TimeColumnProps {
-  label: string;
-  values: number[];
-  value: number;
-  onChange: (value: number) => void;
-}
-
-function TimeColumn({ label, values, value, onChange }: TimeColumnProps) {
-  const listRef = useRef<HTMLDivElement>(null);
-
-  useLayoutEffect(() => {
-    const list = listRef.current;
-    const item = list?.querySelector<HTMLElement>(`[data-time-value="${value}"]`);
-    if (!list || !item) return;
-    const listRect = list.getBoundingClientRect();
-    const itemRect = item.getBoundingClientRect();
-    list.scrollTop = Math.max(
-      0,
-      list.scrollTop + itemRect.top - listRect.top - list.clientHeight / 2 + item.clientHeight / 2,
-    );
-  }, [value]);
-
-  return (
-    <div className="flex min-w-0 flex-1 flex-col gap-1" role="group" aria-label={label}>
-      <p className="text-center text-[10px] font-medium uppercase tracking-[0.14em] text-[var(--star-fg-3)]">
-        {label}
-      </p>
-      <div
-        ref={listRef}
-        data-star-scroll=""
-        className="overflow-y-auto rounded-[var(--star-radius-sm)] bg-[var(--star-surface-2)] p-1"
-        style={{ height: COLUMN_HEIGHT }}
-      >
-        {values.map((item) => (
-          <button
-            key={item}
-            type="button"
-            data-time-value={item}
-            aria-pressed={value === item}
-            onClick={() => onChange(item)}
-            style={{ height: ITEM_HEIGHT }}
-            className={cn(
-              "flex w-full items-center justify-center rounded-[6px] text-sm tabular-nums",
-              "transition-[background-color,color,transform] duration-[var(--star-duration-fast)] ease-[var(--star-ease-standard)]",
-              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]",
-              value === item
-                ? "bg-[var(--star-primary)] font-medium text-[var(--star-primary-fg)]"
-                : "text-[var(--star-fg-2)] hover:bg-[var(--star-surface)] hover:text-[var(--star-fg)]",
-            )}
-          >
-            {pad(item)}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
 }
 
 /**
@@ -131,6 +77,7 @@ export function DateTimePicker({
   allowClear = true,
   disabled = false,
   placeholder = "请选择日期时间",
+  infiniteScroll = false,
   disabledDate,
   label = "选择日期时间",
   className,
@@ -178,9 +125,21 @@ export function DateTimePicker({
 
   useLayoutEffect(() => {
     if (!open) return;
+    let frame = 0;
+
     function place() {
       const trigger = triggerRef.current?.getBoundingClientRect();
       const panel = panelRef.current;
+      // 窄屏改成接近全屏的面板，日历和时间列不用挤在触发器下方
+      if (window.innerWidth < 640) {
+        setPosition({
+          left: 12,
+          top: 12,
+          width: window.innerWidth - 24,
+          maxHeight: window.innerHeight - 24,
+        });
+        return;
+      }
       if (!trigger) return;
       const width = Math.min(512, window.innerWidth - 24);
       const naturalHeight = panel?.scrollHeight ?? 440;
@@ -198,14 +157,30 @@ export function DateTimePicker({
         maxHeight,
       });
     }
+
+    function queuePlace() {
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
+        place();
+      });
+    }
+
+    function handleScroll(event: Event) {
+      // 时间列 / 面板自己的滚动不改变锚点，直接跳过，避免滚动时反复测量与重渲染
+      if (event.target instanceof Node && panelRef.current?.contains(event.target)) return;
+      queuePlace();
+    }
+
     place();
-    const frame = window.requestAnimationFrame(place);
+    const initialFrame = window.requestAnimationFrame(place);
     window.addEventListener("resize", place);
-    window.addEventListener("scroll", place, true);
+    window.addEventListener("scroll", handleScroll, true);
     return () => {
-      window.cancelAnimationFrame(frame);
+      window.cancelAnimationFrame(initialFrame);
+      if (frame) window.cancelAnimationFrame(frame);
       window.removeEventListener("resize", place);
-      window.removeEventListener("scroll", place, true);
+      window.removeEventListener("scroll", handleScroll, true);
     };
   }, [open]);
 
@@ -262,9 +237,13 @@ export function DateTimePicker({
 
   const text = current ? dayjs(current).format(format) : "";
   const draftDate = draft ?? new Date();
-  const minuteValues = Array.from(
-    { length: Math.ceil(60 / minuteStep) },
-    (_, index) => index * minuteStep,
+  const minuteValues = useMemo(
+    () =>
+      Array.from(
+        { length: Math.ceil(60 / minuteStep) },
+        (_, index) => index * minuteStep,
+      ),
+    [minuteStep],
   );
 
   return (
@@ -377,22 +356,31 @@ export function DateTimePicker({
             <div className="flex min-w-0 flex-1 gap-2 border-t border-[var(--star-border)] pt-3 sm:border-l sm:border-t-0 sm:pl-3 sm:pt-0">
               <TimeColumn
                 label="时"
-                values={Array.from({ length: 24 }, (_, index) => index)}
+                values={HOURS}
                 value={draftDate.getHours()}
                 onChange={(next) => updateTime("hours", next)}
+                itemHeight={ITEM_HEIGHT}
+                columnHeight={COLUMN_HEIGHT}
+                infinite={infiniteScroll}
               />
               <TimeColumn
                 label="分"
                 values={minuteValues}
                 value={draftDate.getMinutes()}
                 onChange={(next) => updateTime("minutes", next)}
+                itemHeight={ITEM_HEIGHT}
+                columnHeight={COLUMN_HEIGHT}
+                infinite={infiniteScroll}
               />
               {showSeconds ? (
                 <TimeColumn
                   label="秒"
-                  values={Array.from({ length: 60 }, (_, index) => index)}
+                  values={SECONDS}
                   value={draftDate.getSeconds()}
                   onChange={(next) => updateTime("seconds", next)}
+                  itemHeight={ITEM_HEIGHT}
+                  columnHeight={COLUMN_HEIGHT}
+                  infinite={infiniteScroll}
                 />
               ) : null}
             </div>

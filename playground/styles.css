@@ -96,6 +96,8 @@
     min-height: 300px;
     /* 320 档位下组件可能宽于舞台，横向滚动而不是撑破页面 */
     overflow-x: auto;
+    /* 纵向交给页面：舞台不参与纵向滚动，滚轮不会被横向容器截走 */
+    overflow-y: clip;
     padding: clamp(1.5rem, 4vw, 3rem) clamp(1rem, 3vw, 2.5rem);
     background-color: var(--star-surface);
     background-image: radial-gradient(circle at 1px 1px, var(--star-border) 1px, transparent 0);
@@ -126,9 +128,18 @@
   }
 
   /* 细滚动条：侧栏与代码块共用同一套令牌 */
-  .pg-scroll {
-    scrollbar-width: thin;
-    scrollbar-color: var(--star-scrollbar-thumb) var(--star-scrollbar-track);
+  @supports not selector(::-webkit-scrollbar) {
+    .pg-scroll {
+      scrollbar-width: thin;
+      scrollbar-color: var(--star-scrollbar-thumb) var(--star-scrollbar-track);
+    }
+  }
+
+  @supports selector(::-webkit-scrollbar) {
+    .pg-scroll {
+      scrollbar-width: auto;
+      scrollbar-color: auto;
+    }
   }
 
   .pg-scroll::-webkit-scrollbar {

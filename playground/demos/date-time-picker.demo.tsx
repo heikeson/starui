@@ -24,6 +24,7 @@ export function DateTimePickerDemo() {
           value={precise}
           onValueChange={setPrecise}
           minuteStep={5}
+          infiniteScroll
           label="精确到秒"
         />
         <DateTimePicker
@@ -44,7 +45,7 @@ export function DateTimePickerDemo() {
           </span>
         </p>
         <p className="mt-1.5 text-[var(--star-fg-3)]">
-          右侧「精确到秒」使用 `HH:mm:ss` 格式，分钟列为 5 分钟步长；禁用日会同时阻止日期与确认。
+          右侧「精确到秒」使用 `HH:mm:ss` 格式，分钟列为 5 分钟步长，并开启时间列无限滚动；禁用日会同时阻止日期与确认。
         </p>
       </div>
     </div>

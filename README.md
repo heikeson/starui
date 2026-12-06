@@ -52,8 +52,8 @@ export function Demo() {
 | `Input` | 3 尺寸、4 状态、前后缀 / 附加区 / 字数 / 清除 | `size` `status` `prefix` `suffix` `addonBefore` `addonAfter` `showCount` `clearable` |
 | `Badge` | 6 语义徽标 + 数字上限 / 圆点 / 四角附件，轻微入场 | `variant` `count` `max` `dot` `position` `animated` |
 | `Tag` | 4 外观 × 3 尺寸 × 13 色板，胶囊 / 矩形与状态点 | `size` `variant` `shape` `dot` `color` `closable` `disabled` |
-| `Image` | 加载淡入、失败槽位、尺寸预设 / 像素宽高、灯箱缩放拖拽 | `src` `alt` `size` `width` `height` `variant` `ratio` `fallback` `zoom` `preview` |
-| `ImageLightbox` | 独立灯箱：滚轮 / 按钮缩放、拖拽平移、双击切换、焦点恢复 | `open` `onOpenChange` `src` `alt` `caption` |
+| `Image` | 加载淡入、失败槽位、尺寸预设 / 像素宽高、灯箱缩放拖拽、多图预览 | `src` `alt` `size` `width` `height` `variant` `ratio` `fallback` `zoom` `preview` `previewImages` `previewIndex` |
+| `ImageLightbox` | 独立灯箱：滚轮 / 按钮缩放、拖拽平移、双击切换、左右切图、焦点恢复 | `open` `onOpenChange` `src` `alt` `caption` `images` `index` `onIndexChange` |
 | `Title` | 三段排版 + 对齐 / 字重 / 截断 / 右侧槽位 | `title` `eyebrow` `description` `align` `weight` `truncate` `extra` |
 | `Card` | 3 外观 × 3 内边距 × 5 语气，header / extra / footer / loading | `variant` `size` `tone` `header` `extra` `footer` `loading` |
 | `Switch` | `role="switch"`，3 尺寸、加载、轨道文案 | `checked` `onCheckedChange` `size` `loading` `checkedChildren` `unCheckedChildren` |
@@ -102,8 +102,8 @@ export function Demo() {
 | `Drawer` | 四向抽屉，overlay / push，4 尺寸预设 | `side` `mode` `size` `mask` `dragToClose` |
 | `ThemeProvider` | 令牌覆盖 + 多主题并联 | `tokens` `darkTokens` `colorScheme` `scopes` `activeScope` |
 | `DatePicker` | date / month / year / range，键盘、禁用日、footer 槽位 | `mode` `size` `value` `format` `disabledDate` `footer` |
-| `TimePicker` | 时 / 分 / 秒三列，步长与清空 | `format` `step` `size` `value` `clearable` |
-| `DateTimePicker` | 单面板同时选日期与时间，支持秒、分钟步长、禁用日与清空 | `value` `format` `minuteStep` `size` `disabledDate` `allowClear` |
+| `TimePicker` | 时 / 分 / 秒三列，步长、清空与可选无限滚动 | `format` `step` `size` `value` `clearable` `infiniteScroll` |
+| `DateTimePicker` | 单面板同时选日期与时间，支持秒、分钟步长、无限滚动、禁用日与清空 | `value` `format` `minuteStep` `size` `disabledDate` `allowClear` `infiniteScroll` |
 | `Form` | horizontal / vertical / inline，校验时机与 useForm | `form` `layout` `labelAlign` `labelWidth` `requiredMark` `validateTrigger` |
 | `CodeBlock` | 5 语言、固定深色 / 浅色代码面板、行号 / 换行 / 复制 / 高亮；长行横向滚动不拦截纵向页面 | `code` `language` `theme` `lineNumbers` `highlight` `maxHeight` |
 | `Cursor` | dot / ring / underline / crosshair × 3 尺寸，拖尾 | `variant` `size` `trail` `blendMode` |

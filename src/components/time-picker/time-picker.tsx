@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import dayjs from "dayjs";
 import customParseFormat from "dayjs/plugin/customParseFormat";
 import { cn } from "../../lib/cn";
 import { useControllableState } from "../../hooks";
+import { TimeColumn } from "./time-column";
 
 dayjs.extend(customParseFormat);
 
@@ -31,6 +32,8 @@ export interface TimePickerProps {
   disabled?: boolean;
   /** 占位 */
   placeholder?: string;
+  /** 时间列循环滚动，默认关闭 */
+  infiniteScroll?: boolean;
   /** 无障碍名称 */
   label?: string;
   className?: string;
@@ -45,6 +48,8 @@ const SIZE_CLASS: Record<TimePickerSize, string> = {
 const COLUMN_HEIGHT = 168;
 const ITEM_HEIGHT = 28;
 const pad = (value: number) => String(value).padStart(2, "0");
+const HOURS = Array.from({ length: 24 }, (_, index) => index);
+const SECONDS = Array.from({ length: 60 }, (_, index) => index);
 
 function parse(value: string) {
   const parsed = dayjs(value, ["HH:mm:ss", "HH:mm"], true);
@@ -68,6 +73,7 @@ export function TimePicker({
   clearable = true,
   disabled = false,
   placeholder = "请选择时间",
+  infiniteScroll = false,
   label = "选择时间",
   className,
 }: TimePickerProps) {
@@ -83,6 +89,10 @@ export function TimePicker({
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const showSeconds = format === "HH:mm:ss";
+  const minutes = useMemo(
+    () => Array.from({ length: Math.ceil(60 / step) }, (_, index) => index * step),
+    [step],
+  );
 
   useEffect(() => {
     if (!open) return;
@@ -106,47 +116,6 @@ export function TimePicker({
   function now() {
     const date = dayjs();
     setDraft({ hour: date.hour(), minute: date.minute(), second: date.second() });
-  }
-
-  function column(
-    key: "hour" | "minute" | "second",
-    count: number,
-    increment = 1,
-    ariaLabel: string,
-  ) {
-    const items = Array.from({ length: Math.ceil(count / increment) }, (_, index) => index * increment);
-    return (
-      <div className="flex min-w-0 flex-1 flex-col gap-1" role="group" aria-label={ariaLabel}>
-        <p className="text-center text-[10px] uppercase tracking-[0.12em] text-[var(--star-fg-3)]">
-          {ariaLabel}
-        </p>
-        <div
-          data-star-scroll=""
-          className="overflow-y-auto rounded-[6px] bg-[var(--star-surface-2)] p-1"
-          style={{ height: COLUMN_HEIGHT }}
-        >
-          {items.map((item) => (
-            <button
-              key={item}
-              type="button"
-              aria-pressed={draft[key] === item}
-              onClick={() => setDraft((state) => ({ ...state, [key]: item }))}
-              className={cn(
-                "flex w-full items-center justify-center rounded-[4px] text-sm tabular-nums",
-                "transition-colors duration-[var(--star-duration-fast)]",
-                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]",
-                draft[key] === item
-                  ? "bg-[var(--star-primary)] font-medium text-[var(--star-primary-fg)]"
-                  : "text-[var(--star-fg-2)] hover:bg-[var(--star-surface)]",
-              )}
-              style={{ height: ITEM_HEIGHT }}
-            >
-              {pad(item)}
-            </button>
-          ))}
-        </div>
-      </div>
-    );
   }
 
   return (
@@ -221,9 +190,35 @@ export function TimePicker({
           )}
         >
           <div className="flex gap-2">
-            {column("hour", 24, 1, "时")}
-            {column("minute", 60, step, "分")}
-            {showSeconds ? column("second", 60, 1, "秒") : null}
+            <TimeColumn
+              label="时"
+              values={HOURS}
+              value={draft.hour}
+              onChange={(next) => setDraft((state) => ({ ...state, hour: next }))}
+              itemHeight={ITEM_HEIGHT}
+              columnHeight={COLUMN_HEIGHT}
+              infinite={infiniteScroll}
+            />
+            <TimeColumn
+              label="分"
+              values={minutes}
+              value={draft.minute}
+              onChange={(next) => setDraft((state) => ({ ...state, minute: next }))}
+              itemHeight={ITEM_HEIGHT}
+              columnHeight={COLUMN_HEIGHT}
+              infinite={infiniteScroll}
+            />
+            {showSeconds ? (
+              <TimeColumn
+                label="秒"
+                values={SECONDS}
+                value={draft.second}
+                onChange={(next) => setDraft((state) => ({ ...state, second: next }))}
+                itemHeight={ITEM_HEIGHT}
+                columnHeight={COLUMN_HEIGHT}
+                infinite={infiniteScroll}
+              />
+            ) : null}
           </div>
           <div className="mt-3 flex items-center justify-between border-t border-[var(--star-border)] pt-2">
             <button

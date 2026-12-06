@@ -1,2 +1,7 @@
 export { Image, ImageLightbox } from "./image";
-export type { ImageLightboxProps, ImageProps, ImageSize } from "./image";
+export type {
+  ImageLightboxItem,
+  ImageLightboxProps,
+  ImageProps,
+  ImageSize,
+} from "./image";

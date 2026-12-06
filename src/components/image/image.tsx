@@ -2,6 +2,7 @@
 
 import {
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type CSSProperties,
@@ -16,6 +17,16 @@ import { EASE_IN_FAST, REDUCED_FADE, SPRING_POP, SPRING_SOFT } from "../../lib/m
 
 /** 图片尺寸预设 */
 export type ImageSize = "xs" | "sm" | "md" | "lg" | "xl" | "full";
+
+/** 灯箱中的一张图片 */
+export interface ImageLightboxItem {
+  /** 图片地址 */
+  src: string;
+  /** 替代文本，同时作为该图的名称 */
+  alt: string;
+  /** 该图独有的补充说明 */
+  caption?: ReactNode;
+}
 
 /** 图片属性 */
 export interface ImageProps {
@@ -35,6 +46,10 @@ export interface ImageProps {
   preview?: boolean;
   /** 灯箱内说明文案，默认只显示 alt */
   previewCaption?: ReactNode;
+  /** 多图预览集合；提供后灯箱可左右切换 */
+  previewImages?: readonly ImageLightboxItem[];
+  /** 在多图预览中的起始下标，默认 0 */
+  previewIndex?: number;
   /** 圆角，默认跟随 `--star-radius-lg` */
   radius?: string;
   /** 外观：无边框 / 标准边框 / 印章式双层边 */
@@ -54,12 +69,20 @@ export interface ImageLightboxProps {
   open: boolean;
   /** 开关回调 */
   onOpenChange: (open: boolean) => void;
-  /** 图片地址 */
-  src: string;
-  /** 图片说明与无障碍名称 */
-  alt: string;
-  /** 补充说明 */
+  /** 单图地址；与 `images` 二选一 */
+  src?: string;
+  /** 单图说明与无障碍名称 */
+  alt?: string;
+  /** 单图补充说明 */
   caption?: ReactNode;
+  /** 多图集合；优先于 `src`，传入后开启左右切换 */
+  images?: readonly ImageLightboxItem[];
+  /** 受控下标 */
+  index?: number;
+  /** 非受控初始下标，默认 0 */
+  defaultIndex?: number;
+  /** 切换图片回调 */
+  onIndexChange?: (index: number) => void;
   className?: string;
 }
 
@@ -98,11 +121,24 @@ function ZoomIcon({ type }: { type: "in" | "out" | "reset" }) {
   );
 }
 
+function ChevronIcon({ direction }: { direction: "left" | "right" }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true" className="size-5">
+      <path
+        d={direction === "left" ? "m14.5 5-7 7 7 7" : "m9.5 5 7 7-7 7"}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 /**
  * 图片灯箱
- * portal 到 body，支持滚轮 / 按钮缩放、拖拽平移、双击在 1× 与 2× 间切换。
+ * portal 到 body，支持滚轮 / 按钮缩放、拖拽平移、双击在 1× 与 2× 间切换；
+ * 传入 `images` 后可用左右按钮或方向键循环切换图片。
  * Esc、点遮罩或关闭按钮退出，并在关闭后把焦点还给触发元素。
- * @param props 开关、图片与说明
+ * @param props 开关、图片集合与说明
  * @returns 灯箱层
  */
 export function ImageLightbox({
@@ -111,9 +147,14 @@ export function ImageLightbox({
   src,
   alt,
   caption,
+  images,
+  index,
+  defaultIndex = 0,
+  onIndexChange,
   className,
 }: ImageLightboxProps) {
   const [mounted, setMounted] = useState(false);
+  const [uncontrolledIndex, setUncontrolledIndex] = useState(defaultIndex);
   const [zoom, setZoom] = useState(1);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const [dragging, setDragging] = useState(false);
@@ -128,6 +169,31 @@ export function ImageLightbox({
   const onOpenChangeRef = useRef(onOpenChange);
   const reduce = useReducedMotion();
 
+  const items: ImageLightboxItem[] = images?.length
+    ? [...images]
+    : src
+      ? [{ src, alt: alt ?? "", caption }]
+      : [];
+  const activeIndex = items.length
+    ? Math.min(Math.max(index ?? uncontrolledIndex, 0), items.length - 1)
+    : 0;
+  const active = items[activeIndex];
+  const multiple = items.length > 1;
+
+  function goTo(next: number) {
+    if (!multiple) return;
+    const wrapped = ((next % items.length) + items.length) % items.length;
+    // 切图立即复位视角，避免新图先按上一张的缩放渲染一帧
+    setZoom(1);
+    setOffset({ x: 0, y: 0 });
+    setDragging(false);
+    setUncontrolledIndex(wrapped);
+    onIndexChange?.(wrapped);
+  }
+
+  const goToRef = useRef<(delta: number) => void>(() => {});
+  goToRef.current = (delta) => goTo(activeIndex + delta);
+
   useEffect(() => {
     onOpenChangeRef.current = onOpenChange;
   }, [onOpenChange]);
@@ -138,9 +204,6 @@ export function ImageLightbox({
 
   useEffect(() => {
     if (!open) return;
-    setZoom(1);
-    setOffset({ x: 0, y: 0 });
-    setDragging(false);
     const previousFocus = document.activeElement as HTMLElement | null;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -150,6 +213,16 @@ export function ImageLightbox({
       if (event.key === "Escape") {
         event.preventDefault();
         onOpenChangeRef.current(false);
+        return;
+      }
+      if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        goToRef.current(-1);
+        return;
+      }
+      if (event.key === "ArrowRight") {
+        event.preventDefault();
+        goToRef.current(1);
         return;
       }
       if (event.key === "+" || event.key === "=") {
@@ -178,6 +251,19 @@ export function ImageLightbox({
       previousFocus?.focus();
     };
   }, [open]);
+
+  // 每次打开都回到调用方指定的起始图；受控模式下完全交给 index。
+  useLayoutEffect(() => {
+    if (open && index === undefined) setUncontrolledIndex(defaultIndex);
+  }, [open, defaultIndex, index]);
+
+  // 切图或重新打开时复位缩放与位移，避免把上一张的视角带到下一张。
+  useEffect(() => {
+    if (!open) return;
+    setZoom(1);
+    setOffset({ x: 0, y: 0 });
+    setDragging(false);
+  }, [open, activeIndex]);
 
   function close() {
     onOpenChange(false);
@@ -241,12 +327,12 @@ export function ImageLightbox({
       {mounted
         ? createPortal(
             <AnimatePresence>
-              {open ? (
+              {open && active ? (
                 <motion.div
                   key="image-lightbox"
                   role="dialog"
                   aria-modal="true"
-                  aria-label={alt}
+                  aria-label={active.alt || "图片预览"}
                   data-star-lightbox=""
                   data-star-motion=""
                   initial={{ opacity: 0 }}
@@ -273,9 +359,13 @@ export function ImageLightbox({
                     onClick={(event) => event.stopPropagation()}
                   >
                     <div className="pointer-events-auto max-w-[min(70vw,36rem)] rounded-[var(--star-radius-lg)] border border-[var(--star-code-border)] bg-[color-mix(in_oklab,var(--star-code-bg)_78%,transparent)] px-3.5 py-2.5 shadow-[var(--star-shadow-float)] backdrop-blur-md">
-                      <p className="truncate text-sm font-medium">{alt}</p>
+                      <p className="truncate text-sm font-medium">{active.alt}</p>
                       <p className="mt-0.5 truncate text-[11px] text-[var(--star-code-muted)]">
-                        {caption ?? "双击放大 · 滚轮缩放 · 拖拽平移"}
+                        {active.caption ??
+                          caption ??
+                          (multiple
+                            ? "← → 切换 · 双击放大 · 滚轮缩放 · 拖拽平移"
+                            : "双击放大 · 滚轮缩放 · 拖拽平移")}
                       </p>
                     </div>
 
@@ -295,6 +385,33 @@ export function ImageLightbox({
                     </button>
                   </div>
 
+                  {multiple ? (
+                    <>
+                      <button
+                        type="button"
+                        aria-label="上一张"
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          goTo(activeIndex - 1);
+                        }}
+                        className="absolute left-3 top-1/2 z-30 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--star-code-border)] bg-[color-mix(in_oklab,var(--star-code-bg)_78%,transparent)] text-[var(--star-code-fg)] shadow-[var(--star-shadow-float)] backdrop-blur-md transition-[background-color,transform] duration-[var(--star-duration)] ease-[var(--star-ease-standard)] hover:scale-105 hover:bg-[var(--star-code-highlight)] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-code-keyword)] sm:left-6"
+                      >
+                        <ChevronIcon direction="left" />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label="下一张"
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          goTo(activeIndex + 1);
+                        }}
+                        className="absolute right-3 top-1/2 z-30 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--star-code-border)] bg-[color-mix(in_oklab,var(--star-code-bg)_78%,transparent)] text-[var(--star-code-fg)] shadow-[var(--star-shadow-float)] backdrop-blur-md transition-[background-color,transform] duration-[var(--star-duration)] ease-[var(--star-ease-standard)] hover:scale-105 hover:bg-[var(--star-code-highlight)] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-code-keyword)] sm:right-6"
+                      >
+                        <ChevronIcon direction="right" />
+                      </button>
+                    </>
+                  ) : null}
+
                   <div
                     className={cn(
                       "relative z-0 flex h-full w-full items-center justify-center overflow-hidden px-4 pb-24 pt-24 sm:px-10",
@@ -303,8 +420,8 @@ export function ImageLightbox({
                     onWheel={handleWheel}
                   >
                     <motion.img
-                      src={src}
-                      alt={alt}
+                      src={active.src}
+                      alt={active.alt}
                       draggable={false}
                       onClick={(event) => event.stopPropagation()}
                       onDoubleClick={(event) => {
@@ -351,6 +468,20 @@ export function ImageLightbox({
                     >
                       <ZoomIcon type="in" />
                     </button>
+                    {multiple ? (
+                      <>
+                        <span
+                          aria-hidden="true"
+                          className="mx-1 h-4 w-px bg-[var(--star-code-border)]"
+                        />
+                        <span
+                          aria-live="polite"
+                          className="shrink-0 whitespace-nowrap px-1.5 text-[11px] font-medium tabular-nums text-[var(--star-code-muted)]"
+                        >
+                          {activeIndex + 1} / {items.length}
+                        </span>
+                      </>
+                    ) : null}
                   </div>
                 </motion.div>
               ) : null}
@@ -378,6 +509,8 @@ export function Image({
   fit = "cover",
   preview = false,
   previewCaption,
+  previewImages,
+  previewIndex = 0,
   radius,
   variant = "frame",
   ratio,
@@ -506,6 +639,8 @@ export function Image({
           src={src}
           alt={alt}
           caption={previewCaption}
+          images={previewImages}
+          defaultIndex={previewIndex}
         />
       ) : null}
     </>

@@ -3,7 +3,6 @@
 import {
   createContext,
   useContext,
-  useEffect,
   useId,
   useRef,
   type HTMLAttributes,
@@ -14,7 +13,6 @@ import { motion, useReducedMotion } from "motion/react";
 import { useControllableState } from "../../hooks";
 import { cn } from "../../lib/cn";
 import { SPRING_SOFT } from "../../lib/motion";
-import { attachVerticalWheelChain } from "../../lib/scroll";
 
 interface TabsContextValue {
   value: string;
@@ -112,11 +110,6 @@ export function TabsList({
   const listRef = useRef<HTMLDivElement>(null);
   const { value, setValue, orientation, variant, size } = useTabsContext();
 
-  useEffect(() => {
-    if (orientation !== "horizontal") return;
-    return attachVerticalWheelChain(listRef.current);
-  }, [orientation]);
-
   function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     onKeyDown?.(event);
     if (event.defaultPrevented) return;
@@ -154,7 +147,7 @@ export function TabsList({
       className={cn(
         "relative inline-flex gap-1",
         orientation === "horizontal"
-          ? "items-center max-sm:w-full overflow-x-auto overscroll-x-contain"
+          ? "items-center max-sm:w-full overflow-x-auto overflow-y-clip overscroll-x-contain"
           : "min-h-0 max-h-full flex-col items-stretch overflow-y-auto",
         variant === "segmented" && "rounded-[var(--star-radius-sm)] bg-[var(--star-surface-2)] p-1",
         variant === "card" && "rounded-[var(--star-radius-sm)] border border-[var(--star-border)] p-1",
