@@ -1,0 +1,83 @@
+import { describe, expect, it, vi } from "vitest";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import dayjs from "dayjs";
+import { DatePicker } from "./date-picker";
+
+describe("DatePicker", () => {
+  it("点击触发器展开面板", async () => {
+    render(<DatePicker />);
+    await userEvent.click(screen.getByRole("combobox", { name: "选择日期" }));
+    expect(screen.getByRole("dialog", { name: "选择日期" })).toBeVisible();
+  });
+
+  it("选择日期回写值", async () => {
+    const onValueChange = vi.fn();
+    render(<DatePicker onValueChange={onValueChange} />);
+    await userEvent.click(screen.getByRole("combobox", { name: "选择日期" }));
+    const today = dayjs().format("YYYY-MM-DD");
+    await userEvent.click(screen.getByRole("button", { name: today }));
+    expect(onValueChange).toHaveBeenCalledWith(expect.any(Date));
+  });
+
+  it("受控值按 format 展示", () => {
+    render(<DatePicker value={new Date(2026, 11, 6)} format="MM/DD" />);
+    expect(screen.getByRole("combobox")).toHaveTextContent("12/06");
+  });
+
+  it("month 模式选择月份", async () => {
+    const onValueChange = vi.fn();
+    render(<DatePicker mode="month" onValueChange={onValueChange} />);
+    await userEvent.click(screen.getByRole("combobox"));
+    await userEvent.click(screen.getByRole("button", { name: "3 月" }));
+    expect(onValueChange).toHaveBeenCalledTimes(1);
+    expect((onValueChange.mock.calls[0][0] as Date).getMonth()).toBe(2);
+  });
+
+  it("year 模式选择年份", async () => {
+    const onValueChange = vi.fn();
+    render(<DatePicker mode="year" onValueChange={onValueChange} />);
+    await userEvent.click(screen.getByRole("combobox"));
+    const year = new Date().getFullYear();
+    await userEvent.click(screen.getByRole("button", { name: String(year) }));
+    expect((onValueChange.mock.calls[0][0] as Date).getFullYear()).toBe(year);
+  });
+
+  it("disabledDate 禁用日期", async () => {
+    render(<DatePicker disabledDate={(date) => date.getDate() === 15} />);
+    await userEvent.click(screen.getByRole("combobox"));
+    const target = dayjs().date(15).format("YYYY-MM-DD");
+    expect(screen.getByRole("button", { name: target })).toBeDisabled();
+  });
+
+  it("清空按钮回写 undefined", async () => {
+    const onValueChange = vi.fn();
+    render(<DatePicker value={new Date(2026, 0, 1)} onValueChange={onValueChange} />);
+    await userEvent.click(screen.getByRole("button", { name: "清除日期" }));
+    expect(onValueChange).toHaveBeenCalledWith(undefined);
+  });
+
+  it("自定义 footer 替换内置操作", async () => {
+    render(<DatePicker footer={<button type="button">自定义</button>} />);
+    await userEvent.click(screen.getByRole("combobox"));
+    expect(screen.getByRole("button", { name: "自定义" })).toBeVisible();
+    expect(screen.queryByRole("button", { name: "今天" })).toBeNull();
+  });
+
+  it("range 模式并排两个月", async () => {
+    render(<DatePicker mode="range" />);
+    await userEvent.click(screen.getByRole("combobox"));
+    const current = dayjs().format("YYYY 年 MM 月");
+    const next = dayjs().add(1, "month").format("YYYY 年 MM 月");
+    expect(screen.getByText(current)).toBeVisible();
+    expect(screen.getByText(next)).toBeVisible();
+  });
+
+  it("Esc 关闭面板", async () => {
+    render(<DatePicker />);
+    const trigger = screen.getByRole("combobox");
+    await userEvent.click(trigger);
+    await userEvent.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+});
