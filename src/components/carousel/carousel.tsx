@@ -1,9 +1,15 @@
 "use client";
 
-import { Children, useEffect, useState, type ReactNode } from "react";
+import { Children, useEffect, useRef, useState, type ReactNode } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { cn } from "../../lib/cn";
 import { SPRING_SOFT } from "../../lib/motion";
+
+/** 轮播切换效果 */
+export type CarouselEffect = "slide" | "fade";
+
+/** 轮播方向 */
+export type CarouselOrientation = "horizontal" | "vertical";
 
 /** 轮播属性 */
 export interface CarouselProps {
@@ -17,9 +23,15 @@ export interface CarouselProps {
   loop?: boolean;
   /** 是否显示圆点，默认 true */
   showDots?: boolean;
-  /** 是否显示左右箭头，默认 true */
+  /** 是否显示箭头，默认 true */
   showArrows?: boolean;
-  /** 是否播放滑动动画，默认 true */
+  /** 切换效果，默认 slide */
+  effect?: CarouselEffect;
+  /** 方向，默认 horizontal */
+  orientation?: CarouselOrientation;
+  /** 支持指针拖拽，默认 false */
+  draggable?: boolean;
+  /** 是否播放动画，默认 true */
   animated?: boolean;
   /** 无障碍名称 */
   label?: string;
@@ -28,9 +40,8 @@ export interface CarouselProps {
 
 /**
  * 轮播
- * 轨道按页宽做百分比位移，交给弹簧推进，切换过程不会因为图片尺寸不同而抖动；
- * 箭头、圆点、左右方向键都能换页，悬停时暂停自动播放。
- * @param props 页、自动播放与开关
+ * slide 用轨道位移，fade 用叠层透明度；支持横向 / 纵向与指针拖拽。
+ * @param props 页、自动播放、效果与方向
  * @returns 轮播容器
  */
 export function Carousel({
@@ -40,6 +51,9 @@ export function Carousel({
   loop = true,
   showDots = true,
   showArrows = true,
+  effect = "slide",
+  orientation = "horizontal",
+  draggable = false,
   animated = true,
   label = "轮播",
   className,
@@ -47,6 +61,7 @@ export function Carousel({
   const slides = Children.toArray(children);
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  const dragStart = useRef<{ x: number; y: number } | null>(null);
   const reduce = useReducedMotion();
   const total = slides.length;
   const motionOn = animated && !reduce;
@@ -68,83 +83,117 @@ export function Carousel({
 
   if (!total) return null;
 
+  const vertical = orientation === "vertical";
+  const arrowClass =
+    "absolute z-10 inline-flex size-8 items-center justify-center rounded-full border border-[var(--star-border)] bg-[var(--star-surface)]/90 text-[var(--star-fg-2)] shadow-[var(--star-shadow-pop)] transition-[color,background-color,opacity] duration-[var(--star-duration)] opacity-60 group-hover:opacity-100 hover:text-[var(--star-fg)] focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]";
+
   return (
     <div
       role="region"
       aria-roledescription="carousel"
       aria-label={label}
       data-star-motion=""
+      data-effect={effect}
+      data-orientation={orientation}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onKeyDown={(event) => {
-        if (event.key === "ArrowLeft") go(index - 1);
-        if (event.key === "ArrowRight") go(index + 1);
+        if (event.key === "ArrowLeft" || (vertical && event.key === "ArrowUp")) go(index - 1);
+        if (event.key === "ArrowRight" || (vertical && event.key === "ArrowDown")) go(index + 1);
+      }}
+      onPointerDown={(event) => {
+        if (!draggable) return;
+        dragStart.current = { x: event.clientX, y: event.clientY };
+      }}
+      onPointerUp={(event) => {
+        if (!draggable || !dragStart.current) return;
+        const delta = vertical ? event.clientY - dragStart.current.y : event.clientX - dragStart.current.x;
+        dragStart.current = null;
+        if (Math.abs(delta) > 40) go(index + (delta < 0 ? 1 : -1));
       }}
       tabIndex={0}
       className={cn(
         "group relative overflow-hidden rounded-[var(--star-radius-lg)] border border-[var(--star-border)] bg-[var(--star-surface)]",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]",
+        draggable && (vertical ? "touch-pan-x cursor-grab active:cursor-grabbing" : "touch-pan-y cursor-grab active:cursor-grabbing"),
         className,
       )}
     >
-      <motion.div
-        className="flex"
-        animate={{ x: `${-index * 100}%` }}
-        transition={motionOn ? SPRING_SOFT : { duration: 0 }}
-      >
-        {slides.map((slide, slideIndex) => (
-          <div
-            key={slideIndex}
-            role="group"
-            aria-roledescription="slide"
-            aria-label={`${slideIndex + 1} / ${total}`}
-            aria-hidden={slideIndex !== index}
-            className="w-full shrink-0"
-          >
-            {slide}
-          </div>
-        ))}
-      </motion.div>
+      {effect === "fade" ? (
+        <div className="grid">
+          {slides.map((slide, slideIndex) => (
+            <motion.div
+              key={slideIndex}
+              role="group"
+              aria-roledescription="slide"
+              aria-label={`${slideIndex + 1} / ${total}`}
+              aria-hidden={slideIndex !== index}
+              animate={{ opacity: slideIndex === index ? 1 : 0 }}
+              transition={motionOn ? { duration: 0.25 } : { duration: 0 }}
+              className={cn(
+                "[grid-area:1/1]",
+                slideIndex !== index && "pointer-events-none",
+              )}
+            >
+              {slide}
+            </motion.div>
+          ))}
+        </div>
+      ) : (
+        <motion.div
+          className={cn("flex", vertical && "flex-col")}
+          animate={vertical ? { y: `${-index * 100}%` } : { x: `${-index * 100}%` }}
+          transition={motionOn ? SPRING_SOFT : { duration: 0 }}
+        >
+          {slides.map((slide, slideIndex) => (
+            <div
+              key={slideIndex}
+              role="group"
+              aria-roledescription="slide"
+              aria-label={`${slideIndex + 1} / ${total}`}
+              aria-hidden={slideIndex !== index}
+              className="w-full shrink-0"
+            >
+              {slide}
+            </div>
+          ))}
+        </motion.div>
+      )}
 
       {showArrows && total > 1 ? (
         <>
           <button
             type="button"
-            aria-label="上一张"
+            aria-label={vertical ? "上一张" : "上一张"}
             onClick={() => go(index - 1)}
             className={cn(
-              "absolute left-2 top-1/2 inline-flex size-8 -translate-y-1/2 items-center justify-center rounded-full",
-              "border border-[var(--star-border)] bg-[var(--star-surface)]/90 text-[var(--star-fg-2)] shadow-[var(--star-shadow-pop)]",
-              "transition-[color,background-color,opacity] duration-[var(--star-duration)]",
-              "opacity-60 focus-visible:opacity-100 group-hover:opacity-100 hover:text-[var(--star-fg)]",
-              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]",
+              arrowClass,
+              vertical ? "left-1/2 top-2 -translate-x-1/2" : "left-2 top-1/2 -translate-y-1/2",
             )}
           >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true" className="size-4">
-              <path d="m14 6-6 6 6 6" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
+            {vertical ? "↑" : "‹"}
           </button>
           <button
             type="button"
             aria-label="下一张"
             onClick={() => go(index + 1)}
             className={cn(
-              "absolute right-2 top-1/2 inline-flex size-8 -translate-y-1/2 items-center justify-center rounded-full",
-              "border border-[var(--star-border)] bg-[var(--star-surface)]/90 text-[var(--star-fg-2)] shadow-[var(--star-shadow-pop)]",
-              "transition-[color,background-color,opacity] duration-[var(--star-duration)]",
-              "opacity-60 focus-visible:opacity-100 group-hover:opacity-100 hover:text-[var(--star-fg)]",
-              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]",
+              arrowClass,
+              vertical ? "bottom-2 left-1/2 -translate-x-1/2" : "right-2 top-1/2 -translate-y-1/2",
             )}
           >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true" className="size-4">
-              <path d="m10 6 6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
+            {vertical ? "↓" : "›"}
           </button>
         </>
       ) : null}
 
       {showDots && total > 1 ? (
-        <div className="absolute inset-x-0 bottom-2 flex justify-center gap-1.5">
+        <div
+          className={cn(
+            "absolute flex gap-1.5",
+            vertical ? "right-2 top-1/2 -translate-y-1/2 flex-col" : "inset-x-0 bottom-2 justify-center",
+          )}
+        >
           {slides.map((_, dotIndex) => (
             <button
               key={dotIndex}
@@ -153,11 +202,15 @@ export function Carousel({
               aria-current={dotIndex === index ? "true" : undefined}
               onClick={() => go(dotIndex)}
               className={cn(
-                "h-1.5 rounded-full transition-[width,background-color] duration-[var(--star-duration)] ease-[var(--star-ease-out)]",
+                "rounded-full transition-[width,height,background-color] duration-[var(--star-duration)] ease-[var(--star-ease-out)]",
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]",
                 dotIndex === index
-                  ? "w-5 bg-[var(--star-primary)]"
-                  : "w-1.5 bg-[var(--star-border-strong)] hover:bg-[var(--star-fg-3)]",
+                  ? vertical
+                    ? "h-5 w-1.5 bg-[var(--star-primary)]"
+                    : "h-1.5 w-5 bg-[var(--star-primary)]"
+                  : vertical
+                    ? "h-1.5 w-1.5 bg-[var(--star-border-strong)] hover:bg-[var(--star-fg-3)]"
+                    : "h-1.5 w-1.5 bg-[var(--star-border-strong)] hover:bg-[var(--star-fg-3)]",
               )}
             />
           ))}

@@ -21,6 +21,9 @@ export type AvatarSize = "small" | "middle" | "large";
 /** 形状 */
 export type AvatarShape = "circle" | "square";
 
+/** 在线状态 */
+export type AvatarStatus = "online" | "away" | "offline" | "busy";
+
 const PRESET_SIZE: Record<AvatarSize, number> = { small: 32, middle: 40, large: 48 };
 const PRESET_FONT: Record<AvatarSize, number> = { small: 14, middle: 16, large: 20 };
 
@@ -40,6 +43,10 @@ export interface AvatarProps extends Omit<HTMLAttributes<HTMLSpanElement>, "onEr
   icon?: ReactNode;
   /** 文字与边界的间距（px），参与缩放计算，默认 4 */
   gap?: number;
+  /** 右下角在线状态 */
+  status?: AvatarStatus;
+  /** 右下角自定义徽标槽位，优先于 status */
+  badge?: ReactNode;
   /** 图片失败回调；返回 false 可阻止回退 */
   onError?: () => boolean | void;
   /** 文字或图标 */
@@ -62,6 +69,8 @@ function AvatarBase({
   shape = "circle",
   icon,
   gap = 4,
+  status,
+  badge,
   onError,
   children,
   style,
@@ -116,6 +125,7 @@ function AvatarBase({
       data-star-avatar=""
       data-star-motion=""
       data-shape={shape}
+      data-status={status}
       style={sizeStyle}
       className={cn(
         "relative inline-grid shrink-0 place-items-center overflow-hidden",
@@ -170,6 +180,22 @@ function AvatarBase({
 
       {!src && !hasText && !icon && !isIconChild ? (
         <span className="sr-only">avatar</span>
+      ) : null}
+
+      {badge ? (
+        <span className="absolute bottom-0 right-0 translate-x-1/4 translate-y-1/4">{badge}</span>
+      ) : status ? (
+        <span
+          aria-label={`状态：${status}`}
+          data-star-avatar-status=""
+          className={cn(
+            "absolute bottom-0 right-0 size-[28%] min-h-2 min-w-2 rounded-full ring-2 ring-[var(--star-bg)]",
+            status === "online" && "bg-[var(--star-success)]",
+            status === "away" && "bg-[var(--star-warning)]",
+            status === "busy" && "bg-[var(--star-danger)]",
+            status === "offline" && "bg-[var(--star-fg-3)]",
+          )}
+        />
       ) : null}
     </span>
   );

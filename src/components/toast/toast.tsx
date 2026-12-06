@@ -16,7 +16,7 @@ import { cn } from "../../lib/cn";
 import { EASE_IN_FAST, REDUCED_FADE, SPRING_POP } from "../../lib/motion";
 
 /** 提示语气 */
-export type ToastVariant = "info" | "success" | "error";
+export type ToastVariant = "info" | "success" | "warning" | "error";
 
 /** 单条提示参数 */
 export interface ToastOptions {
@@ -28,6 +28,8 @@ export interface ToastOptions {
   variant?: ToastVariant;
   /** 停留毫秒数，默认 4000 */
   duration?: number;
+  /** 是否显示关闭按钮 */
+  closable?: boolean;
 }
 
 interface ToastItem extends ToastOptions {
@@ -43,6 +45,7 @@ const ToastContext = createContext<ToastContextValue | null>(null);
 const VARIANT_CLASS: Record<ToastVariant, string> = {
   info: "border-[var(--star-border)]",
   success: "border-[var(--star-primary)]",
+  warning: "border-[var(--star-warning)]",
   error: "border-[var(--star-danger)]",
 };
 
@@ -63,6 +66,10 @@ export interface ToastProviderProps {
   position?: "top-right" | "bottom-right" | "bottom-center";
   /** 是否播放入场 / 退场动画，默认 true */
   animated?: boolean;
+  /** 最多同时显示几条，默认 3 */
+  max?: number;
+  /** 默认显示关闭按钮 */
+  closable?: boolean;
 }
 
 /**
@@ -76,6 +83,8 @@ export function ToastProvider({
   children,
   position = "bottom-right",
   animated = true,
+  max = 3,
+  closable = false,
 }: ToastProviderProps) {
   const [items, setItems] = useState<ToastItem[]>([]);
   const [mounted, setMounted] = useState(false);
@@ -100,14 +109,14 @@ export function ToastProvider({
     (options: ToastOptions) => {
       idRef.current += 1;
       const id = idRef.current;
-      setItems((prev) => [...prev, { ...options, id }]);
+      setItems((prev) => [...prev, { ...options, id }].slice(-Math.max(1, max)));
       const timer = setTimeout(() => {
         remove(id);
         timersRef.current.delete(timer);
       }, options.duration ?? 4000);
       timersRef.current.add(timer);
     },
-    [remove],
+    [remove, max],
   );
 
   const value = useMemo(() => ({ toast }), [toast]);
@@ -143,6 +152,7 @@ export function ToastProvider({
                     data-star-toast=""
                     data-star-motion=""
                     data-animated={String(animated)}
+                    data-variant={item.variant ?? "info"}
                     className={cn(
                       "rounded-[var(--star-radius-md)] border bg-[var(--star-surface)] p-3",
                       "shadow-[var(--star-shadow-pop)]",
@@ -161,7 +171,19 @@ export function ToastProvider({
                     }
                     transition={animated ? (reduce ? REDUCED_FADE : SPRING_POP) : { duration: 0 }}
                   >
-                    <p className="text-sm font-medium text-[var(--star-fg)]">{item.title}</p>
+                    <div className="flex items-start justify-between gap-3">
+                      <p className="text-sm font-medium text-[var(--star-fg)]">{item.title}</p>
+                      {item.closable ?? closable ? (
+                        <button
+                          type="button"
+                          aria-label="关闭提示"
+                          onClick={() => remove(item.id)}
+                          className="-mr-1 -mt-1 inline-flex size-6 shrink-0 items-center justify-center rounded-[4px] text-[var(--star-fg-3)] hover:bg-[var(--star-surface-2)] hover:text-[var(--star-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
+                        >
+                          ×
+                        </button>
+                      ) : null}
+                    </div>
                     {item.description ? (
                       <p className="mt-0.5 text-xs text-[var(--star-fg-2)]">{item.description}</p>
                     ) : null}

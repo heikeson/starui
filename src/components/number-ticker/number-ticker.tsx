@@ -20,6 +20,10 @@ export interface NumberTickerProps extends Omit<HTMLAttributes<HTMLSpanElement>,
   suffix?: string;
   /** 数字格式化地区，默认 zh-CN */
   locale?: string;
+  /** 格式：普通小数 / 百分比 / 紧凑计数 */
+  format?: "decimal" | "percent" | "compact";
+  /** 字号，默认 md */
+  size?: "sm" | "md" | "lg";
   /** 是否播放滚动动画，默认 true；传 false 时直接显示目标值 */
   animated?: boolean;
 }
@@ -38,6 +42,8 @@ export function NumberTicker({
   prefix,
   suffix,
   locale = "zh-CN",
+  format = "decimal",
+  size = "md",
   animated = true,
   className,
   ...props
@@ -90,10 +96,22 @@ export function NumberTicker({
   const formatted = new Intl.NumberFormat(locale, {
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals,
-  }).format(display);
+    style: format === "percent" ? "percent" : "decimal",
+    notation: format === "compact" ? "compact" : "standard",
+  }).format(format === "percent" ? display / 100 : display);
 
   return (
-    <span className={cn("tabular-nums", className)} data-star-motion="" {...props}>
+    <span
+      className={cn(
+        "tabular-nums",
+        size === "sm" ? "text-sm" : size === "lg" ? "text-2xl" : "text-base",
+        className,
+      )}
+      data-star-motion=""
+      data-format={format}
+      data-size={size}
+      {...props}
+    >
       {prefix}
       {formatted}
       {suffix}

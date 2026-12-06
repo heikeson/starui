@@ -16,6 +16,10 @@ export interface NotificationBadgeProps extends HTMLAttributes<HTMLSpanElement> 
   showZero?: boolean;
   /** 语气色，默认 danger */
   tone?: "primary" | "danger";
+  /** 尺寸，默认 md */
+  size?: "sm" | "md";
+  /** 外观 */
+  variant?: "solid" | "outline";
   /** 作为附件贴到父容器上（父元素需 `relative`）；不传则按行内元素渲染 */
   position?: NotificationBadgePosition;
   /** 外圈用页面底色描边，贴在深色或图片上时不会和背景糊在一起 */
@@ -29,6 +33,11 @@ export interface NotificationBadgeProps extends HTMLAttributes<HTMLSpanElement> 
 const TONE_CLASS = {
   primary: "bg-[var(--star-primary)] text-[var(--star-primary-fg)]",
   danger: "bg-[var(--star-danger)] text-[var(--star-danger-fg)]",
+} as const;
+
+const OUTLINE_CLASS = {
+  primary: "border border-[var(--star-primary)] bg-[var(--star-surface)] text-[var(--star-primary)]",
+  danger: "border border-[var(--star-danger)] bg-[var(--star-surface)] text-[var(--star-danger)]",
 } as const;
 
 const POSITION_CLASS: Record<NotificationBadgePosition, string> = {
@@ -53,6 +62,8 @@ export function NotificationBadge({
   dot = false,
   showZero = false,
   tone = "danger",
+  size = "md",
+  variant = "solid",
   position,
   ring = false,
   label,
@@ -70,12 +81,14 @@ export function NotificationBadge({
       data-star-notification-badge=""
       data-star-motion=""
       data-tone={tone}
+      data-size={size}
+      data-variant={variant}
       data-dot={String(isDot)}
       data-animated={String(animated)}
       className={cn(
         "inline-flex shrink-0 items-center justify-center rounded-[var(--star-radius-full)] text-[11px] font-semibold leading-none tabular-nums",
-        TONE_CLASS[tone],
-        isDot ? "size-2.5" : "h-5 min-w-5 px-1.5",
+        variant === "solid" ? TONE_CLASS[tone] : OUTLINE_CLASS[tone],
+        isDot ? (size === "sm" ? "size-2" : "size-2.5") : size === "sm" ? "h-4 min-w-4 px-1 text-[10px]" : "h-5 min-w-5 px-1.5",
         ring && "ring-2 ring-[var(--star-bg)]",
         position && POSITION_CLASS[position],
         className,

@@ -1,4 +1,4 @@
-import type { HTMLAttributes } from "react";
+import type { HTMLAttributes, ReactNode } from "react";
 import { cn } from "../../lib/cn";
 
 /** 状态对勾属性 */
@@ -7,8 +7,12 @@ export interface SuccessCheckProps extends HTMLAttributes<HTMLSpanElement> {
   size?: "sm" | "md" | "lg";
   /** 语气色，默认 success */
   tone?: "success" | "danger";
-  /** 无障碍文案，默认「操作成功」 */
-  label?: string;
+  /** 形态 */
+  variant?: "check" | "cross" | "warning";
+  /** 无障碍文案 / 可见标签 */
+  label?: ReactNode;
+  /** 显示 label */
+  showLabel?: boolean;
   /** 是否播放描边动画，默认 true */
   animated?: boolean;
 }
@@ -30,22 +34,29 @@ export function SuccessCheck({
   className,
   size = "md",
   tone = "success",
+  variant = "check",
   label = "操作成功",
+  showLabel = false,
   animated = true,
   ...props
 }: SuccessCheckProps) {
-  return (
+  const resolvedTone = variant === "check" ? tone : variant === "warning" ? "warning" : "danger";
+  const ariaLabel = typeof label === "string" ? label : "状态";
+  const icon = (
     <span
       role="img"
-      aria-label={label}
+      aria-label={ariaLabel}
       data-star-success-check=""
       data-star-motion=""
-      data-tone={tone}
+      data-tone={resolvedTone}
+      data-variant={variant}
       data-animated={String(animated)}
       className={cn(
         "inline-flex shrink-0 items-center justify-center rounded-full",
-        tone === "success"
+        resolvedTone === "success"
           ? "bg-[var(--star-success-soft)] text-[var(--star-success)]"
+          : resolvedTone === "warning"
+            ? "bg-[var(--star-warning-soft)] text-[var(--star-warning)]"
           : "bg-[var(--star-danger-soft)] text-[var(--star-danger)]",
         SIZE_CLASS[size],
         className,
@@ -60,14 +71,27 @@ export function SuccessCheck({
         aria-hidden="true"
         className="size-3/5"
       >
-        <path
-          data-star-check-mark=""
-          d="m4.5 12.5 4.5 4.5L19.5 6.5"
-          pathLength={1}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
+        {variant === "check" ? (
+          <path
+            data-star-check-mark=""
+            d="m4.5 12.5 4.5 4.5L19.5 6.5"
+            pathLength={1}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        ) : variant === "cross" ? (
+          <path data-star-check-mark="" d="m6.5 6.5 11 11m0-11-11 11" pathLength={1} strokeLinecap="round" />
+        ) : (
+          <path data-star-check-mark="" d="M12 6.5v7.5M12 17.5h.01" pathLength={1} strokeLinecap="round" />
+        )}
       </svg>
+    </span>
+  );
+  if (!showLabel) return icon;
+  return (
+    <span className="inline-flex items-center gap-2 text-sm text-[var(--star-fg-2)]">
+      {icon}
+      <span>{label}</span>
     </span>
   );
 }

@@ -17,6 +17,9 @@ interface AccordionContextValue {
   openValues: string[];
   type: AccordionType;
   toggle: (value: string) => void;
+  variant: "bordered" | "ghost" | "separator";
+  expandIconPosition: "start" | "end";
+  size: "sm" | "md";
 }
 
 interface AccordionItemContextValue {
@@ -59,6 +62,12 @@ export interface AccordionProps extends Omit<HTMLAttributes<HTMLDivElement>, "on
   defaultValue?: string[];
   /** 展开项变化回调 */
   onValueChange?: (value: string[]) => void;
+  /** 外观，默认 separator */
+  variant?: "bordered" | "ghost" | "separator";
+  /** 展开图标位置，默认 end */
+  expandIconPosition?: "start" | "end";
+  /** 尺寸，默认 md */
+  size?: "sm" | "md";
 }
 
 /**
@@ -72,6 +81,9 @@ export function Accordion({
   value,
   defaultValue = [],
   onValueChange,
+  variant = "separator",
+  expandIconPosition = "end",
+  size = "md",
   className,
   children,
   ...props
@@ -95,8 +107,18 @@ export function Accordion({
   }
 
   return (
-    <AccordionContext.Provider value={{ openValues, type, toggle }}>
-      <div className={cn("flex flex-col", className)} {...props}>
+    <AccordionContext.Provider value={{ openValues, type, toggle, variant, expandIconPosition, size }}>
+      <div
+        data-variant={variant}
+        data-size={size}
+        data-icon-position={expandIconPosition}
+        className={cn(
+          "flex flex-col",
+          variant === "bordered" && "overflow-hidden rounded-[var(--star-radius-lg)] border border-[var(--star-border)] px-4",
+          className,
+        )}
+        {...props}
+      >
         {children}
       </div>
     </AccordionContext.Provider>
@@ -115,7 +137,7 @@ export interface AccordionItemProps extends HTMLAttributes<HTMLDivElement> {
  * @returns 条目容器
  */
 export function AccordionItem({ value, className, children, ...props }: AccordionItemProps) {
-  const { openValues } = useAccordionContext();
+  const { openValues, variant } = useAccordionContext();
   const baseId = useId();
   const open = openValues.includes(value);
 
@@ -125,7 +147,12 @@ export function AccordionItem({ value, className, children, ...props }: Accordio
     >
       <div
         data-state={open ? "open" : "closed"}
-        className={cn("border-b border-[var(--star-border)]", className)}
+        className={cn(
+          variant === "separator" && "border-b border-[var(--star-border)]",
+          variant === "bordered" && "border-b border-[var(--star-border)] last:border-b-0",
+          variant === "ghost" && "border-b-0",
+          className,
+        )}
         {...props}
       >
         {children}
@@ -143,7 +170,7 @@ export type AccordionTriggerProps = ButtonHTMLAttributes<HTMLButtonElement>;
  * @returns 触发按钮
  */
 export function AccordionTrigger({ className, children, ...props }: AccordionTriggerProps) {
-  const { toggle } = useAccordionContext();
+  const { toggle, expandIconPosition, size } = useAccordionContext();
   const { value, open, triggerId, contentId } = useAccordionItem();
 
   return (
@@ -153,9 +180,12 @@ export function AccordionTrigger({ className, children, ...props }: AccordionTri
       aria-expanded={open}
       aria-controls={contentId}
       data-state={open ? "open" : "closed"}
+      data-icon-position={expandIconPosition}
       onClick={() => toggle(value)}
       className={cn(
-        "flex w-full items-center justify-between gap-3 py-3 text-left text-sm font-medium text-[var(--star-fg)]",
+        "flex w-full items-center gap-3 text-left font-medium text-[var(--star-fg)]",
+        size === "sm" ? "py-2 text-xs" : "py-3 text-sm",
+        expandIconPosition === "end" ? "justify-between" : "justify-start",
         "transition-colors duration-[var(--star-duration)] ease-[var(--star-ease-standard)]",
         "hover:text-[var(--star-primary)]",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--star-bg)]",
@@ -163,7 +193,24 @@ export function AccordionTrigger({ className, children, ...props }: AccordionTri
       )}
       {...props}
     >
-      <span className="min-w-0">{children}</span>
+      {expandIconPosition === "start" ? (
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          aria-hidden="true"
+          className={cn(
+            "size-4 shrink-0 text-[var(--star-fg-3)]",
+            "transition-transform ease-[var(--star-ease-out)]",
+            open ? "rotate-180 duration-[var(--star-duration-slow)]" : "duration-[var(--star-duration)]",
+          )}
+        >
+          <path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      ) : null}
+      <span className="min-w-0 flex-1">{children}</span>
+      {expandIconPosition === "end" ? (
       <svg
         viewBox="0 0 24 24"
         fill="none"
@@ -178,6 +225,7 @@ export function AccordionTrigger({ className, children, ...props }: AccordionTri
       >
         <path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
+      ) : null}
     </button>
   );
 }

@@ -2,23 +2,46 @@ import type { LabelHTMLAttributes } from "react";
 import { cn } from "../../lib/cn";
 
 /** 标签属性 */
-export type LabelProps = LabelHTMLAttributes<HTMLLabelElement>;
+export interface LabelProps extends LabelHTMLAttributes<HTMLLabelElement> {
+  /** 尺寸，默认 md */
+  size?: "sm" | "md";
+  /** 显示「可选」标记 */
+  optional?: boolean;
+  /** 语气 */
+  tone?: "default" | "muted" | "danger";
+}
 
 /**
  * 表单标签
- * 只负责字重与颜色；与控件的关联靠 htmlFor，由使用方保证 id 一致。
- * @param props 原生 label 属性
+ * 只负责字重、字号与颜色；与控件的关联靠 htmlFor。
+ * @param props 原生 label 属性与尺寸、语气
  * @returns label 元素
  */
-export function Label({ className, ...props }: LabelProps) {
+export function Label({
+  className,
+  size = "md",
+  optional = false,
+  tone = "default",
+  children,
+  ...props
+}: LabelProps) {
   return (
     <label
+      data-size={size}
+      data-tone={tone}
       className={cn(
-        "text-xs font-medium text-[var(--star-fg-2)]",
+        "inline-flex items-center gap-1 font-medium",
+        size === "sm" ? "text-[11px]" : "text-xs",
+        tone === "default" && "text-[var(--star-fg-2)]",
+        tone === "muted" && "text-[var(--star-fg-3)]",
+        tone === "danger" && "text-[var(--star-danger)]",
         "peer-disabled:cursor-not-allowed peer-disabled:opacity-60",
         className,
       )}
       {...props}
-    />
+    >
+      {children}
+      {optional ? <span className="font-normal text-[var(--star-fg-3)]">可选</span> : null}
+    </label>
   );
 }

@@ -14,6 +14,9 @@ interface RadioGroupContextValue {
   name: string;
   value: string;
   setValue: (next: string) => void;
+  size: "sm" | "md";
+  variant: "dot" | "card";
+  disabled: boolean;
 }
 
 const RadioGroupContext = createContext<RadioGroupContextValue | null>(null);
@@ -30,6 +33,12 @@ export interface RadioGroupProps {
   name?: string;
   /** 排列方向，默认 vertical */
   orientation?: "vertical" | "horizontal";
+  /** 尺寸，默认 md */
+  size?: "sm" | "md";
+  /** 外观：圆点或卡片 */
+  variant?: "dot" | "card";
+  /** 整组禁用 */
+  disabled?: boolean;
   children: ReactNode;
   className?: string;
 }
@@ -47,6 +56,9 @@ export function RadioGroup({
   onValueChange,
   name,
   orientation = "vertical",
+  size = "md",
+  variant = "dot",
+  disabled = false,
   children,
   className,
 }: RadioGroupProps) {
@@ -61,7 +73,7 @@ export function RadioGroup({
 
   return (
     <RadioGroupContext.Provider
-      value={{ name: name ?? `${baseId}-radio`, value: current, setValue }}
+      value={{ name: name ?? `${baseId}-radio`, value: current, setValue, size, variant, disabled }}
     >
       <div
         role="radiogroup"
@@ -84,6 +96,8 @@ export interface RadioProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 
   value: string;
   /** 文案 */
   label?: ReactNode;
+  /** 说明 */
+  description?: ReactNode;
 }
 
 /**
@@ -91,32 +105,43 @@ export interface RadioProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 
  * @param props 值、文案与原生 input 属性
  * @returns 单选项
  */
-export function Radio({ className, value, label, disabled, ...props }: RadioProps) {
+export function Radio({ className, value, label, description, disabled, ...props }: RadioProps) {
   const ctx = useContext(RadioGroupContext);
   if (!ctx) throw new Error("Radio 必须放在 <RadioGroup> 内部使用");
   const checked = ctx.value === value;
   const inputId = `${ctx.name}-${value}`;
+  const isDisabled = Boolean(disabled || ctx.disabled);
+  const dotSize = ctx.size === "sm" ? "size-3.5" : "size-4";
 
   return (
     <label
       htmlFor={inputId}
       className={cn(
-        "group inline-flex touch-manipulation items-center gap-2 text-sm text-[var(--star-fg)]",
-        disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer",
+        "group inline-flex touch-manipulation items-center gap-2 text-[var(--star-fg)]",
+        ctx.size === "sm" ? "text-xs" : "text-sm",
+        ctx.variant === "card" &&
+          cn(
+            "w-full items-start rounded-[var(--star-radius-md)] border p-3 transition-colors",
+            checked
+              ? "border-[var(--star-primary)] bg-[var(--star-primary-soft)]"
+              : "border-[var(--star-border)] hover:bg-[var(--star-surface-2)]",
+          ),
+        isDisabled ? "cursor-not-allowed opacity-50" : "cursor-pointer",
         className,
       )}
     >
-      <span className="relative inline-flex size-4 shrink-0 items-center justify-center">
+      <span className={cn("relative inline-flex shrink-0 items-center justify-center", dotSize, ctx.variant === "card" && "mt-0.5")}>
         <input
           id={inputId}
           type="radio"
           name={ctx.name}
           value={value}
           checked={checked}
-          disabled={disabled}
+          disabled={isDisabled}
           onChange={() => ctx.setValue(value)}
           className={cn(
-            "peer size-4 appearance-none rounded-full border border-[var(--star-border-strong)] bg-[var(--star-surface)]",
+            "peer appearance-none rounded-full border border-[var(--star-border-strong)] bg-[var(--star-surface)]",
+            dotSize,
             "transition-[background-color,border-color,box-shadow] duration-[var(--star-duration)] ease-[var(--star-ease-standard)]",
             "checked:border-[var(--star-primary)]",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--star-bg)]",
@@ -132,7 +157,12 @@ export function Radio({ className, value, label, disabled, ...props }: RadioProp
           )}
         />
       </span>
-      {label ? <span>{label}</span> : null}
+      {label || description ? (
+        <span className="flex min-w-0 flex-col gap-0.5">
+          {label ? <span>{label}</span> : null}
+          {description ? <span className="text-xs text-[var(--star-fg-3)]">{description}</span> : null}
+        </span>
+      ) : null}
     </label>
   );
 }

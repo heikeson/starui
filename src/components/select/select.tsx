@@ -13,20 +13,37 @@ export interface SelectOption {
   disabled?: boolean;
 }
 
+/** 选择器状态 */
+export type SelectStatus = "default" | "success" | "warning" | "error";
+
+/** 选择器尺寸 */
+export type SelectSize = "sm" | "md" | "lg";
+
+/** 选择值 */
+export type SelectValue = string | string[];
+
 /** 选择器属性 */
-export interface SelectProps {
+export interface SelectProps<V extends SelectValue = string> {
   /** 选项 */
   options: SelectOption[];
-  /** 受控值 */
-  value?: string;
+  /** 受控值；multiple 时传数组 */
+  value?: V;
   /** 非受控初始值 */
-  defaultValue?: string;
+  defaultValue?: V;
   /** 值变化回调 */
-  onValueChange?: (value: string) => void;
+  onValueChange?: (value: V) => void;
   /** 未选中时的占位文本 */
   placeholder?: string;
   /** 尺寸，默认 md */
-  size?: "sm" | "md";
+  size?: SelectSize;
+  /** 状态 */
+  status?: SelectStatus;
+  /** 多选 */
+  multiple?: boolean;
+  /** 可搜索 */
+  searchable?: boolean;
+  /** 可清空 */
+  clearable?: boolean;
   /** 禁用 */
   disabled?: boolean;
   /** 无障碍名称 */
@@ -34,41 +51,67 @@ export interface SelectProps {
   className?: string;
 }
 
+const SIZE_CLASS: Record<SelectSize, string> = {
+  sm: "min-h-8 min-w-40 px-2.5 text-xs",
+  md: "min-h-10 min-w-48 px-3 text-sm",
+  lg: "min-h-12 min-w-56 px-4 text-base",
+};
+
+const STATUS_BORDER: Record<SelectStatus, string> = {
+  default: "border-[var(--star-border-strong)]",
+  success: "border-[var(--star-success)]",
+  warning: "border-[var(--star-warning)]",
+  error: "border-[var(--star-danger)]",
+};
+
 /**
  * 选择器
- * 触发器是 `combobox`，面板是 `listbox`：方向键移动高亮、Enter 选中、Esc 收起，
- * 关闭后焦点回到触发器；点击面板外收起。选项结果里带对勾，选中态不靠颜色单独表达。
- * @param props 选项、受控值与尺寸
+ * 触发器是 `combobox`，面板是 `listbox`：方向键移动、Enter 选中、Esc 收起；
+ * multiple 用数组回写，searchable 在面板内过滤，clearable 可一键清空。
+ * @param props 选项、受控值与交互开关
  * @returns 选择器
  */
-export function Select({
+export function Select<V extends SelectValue = string>({
   options,
   value,
-  defaultValue = "",
+  defaultValue,
   onValueChange,
   placeholder = "请选择",
   size = "md",
+  status = "default",
+  multiple = false,
+  searchable = false,
+  clearable = false,
   disabled = false,
   label = "选择",
   className,
-}: SelectProps) {
-  const [current, setCurrent] = useControllableState({
-    value,
-    defaultValue,
-    onChange: onValueChange,
+}: SelectProps<V>) {
+  const [current, setCurrent] = useControllableState<SelectValue>({
+    value: value as SelectValue | undefined,
+    defaultValue: (defaultValue ?? (multiple ? [] : "")) as SelectValue,
+    onChange: (next) => onValueChange?.(next as V),
   });
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
+  const [query, setQuery] = useState("");
   const baseId = useId();
   const listId = `${baseId}-listbox`;
-  const triggerRef = useRef<HTMLButtonElement>(null);
+  const triggerRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
 
-  const selected = options.find((option) => option.value === current);
+  const values = multiple
+    ? Array.isArray(current)
+      ? current
+      : []
+    : [typeof current === "string" ? current : ""].filter(Boolean);
+  const selected = options.filter((option) => values.includes(option.value));
+  const filtered = query
+    ? options.filter((option) => option.label.toLowerCase().includes(query.toLowerCase()))
+    : options;
 
   useEffect(() => {
     if (!open) return;
-
     function handlePointerDown(event: PointerEvent) {
       const target = event.target as Node;
       if (panelRef.current?.contains(target) || triggerRef.current?.contains(target)) return;
@@ -79,78 +122,157 @@ export function Select({
   }, [open]);
 
   useEffect(() => {
-    if (open) setActiveIndex(options.findIndex((option) => option.value === current));
-  }, [open, options, current]);
+    if (open) {
+      setActiveIndex(filtered.findIndex((option) => values.includes(option.value)));
+      if (searchable) window.setTimeout(() => searchRef.current?.focus(), 0);
+    } else {
+      setQuery("");
+    }
+    // filtered 由 query 派生，打开时只取当前快照
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, searchable]);
 
   function commit(index: number) {
-    const option = options[index];
+    const option = filtered[index];
     if (!option || option.disabled) return;
+    if (multiple) {
+      const next = values.includes(option.value)
+        ? values.filter((item) => item !== option.value)
+        : [...values, option.value];
+      setCurrent(next);
+      return;
+    }
     setCurrent(option.value);
     setOpen(false);
     triggerRef.current?.focus();
   }
 
   function move(step: number) {
-    if (!options.length) return;
+    if (!filtered.length) return;
     let next = activeIndex;
-    for (let count = 0; count < options.length; count += 1) {
-      next = (next + step + options.length) % options.length;
-      if (!options[next]?.disabled) break;
+    for (let count = 0; count < filtered.length; count += 1) {
+      next = (next + step + filtered.length) % filtered.length;
+      if (!filtered[next]?.disabled) break;
     }
     setActiveIndex(next);
   }
 
+  function clear() {
+    setCurrent(multiple ? [] : "");
+  }
+
+  const hasValue = multiple ? values.length > 0 : Boolean(values[0]);
+  const summary = multiple
+    ? selected.length
+      ? selected.map((option) => option.label).join("、")
+      : placeholder
+    : (selected[0]?.label ?? placeholder);
+
   return (
     <div className={cn("relative inline-flex flex-col gap-1", className)}>
-      <button
+      <div
         ref={triggerRef}
-        type="button"
         role="combobox"
+        tabIndex={disabled ? -1 : 0}
         aria-label={label}
         aria-expanded={open}
         aria-haspopup="listbox"
         aria-controls={open ? listId : undefined}
-        disabled={disabled}
+        aria-disabled={disabled || undefined}
+        aria-invalid={status === "error" || undefined}
+        data-status={status}
+        data-size={size}
         data-star-motion=""
-        onClick={() => setOpen((value) => !value)}
+        onClick={() => !disabled && setOpen((state) => !state)}
         onKeyDown={(event) => {
+          if (disabled) return;
           if (event.key === "ArrowDown" || event.key === "ArrowUp") {
             event.preventDefault();
             if (!open) setOpen(true);
             else move(event.key === "ArrowDown" ? 1 : -1);
           }
           if (event.key === "Escape") setOpen(false);
-          if (event.key === "Enter" && open) {
+          if (event.key === "Enter" || event.key === " ") {
             event.preventDefault();
-            commit(activeIndex);
+            if (open) commit(activeIndex);
+            else setOpen(true);
+          }
+          if (event.key === "Backspace" && multiple && values.length) {
+            setCurrent(values.slice(0, -1));
           }
         }}
         className={cn(
-          "inline-flex items-center justify-between gap-2 rounded-[var(--star-radius-sm)] border",
-          "border-[var(--star-border-strong)] bg-[var(--star-surface)] text-[var(--star-fg)]",
+          "inline-flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--star-radius-sm)] border",
+          "bg-[var(--star-surface)] text-[var(--star-fg)]",
           "transition-[border-color,box-shadow] duration-[var(--star-duration)] ease-[var(--star-ease-standard)]",
           "hover:border-[var(--star-fg-3)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]",
-          "disabled:cursor-not-allowed disabled:opacity-50",
-          size === "sm" ? "h-8 min-w-40 px-2.5 text-xs" : "h-10 min-w-48 px-3 text-sm",
+          disabled && "cursor-not-allowed opacity-50",
+          SIZE_CLASS[size],
+          STATUS_BORDER[status],
         )}
       >
-        <span className={cn("truncate", !selected && "text-[var(--star-fg-3)]")}>
-          {selected?.label ?? placeholder}
-        </span>
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.8"
-          aria-hidden="true"
-          className={cn(
-            "size-4 shrink-0 text-[var(--star-fg-3)] transition-transform duration-[var(--star-duration)] ease-[var(--star-ease-out)]",
-            open && "rotate-180",
+        <span className="flex min-w-0 flex-1 flex-wrap items-center gap-1">
+          {multiple && selected.length ? (
+            selected.map((option) => (
+              <span
+                key={option.value}
+                className="inline-flex max-w-32 items-center gap-1 rounded-[4px] bg-[var(--star-primary-soft)] px-1.5 py-0.5 text-xs text-[var(--star-primary)]"
+              >
+                <span className="truncate">{option.label}</span>
+                <span
+                  role="button"
+                  tabIndex={-1}
+                  aria-label={`移除 ${option.label}`}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    setCurrent(values.filter((item) => item !== option.value));
+                  }}
+                >
+                  ×
+                </span>
+              </span>
+            ))
+          ) : (
+            <span className={cn("truncate", !hasValue && "text-[var(--star-fg-3)]")}>{summary}</span>
           )}
-        >
-          <path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </button>
+        </span>
+        <span className="flex shrink-0 items-center gap-1">
+          {clearable && hasValue ? (
+            <span
+              role="button"
+              tabIndex={0}
+              aria-label="清除"
+              onClick={(event) => {
+                event.stopPropagation();
+                clear();
+              }}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                  event.preventDefault();
+                  event.stopPropagation();
+                  clear();
+                }
+              }}
+              className="inline-flex size-4 items-center justify-center rounded-full text-[var(--star-fg-3)] hover:bg-[var(--star-surface-2)]"
+            >
+              ×
+            </span>
+          ) : null}
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            aria-hidden="true"
+            className={cn(
+              "size-4 text-[var(--star-fg-3)] transition-transform duration-[var(--star-duration)] ease-[var(--star-ease-out)]",
+              open && "rotate-180",
+            )}
+          >
+            <path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </span>
+      </div>
 
       <AnimatePresence>
         {open ? (
@@ -159,6 +281,7 @@ export function Select({
             id={listId}
             role="listbox"
             aria-label={label}
+            aria-multiselectable={multiple || undefined}
             initial={{ opacity: 0, y: -4, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, scale: 0.98, transition: EASE_IN_FAST }}
@@ -170,8 +293,30 @@ export function Select({
             )}
             data-star-scroll=""
           >
-            {options.map((option, index) => {
-              const isSelected = option.value === current;
+            {searchable ? (
+              <input
+                ref={searchRef}
+                value={query}
+                aria-label="搜索选项"
+                placeholder="搜索…"
+                onChange={(event) => {
+                  setQuery(event.target.value);
+                  setActiveIndex(0);
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === "ArrowDown") move(1);
+                  if (event.key === "ArrowUp") move(-1);
+                  if (event.key === "Enter") commit(activeIndex);
+                  if (event.key === "Escape") setOpen(false);
+                }}
+                className="mb-1 w-full rounded-[4px] border border-[var(--star-border)] bg-[var(--star-surface)] px-2 py-1.5 text-sm outline-none focus:border-[var(--star-primary)]"
+              />
+            ) : null}
+            {filtered.length === 0 ? (
+              <p className="px-2 py-3 text-center text-xs text-[var(--star-fg-3)]">无匹配选项</p>
+            ) : null}
+            {filtered.map((option, index) => {
+              const isSelected = values.includes(option.value);
               return (
                 <div
                   key={option.value}

@@ -10,25 +10,75 @@ import {
 } from "react";
 import { cn } from "../../lib/cn";
 
+/** 多行输入尺寸 */
+export type TextareaSize = "sm" | "md" | "lg";
+
+/** 缩放方式 */
+export type TextareaResize = "none" | "vertical" | "both";
+
+/** 多行输入状态 */
+export type TextareaStatus = "default" | "success" | "warning" | "error";
+
 /** 多行输入属性 */
 export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
-  /** 校验失败态：描边转危险色并标记 aria-invalid */
+  /** 校验失败态 */
   invalid?: boolean;
-  /** 随内容自动撑高，默认 false */
+  /** 状态 */
+  status?: TextareaStatus;
+  /** 尺寸，默认 md */
+  size?: TextareaSize;
+  /** 缩放方式，默认 vertical */
+  resize?: TextareaResize;
+  /** 显示字数 */
+  showCount?: boolean;
+  /** 随内容自动撑高 */
   autoResize?: boolean;
 }
 
+const SIZE_CLASS: Record<TextareaSize, string> = {
+  sm: "min-h-20 px-2.5 py-1.5 text-xs",
+  md: "min-h-24 px-3 py-2 text-sm",
+  lg: "min-h-32 px-4 py-3 text-base",
+};
+
+const RESIZE_CLASS: Record<TextareaResize, string> = {
+  none: "resize-none",
+  vertical: "resize-y",
+  both: "resize",
+};
+
+const STATUS_BORDER: Record<TextareaStatus, string> = {
+  default: "border-[var(--star-border-strong)] focus-visible:ring-[var(--star-ring)]",
+  success: "border-[var(--star-success)] focus-visible:ring-[var(--star-success)]/30",
+  warning: "border-[var(--star-warning)] focus-visible:ring-[var(--star-warning)]/30",
+  error: "border-[var(--star-danger)] focus-visible:ring-[var(--star-danger-ring)]",
+};
+
 /**
  * 多行输入
- * autoResize 开启时按内容调整高度（先归零再取 scrollHeight），不改动滚动位置。
- * @param props 校验态、自动撑高与原生 textarea 属性
- * @returns textarea 元素
+ * 三档尺寸、四档状态、三档缩放；autoResize 开启时按内容调整高度。
+ * @param props 状态、尺寸、缩放与原生 textarea 属性
+ * @returns textarea 元素或带字数统计的容器
  */
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function Textarea(
-  { className, invalid = false, autoResize = false, onChange, rows = 3, ...props },
+  {
+    className,
+    invalid = false,
+    status,
+    size = "md",
+    resize = "vertical",
+    showCount = false,
+    autoResize = false,
+    onChange,
+    rows = 3,
+    value,
+    maxLength,
+    ...props
+  },
   ref,
 ) {
   const innerRef = useRef<HTMLTextAreaElement | null>(null);
+  const resolvedStatus: TextareaStatus = invalid ? "error" : (status ?? "default");
 
   function setRef(node: HTMLTextAreaElement | null) {
     innerRef.current = node;
@@ -36,7 +86,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
     else if (ref) (ref as MutableRefObject<HTMLTextAreaElement | null>).current = node;
   }
 
-  const resize = useCallback(() => {
+  const resizeToContent = useCallback(() => {
     const element = innerRef.current;
     if (!element || !autoResize) return;
     element.style.height = "auto";
@@ -44,30 +94,45 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
   }, [autoResize]);
 
   useEffect(() => {
-    resize();
-  }, [resize, props.value]);
+    resizeToContent();
+  }, [resizeToContent, value]);
 
-  return (
+  const field = (
     <textarea
       ref={setRef}
       rows={rows}
-      aria-invalid={invalid || undefined}
+      value={value}
+      maxLength={maxLength}
+      aria-invalid={resolvedStatus === "error" || undefined}
+      data-status={resolvedStatus}
       onChange={(event) => {
         onChange?.(event);
-        resize();
+        resizeToContent();
       }}
       className={cn(
-        "w-full rounded-[var(--star-radius-sm)] border bg-[var(--star-surface)] px-3 py-2 text-sm leading-relaxed max-sm:text-base",
+        "w-full rounded-[var(--star-radius-sm)] border bg-[var(--star-surface)] leading-relaxed max-sm:text-base",
         "text-[var(--star-fg)] placeholder:text-[var(--star-fg-3)]",
-        "border-[var(--star-border-strong)]",
         "transition-[border-color,box-shadow] duration-[var(--star-duration)] ease-[var(--star-ease)]",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]",
+        "focus-visible:outline-none focus-visible:ring-2",
         "disabled:cursor-not-allowed disabled:opacity-60",
-        autoResize && "resize-none overflow-hidden",
-        invalid && "border-[var(--star-danger)] focus-visible:ring-[var(--star-danger-ring)]",
-        className,
+        SIZE_CLASS[size],
+        autoResize ? "resize-none overflow-hidden" : RESIZE_CLASS[resize],
+        STATUS_BORDER[resolvedStatus],
+        !showCount && className,
       )}
       {...props}
     />
+  );
+
+  if (!showCount) return field;
+
+  return (
+    <div className={cn("flex w-full flex-col gap-1", className)}>
+      {field}
+      <span className="self-end text-[10px] tabular-nums text-[var(--star-fg-3)]">
+        {String(value ?? "").length}
+        {maxLength ? ` / ${maxLength}` : ""}
+      </span>
+    </div>
   );
 });

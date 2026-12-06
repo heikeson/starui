@@ -141,6 +141,26 @@
   background: var(--star-shine-bg, var(--star-surface));
 }
 
+[data-star-shine-border][data-variant="beam"] [data-star-shine-layer] {
+  background: linear-gradient(
+    110deg,
+    color-mix(in oklab, var(--star-shine-color, var(--star-primary)) 18%, transparent) 0 38%,
+    var(--star-shine-color, var(--star-primary)) 50%,
+    color-mix(in oklab, var(--star-shine-color, var(--star-primary)) 18%, transparent) 62% 100%
+  );
+  background-size: 220% 100%;
+  animation: star-beam-move var(--star-shine-duration, 3s) linear infinite;
+}
+
+@keyframes star-beam-move {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
 /* 静态态：停动画，并把高光挪到右下（@property 不继承，必须写在光带层自己身上） */
 [data-star-shine-border][data-animated="false"] [data-star-shine-layer] {
   --star-shine-angle: 135deg;
@@ -544,6 +564,14 @@ dialog[data-star-drawer][data-dragging="true"] [data-star-drawer-panel] {
     filter var(--star-stagger-duration, 360ms) var(--star-ease-out);
 }
 
+[data-star-stagger][data-variant="fade-in"] > * {
+  transform: none;
+}
+
+[data-star-stagger][data-variant="scale"] > * {
+  transform: scale(0.94);
+}
+
 [data-star-stagger][data-state="in"] > * {
   opacity: 1;
   transform: none;
@@ -579,6 +607,24 @@ dialog[data-star-drawer][data-dragging="true"] [data-star-drawer-panel] {
   background-image: none;
   -webkit-text-fill-color: currentColor;
   animation: none;
+}
+
+[data-star-shimmer-text][data-direction="right"] {
+  animation-direction: reverse;
+}
+
+[data-star-shimmer-text][data-variant="glow"] {
+  animation-name: star-shimmer-glow;
+}
+
+@keyframes star-shimmer-glow {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.22);
+  }
 }
 
 /* 角标：只在挂载时弹一次 */

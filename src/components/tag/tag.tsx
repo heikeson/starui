@@ -7,6 +7,9 @@ export type TagSize = "small" | "medium" | "large";
 /** 外观：实心浅底 / 描边 / 虚线描边 / 纯色浅底无边框 */
 export type TagVariant = "solid" | "outlined" | "dashed" | "soft";
 
+/** 形状：胶囊 / 矩形 */
+export type TagShape = "pill" | "rect";
+
 /** 命名色板：默认色 + 12 个语义色 */
 export type TagColor =
   | "default"
@@ -29,6 +32,10 @@ export interface TagProps extends Omit<HTMLAttributes<HTMLSpanElement>, "onClick
   size?: TagSize;
   /** 外观，默认 soft */
   variant?: TagVariant;
+  /** 形状，默认 pill */
+  shape?: TagShape;
+  /** 前置状态点 */
+  dot?: boolean;
   /** 命名色，默认 default（跟随令牌的中性色） */
   color?: TagColor | (string & {});
   /** 可关闭 */
@@ -80,6 +87,8 @@ export function Tag({
   className,
   size = "medium",
   variant = "soft",
+  shape = "pill",
+  dot = false,
   color = "default",
   closable = false,
   onClose,
@@ -130,6 +139,8 @@ export function Tag({
   return (
     <span
       data-star-motion=""
+      data-shape={shape}
+      data-dot={String(dot)}
       role={interactive ? "button" : undefined}
       tabIndex={interactive ? 0 : undefined}
       aria-disabled={disabled || undefined}
@@ -137,7 +148,8 @@ export function Tag({
       onKeyDown={handleKeyDown}
       style={vars}
       className={cn(
-        "inline-flex select-none items-center whitespace-nowrap rounded-[var(--star-radius-full)] border-[1.5px] font-semibold leading-none",
+        "inline-flex select-none items-center whitespace-nowrap border-[1.5px] font-semibold leading-none",
+        shape === "pill" ? "rounded-[var(--star-radius-full)]" : "rounded-[var(--star-radius-sm)]",
         "transition-[background-color,border-color,color,transform,box-shadow] duration-[var(--star-duration)] ease-[var(--star-ease-standard)]",
         SIZE_CLASS[size],
         variant === "solid" &&
@@ -154,6 +166,13 @@ export function Tag({
       )}
       {...props}
     >
+      {dot ? (
+        <span
+          aria-hidden="true"
+          data-star-tag-dot=""
+          className="size-1.5 shrink-0 rounded-full bg-current"
+        />
+      ) : null}
       <span className="text-inherit">{children}</span>
       {closable ? (
         <button

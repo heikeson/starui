@@ -42,6 +42,12 @@ export interface DialogProps {
   animated?: boolean;
   /** 内容 */
   children?: ReactNode;
+  /** 面板尺寸，默认 md */
+  size?: "sm" | "md" | "lg" | "full";
+  /** 语义语气 */
+  tone?: "default" | "danger";
+  /** 垂直居中，默认 true；false 时靠上 */
+  centered?: boolean;
   /** 面板额外类名 */
   className?: string;
 }
@@ -67,6 +73,9 @@ export function Dialog({
   dragToClose = true,
   dragThreshold = 96,
   animated = true,
+  size = "md",
+  tone = "default",
+  centered = true,
   children,
   className,
 }: DialogProps) {
@@ -140,12 +149,16 @@ export function Dialog({
       data-state={isOpen ? "open" : "closed"}
       data-animated={String(animated)}
       data-dragging={String(dragging)}
+      data-size={size}
+      data-tone={tone}
+      data-centered={String(centered)}
       onCancel={(event) => {
         event.preventDefault();
         setIsOpen(false);
       }}
       className={cn(
-        "m-0 grid h-[100dvh] max-h-none w-screen max-w-none place-items-center overflow-hidden",
+        "m-0 grid h-[100dvh] max-h-none w-screen max-w-none overflow-hidden",
+        centered ? "place-items-center" : "place-items-start justify-items-center pt-12 max-sm:items-end max-sm:pt-0",
         "border-0 bg-transparent p-0 backdrop:bg-transparent",
         "max-sm:items-end max-sm:justify-items-center",
       )}
@@ -164,10 +177,15 @@ export function Dialog({
         data-star-dialog-panel=""
         style={dragStyle ? ({ ...dragStyle } as CSSProperties) : undefined}
         className={cn(
-          "relative z-10 flex max-h-[85vh] w-[min(92vw,32rem)] flex-col overflow-hidden",
+          "relative z-10 flex max-h-[85vh] flex-col overflow-hidden",
+          size === "sm" && "w-[min(92vw,24rem)]",
+          size === "md" && "w-[min(92vw,32rem)]",
+          size === "lg" && "w-[min(92vw,48rem)]",
+          size === "full" && "h-[92vh] w-[min(96vw,80rem)] max-h-[92vh]",
           "rounded-[var(--star-radius-lg)] border border-[var(--star-border)] bg-[var(--star-surface)]",
           "text-[var(--star-fg)] shadow-[var(--star-shadow-float)]",
           "max-sm:max-h-[92dvh] max-sm:w-full max-sm:max-w-none max-sm:rounded-b-none",
+          tone === "danger" && "border-[var(--star-danger)]",
           className,
         )}
       >

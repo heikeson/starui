@@ -9,6 +9,8 @@ export interface SpotlightCardProps extends HTMLAttributes<HTMLDivElement> {
   color?: string;
   /** 聚光半径（px），默认 320 */
   radius?: number;
+  /** 聚光强度，默认 medium */
+  intensity?: "subtle" | "medium" | "strong";
   /** 是否启用聚光，默认 true；传 false 时退化为普通卡片 */
   animated?: boolean;
 }
@@ -24,6 +26,7 @@ export function SpotlightCard({
   children,
   color = "var(--star-primary)",
   radius = 320,
+  intensity = "medium",
   animated = true,
   ...props
 }: SpotlightCardProps) {
@@ -48,6 +51,7 @@ export function SpotlightCard({
     <div
       ref={ref}
       data-star-motion=""
+      data-intensity={intensity}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
       className={cn(
@@ -62,7 +66,7 @@ export function SpotlightCard({
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-[var(--star-duration)] ease-[var(--star-ease-standard)] group-data-[spot=true]:opacity-100 group-data-[spot=true]:duration-[var(--star-duration-slow)]"
           style={{
-            background: `radial-gradient(${radius}px circle at var(--star-spot-x, 50%) var(--star-spot-y, 50%), color-mix(in oklab, ${color} 24%, transparent), transparent 70%)`,
+            background: `radial-gradient(${radius}px circle at var(--star-spot-x, 50%) var(--star-spot-y, 50%), color-mix(in oklab, ${color} ${intensity === "subtle" ? "14" : intensity === "strong" ? "38" : "24"}%, transparent), transparent 70%)`,
           }}
         />
       ) : null}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useControllableState } from "../../hooks";
 import { cn } from "../../lib/cn";
 
@@ -43,6 +43,12 @@ export interface CalendarProps {
   defaultMonth?: Date;
   /** 是否显示相邻月份的日子，默认 true */
   showOutsideDays?: boolean;
+  /** 模式：按日或按月 */
+  mode?: "month" | "year";
+  /** 禁用日期 */
+  disabledDate?: (date: Date) => boolean;
+  /** 事件条：键为 `YYYY-MM-DD` */
+  events?: Record<string, ReactNode[]>;
   className?: string;
 }
 
@@ -60,6 +66,9 @@ export function Calendar({
   month,
   defaultMonth,
   showOutsideDays = true,
+  mode = "month",
+  disabledDate,
+  events = {},
   className,
 }: CalendarProps) {
   const today = new Date();
@@ -82,6 +91,12 @@ export function Calendar({
     setInternalMonth(next);
   }
 
+  function shiftYear(step: number) {
+    const next = new Date(year + step, monthIndex, 1);
+    if (month) return;
+    setInternalMonth(next);
+  }
+
   return (
     <div
       data-star-motion=""
@@ -94,7 +109,7 @@ export function Calendar({
         <button
           type="button"
           aria-label="上个月"
-          onClick={() => shift(-1)}
+          onClick={() => (mode === "year" ? shiftYear(-1) : shift(-1))}
           className="inline-flex size-7 items-center justify-center rounded-[6px] text-[var(--star-fg-2)] transition-colors hover:bg-[var(--star-surface-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true" className="size-4">
@@ -103,13 +118,13 @@ export function Calendar({
         </button>
 
         <p aria-live="polite" className="text-sm font-medium tabular-nums text-[var(--star-fg)]">
-          {year} 年 {pad(monthIndex + 1)} 月
+          {mode === "year" ? `${year} 年` : `${year} 年 ${pad(monthIndex + 1)} 月`}
         </p>
 
         <button
           type="button"
           aria-label="下个月"
-          onClick={() => shift(1)}
+          onClick={() => (mode === "year" ? shiftYear(1) : shift(1))}
           className="inline-flex size-7 items-center justify-center rounded-[6px] text-[var(--star-fg-2)] transition-colors hover:bg-[var(--star-surface-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true" className="size-4">
@@ -118,29 +133,64 @@ export function Calendar({
         </button>
       </div>
 
-      <div className="grid grid-cols-7 gap-1 text-center text-[11px] text-[var(--star-fg-3)]">
-        {WEEK_LABELS.map((label) => (
-          <span key={label} className="py-1">
-            {label}
-          </span>
-        ))}
-      </div>
+      {mode === "month" ? (
+        <div className="grid grid-cols-7 gap-1 text-center text-[11px] text-[var(--star-fg-3)]">
+          {WEEK_LABELS.map((label) => (
+            <span key={label} className="py-1">
+              {label}
+            </span>
+          ))}
+        </div>
+      ) : null}
 
+      {mode === "year" ? (
+        <div className="grid grid-cols-3 gap-1">
+          {Array.from({ length: 12 }, (_, index) => {
+            const date = new Date(year, index, 1);
+            const isSelected = selected
+              ? selected.getFullYear() === year && selected.getMonth() === index
+              : false;
+            return (
+              <button
+                key={index}
+                type="button"
+                disabled={disabledDate?.(date)}
+                onClick={() => setSelected(date)}
+                aria-pressed={isSelected}
+                className={cn(
+                  "h-9 rounded-[6px] text-sm transition-colors",
+                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]",
+                  isSelected
+                    ? "bg-[var(--star-primary)] font-medium text-[var(--star-primary-fg)]"
+                    : "text-[var(--star-fg-2)] hover:bg-[var(--star-surface-2)]",
+                  disabledDate?.(date) && "cursor-not-allowed opacity-35",
+                )}
+              >
+                {index + 1} 月
+              </button>
+            );
+          })}
+        </div>
+      ) : (
       <div className="grid grid-cols-7 gap-1">
         {days.map((date) => {
           const outside = date.getMonth() !== monthIndex;
           const isSelected = selected ? sameDay(date, selected) : false;
           const isToday = sameDay(date, today);
+          const key = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+          const dayEvents = events[key] ?? [];
+          const disabled = disabledDate?.(date) ?? false;
           return (
             <button
               key={date.toISOString()}
               type="button"
               onClick={() => setSelected(date)}
+              disabled={disabled}
               aria-label={`${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`}
               aria-current={isToday ? "date" : undefined}
               aria-pressed={isSelected}
               className={cn(
-                "inline-flex h-8 items-center justify-center rounded-[6px] text-xs tabular-nums",
+                "relative inline-flex h-8 flex-col items-center justify-center rounded-[6px] text-xs tabular-nums",
                 "transition-[background-color,color,border-color] duration-[var(--star-duration-fast)] ease-[var(--star-ease-standard)]",
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]",
                 outside && !showOutsideDays && "invisible",
@@ -150,13 +200,22 @@ export function Calendar({
                 isSelected
                   ? "bg-[var(--star-primary)] font-medium text-[var(--star-primary-fg)]"
                   : "hover:bg-[var(--star-surface-2)]",
+                disabled && "cursor-not-allowed opacity-35",
               )}
             >
-              {date.getDate()}
+              <span>{date.getDate()}</span>
+              {dayEvents.length ? (
+                <span aria-hidden="true" className="absolute bottom-0.5 flex gap-0.5">
+                  {dayEvents.slice(0, 3).map((_, index) => (
+                    <span key={index} className="size-1 rounded-full bg-current opacity-70" />
+                  ))}
+                </span>
+              ) : null}
             </button>
           );
         })}
       </div>
+      )}
     </div>
   );
 }

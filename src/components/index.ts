@@ -172,7 +172,7 @@ export { BackTop } from "./back-top";
 export type { BackTopProps } from "./back-top";
 
 export { Drawer, DrawerClose } from "./drawer";
-export type { DrawerContainerProps, DrawerMode, DrawerProps, DrawerSide } from "./drawer";
+export type { DrawerContainerProps, DrawerMode, DrawerProps, DrawerSide, DrawerSize } from "./drawer";
 
 export { Marquee } from "./marquee";
 export type { MarqueeProps } from "./marquee";
@@ -194,4 +194,58 @@ export type {
   StarColorToken,
   StarColorTokens,
   ThemeProviderProps,
+  ThemeScope,
 } from "./theme-provider";
+
+export { DatePicker } from "./date-picker";
+export type {
+  DatePickerMode,
+  DatePickerProps,
+  DatePickerSize,
+  DatePickerValue,
+} from "./date-picker";
+
+export { TimePicker } from "./time-picker";
+export type { TimePickerProps, TimePickerSize } from "./time-picker";
+
+export { Form, FormItem, useForm } from "./form";
+export type {
+  FormFieldRenderProps,
+  FormItemProps,
+  FormLabelAlign,
+  FormLayout,
+  FormProps,
+  FormRule,
+  FormStatus,
+  FormValues,
+  UseFormReturn,
+  ValidateTrigger,
+} from "./form";
+
+export { CodeBlock, tokenizeCode } from "./code-block";
+export type {
+  CodeBlockProps,
+  CodeBlockTheme,
+  CodeLanguage,
+  CodeToken,
+} from "./code-block";
+
+export { Cursor } from "./cursor";
+export type { CursorProps, CursorSize, CursorVariant } from "./cursor";
+
+export { Icon } from "./icon";
+export type { IconProps, IconSize, IconTone } from "./icon";
+
+export { formatTime, Time } from "./time";
+export type { TimeFormat, TimeProps } from "./time";
+
+export { Background, backgroundImage } from "./background";
+export type {
+  BackgroundDensity,
+  BackgroundFade,
+  BackgroundPattern,
+  BackgroundProps,
+} from "./background";
+
+export { Footer } from "./footer";
+export type { FooterColumn, FooterLink, FooterProps, FooterVariant } from "./footer";

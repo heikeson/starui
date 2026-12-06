@@ -18,6 +18,10 @@ export interface TypewriterProps {
   loop?: boolean;
   /** 是否显示光标，默认 true */
   cursor?: boolean;
+  /** 播放方式：逐字打出 / 逐字删除 */
+  variant?: "type" | "delete";
+  /** 光标形态 */
+  cursorStyle?: "line" | "block";
   /** 额外类名 */
   className?: string;
 }
@@ -36,6 +40,8 @@ export function Typewriter({
   hold = 1200,
   loop = false,
   cursor = true,
+  variant = "type",
+  cursorStyle = "line",
   className,
 }: TypewriterProps) {
   // 用字符串做 key：调用方传内联数组时也不会每次渲染都重建依赖，导致动画不停重头开始
@@ -54,6 +60,28 @@ export function Typewriter({
     }
 
     const content = segments[segment] ?? "";
+    if (variant === "delete") {
+      let index = content.length;
+      setTyped(content);
+      function erase() {
+        index -= 1;
+        setTyped(content.slice(0, Math.max(0, index)));
+        if (index > 0) {
+          timerRef.current = window.setTimeout(erase, speed);
+          return;
+        }
+        if (segments.length > 1 || loop) {
+          timerRef.current = window.setTimeout(() => {
+            setSegment((current) => (current + 1) % segments.length);
+          }, hold);
+        }
+      }
+      timerRef.current = window.setTimeout(erase, segment === 0 ? startDelay : 0);
+      return () => {
+        if (timerRef.current) window.clearTimeout(timerRef.current);
+      };
+    }
+
     let index = 0;
     setTyped("");
 
@@ -79,7 +107,7 @@ export function Typewriter({
     return () => {
       if (timerRef.current) window.clearTimeout(timerRef.current);
     };
-  }, [segmentsKey, segment, speed, startDelay, hold, loop, reduce]);
+  }, [segmentsKey, segment, speed, startDelay, hold, loop, reduce, variant]);
 
   return (
     <span className={cn("inline-flex items-baseline text-[var(--star-fg)]", className)}>
@@ -88,7 +116,11 @@ export function Typewriter({
         <span
           aria-hidden="true"
           data-star-caret=""
-          className="ml-0.5 inline-block h-[1em] w-[2px] translate-y-[0.1em] bg-[var(--star-primary)]"
+          data-cursor-style={cursorStyle}
+          className={cn(
+            "ml-0.5 inline-block translate-y-[0.1em] bg-[var(--star-primary)]",
+            cursorStyle === "block" ? "h-[1em] w-[0.55em] opacity-80" : "h-[1em] w-[2px]",
+          )}
         />
       ) : null}
     </span>

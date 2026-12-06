@@ -19,6 +19,8 @@ export interface CopyButtonProps extends Omit<ButtonProps, "children"> {
   failedLabel?: string;
   /** 成功态保留毫秒数，默认 1600 */
   resetAfter?: number;
+  /** 成功态保留毫秒数；优先于 resetAfter */
+  duration?: number;
 }
 
 /** 复制图标 */
@@ -82,6 +84,7 @@ export function CopyButton({
   copiedLabel = "已复制",
   failedLabel = "复制失败",
   resetAfter = 1600,
+  duration,
   variant = "secondary",
   size = "sm",
   className,
@@ -114,7 +117,7 @@ export function CopyButton({
     timerRef.current = window.setTimeout(() => {
       timerRef.current = null;
       setState("idle");
-    }, resetAfter);
+    }, duration ?? resetAfter);
   }
 
   const currentLabel =

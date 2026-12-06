@@ -1,4 +1,4 @@
-import type { SVGProps } from "react";
+import type { ReactNode, SVGProps } from "react";
 import { cn } from "../../lib/cn";
 
 const SIZE_CLASS = {
@@ -11,8 +11,12 @@ const SIZE_CLASS = {
 export interface SpinnerProps extends Omit<SVGProps<SVGSVGElement>, "children"> {
   /** 尺寸 */
   size?: keyof typeof SIZE_CLASS;
-  /** 无障碍文案；传空字符串则视为纯装饰 */
-  label?: string;
+  /** 语气 */
+  tone?: "current" | "primary" | "muted";
+  /** 无障碍文案 / 可选可见标签；传空字符串则视为纯装饰 */
+  label?: ReactNode;
+  /** 在图标右侧显示 label */
+  showLabel?: boolean;
 }
 
 /**
@@ -20,15 +24,29 @@ export interface SpinnerProps extends Omit<SVGProps<SVGSVGElement>, "children"> 
  * @param props 尺寸与无障碍文案
  * @returns SVG 元素
  */
-export function Spinner({ size = "md", label = "加载中", className, ...props }: SpinnerProps) {
-  return (
+export function Spinner({
+  size = "md",
+  tone = "current",
+  label = "加载中",
+  showLabel = false,
+  className,
+  ...props
+}: SpinnerProps) {
+  const ariaLabel = typeof label === "string" ? label : "加载中";
+  const icon = (
     <svg
-      className={cn("animate-spin shrink-0", SIZE_CLASS[size], className)}
+      className={cn(
+        "animate-spin shrink-0",
+        SIZE_CLASS[size],
+        tone === "primary" && "text-[var(--star-primary)]",
+        tone === "muted" && "text-[var(--star-fg-3)]",
+        !showLabel && className,
+      )}
       viewBox="0 0 24 24"
       fill="none"
-      role={label ? "status" : undefined}
-      aria-label={label || undefined}
-      aria-hidden={label ? undefined : true}
+      role={ariaLabel ? "status" : undefined}
+      aria-label={ariaLabel || undefined}
+      aria-hidden={ariaLabel ? undefined : true}
       data-star-motion=""
       {...props}
     >
@@ -40,5 +58,12 @@ export function Spinner({ size = "md", label = "加载中", className, ...props 
         strokeLinecap="round"
       />
     </svg>
+  );
+  if (!showLabel || !label) return icon;
+  return (
+    <span className={cn("inline-flex items-center gap-2 text-sm text-[var(--star-fg-2)]", className)}>
+      {icon}
+      <span>{label}</span>
+    </span>
   );
 }

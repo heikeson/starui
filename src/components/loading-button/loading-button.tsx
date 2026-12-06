@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState, type ReactNode } from "react";
 import { Button, type ButtonProps } from "../button";
 import { Spinner } from "../spinner";
 import { cn } from "../../lib/cn";
@@ -10,6 +11,10 @@ export interface LoadingButtonProps extends Omit<ButtonProps, "loading"> {
   loading?: boolean;
   /** 读屏播报的加载文案 */
   loadingLabel?: string;
+  /** 加载态可见文案槽位 */
+  loadingText?: ReactNode;
+  /** 防闪烁延迟（毫秒），默认 0 */
+  delay?: number;
 }
 
 /**
@@ -21,11 +26,28 @@ export interface LoadingButtonProps extends Omit<ButtonProps, "loading"> {
 export function LoadingButton({
   loading = false,
   loadingLabel = "处理中",
+  loadingText,
+  delay = 0,
   disabled,
   children,
   className,
   ...props
 }: LoadingButtonProps) {
+  const [showLoading, setShowLoading] = useState(loading && delay === 0);
+
+  useEffect(() => {
+    if (!loading) {
+      setShowLoading(false);
+      return;
+    }
+    if (delay <= 0) {
+      setShowLoading(true);
+      return;
+    }
+    const timer = window.setTimeout(() => setShowLoading(true), delay);
+    return () => window.clearTimeout(timer);
+  }, [loading, delay]);
+
   return (
     <Button
       {...props}
@@ -33,12 +55,13 @@ export function LoadingButton({
       aria-busy={loading || undefined}
       className={cn("relative", className)}
     >
-      <span className={cn("inline-flex items-center gap-2", loading && "invisible")}>
+      <span className={cn("inline-flex items-center gap-2", showLoading && "invisible")}>
         {children}
       </span>
-      {loading ? (
-        <span className="absolute inset-0 inline-flex items-center justify-center">
+      {showLoading ? (
+        <span className="absolute inset-0 inline-flex items-center justify-center gap-2">
           <Spinner size="sm" label={loadingLabel} />
+          {loadingText ? <span>{loadingText}</span> : null}
         </span>
       ) : null}
     </Button>

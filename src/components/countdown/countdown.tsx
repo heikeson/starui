@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { cn } from "../../lib/cn";
 
 /** 倒计时属性 */
@@ -11,11 +11,17 @@ export interface CountdownProps {
   showDays?: boolean;
   /** 归零回调，只会触发一次 */
   onEnd?: () => void;
+  /** 格式串：DD / HH / mm / ss；也可传函数完全自定义 */
+  format?: string | ((remaining: Remaining) => ReactNode);
+  /** 版式，默认 text */
+  variant?: "text" | "blocks";
+  /** 尺寸，默认 md */
+  size?: "sm" | "md" | "lg";
   className?: string;
 }
 
 /** 剩余时间拆分 */
-interface Remaining {
+export interface Remaining {
   days: number;
   hours: number;
   minutes: number;
@@ -49,7 +55,15 @@ const pad = (value: number) => String(value).padStart(2, "0");
  * @param props 目标时间、天数开关与归零回调
  * @returns 倒计时文本
  */
-export function Countdown({ to, showDays = true, onEnd, className }: CountdownProps) {
+export function Countdown({
+  to,
+  showDays = true,
+  onEnd,
+  format,
+  variant = "text",
+  size = "md",
+  className,
+}: CountdownProps) {
   const target = typeof to === "number" ? to : to.getTime();
   const [remaining, setRemaining] = useState(() => splitRemaining(target - Date.now()));
 
@@ -66,11 +80,64 @@ export function Countdown({ to, showDays = true, onEnd, className }: CountdownPr
     return () => window.clearInterval(timer);
   }, [target, onEnd]);
 
+  if (typeof format === "function") {
+    return (
+      <span role="timer" aria-live="off" className={cn("tabular-nums", className)}>
+        {format(remaining)}
+      </span>
+    );
+  }
+
+  if (format) {
+    const text = format
+      .replace("DD", pad(remaining.days))
+      .replace("HH", pad(remaining.hours))
+      .replace("mm", pad(remaining.minutes))
+      .replace("ss", pad(remaining.seconds));
+    return (
+      <span role="timer" aria-live="off" className={cn("tabular-nums text-[var(--star-fg)]", className)}>
+        {text}
+      </span>
+    );
+  }
+
+  const sizeClass = size === "sm" ? "text-sm" : size === "lg" ? "text-2xl" : "text-base";
+  if (variant === "blocks") {
+    const units = [
+      ...(showDays && remaining.days > 0 ? [{ value: remaining.days, label: "天" }] : []),
+      { value: remaining.hours, label: "时" },
+      { value: remaining.minutes, label: "分" },
+      { value: remaining.seconds, label: "秒" },
+    ];
+    return (
+      <span role="timer" aria-live="off" className={cn("inline-flex items-end gap-1 tabular-nums", className)}>
+        {units.map((unit, index) => (
+          <span key={unit.label} className="inline-flex items-end gap-1">
+            <span className="flex flex-col items-center gap-0.5">
+              <span
+                className={cn(
+                  "rounded-[6px] border border-[var(--star-border)] bg-[var(--star-surface-2)] px-2 py-1 font-semibold text-[var(--star-fg)]",
+                  sizeClass,
+                )}
+              >
+                {pad(unit.value)}
+              </span>
+              <span className="text-[10px] text-[var(--star-fg-3)]">{unit.label}</span>
+            </span>
+            {index < units.length - 1 ? (
+              <span className="pb-4 text-[var(--star-fg-3)]">:</span>
+            ) : null}
+          </span>
+        ))}
+      </span>
+    );
+  }
+
   return (
     <span
       role="timer"
       aria-live="off"
-      className={cn("inline-flex items-baseline gap-1 tabular-nums text-[var(--star-fg)]", className)}
+      className={cn("inline-flex items-baseline gap-1 tabular-nums text-[var(--star-fg)]", sizeClass, className)}
     >
       {showDays && remaining.days > 0 ? (
         <>

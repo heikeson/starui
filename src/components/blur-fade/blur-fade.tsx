@@ -19,6 +19,8 @@ export interface BlurFadeProps extends HTMLAttributes<HTMLDivElement> {
   once?: boolean;
   /** 是否播放动画，默认 true；传 false 时直接显示 */
   animated?: boolean;
+  /** 入场方向，默认 up */
+  direction?: "up" | "down" | "left" | "right";
 }
 
 /**
@@ -36,6 +38,7 @@ export function BlurFade({
   blur = 8,
   once = true,
   animated = true,
+  direction = "up",
   style,
   ...props
 }: BlurFadeProps) {
@@ -47,6 +50,7 @@ export function BlurFade({
     <div
       ref={ref}
       data-star-motion=""
+      data-direction={direction}
       className={cn(
         animated && "transition-[opacity,transform,filter] ease-[var(--star-ease-out)]",
         className,
@@ -55,7 +59,15 @@ export function BlurFade({
         transitionDuration: `${duration}ms`,
         transitionDelay: `${delay}ms`,
         opacity: show ? 1 : 0,
-        transform: show ? "none" : `translateY(${offset}px)`,
+        transform: show
+          ? "none"
+          : direction === "up"
+            ? `translateY(${offset}px)`
+            : direction === "down"
+              ? `translateY(-${offset}px)`
+              : direction === "left"
+                ? `translateX(${offset}px)`
+                : `translateX(-${offset}px)`,
         filter: show ? "blur(0px)" : `blur(${blur}px)`,
         ...style,
       }}

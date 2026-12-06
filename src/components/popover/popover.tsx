@@ -25,6 +25,9 @@ interface PopoverContextValue {
   setOpen: (open: boolean) => void;
   triggerId: string;
   contentId: string;
+  trigger: "click" | "hover" | "focus";
+  arrow: boolean;
+  size: "sm" | "md";
 }
 
 const PopoverContext = createContext<PopoverContextValue | null>(null);
@@ -47,6 +50,12 @@ export interface PopoverProps extends Omit<HTMLAttributes<HTMLDivElement>, "onCh
   defaultOpen?: boolean;
   /** 展开态变化回调 */
   onOpenChange?: (open: boolean) => void;
+  /** 触发方式，默认 click */
+  trigger?: "click" | "hover" | "focus";
+  /** 箭头 */
+  arrow?: boolean;
+  /** 内容尺寸 */
+  size?: "sm" | "md";
   children: ReactNode;
 }
 
@@ -60,6 +69,9 @@ export function Popover({
   open,
   defaultOpen = false,
   onOpenChange,
+  trigger = "click",
+  arrow = true,
+  size = "md",
   className,
   children,
   ...props
@@ -75,7 +87,15 @@ export function Popover({
 
   return (
     <PopoverContext.Provider
-      value={{ open: current, setOpen, triggerId: `${baseId}-trigger`, contentId: `${baseId}-content` }}
+      value={{
+        open: current,
+        setOpen,
+        triggerId: `${baseId}-trigger`,
+        contentId: `${baseId}-content`,
+        trigger,
+        arrow,
+        size,
+      }}
     >
       <div className={cn("relative inline-block", className)} {...props}>
         {children}
@@ -92,8 +112,8 @@ export type PopoverTriggerProps = ButtonHTMLAttributes<HTMLButtonElement>;
  * @param props 原生按钮属性
  * @returns 触发按钮
  */
-export function PopoverTrigger({ className, onClick, ...props }: PopoverTriggerProps) {
-  const { open, setOpen, triggerId, contentId } = usePopover();
+export function PopoverTrigger({ className, onClick, onMouseEnter, onMouseLeave, onFocus, onBlur, ...props }: PopoverTriggerProps) {
+  const { open, setOpen, triggerId, contentId, trigger } = usePopover();
 
   return (
     <button
@@ -106,7 +126,23 @@ export function PopoverTrigger({ className, onClick, ...props }: PopoverTriggerP
       data-star-motion=""
       onClick={(event) => {
         onClick?.(event);
-        if (!event.defaultPrevented) setOpen(!open);
+        if (!event.defaultPrevented && trigger === "click") setOpen(!open);
+      }}
+      onMouseEnter={(event) => {
+        onMouseEnter?.(event);
+        if (trigger === "hover") setOpen(true);
+      }}
+      onMouseLeave={(event) => {
+        onMouseLeave?.(event);
+        if (trigger === "hover") setOpen(false);
+      }}
+      onFocus={(event) => {
+        onFocus?.(event);
+        if (trigger === "focus") setOpen(true);
+      }}
+      onBlur={(event) => {
+        onBlur?.(event);
+        if (trigger === "focus") setOpen(false);
       }}
       className={cn(
         "inline-flex h-9 items-center justify-center gap-2 rounded-[var(--star-radius-sm)] px-3 text-sm font-medium",
@@ -152,6 +188,8 @@ export interface PopoverContentProps extends HTMLAttributes<HTMLDivElement> {
   align?: "start" | "center" | "end";
   /** 是否播放入场 / 退场动画，默认 true */
   animated?: boolean;
+  /** 与触发器的距离（px），默认 8 */
+  offset?: number;
 }
 
 /**
@@ -168,9 +206,11 @@ export function PopoverContent({
   side = "bottom",
   align = "center",
   animated = true,
+  offset = 8,
+  style,
   ...props
 }: PopoverContentProps) {
-  const { open, setOpen, triggerId, contentId } = usePopover();
+  const { open, setOpen, triggerId, contentId, arrow, size } = usePopover();
   const ref = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
 
@@ -208,12 +248,36 @@ export function PopoverContent({
     ALIGN_CLASS[`${side}:${align}`],
     className,
   );
+  const offsetStyle =
+    side === "top"
+      ? { marginBottom: offset }
+      : side === "bottom"
+        ? { marginTop: offset }
+        : side === "left"
+          ? { marginRight: offset }
+          : { marginLeft: offset };
   const body = (
     <div
       data-star-motion=""
-      className="rounded-[var(--star-radius-md)] border border-[var(--star-border)] bg-[var(--star-surface)] p-3 text-sm text-[var(--star-fg)] shadow-[var(--star-shadow-pop)]"
+      className={cn(
+        "relative rounded-[var(--star-radius-md)] border border-[var(--star-border)] bg-[var(--star-surface)] text-[var(--star-fg)] shadow-[var(--star-shadow-pop)]",
+        size === "sm" ? "p-2 text-xs" : "p-3 text-sm",
+      )}
     >
       {children}
+      {arrow ? (
+        <span
+          aria-hidden="true"
+          data-star-popover-arrow=""
+          className={cn(
+            "absolute size-2 rotate-45 border-[var(--star-border)] bg-[var(--star-surface)]",
+            side === "top" && "bottom-[-5px] left-1/2 -translate-x-1/2 border-b border-r",
+            side === "bottom" && "left-1/2 top-[-5px] -translate-x-1/2 border-l border-t",
+            side === "left" && "right-[-5px] top-1/2 -translate-y-1/2 border-r border-t",
+            side === "right" && "left-[-5px] top-1/2 -translate-y-1/2 border-b border-l",
+          )}
+        />
+      ) : null}
     </div>
   );
 
@@ -229,6 +293,7 @@ export function PopoverContent({
         data-star-popover=""
         data-state="open"
         data-animated="false"
+        style={{ ...offsetStyle, ...style }}
         className={classes}
         {...props}
       >
@@ -249,6 +314,7 @@ export function PopoverContent({
           data-star-popover=""
           data-state={open ? "open" : "closed"}
           data-animated="true"
+          style={{ ...offsetStyle, ...style }}
           className={classes}
           /* 减弱动效时只留淡入淡出：状态变化仍然可读，但不做位移与缩放 */
           initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: lift }}

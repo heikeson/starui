@@ -1,0 +1,55 @@
+import { describe, expect, it } from "vitest";
+import { render, screen } from "@testing-library/react";
+import { Card } from "./card";
+
+describe("Card", () => {
+  it("渲染内容与尺寸", () => {
+    const { container } = render(<Card size="lg">内容</Card>);
+    const card = container.firstElementChild as HTMLElement;
+    expect(card).toHaveAttribute("data-size", "lg");
+    expect(card.style.getPropertyValue("--star-card-pad")).toBe("1.75rem");
+  });
+
+  it("渲染 header / extra / footer 槽位", () => {
+    render(
+      <Card header={<span>标题</span>} extra={<button type="button">更多</button>} footer={<span>底部</span>}>
+        <p>正文</p>
+      </Card>,
+    );
+    expect(screen.getByText("标题")).toBeVisible();
+    expect(screen.getByRole("button", { name: "更多" })).toBeVisible();
+    expect(screen.getByText("底部")).toBeVisible();
+    expect(screen.getByText("正文")).toBeVisible();
+  });
+
+  it("loading 显示转圈并降透明", () => {
+    const { container } = render(<Card loading>内容</Card>);
+    expect(container.firstElementChild).toHaveAttribute("data-loading", "true");
+    expect(screen.getByRole("status", { name: "加载中" })).toBeInTheDocument();
+  });
+
+  it("tone 输出语义标记", () => {
+    const { container } = render(<Card tone="danger">危险</Card>);
+    expect(container.firstElementChild).toHaveAttribute("data-tone", "danger");
+  });
+
+  it("variant=outline 使用透明底", () => {
+    const { container } = render(<Card variant="outline">x</Card>);
+    expect(container.firstElementChild).toHaveClass("bg-transparent");
+  });
+
+  it("variant=ghost 使用浅底", () => {
+    const { container } = render(<Card variant="ghost">x</Card>);
+    expect(container.firstElementChild).toHaveClass("bg-[var(--star-surface-2)]");
+  });
+
+  it("extra 单独存在时靠右", () => {
+    render(<Card extra={<span>操作</span>}>正文</Card>);
+    expect(screen.getByText("操作").parentElement).toHaveClass("justify-end");
+  });
+
+  it("透传 className", () => {
+    const { container } = render(<Card className="custom-card">x</Card>);
+    expect(container.firstElementChild).toHaveClass("custom-card");
+  });
+});

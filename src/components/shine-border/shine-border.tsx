@@ -13,6 +13,8 @@ export interface ShineBorderProps extends HTMLAttributes<HTMLDivElement> {
   radius?: string;
   /** 是否旋转光带，默认 true；传 false 时为静态渐变边框 */
   animated?: boolean;
+  /** 光带形态，默认 conic */
+  variant?: "conic" | "beam";
   children?: ReactNode;
 }
 
@@ -32,6 +34,7 @@ export function ShineBorder({
   borderWidth = 1,
   radius,
   animated = true,
+  variant = "conic",
   style,
   ...props
 }: ShineBorderProps) {
@@ -40,6 +43,7 @@ export function ShineBorder({
       data-star-shine-border=""
       data-star-motion=""
       data-animated={String(animated)}
+      data-variant={variant}
       className={cn("relative", className)}
       style={
         {

@@ -9,6 +9,10 @@ export interface ScrollAreaProps extends HTMLAttributes<HTMLDivElement> {
   maxHeight?: string;
   /** 是否保留滚动惯性到最后（`overscroll-contain`），默认 true */
   contain?: boolean;
+  /** 滚动条尺寸，默认 default */
+  size?: "thin" | "default";
+  /** 边缘渐隐 */
+  fade?: boolean;
 }
 
 const OVERFLOW_CLASS = {
@@ -30,18 +34,36 @@ export function ScrollArea({
   orientation = "vertical",
   maxHeight,
   contain = true,
+  size = "default",
+  fade = false,
   style,
   ...props
 }: ScrollAreaProps) {
   return (
     <div
       data-star-scroll=""
+      data-size={size}
+      data-fade={String(fade)}
       className={cn(
         OVERFLOW_CLASS[orientation],
         contain && "overscroll-contain",
         className,
       )}
-      style={{ maxHeight, ...style } as CSSProperties}
+      style={
+        {
+          maxHeight,
+          "--star-scrollbar-size": size === "thin" ? "6px" : "10px",
+          ...(fade
+            ? {
+                maskImage:
+                  orientation === "horizontal"
+                    ? "linear-gradient(to right, transparent, black 4%, black 96%, transparent)"
+                    : "linear-gradient(to bottom, transparent, black 4%, black 96%, transparent)",
+              }
+            : null),
+          ...style,
+        } as CSSProperties
+      }
       {...props}
     />
   );

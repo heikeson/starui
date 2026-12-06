@@ -14,6 +14,8 @@ export interface TiltCardProps extends HTMLAttributes<HTMLDivElement> {
   scale?: number;
   /** 是否叠加跟随指针的高光，默认 true */
   glare?: boolean;
+  /** 高光幅度，默认 medium */
+  glareIntensity?: "subtle" | "medium" | "strong";
   /** 是否播放倾斜动画，默认 true */
   animated?: boolean;
 }
@@ -31,6 +33,7 @@ export function TiltCard({
   perspective = 900,
   scale = 1.02,
   glare = true,
+  glareIntensity = "medium",
   animated = true,
   ...props
 }: TiltCardProps) {
@@ -61,6 +64,10 @@ export function TiltCard({
       element.style.setProperty("--star-tilt-x", `${(px * 100).toFixed(1)}%`);
       element.style.setProperty("--star-tilt-y", `${(py * 100).toFixed(1)}%`);
       element.style.setProperty("--star-tilt-glare", "1");
+      element.style.setProperty(
+        "--star-tilt-glare-alpha",
+        glareIntensity === "subtle" ? "0.16" : glareIntensity === "strong" ? "0.46" : "0.3",
+      );
       element.dataset.tilted = "true";
     });
   }
@@ -81,6 +88,8 @@ export function TiltCard({
     <div
       ref={ref}
       data-star-motion=""
+      data-glare={String(glare)}
+      data-glare-intensity={glareIntensity}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
       className={cn(
@@ -99,7 +108,7 @@ export function TiltCard({
           className="pointer-events-none absolute inset-0 rounded-[inherit] opacity-[var(--star-tilt-glare,0)] transition-opacity duration-[var(--star-duration)]"
           style={{
             background:
-              "radial-gradient(18rem circle at var(--star-tilt-x, 50%) var(--star-tilt-y, 50%), rgb(255 255 255 / 0.32), transparent 70%)",
+              "radial-gradient(18rem circle at var(--star-tilt-x, 50%) var(--star-tilt-y, 50%), rgb(255 255 255 / var(--star-tilt-glare-alpha, 0.3)), transparent 70%)",
           }}
         />
       ) : null}

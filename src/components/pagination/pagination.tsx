@@ -64,6 +64,12 @@ export interface PaginationProps {
   onPageSizeChange?: (pageSize: number) => void;
   /** 显示「跳至 N 页」输入 */
   showJumper?: boolean;
+  /** 简洁模式：上一页 / 当前页 / 下一页 */
+  simple?: boolean;
+  /** 只有一页时隐藏 */
+  hideOnSinglePage?: boolean;
+  /** 对齐 */
+  align?: "left" | "center" | "right";
   className?: string;
 }
 
@@ -90,6 +96,9 @@ export function Pagination({
   pageSizeOptions = [10, 20, 50],
   onPageSizeChange,
   showJumper = false,
+  simple = false,
+  hideOnSinglePage = false,
+  align = "left",
   className,
 }: PaginationProps) {
   const [current, setCurrent] = useControllableState({
@@ -104,6 +113,7 @@ export function Pagination({
   const totalPages = Math.max(1, Math.ceil(total / activePageSize));
   const safePage = Math.min(Math.max(1, current), totalPages);
   const items = buildPaginationItems(safePage, totalPages, siblings);
+  if (hideOnSinglePage && totalPages <= 1) return null;
 
   function go(next: number) {
     const target = Math.min(Math.max(1, next), totalPages);
@@ -126,7 +136,16 @@ export function Pagination({
   }
 
   return (
-    <nav aria-label="分页" className={cn("flex flex-wrap items-center gap-1", className)}>
+    <nav
+      aria-label="分页"
+      data-simple={String(simple)}
+      className={cn(
+        "flex flex-wrap items-center gap-1",
+        align === "center" && "justify-center",
+        align === "right" && "justify-end",
+        className,
+      )}
+    >
       {showPrevNext ? (
         <button
           type="button"
@@ -152,7 +171,13 @@ export function Pagination({
         </button>
       ) : null}
 
-      {items.map((item, index) =>
+      {simple ? (
+        <span className="inline-flex h-9 items-center gap-1 px-2 text-sm tabular-nums text-[var(--star-fg-2)]">
+          <span className="font-medium text-[var(--star-fg)]">{safePage}</span>
+          <span className="text-[var(--star-fg-3)]">/</span>
+          <span>{totalPages}</span>
+        </span>
+      ) : items.map((item, index) =>
         item === "ellipsis" ? (
           <span
             key={`${baseId}-gap-${index}`}
@@ -205,7 +230,7 @@ export function Pagination({
         </button>
       ) : null}
 
-      {!compact && total > 0 ? (
+      {!compact && !simple && total > 0 ? (
         <span className="ml-2 text-xs tabular-nums text-[var(--star-fg-3)]">共 {total} 条</span>
       ) : null}
 

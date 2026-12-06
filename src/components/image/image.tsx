@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { cn } from "../../lib/cn";
@@ -22,6 +22,14 @@ export interface ImageProps {
   preview?: boolean;
   /** 圆角，默认跟随 `--star-radius-lg` */
   radius?: string;
+  /** 外观：无边框 / 标准边框 / 印章式双层边 */
+  variant?: "plain" | "frame" | "stamp";
+  /** 宽高比，如 `16 / 9`；未给宽高时生效 */
+  ratio?: string | number;
+  /** 失败占位槽位 */
+  fallback?: ReactNode;
+  /** 悬停放大倍数，默认 1（不放大） */
+  zoom?: number;
   className?: string;
 }
 
@@ -40,6 +48,10 @@ export function Image({
   fit = "cover",
   preview = false,
   radius,
+  variant = "frame",
+  ratio,
+  fallback,
+  zoom = 1,
   className,
 }: ImageProps) {
   const [loaded, setLoaded] = useState(false);
@@ -77,11 +89,13 @@ export function Image({
   const frameStyle = {
     width,
     height,
+    aspectRatio: !width && !height ? ratio : undefined,
     borderRadius: radius ?? "var(--star-radius-lg)",
   };
 
   const media = failed ? (
     <span className="grid h-full w-full place-items-center bg-[var(--star-surface-2)] text-[var(--star-fg-3)]">
+      {fallback ?? (
       <svg
         viewBox="0 0 24 24"
         fill="none"
@@ -93,6 +107,7 @@ export function Image({
         <rect x="3.5" y="5" width="17" height="14" rx="2.5" />
         <path d="m4 16 4.5-4.5 3.5 3.5 3-2.5L20 16" strokeLinejoin="round" />
       </svg>
+      )}
     </span>
   ) : (
     // 组件库本身就要渲染 <img>：src 由使用方传入、失败已由 onError 兜住，
@@ -106,15 +121,20 @@ export function Image({
       className={cn(
         "h-full w-full",
         fit === "cover" ? "object-cover" : "object-contain",
-        "transition-opacity duration-[var(--star-duration-slow)] ease-[var(--star-ease-out)]",
+        "transition-[opacity,transform] duration-[var(--star-duration-slow)] ease-[var(--star-ease-out)]",
         loaded ? "opacity-100" : "opacity-0",
       )}
+      style={{ "--star-image-zoom": zoom } as CSSProperties}
     />
   );
 
   const frameClass = cn(
-    "overflow-hidden border border-[var(--star-border)] bg-[var(--star-surface-2)]",
-    "shadow-[var(--star-shadow-card)]",
+    "group/image relative overflow-hidden bg-[var(--star-surface-2)]",
+    variant === "plain" && "border-0 shadow-none",
+    variant === "frame" && "border border-[var(--star-border)] shadow-[var(--star-shadow-card)]",
+    variant === "stamp" &&
+      "border-2 border-[var(--star-surface)] shadow-[0_0_0_1px_var(--star-border-strong),var(--star-shadow-card)]",
+    zoom !== 1 && "hover:[&_img]:scale-[var(--star-image-zoom)]",
     className,
   );
 
@@ -126,6 +146,7 @@ export function Image({
           type="button"
           onClick={() => setOpen(true)}
           aria-label={`放大查看：${alt}`}
+          data-variant={variant}
           style={frameStyle}
           className={cn(frameClass, "block cursor-zoom-in touch-manipulation")}
         >
@@ -135,6 +156,7 @@ export function Image({
         // 加载失败时没有 <img> 兜底语义，这里补一个可读的 img 角色
         <span
           style={frameStyle}
+          data-variant={variant}
           className={cn(frameClass, "block")}
           role="img"
           aria-label={alt}

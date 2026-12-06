@@ -2,68 +2,134 @@
 
 import { forwardRef, type ReactNode } from "react";
 import { motion, useReducedMotion, type HTMLMotionProps } from "motion/react";
-import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 import { SPRING_SNAPPY } from "../../lib/motion";
 import { Spinner } from "../spinner";
 
-/** 按钮外观变体；通过 data 属性暴露，便于使用方做二次覆盖 */
-export const buttonVariants = cva(
-  [
+/** 按钮语义类型 */
+export type ButtonType = "primary" | "default" | "dashed" | "text" | "link";
+
+/** 兼容旧版外观命名 */
+export type ButtonVariant = "primary" | "secondary" | "outline" | "ghost" | "danger";
+
+/** 按钮尺寸 */
+export type ButtonSize = "sm" | "md" | "lg" | "xl" | "icon";
+
+interface ButtonVariantOptions {
+  type?: ButtonType;
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  fullWidth?: boolean;
+  block?: boolean;
+  danger?: boolean;
+}
+
+const SIZE_CLASS: Record<ButtonSize, string> = {
+  sm: "h-8 px-3 text-sm",
+  md: "h-10 px-4 text-sm",
+  lg: "h-11 px-5 text-base",
+  xl: "h-13 px-6 text-lg",
+  icon: "size-10 p-0",
+};
+
+const TYPE_CLASS: Record<ButtonType, string> = {
+  primary:
+    "border-transparent bg-[var(--star-primary)] text-[var(--star-primary-fg)] hover:bg-[var(--star-primary-hover)]",
+  default:
+    "border-[var(--star-border-strong)] bg-[var(--star-surface)] text-[var(--star-fg)] hover:bg-[var(--star-surface-2)]",
+  dashed:
+    "border-dashed border-[var(--star-border-strong)] bg-transparent text-[var(--star-fg)] hover:bg-[var(--star-surface-2)]",
+  text:
+    "border-transparent bg-transparent text-[var(--star-fg-2)] hover:bg-[var(--star-surface-2)] hover:text-[var(--star-fg)]",
+  link:
+    "border-transparent bg-transparent px-0 text-[var(--star-primary)] underline-offset-4 hover:underline",
+};
+
+const LEGACY_VARIANT_CLASS: Record<ButtonVariant, string> = {
+  primary: TYPE_CLASS.primary,
+  secondary:
+    "border-transparent bg-[var(--star-surface-2)] text-[var(--star-fg)] hover:bg-[var(--star-surface-3)]",
+  outline: TYPE_CLASS.default,
+  ghost: TYPE_CLASS.text,
+  danger:
+    "border-transparent bg-[var(--star-danger)] text-[var(--star-danger-fg)] hover:bg-[var(--star-danger-hover)]",
+};
+
+/**
+ * 生成按钮类名
+ * @param options 类型、尺寸与宽度
+ * @returns 类名字符串
+ */
+export function buttonVariants({
+  type,
+  variant,
+  size = "md",
+  fullWidth,
+  block,
+  danger,
+}: ButtonVariantOptions = {}) {
+  const visual = variant ? LEGACY_VARIANT_CLASS[variant] : TYPE_CLASS[type ?? "primary"];
+  return cn(
     "inline-flex select-none items-center justify-center gap-2 whitespace-nowrap font-medium",
-    "rounded-[var(--star-radius-sm)]",
-    "transition-[background-color,border-color,color,box-shadow]",
+    "rounded-[var(--star-radius-sm)] border",
+    "transition-[background-color,border-color,color,box-shadow,transform]",
     "duration-[var(--star-duration)] ease-[var(--star-ease-standard)]",
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--star-bg)]",
     "disabled:pointer-events-none disabled:opacity-50",
-  ].join(" "),
-  {
-    variants: {
-      variant: {
-        primary:
-          "bg-[var(--star-primary)] text-[var(--star-primary-fg)] hover:bg-[var(--star-primary-hover)]",
-        secondary:
-          "bg-[var(--star-surface-2)] text-[var(--star-fg)] hover:bg-[var(--star-surface-3)]",
-        outline:
-          "border border-[var(--star-border-strong)] bg-transparent text-[var(--star-fg)] hover:bg-[var(--star-surface-2)]",
-        ghost:
-          "bg-transparent text-[var(--star-fg-2)] hover:bg-[var(--star-surface-2)] hover:text-[var(--star-fg)]",
-        danger:
-          "bg-[var(--star-danger)] text-[var(--star-danger-fg)] hover:bg-[var(--star-danger-hover)]",
-      },
-      size: {
-        sm: "h-8 px-3 text-sm",
-        md: "h-10 px-4 text-sm",
-        lg: "h-11 px-5 text-base",
-        icon: "size-10",
-      },
-      fullWidth: {
-        true: "w-full",
-        false: "",
-      },
-    },
-    defaultVariants: { variant: "primary", size: "md", fullWidth: false },
-  },
-);
+    SIZE_CLASS[size],
+    visual,
+    danger &&
+      "border-transparent bg-[var(--star-danger)] text-[var(--star-danger-fg)] hover:bg-[var(--star-danger-hover)]",
+    (block || fullWidth) && "w-full",
+  );
+}
 
 /** 按钮属性 */
-export interface ButtonProps
-  extends Omit<HTMLMotionProps<"button">, "children">,
-    VariantProps<typeof buttonVariants> {
-  /** 加载态：禁用交互并前置转圈，保留原宽度不跳动 */
+export interface ButtonProps extends Omit<HTMLMotionProps<"button">, "children" | "type"> {
+  /** 语义类型；优先于兼容用的 `variant` */
+  type?: ButtonType;
+  /** 旧版外观命名，保留兼容 */
+  variant?: ButtonVariant;
+  /** 尺寸，默认 md */
+  size?: ButtonSize;
+  /** 危险操作 */
+  danger?: boolean;
+  /** 撑满容器 */
+  block?: boolean;
+  /** 旧版撑满容器命名 */
+  fullWidth?: boolean;
+  /** 原生 button type，默认 button */
+  htmlType?: "button" | "submit" | "reset";
+  /** 前置图标槽位 */
+  icon?: ReactNode;
+  /** 加载态 */
   loading?: boolean;
   children?: ReactNode;
 }
 
 /**
  * 按钮
- * 按下用 motion 的弹簧缩放（可中断，指针快速点按时手感连续），
- * 颜色与描边仍走 CSS 过渡，避免每帧重算样式。
- * @param props 变体、尺寸、加载态与原生按钮属性
+ * 五档语义类型 × 四档尺寸；`danger` 独立于类型，`block` 控制宽度，
+ * `icon` 为前置槽位，原生提交行为通过 `htmlType` 指定。
+ * @param props 类型、尺寸、状态与原生按钮属性
  * @returns 按钮元素
  */
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { className, variant, size, fullWidth, loading = false, disabled, type = "button", children, ...props },
+  {
+    className,
+    type,
+    variant,
+    size = "md",
+    danger = false,
+    block = false,
+    fullWidth = false,
+    htmlType = "button",
+    icon,
+    loading = false,
+    disabled,
+    children,
+    ...props
+  },
   ref,
 ) {
   const reduce = useReducedMotion();
@@ -72,21 +138,24 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   return (
     <motion.button
       ref={ref}
-      type={type}
+      type={htmlType}
       className={cn(
-        buttonVariants({ variant, size, fullWidth }),
-        // 减弱动效时不做缩放，改用一个不占位移的亮度变化保住按压反馈
+        buttonVariants({ type, variant, size, block, fullWidth, danger }),
         reduce && "active:brightness-[0.97]",
         className,
       )}
       disabled={Boolean(disabled) || loading}
       aria-busy={loading || undefined}
+      data-type={type ?? variant ?? "primary"}
+      data-size={size}
+      data-danger={String(danger)}
+      data-block={String(block || fullWidth)}
       whileTap={pressable ? { scale: 0.95 } : undefined}
       transition={SPRING_SNAPPY}
       data-star-motion=""
       {...props}
     >
-      {loading ? <Spinner size="sm" label="加载中" /> : null}
+      {loading ? <Spinner size="sm" label="加载中" /> : icon}
       {children}
     </motion.button>
   );

@@ -1,10 +1,11 @@
 "use client";
 
-import { forwardRef } from "react";
+import { forwardRef, type ReactNode } from "react";
 import { motion, useReducedMotion, type HTMLMotionProps } from "motion/react";
 import { useControllableState } from "../../hooks";
 import { cn } from "../../lib/cn";
 import { SPRING_SNAPPY } from "../../lib/motion";
+import { Spinner } from "../spinner";
 
 /** 开关属性 */
 export interface SwitchProps extends Omit<HTMLMotionProps<"button">, "onChange" | "value"> {
@@ -15,11 +16,27 @@ export interface SwitchProps extends Omit<HTMLMotionProps<"button">, "onChange" 
   /** 选中态变化回调 */
   onCheckedChange?: (checked: boolean) => void;
   /** 尺寸 */
-  size?: "sm" | "md";
+  size?: "sm" | "md" | "large";
+  /** 加载态：禁用交互并在滑块内显示转圈 */
+  loading?: boolean;
+  /** 开启时轨道内文案 */
+  checkedChildren?: ReactNode;
+  /** 关闭时轨道内文案 */
+  unCheckedChildren?: ReactNode;
 }
 
 /** 滑块位移：容器宽度 − 滑块宽度 − 两侧留白 */
-const OFFSET = { sm: 18, md: 22 } as const;
+const OFFSET = { sm: 18, md: 22, large: 28 } as const;
+const TRACK = {
+  sm: "h-5 w-9",
+  md: "h-6 w-11",
+  large: "h-7 w-14",
+} as const;
+const KNOB = {
+  sm: "size-4",
+  md: "size-5",
+  large: "size-6",
+} as const;
 
 /**
  * 开关
@@ -35,6 +52,9 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(function Switch
     defaultChecked = false,
     onCheckedChange,
     size = "md",
+    loading = false,
+    checkedChildren,
+    unCheckedChildren,
     disabled,
     ...props
   },
@@ -53,11 +73,14 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(function Switch
       type="button"
       role="switch"
       aria-checked={on}
-      disabled={disabled}
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
       onClick={() => setOn(!on)}
       whileTap={disabled || reduce ? undefined : { scale: 0.97 }}
       transition={SPRING_SNAPPY}
       data-star-motion=""
+      data-size={size}
+      data-loading={String(loading)}
       className={cn(
         "relative inline-flex shrink-0 touch-manipulation items-center rounded-[var(--star-radius-full)]",
         // 视觉尺寸不变，命中区向上/下各扩 8px，手指更容易点到
@@ -65,12 +88,21 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(function Switch
         "transition-colors duration-[var(--star-duration)] ease-[var(--star-ease-standard)]",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--star-bg)]",
         "disabled:cursor-not-allowed disabled:opacity-50",
-        size === "sm" ? "h-5 w-9" : "h-6 w-11",
+        TRACK[size],
         on ? "bg-[var(--star-primary)]" : "bg-[var(--star-border-strong)]",
         className,
       )}
       {...props}
     >
+      <span
+        aria-hidden="true"
+        className={cn(
+          "pointer-events-none absolute inset-y-0 flex items-center text-[9px] font-medium",
+          on ? "left-1.5 text-[var(--star-primary-fg)]" : "right-1.5 text-[var(--star-fg-3)]",
+        )}
+      >
+        {on ? checkedChildren : unCheckedChildren}
+      </span>
       <motion.span
         aria-hidden="true"
         data-star-motion=""
@@ -78,9 +110,12 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(function Switch
         transition={reduce ? { duration: 0 } : SPRING_SNAPPY}
         className={cn(
           "pointer-events-none block rounded-full bg-white shadow-sm",
-          size === "sm" ? "size-4" : "size-5",
+          KNOB[size],
+          "grid place-items-center text-[var(--star-primary)]",
         )}
-      />
+      >
+        {loading ? <Spinner size="sm" label="" className="size-3" /> : null}
+      </motion.span>
     </motion.button>
   );
 });

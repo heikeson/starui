@@ -1,2 +1,2 @@
 export { Upload } from "./upload";
-export type { UploadProps } from "./upload";
+export type { UploadListType, UploadProps, UploadStatus } from "./upload";

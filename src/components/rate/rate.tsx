@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type MouseEvent, type ReactNode } from "react";
 import { cn } from "../../lib/cn";
 
 /** 评分属性 */
@@ -15,6 +15,12 @@ export interface RateProps {
   max?: number;
   /** 只读 */
   readOnly?: boolean;
+  /** 允许半星 */
+  allowHalf?: boolean;
+  /** 再次点击当前分值可清空 */
+  clearable?: boolean;
+  /** 自定义字符 */
+  character?: ReactNode;
   /** 尺寸，默认 md */
   size?: "sm" | "md" | "lg";
   /** 无障碍名称，默认「评分」 */
@@ -28,11 +34,18 @@ const SIZE_CLASS = {
   lg: "size-6",
 } as const;
 
+function DefaultCharacter({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
+      <path d="M12 3.6l2.5 5.1 5.6.8-4 3.9.9 5.6-5-2.6-5 2.6.9-5.6-4-3.9 5.6-.8z" />
+    </svg>
+  );
+}
+
 /**
  * 评分
- * 悬停时按指针所在星预览分值，移出一律回落到已选值；
- * 用 radiogroup 语义，键盘 Tab 到组内后左右方向键即可改分。
- * @param props 受控值、最大星数、只读与尺寸
+ * 支持半星、自定义字符与再次点击清空；方向键按 0.5 / 1 调整。
+ * @param props 受控值、档位与交互开关
  * @returns 评分组
  */
 export function Rate({
@@ -41,6 +54,9 @@ export function Rate({
   onValueChange,
   max = 5,
   readOnly = false,
+  allowHalf = false,
+  clearable = false,
+  character,
   size = "md",
   label = "评分",
   className,
@@ -49,23 +65,44 @@ export function Rate({
   const [hovered, setHovered] = useState(0);
   const current = value ?? internal;
   const shown = hovered || current;
+  const step = allowHalf ? 0.5 : 1;
 
   function pick(next: number) {
     if (readOnly) return;
-    if (value === undefined) setInternal(next);
-    onValueChange?.(next);
+    const resolved = clearable && next === current ? 0 : next;
+    if (value === undefined) setInternal(resolved);
+    onValueChange?.(resolved);
+  }
+
+  function halfValue(event: MouseEvent<HTMLButtonElement>, score: number) {
+    if (!allowHalf) return score;
+    const rect = event.currentTarget.getBoundingClientRect();
+    return event.clientX - rect.left < rect.width / 2 ? score - 0.5 : score;
   }
 
   return (
     <div
       role="radiogroup"
       aria-label={label}
+      data-size={size}
+      data-allow-half={String(allowHalf)}
       className={cn("inline-flex items-center gap-1", className)}
       onMouseLeave={() => setHovered(0)}
+      onKeyDown={(event) => {
+        if (readOnly) return;
+        if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+        event.preventDefault();
+        const next =
+          event.key === "ArrowRight"
+            ? Math.min(max, current + step)
+            : Math.max(0, current - step);
+        pick(next);
+      }}
     >
       {Array.from({ length: max }, (_, index) => {
         const score = index + 1;
-        const active = score <= shown;
+        const fill = shown >= score ? 100 : shown > score - 1 ? (shown - (score - 1)) * 100 : 0;
+        const char = character ?? <DefaultCharacter className={SIZE_CLASS[size]} />;
         return (
           <button
             key={score}
@@ -73,28 +110,27 @@ export function Rate({
             role="radio"
             aria-checked={score === current}
             aria-label={`${score} 星`}
-            tabIndex={score === Math.max(1, current || 1) ? 0 : -1}
+            tabIndex={score === Math.max(1, Math.ceil(current || 1)) ? 0 : -1}
             disabled={readOnly}
-            onMouseEnter={() => setHovered(score)}
+            onMouseMove={(event) => setHovered(halfValue(event, score))}
             onFocus={() => setHovered(score)}
             onBlur={() => setHovered(0)}
-            onClick={() => pick(score)}
+            onClick={(event) => pick(halfValue(event, score))}
             className={cn(
-              "inline-flex touch-manipulation items-center justify-center rounded-[var(--star-radius-sm)]",
+              "relative inline-flex touch-manipulation items-center justify-center rounded-[var(--star-radius-sm)]",
               "transition-[color,scale] duration-[var(--star-duration)] ease-[var(--star-ease-out)]",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]",
               readOnly ? "cursor-default" : "cursor-pointer hover:scale-110",
-              active ? "text-[var(--star-warning)]" : "text-[var(--star-border-strong)]",
             )}
           >
-            <svg
-              viewBox="0 0 24 24"
-              fill="currentColor"
+            <span className="text-[var(--star-border-strong)]" aria-hidden="true">{char}</span>
+            <span
               aria-hidden="true"
-              className={SIZE_CLASS[size]}
+              className="pointer-events-none absolute inset-0 overflow-hidden text-[var(--star-warning)]"
+              style={{ width: `${fill}%` }}
             >
-              <path d="M12 3.6l2.5 5.1 5.6.8-4 3.9.9 5.6-5-2.6-5 2.6.9-5.6-4-3.9 5.6-.8z" />
-            </svg>
+              <span className="inline-flex h-full items-center">{char}</span>
+            </span>
           </button>
         );
       })}

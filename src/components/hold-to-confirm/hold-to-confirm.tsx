@@ -20,8 +20,12 @@ export interface HoldToConfirmProps {
   duration?: number;
   /** 禁用 */
   disabled?: boolean;
+  /** 形态 fill / ring；兼容旧版 primary / danger 语气值 */
+  variant?: "fill" | "ring" | "primary" | "danger";
   /** 语气 */
-  variant?: "primary" | "danger";
+  tone?: "primary" | "danger";
+  /** 尺寸 */
+  size?: "sm" | "md" | "lg";
   /** 额外类名 */
   className?: string;
 }
@@ -40,7 +44,9 @@ export function HoldToConfirm({
   doneLabel = "已确认",
   duration = 1200,
   disabled = false,
-  variant = "primary",
+  variant = "fill",
+  tone,
+  size = "md",
   className,
 }: HoldToConfirmProps) {
   const [progress, setProgress] = useState(0);
@@ -112,6 +118,9 @@ export function HoldToConfirm({
   }
 
   const text = done ? doneLabel : progress > 0 ? holdingLabel : label;
+  const appearance = variant === "ring" ? "ring" : "fill";
+  const resolvedTone = tone ?? (variant === "danger" ? "danger" : "primary");
+  const sizeClass = size === "sm" ? "h-8 min-w-32 px-3 text-xs" : size === "lg" ? "h-12 min-w-44 px-5 text-base" : "h-10 min-w-36 px-4 text-sm";
 
   return (
     <>
@@ -121,6 +130,9 @@ export function HoldToConfirm({
         aria-describedby={hintId}
         aria-busy={done || undefined}
         data-state={done ? "done" : progress > 0 ? "holding" : "idle"}
+        data-variant={appearance}
+        data-tone={resolvedTone}
+        data-size={size}
         onPointerDown={handlePointerDown}
         onPointerUp={stop}
         onPointerCancel={stop}
@@ -139,18 +151,30 @@ export function HoldToConfirm({
         }}
         onBlur={stop}
         className={cn(
-          "inline-flex h-10 min-w-[9rem] select-none items-center justify-center gap-2 rounded-[var(--star-radius-sm)] px-4",
+          "relative inline-flex select-none items-center justify-center gap-2 overflow-hidden rounded-[var(--star-radius-sm)]",
           "text-sm font-medium transition-[background-color,transform] duration-[var(--star-duration)] ease-[var(--star-ease)]",
           "active:scale-[0.99]",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--star-bg)]",
           "disabled:pointer-events-none disabled:opacity-50",
-          variant === "danger"
+          sizeClass,
+          appearance === "fill" && resolvedTone === "danger"
             ? "bg-[var(--star-danger)] text-[var(--star-danger-fg)] hover:bg-[var(--star-danger-hover)]"
-            : "bg-[var(--star-primary)] text-[var(--star-primary-fg)] hover:bg-[var(--star-primary-hover)]",
+            : appearance === "fill"
+              ? "bg-[var(--star-primary)] text-[var(--star-primary-fg)] hover:bg-[var(--star-primary-hover)]"
+              : resolvedTone === "danger"
+                ? "border border-[var(--star-danger)] bg-transparent text-[var(--star-danger)] hover:bg-[var(--star-danger-soft)]"
+                : "border border-[var(--star-primary)] bg-transparent text-[var(--star-primary)] hover:bg-[var(--star-primary-soft)]",
           className,
         )}
       >
-        <span aria-hidden="true" className="inline-flex size-4 shrink-0 items-center justify-center">
+        {appearance === "fill" ? (
+          <span
+            aria-hidden="true"
+            className="absolute inset-y-0 left-0 bg-white/20 transition-[width] duration-75"
+            style={{ width: `${progress * 100}%` }}
+          />
+        ) : null}
+        <span aria-hidden="true" className="relative inline-flex size-4 shrink-0 items-center justify-center">
           <svg viewBox="0 0 24 24" className="size-4 -rotate-90" data-star-motion="">
             <circle
               cx="12"
@@ -174,7 +198,7 @@ export function HoldToConfirm({
             />
           </svg>
         </span>
-        <span aria-live="polite">{text}</span>
+        <span aria-live="polite" className="relative">{text}</span>
       </button>
       <span id={hintId} className="sr-only">
         按住 {(duration / 1000).toFixed(1)} 秒完成，提前松开会取消。

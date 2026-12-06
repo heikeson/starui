@@ -6,8 +6,8 @@ import { prefersReducedMotion } from "../../lib/reduced-motion";
 
 /** 磁吸属性 */
 export interface MagneticProps extends HTMLAttributes<HTMLDivElement> {
-  /** 吸附强度（0 ~ 1），默认 0.35 */
-  strength?: number;
+  /** 吸附强度：预设三档或 0 ~ 1 数值，默认 medium */
+  strength?: number | "weak" | "medium" | "strong";
   /** 是否播放磁吸动画，默认 true */
   animated?: boolean;
 }
@@ -21,12 +21,20 @@ export interface MagneticProps extends HTMLAttributes<HTMLDivElement> {
 export function Magnetic({
   className,
   children,
-  strength = 0.35,
+  strength = "medium",
   animated = true,
   ...props
 }: MagneticProps) {
   const ref = useRef<HTMLDivElement>(null);
   const frameRef = useRef<number | null>(null);
+  const resolvedStrength =
+    typeof strength === "number"
+      ? strength
+      : strength === "weak"
+        ? 0.15
+        : strength === "strong"
+          ? 0.6
+          : 0.35;
 
   useEffect(
     () => () => {
@@ -40,8 +48,8 @@ export function Magnetic({
     if (!element || !animated || prefersReducedMotion()) return;
 
     const rect = element.getBoundingClientRect();
-    const dx = (event.clientX - (rect.left + rect.width / 2)) * strength;
-    const dy = (event.clientY - (rect.top + rect.height / 2)) * strength;
+    const dx = (event.clientX - (rect.left + rect.width / 2)) * resolvedStrength;
+    const dy = (event.clientY - (rect.top + rect.height / 2)) * resolvedStrength;
 
     if (frameRef.current !== null) window.cancelAnimationFrame(frameRef.current);
     frameRef.current = window.requestAnimationFrame(() => {
@@ -64,6 +72,7 @@ export function Magnetic({
     <div
       ref={ref}
       data-star-motion=""
+      data-strength={String(strength)}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
       className={cn(

@@ -19,6 +19,9 @@ interface TabsContextValue {
   setValue: (next: string) => void;
   baseId: string;
   animated: boolean;
+  variant: "line" | "segmented" | "card";
+  size: "sm" | "md" | "lg";
+  orientation: "horizontal" | "vertical";
 }
 
 const TabsContext = createContext<TabsContextValue | null>(null);
@@ -43,6 +46,12 @@ export interface TabsProps extends HTMLAttributes<HTMLDivElement> {
   onValueChange?: (value: string) => void;
   /** 是否让选中指示块滑动，默认 true；传 false 时选中项直接换底色 */
   animated?: boolean;
+  /** 外观，默认 segmented */
+  variant?: "line" | "segmented" | "card";
+  /** 尺寸，默认 md */
+  size?: "sm" | "md" | "lg";
+  /** 方向，默认 horizontal */
+  orientation?: "horizontal" | "vertical";
 }
 
 /**
@@ -56,6 +65,9 @@ export function Tabs({
   defaultValue,
   onValueChange,
   animated = true,
+  variant = "segmented",
+  size = "md",
+  orientation = "horizontal",
   ...props
 }: TabsProps) {
   const [current, setCurrent] = useControllableState({
@@ -66,8 +78,16 @@ export function Tabs({
   const baseId = useId();
 
   return (
-    <TabsContext.Provider value={{ value: current, setValue: setCurrent, baseId, animated }}>
-      <div className={cn("flex flex-col gap-3", className)} {...props} />
+    <TabsContext.Provider
+      value={{ value: current, setValue: setCurrent, baseId, animated, variant, size, orientation }}
+    >
+      <div
+        data-variant={variant}
+        data-size={size}
+        data-orientation={orientation}
+        className={cn("flex gap-3", orientation === "vertical" ? "flex-row" : "flex-col", className)}
+        {...props}
+      />
     </TabsContext.Provider>
   );
 }
@@ -84,12 +104,12 @@ export function TabsList({
   ...props
 }: HTMLAttributes<HTMLDivElement>) {
   const listRef = useRef<HTMLDivElement>(null);
-  const { value, setValue } = useTabsContext();
+  const { value, setValue, orientation, variant, size } = useTabsContext();
 
   function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     onKeyDown?.(event);
     if (event.defaultPrevented) return;
-    const keys = ["ArrowLeft", "ArrowRight", "Home", "End"];
+    const keys = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"];
     if (!keys.includes(event.key)) return;
 
     const tabs = Array.from(
@@ -102,6 +122,8 @@ export function TabsList({
     let next = index;
     if (event.key === "ArrowLeft") next = (index - 1 + tabs.length) % tabs.length;
     if (event.key === "ArrowRight") next = (index + 1) % tabs.length;
+    if (event.key === "ArrowUp") next = (index - 1 + tabs.length) % tabs.length;
+    if (event.key === "ArrowDown") next = (index + 1) % tabs.length;
     if (event.key === "Home") next = 0;
     if (event.key === "End") next = tabs.length - 1;
 
@@ -115,11 +137,16 @@ export function TabsList({
     <div
       ref={listRef}
       role="tablist"
-      aria-orientation="horizontal"
+      aria-orientation={orientation}
       data-star-tabs-list=""
       className={cn(
-        // 窄屏标签多时横向滚动，不换行、不挤压
-        "relative inline-flex max-sm:w-full items-center gap-1 overflow-x-auto rounded-[var(--star-radius-sm)] bg-[var(--star-surface-2)] p-1",
+        "relative inline-flex items-center gap-1",
+        orientation === "horizontal" ? "max-sm:w-full overflow-x-auto" : "flex-col overflow-y-auto",
+        variant === "segmented" && "rounded-[var(--star-radius-sm)] bg-[var(--star-surface-2)] p-1",
+        variant === "card" && "rounded-[var(--star-radius-sm)] border border-[var(--star-border)] p-1",
+        variant === "line" && "gap-3 border-b border-[var(--star-border)]",
+        size === "sm" && "text-xs",
+        size === "lg" && "text-base",
         className,
       )}
       onKeyDown={handleKeyDown}
@@ -147,7 +174,9 @@ export function TabsTrigger({ className, value, children, ...props }: TabsTrigge
   const ctx = useTabsContext();
   const reduce = useReducedMotion();
   const selected = ctx.value === value;
-  const sliding = selected && ctx.animated;
+  const sliding = selected && ctx.animated && ctx.variant === "segmented";
+  const sizeClass =
+    ctx.size === "sm" ? "h-7 px-2.5 text-xs" : ctx.size === "lg" ? "h-10 px-4 text-base" : "h-8 px-3 text-sm";
 
   return (
     <button
@@ -161,11 +190,20 @@ export function TabsTrigger({ className, value, children, ...props }: TabsTrigge
       data-state={selected ? "active" : "inactive"}
       onClick={() => ctx.setValue(value)}
       className={cn(
-        "relative inline-flex h-8 shrink-0 touch-manipulation items-center justify-center whitespace-nowrap rounded-[6px] px-3 text-sm font-medium max-sm:h-10",
+        "relative inline-flex shrink-0 touch-manipulation items-center justify-center whitespace-nowrap font-medium max-sm:min-h-10",
+        sizeClass,
+        ctx.variant === "line" && "rounded-none",
+        ctx.variant === "card" && "rounded-[6px]",
+        ctx.variant === "segmented" && "rounded-[6px]",
         "transition-colors duration-[var(--star-duration)] ease-[var(--star-ease-standard)]",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]",
         selected
-          ? cn("text-[var(--star-fg)]", !sliding && "bg-[var(--star-surface)] shadow-sm")
+          ? cn(
+              "text-[var(--star-fg)]",
+              !sliding && ctx.variant === "segmented" && "bg-[var(--star-surface)] shadow-sm",
+              ctx.variant === "line" && "border-b-2 border-[var(--star-primary)]",
+              ctx.variant === "card" && "border border-[var(--star-border)] bg-[var(--star-surface)] shadow-sm",
+            )
           : "text-[var(--star-fg-3)] hover:text-[var(--star-fg)]",
         className,
       )}

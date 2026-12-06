@@ -9,6 +9,10 @@ export interface ShimmerTextProps extends HTMLAttributes<HTMLSpanElement> {
   highlight?: string;
   /** 是否播放流光，默认 true；传 false 时退化为普通文字 */
   animated?: boolean;
+  /** 外观：单向扫光 / 呼吸 */
+  variant?: "shine" | "glow";
+  /** 扫光方向 */
+  direction?: "left" | "right";
 }
 
 /**
@@ -24,6 +28,8 @@ export function ShimmerText({
   duration = 2.4,
   highlight = "var(--star-primary)",
   animated = true,
+  variant = "shine",
+  direction = "left",
   style,
   ...props
 }: ShimmerTextProps) {
@@ -32,6 +38,8 @@ export function ShimmerText({
       data-star-shimmer-text=""
       data-star-motion=""
       data-animated={String(animated)}
+      data-variant={variant}
+      data-direction={direction}
       className={cn("inline-block font-semibold text-[var(--star-fg)]", className)}
       style={
         {

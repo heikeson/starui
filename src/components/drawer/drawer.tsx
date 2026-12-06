@@ -19,6 +19,9 @@ export type DrawerSide = DragSide;
 /** 抽屉模式：浮层覆盖，或压进布局里推开内容 */
 export type DrawerMode = "overlay" | "push";
 
+/** 抽屉预设尺寸 */
+export type DrawerSize = "sm" | "md" | "lg" | "full";
+
 /** 退场时长（毫秒），与 base.css 的 star-drawer-*-out 对齐 */
 const EXIT_MS = 90;
 
@@ -29,6 +32,22 @@ const DEFAULT_SIZE: Record<DrawerSide, string> = {
   top: "18rem",
   bottom: "18rem",
 };
+
+const PRESET_SIZE: Record<DrawerSize, { horizontal: string; vertical: string }> = {
+  sm: { horizontal: "16rem", vertical: "14rem" },
+  md: { horizontal: "20rem", vertical: "18rem" },
+  lg: { horizontal: "28rem", vertical: "24rem" },
+  full: { horizontal: "90vw", vertical: "90dvh" },
+};
+
+function resolveSize(size: DrawerProps["size"], side: DrawerSide) {
+  if (!size) return DEFAULT_SIZE[side];
+  if (size in PRESET_SIZE) {
+    const preset = PRESET_SIZE[size as DrawerSize];
+    return side === "left" || side === "right" ? preset.horizontal : preset.vertical;
+  }
+  return size;
+}
 
 /** 抽屉属性 */
 export interface DrawerProps {
@@ -48,8 +67,8 @@ export interface DrawerProps {
   closeOnBackdrop?: boolean;
   /** 是否允许 Esc 收起，默认 true */
   closeOnEscape?: boolean;
-  /** 宽度（左右）或高度（上下），默认左右 20rem、上下 18rem */
-  size?: string;
+  /** 预设尺寸或任意宽度 / 高度，默认 md */
+  size?: DrawerSize | (string & {});
   /** 标题，建议填：抽屉需要一个可访问名称 */
   title?: string;
   /** 描述 */
@@ -197,7 +216,7 @@ export function Drawer({
   const baseId = useId();
   const titleId = `${baseId}-drawer-title`;
   const descriptionId = `${baseId}-drawer-description`;
-  const resolvedSize = size ?? DEFAULT_SIZE[side];
+  const resolvedSize = resolveSize(size, side);
 
   const dragEnabled = dragToClose && mode === "overlay";
   const { offset, dragging, handlers, consumeSkipExit, reset } = useDragDismiss({

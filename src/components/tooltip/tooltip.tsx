@@ -1,4 +1,6 @@
-import type { HTMLAttributes, ReactNode } from "react";
+"use client";
+
+import { useState, type HTMLAttributes, type ReactNode } from "react";
 import { cn } from "../../lib/cn";
 
 const SIDE_CLASS = {
@@ -8,12 +10,11 @@ const SIDE_CLASS = {
   right: "left-full top-1/2 ml-2 -translate-y-1/2",
 } as const;
 
-/** 提示从触发器一侧滑入的起始位移：定位交给外层，动画交给内层，互不覆盖 */
 const SIDE_OFFSET = {
-  top: "translate-y-1 group-hover:translate-y-0 group-focus-within:translate-y-0",
-  bottom: "-translate-y-1 group-hover:translate-y-0 group-focus-within:translate-y-0",
-  left: "translate-x-1 group-hover:translate-x-0 group-focus-within:translate-x-0",
-  right: "-translate-x-1 group-hover:translate-x-0 group-focus-within:translate-x-0",
+  top: "-translate-y-1",
+  bottom: "translate-y-1",
+  left: "translate-x-1",
+  right: "-translate-x-1",
 } as const;
 
 /** 提示属性（省略原生 content，避免与 ReactNode 类型冲突） */
@@ -22,33 +23,96 @@ export interface TooltipProps extends Omit<HTMLAttributes<HTMLSpanElement>, "con
   content: ReactNode;
   /** 出现方向 */
   side?: keyof typeof SIDE_CLASS;
+  /** 外观 */
+  variant?: "dark" | "light";
+  /** 箭头 */
+  arrow?: boolean;
+  /** 最大宽度，默认 14rem */
+  maxWidth?: string;
+  /** 触发方式，默认 hover */
+  trigger?: "hover" | "focus" | "click";
 }
 
 /**
  * 轻量提示
- * 纯 CSS 驱动（hover + focus-within），不占 JS 状态；因此只作补充说明，
- * 不能替代控件本身的可访问名称。触屏无 hover，重要信息请写进正文。
- * 出现时从触发器一侧滑入并带一个极短的延迟，避免指针划过时频繁闪现。
- * @param props 提示内容、方向与原生 span 属性
+ * hover / focus 由指针与焦点驱动，click 额外维护一个开关；内容只作补充说明。
+ * @param props 提示内容、方向、外观与触发方式
  * @returns 包裹元素
  */
-export function Tooltip({ className, content, side = "top", children, ...props }: TooltipProps) {
+export function Tooltip({
+  className,
+  content,
+  side = "top",
+  variant = "dark",
+  arrow = true,
+  maxWidth = "14rem",
+  trigger = "hover",
+  children,
+  onClick,
+  onMouseEnter,
+  onMouseLeave,
+  ...props
+}: TooltipProps) {
+  const [open, setOpen] = useState(false);
+  const interactive = trigger === "click";
+
   return (
-    <span className={cn("group relative inline-flex", className)} {...props}>
+    <span
+      className={cn("group relative inline-flex", className)}
+      onClick={(event) => {
+        onClick?.(event);
+        if (interactive) setOpen((state) => !state);
+      }}
+      onMouseEnter={(event) => {
+        onMouseEnter?.(event);
+        if (trigger === "hover") setOpen(true);
+      }}
+      onMouseLeave={(event) => {
+        onMouseLeave?.(event);
+        if (trigger === "hover") setOpen(false);
+      }}
+      onFocus={() => trigger === "focus" && setOpen(true)}
+      onBlur={() => trigger === "focus" && setOpen(false)}
+      {...props}
+    >
       {children}
-      <span role="tooltip" className={cn("pointer-events-none absolute z-20 w-max max-w-56", SIDE_CLASS[side])}>
+      <span
+        role="tooltip"
+        data-variant={variant}
+        data-trigger={trigger}
+        className={cn(
+          "pointer-events-none absolute z-20 w-max",
+          SIDE_CLASS[side],
+          open ? "opacity-100" : "opacity-0",
+        )}
+        style={{ maxWidth }}
+      >
         <span
           data-star-motion=""
           className={cn(
-            "block rounded-[6px] px-2 py-1",
-            "bg-[var(--star-fg)] text-xs text-[var(--star-bg)] shadow-sm",
+            "relative block rounded-[6px] px-2 py-1 text-xs shadow-sm",
             "transition-[opacity,transform] duration-[var(--star-duration-instant)] ease-[var(--star-ease-out)]",
-            "opacity-0 delay-0 group-hover:opacity-100 group-focus-within:opacity-100",
-            "group-hover:delay-[var(--star-duration-instant)] group-focus-within:delay-[var(--star-duration-instant)]",
-            SIDE_OFFSET[side],
+            open ? "translate-x-0 translate-y-0" : SIDE_OFFSET[side],
+            variant === "dark"
+              ? "bg-[var(--star-fg)] text-[var(--star-bg)]"
+              : "border border-[var(--star-border)] bg-[var(--star-surface)] text-[var(--star-fg)]",
           )}
         >
           {content}
+          {arrow ? (
+            <span
+              aria-hidden="true"
+              className={cn(
+                "absolute size-2 rotate-45",
+                variant === "dark" ? "bg-[var(--star-fg)]" : "border-[var(--star-border)] bg-[var(--star-surface)]",
+                side === "top" && "bottom-[-4px] left-1/2 -translate-x-1/2",
+                side === "bottom" && "left-1/2 top-[-4px] -translate-x-1/2",
+                side === "left" && "right-[-4px] top-1/2 -translate-y-1/2",
+                side === "right" && "left-[-4px] top-1/2 -translate-y-1/2",
+                variant === "light" && "border",
+              )}
+            />
+          ) : null}
         </span>
       </span>
     </span>

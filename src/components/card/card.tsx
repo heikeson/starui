@@ -1,6 +1,6 @@
 "use client";
 
-import type { HTMLAttributes, ReactNode } from "react";
+import type { CSSProperties, HTMLAttributes, ReactNode } from "react";
 import {
   motion,
   useReducedMotion,
@@ -8,16 +8,35 @@ import {
 } from "motion/react";
 import { cn } from "../../lib/cn";
 import { SPRING_SOFT } from "../../lib/motion";
+import { Spinner } from "../spinner";
 
 /** 卡片外观 */
 export type CardVariant = "default" | "outline" | "ghost";
+
+/** 卡片尺寸 */
+export type CardSize = "sm" | "md" | "lg";
+
+/** 卡片语气 */
+export type CardTone = "default" | "primary" | "success" | "warning" | "danger";
 
 /** 卡片容器属性 */
 export interface CardProps extends Omit<HTMLMotionProps<"div">, "children"> {
   /** 外观：默认带阴影、描边、幽灵 */
   variant?: CardVariant;
+  /** 内边距阶梯，默认 md */
+  size?: CardSize;
+  /** 语义色调 */
+  tone?: CardTone;
   /** 可点击态：悬停上浮并加深阴影，键盘聚焦时带焦点环 */
   interactive?: boolean;
+  /** 头部槽位 */
+  header?: ReactNode;
+  /** 底部槽位 */
+  footer?: ReactNode;
+  /** 头部右侧附加槽位 */
+  extra?: ReactNode;
+  /** 加载态 */
+  loading?: boolean;
   children?: ReactNode;
 }
 
@@ -28,6 +47,20 @@ const VARIANT_CLASS: Record<CardVariant, string> = {
   ghost: "border border-transparent bg-[var(--star-surface-2)]",
 };
 
+const SIZE_PAD: Record<CardSize, string> = {
+  sm: "0.875rem",
+  md: "1.25rem",
+  lg: "1.75rem",
+};
+
+const TONE_CLASS: Record<CardTone, string> = {
+  default: "",
+  primary: "border-[var(--star-primary)]/35",
+  success: "border-[var(--star-success)]/35",
+  warning: "border-[var(--star-warning)]/35",
+  danger: "border-[var(--star-danger)]/35",
+};
+
 /**
  * 卡片容器
  * 内边距统一走 `--star-card-pad`，想在某处更紧凑或更宽松只改这个变量即可。
@@ -35,20 +68,38 @@ const VARIANT_CLASS: Record<CardVariant, string> = {
  * @param props 外观、可点击态与原生 div 属性
  * @returns 卡片元素
  */
-export function Card({ className, variant = "default", interactive = false, ...props }: CardProps) {
+export function Card({
+  className,
+  variant = "default",
+  size = "md",
+  tone = "default",
+  interactive = false,
+  header,
+  footer,
+  extra,
+  loading = false,
+  children,
+  style,
+  ...props
+}: CardProps) {
   const reduce = useReducedMotion();
   const reactive = interactive && !reduce;
 
   return (
     <motion.div
       {...props}
+      style={{ "--star-card-pad": SIZE_PAD[size], ...style } as CSSProperties}
       whileHover={reactive ? { y: -3 } : undefined}
       whileTap={reactive ? { scale: 0.985 } : undefined}
       transition={SPRING_SOFT}
       data-star-motion={interactive ? "" : undefined}
+      data-size={size}
+      data-tone={tone}
+      data-loading={String(loading)}
       className={cn(
-        "overflow-hidden rounded-[var(--star-radius-lg)] text-[var(--star-fg)]",
+        "relative overflow-hidden rounded-[var(--star-radius-lg)] text-[var(--star-fg)]",
         VARIANT_CLASS[variant],
+        TONE_CLASS[tone],
         interactive && [
           "transition-[box-shadow,border-color] duration-[var(--star-duration)] ease-[var(--star-ease-out)]",
           "hover:border-[var(--star-border-strong)] hover:shadow-[var(--star-shadow-pop)]",
@@ -56,7 +107,27 @@ export function Card({ className, variant = "default", interactive = false, ...p
         ],
         className,
       )}
-    />
+    >
+      {header ? (
+        <div className="flex items-start justify-between gap-3 p-[var(--star-card-pad)] pb-0">
+          <div className="min-w-0 flex-1">{header}</div>
+          {extra ? <div className="shrink-0">{extra}</div> : null}
+        </div>
+      ) : extra ? (
+        <div className="flex justify-end p-[var(--star-card-pad)] pb-0">{extra}</div>
+      ) : null}
+      <div className={cn(loading && "pointer-events-none opacity-45")}>{children}</div>
+      {footer ? (
+        <div className="flex items-center gap-2 px-[var(--star-card-pad)] pb-[var(--star-card-pad)]">
+          {footer}
+        </div>
+      ) : null}
+      {loading ? (
+        <span className="absolute inset-0 grid place-items-center bg-[var(--star-surface)]/35">
+          <Spinner size="md" label="加载中" />
+        </span>
+      ) : null}
+    </motion.div>
   );
 }
 

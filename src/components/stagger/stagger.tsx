@@ -29,6 +29,8 @@ export interface StaggerProps extends HTMLAttributes<HTMLDivElement> {
   once?: boolean;
   /** 是否播放动画，默认 true；传 false 时直接显示 */
   animated?: boolean;
+  /** 入场形态，默认 fade-up */
+  variant?: "fade-up" | "fade-in" | "scale";
 }
 
 /**
@@ -48,6 +50,7 @@ export function Stagger({
   blur = 0,
   once = true,
   animated = true,
+  variant = "fade-up",
   style,
   ...props
 }: StaggerProps) {
@@ -76,6 +79,7 @@ export function Stagger({
       data-star-motion=""
       data-state={show ? "in" : "out"}
       data-animated={String(animated)}
+      data-variant={variant}
       className={cn(className)}
       style={
         {

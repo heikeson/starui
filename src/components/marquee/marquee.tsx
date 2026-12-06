@@ -10,6 +10,10 @@ export interface MarqueeProps extends Omit<HTMLAttributes<HTMLDivElement>, "chil
   children: ReactNode;
   /** 走完一份内容的秒数，越大越慢，默认 24 */
   duration?: number;
+  /** 语义速度；传了以后覆盖 duration */
+  speed?: "slow" | "normal" | "fast";
+  /** 外观：默认 / 渐变文字 */
+  variant?: "default" | "gradient";
   /** 反向滚动（右往左 / 下往上），默认 false */
   reverse?: boolean;
   /** 悬停或聚焦时暂停，默认 true */
@@ -37,6 +41,8 @@ export function Marquee({
   className,
   children,
   duration = 24,
+  speed,
+  variant = "default",
   reverse = false,
   pauseOnHover = true,
   fade = true,
@@ -48,6 +54,7 @@ export function Marquee({
   ...props
 }: MarqueeProps) {
   const copies = Math.max(2, repeat);
+  const resolvedDuration = speed === "slow" ? 40 : speed === "fast" ? 12 : speed === "normal" ? 24 : duration;
   const ref = useRef<HTMLDivElement>(null);
   // 循环动画不做无谓耗电：滚出视口就暂停
   const inView = useInView(ref, { once: false, rootMargin: "0px", threshold: 0 });
@@ -63,16 +70,19 @@ export function Marquee({
       data-fade={String(fade)}
       data-vertical={String(vertical)}
       data-animated={String(animated)}
+      data-variant={variant}
       className={cn(
         "flex overflow-hidden",
         vertical ? "flex-col" : "flex-row",
         animated && "select-none",
+        variant === "gradient" &&
+          "bg-[linear-gradient(90deg,var(--star-fg),var(--star-primary),var(--star-fg))] bg-clip-text text-transparent",
         className,
       )}
       style={
         {
           "--star-marquee-gap": gap,
-          "--star-marquee-duration": `${duration}s`,
+          "--star-marquee-duration": `${resolvedDuration}s`,
           ...style,
         } as CSSProperties
       }

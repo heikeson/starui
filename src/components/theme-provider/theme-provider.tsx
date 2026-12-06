@@ -36,6 +36,18 @@ export type StarColorToken = (typeof STAR_COLOR_TOKENS)[number];
 /** 令牌覆盖表 */
 export type StarColorTokens = Partial<Record<StarColorToken, string>>;
 
+/** 并联主题作用域 */
+export interface ThemeScope {
+  /** 作用域名，默认 scope-{index} */
+  name?: string;
+  /** 亮色令牌 */
+  tokens?: StarColorTokens;
+  /** 暗色令牌 */
+  darkTokens?: StarColorTokens;
+  /** 强制明暗 */
+  colorScheme?: "light" | "dark";
+}
+
 /** 主题提供者属性 */
 export interface ThemeProviderProps extends HTMLAttributes<HTMLDivElement> {
   /** 亮色下的令牌覆盖 */
@@ -44,6 +56,10 @@ export interface ThemeProviderProps extends HTMLAttributes<HTMLDivElement> {
   darkTokens?: StarColorTokens;
   /** 强制明暗；不传则跟随宿主的 `.dark` */
   colorScheme?: "light" | "dark";
+  /** 并联主题列表 */
+  scopes?: ThemeScope[];
+  /** 当前激活作用域名；默认第一个 */
+  activeScope?: string;
   children?: ReactNode;
 }
 
@@ -71,6 +87,8 @@ export function ThemeProvider({
   tokens,
   darkTokens,
   colorScheme,
+  scopes,
+  activeScope,
   className,
   children,
   ...props
@@ -78,14 +96,26 @@ export function ThemeProvider({
   const rawId = useId();
   const scope = `star-theme-${rawId.replace(/[^a-zA-Z0-9_-]/g, "")}`;
 
-  const light = toCssVars(tokens);
-  const dark = toCssVars(darkTokens);
-  const css = [
-    light ? `[data-star-theme="${scope}"]{${light}}` : "",
-    dark
-      ? `[data-star-theme="${scope}"].dark,[data-star-theme="${scope}"][data-theme="dark"]{${dark}}`
-      : "",
-  ]
+  const themes: ThemeScope[] = scopes?.length
+    ? scopes
+    : [{ tokens, darkTokens, colorScheme }];
+  const selected = activeScope
+    ? themes.find((item, index) => (item.name ?? `scope-${index}`) === activeScope) ?? themes[0]
+    : themes[0];
+  const selectedName = selected?.name ?? "scope-0";
+  const css = themes
+    .map((item, index) => {
+      const name = item.name ?? `scope-${index}`;
+      const selector = scopes?.length
+        ? `[data-star-theme="${scope}"][data-star-scope="${name}"]`
+        : `[data-star-theme="${scope}"]`;
+      const light = toCssVars(item.tokens);
+      const dark = toCssVars(item.darkTokens);
+      return [
+        light ? `${selector}{${light}}` : "",
+        dark ? `${selector}.dark,${selector}[data-theme="dark"]{${dark}}` : "",
+      ].filter(Boolean).join("\n");
+    })
     .filter(Boolean)
     .join("\n");
 
@@ -94,7 +124,8 @@ export function ThemeProvider({
       {css ? <style dangerouslySetInnerHTML={{ __html: css }} /> : null}
       <div
         data-star-theme={scope}
-        className={cn(colorScheme === "dark" && "dark", className)}
+        data-star-scope={scopes?.length ? selectedName : undefined}
+        className={cn((selected?.colorScheme ?? colorScheme) === "dark" && "dark", className)}
         {...props}
       >
         {children}

@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { Pagination } from "../pagination";
+import { Checkbox } from "../checkbox";
 import { cn } from "../../lib/cn";
 
 /** 列定义 */
@@ -14,6 +15,10 @@ export interface TableColumn<T> {
   align?: "left" | "center" | "right";
   /** 列宽，如 `12rem` / `30%` */
   width?: string;
+  /** 可排序 */
+  sortable?: boolean;
+  /** 自定义排序；不传时按 row[key] 字符串比较 */
+  sorter?: (a: T, b: T) => number;
   /** 单元格渲染；不传则取 row[key] */
   render?: (row: T, index: number) => ReactNode;
 }
@@ -28,6 +33,23 @@ export interface TablePagination {
   onPageChange?: (page: number) => void;
 }
 
+/** 行选择配置 */
+export interface TableRowSelection<T> {
+  selectedRowKeys?: Array<string | number>;
+  defaultSelectedRowKeys?: Array<string | number>;
+  onChange?: (keys: Array<string | number>, rows: T[]) => void;
+  getCheckboxProps?: (row: T) => { disabled?: boolean };
+}
+
+/** 展开行配置 */
+export interface TableExpandable<T> {
+  expandedRowRender: (row: T, index: number) => ReactNode;
+  expandedRowKeys?: Array<string | number>;
+  defaultExpandedRowKeys?: Array<string | number>;
+  onExpandedChange?: (keys: Array<string | number>, row: T) => void;
+  rowExpandable?: (row: T) => boolean;
+}
+
 /** 表格属性 */
 export interface TableProps<T> {
   /** 列 */
@@ -38,10 +60,24 @@ export interface TableProps<T> {
   rowKey?: (row: T, index: number) => string | number;
   /** 客户端分页，传 false 关闭，默认 false */
   pagination?: false | TablePagination;
-  /** 加载态：内容降透明并禁止交互 */
+  /** 加载态 */
   loading?: boolean;
   /** 空数据占位 */
   empty?: ReactNode;
+  /** 尺寸，默认 md */
+  size?: "sm" | "md" | "lg";
+  /** 斑马纹 */
+  striped?: boolean;
+  /** 显示纵向边框 */
+  bordered?: boolean;
+  /** 表头吸顶 */
+  stickyHeader?: boolean;
+  /** 行选择 */
+  rowSelection?: TableRowSelection<T>;
+  /** 全局开启可排序列 */
+  sortable?: boolean;
+  /** 展开行 */
+  expandable?: TableExpandable<T>;
   className?: string;
 }
 
@@ -51,12 +87,18 @@ const ALIGN_CLASS = {
   right: "text-right",
 } as const;
 
+const CELL_PAD = {
+  sm: "px-2.5 py-1.5",
+  md: "px-4 py-2.5",
+  lg: "px-5 py-3.5",
+} as const;
+
+type SortState = { key: string; direction: "asc" | "desc" } | null;
+
 /**
  * 表格
- * 走「虚线分行 + 实心 hover」这套轻量语言：不画外框、不做竖线，
- * 行与行之间用虚线隔开，指针经过整行铺一层浅底，长表格更容易横向扫读。
- * `pagination` 为客户端分页，与 Pagination 共用同一套页码逻辑。
- * @param props 列、数据、行 key 与分页配置
+ * 支持尺寸、斑马纹、边框、吸顶表头、行选择、排序与展开行；分页仍走客户端切片。
+ * @param props 列、数据、选择与排序配置
  * @returns 表格元素
  */
 export function Table<T>({
@@ -66,42 +108,177 @@ export function Table<T>({
   pagination = false,
   loading = false,
   empty = "暂无数据",
+  size = "md",
+  striped = false,
+  bordered = false,
+  stickyHeader = false,
+  rowSelection,
+  sortable = false,
+  expandable,
   className,
 }: TableProps<T>) {
   const pageSize = pagination ? (pagination.pageSize ?? 10) : Math.max(dataSource.length, 1);
   const [internalPage, setInternalPage] = useState(1);
+  const [sort, setSort] = useState<SortState>(null);
+  const [internalSelected, setInternalSelected] = useState<Array<string | number>>(
+    rowSelection?.defaultSelectedRowKeys ?? [],
+  );
+  const [internalExpanded, setInternalExpanded] = useState<Array<string | number>>(
+    expandable?.defaultExpandedRowKeys ?? [],
+  );
   const page = pagination && pagination.page ? pagination.page : internalPage;
   const totalPages = Math.max(1, Math.ceil(dataSource.length / pageSize));
   const safePage = Math.min(page, totalPages);
+
+  const keyOf = (row: T, index: number): string | number => rowKey?.(row, index) ?? index;
+  const selectedKeys = rowSelection?.selectedRowKeys ?? internalSelected;
+  const selectedSet = new Set(selectedKeys);
+  const expandedKeys = expandable?.expandedRowKeys ?? internalExpanded;
+  const expandedSet = new Set(expandedKeys);
+
+  const sorted = useMemo(() => {
+    if (!sort) return dataSource;
+    const column = columns.find((item) => item.key === sort.key);
+    if (!column) return dataSource;
+    const factor = sort.direction === "asc" ? 1 : -1;
+    return [...dataSource].sort((a, b) => {
+      if (column.sorter) return column.sorter(a, b) * factor;
+      const left = String((a as Record<string, unknown>)[column.key] ?? "");
+      const right = String((b as Record<string, unknown>)[column.key] ?? "");
+      return left.localeCompare(right, "zh-CN") * factor;
+    });
+  }, [columns, dataSource, sort]);
+
   const rows = pagination
-    ? dataSource.slice((safePage - 1) * pageSize, safePage * pageSize)
-    : dataSource;
+    ? sorted.slice((safePage - 1) * pageSize, safePage * pageSize)
+    : sorted;
 
   function changePage(next: number) {
     if (pagination && pagination.page === undefined) setInternalPage(next);
     if (pagination) pagination.onPageChange?.(next);
   }
 
+  function toggleSort(column: TableColumn<T>) {
+    if (!(sortable || column.sortable)) return;
+    setSort((current) => {
+      if (!current || current.key !== column.key) return { key: column.key, direction: "asc" };
+      return current.direction === "asc" ? { key: column.key, direction: "desc" } : null;
+    });
+  }
+
+  function toggleSelect(row: T, index: number, checked: boolean) {
+    const key = keyOf(row, index);
+    const next = checked
+      ? Array.from(new Set([...selectedKeys, key]))
+      : selectedKeys.filter((item) => item !== key);
+    if (!rowSelection?.selectedRowKeys) setInternalSelected(next);
+    const selectedRows = dataSource.filter((item, itemIndex) => next.includes(keyOf(item, itemIndex)));
+    rowSelection?.onChange?.(next, selectedRows);
+  }
+
+  function toggleExpand(row: T, index: number) {
+    const key = keyOf(row, index);
+    const next = expandedSet.has(key)
+      ? expandedKeys.filter((item) => item !== key)
+      : [...expandedKeys, key];
+    if (!expandable?.expandedRowKeys) setInternalExpanded(next);
+    expandable?.onExpandedChange?.(next, row);
+  }
+
+  const pageRows = rows;
+  const selectableRows = rowSelection
+    ? pageRows.filter((row) => !rowSelection.getCheckboxProps?.(row)?.disabled)
+    : [];
+  const allSelected = selectableRows.length > 0 && selectableRows.every((row) => {
+    const index = dataSource.indexOf(row);
+    return selectedSet.has(keyOf(row, index));
+  });
+  const someSelected = selectableRows.some((row) => {
+    const index = dataSource.indexOf(row);
+    return selectedSet.has(keyOf(row, index));
+  });
+
+  const colSpan = columns.length + (rowSelection ? 1 : 0) + (expandable ? 1 : 0);
+
   return (
-    <div className={cn("flex flex-col gap-1", className)}>
+    <div
+      data-size={size}
+      data-striped={String(striped)}
+      data-bordered={String(bordered)}
+      className={cn("flex flex-col gap-1", className)}
+    >
       <div data-star-scroll="" className="overflow-x-auto overscroll-contain">
-        <table className="w-full border-collapse text-sm">
-          <thead>
+        <table
+          className={cn(
+            "w-full border-collapse",
+            size === "sm" ? "text-xs" : size === "lg" ? "text-base" : "text-sm",
+          )}
+        >
+          <thead className={cn(stickyHeader && "sticky top-0 z-10 bg-[var(--star-surface)]")}>
             <tr>
-              {columns.map((column) => (
-                <th
-                  key={column.key}
-                  scope="col"
-                  style={{ width: column.width }}
-                  className={cn(
-                    "border-b border-dashed border-[var(--star-border)] px-4 py-2.5",
-                    "text-xs font-semibold uppercase tracking-[0.08em] text-[var(--star-fg-3)]",
-                    ALIGN_CLASS[column.align ?? "left"],
-                  )}
-                >
-                  {column.title}
+              {rowSelection ? (
+                <th scope="col" className={cn(CELL_PAD[size], "w-10", bordered && "border border-[var(--star-border)]")}>
+                  <Checkbox
+                    aria-label="全选"
+                    checked={allSelected}
+                    indeterminate={!allSelected && someSelected}
+                    onChange={(event) => {
+                      const checked = event.target.checked;
+                      const next = checked
+                        ? Array.from(new Set([
+                            ...selectedKeys,
+                            ...selectableRows.map((row) => keyOf(row, dataSource.indexOf(row))),
+                          ]))
+                        : selectedKeys.filter(
+                            (key) =>
+                              !selectableRows.some(
+                                (row) => keyOf(row, dataSource.indexOf(row)) === key,
+                              ),
+                          );
+                      if (!rowSelection.selectedRowKeys) setInternalSelected(next);
+                      const selectedRows = dataSource.filter((item, index) =>
+                        next.includes(keyOf(item, index)),
+                      );
+                      rowSelection.onChange?.(next, selectedRows);
+                    }}
+                  />
                 </th>
-              ))}
+              ) : null}
+              {expandable ? <th scope="col" className={cn(CELL_PAD[size], "w-10")} /> : null}
+              {columns.map((column) => {
+                const activeSort = sort?.key === column.key ? sort.direction : undefined;
+                const canSort = sortable || column.sortable;
+                return (
+                  <th
+                    key={column.key}
+                    scope="col"
+                    style={{ width: column.width }}
+                    aria-sort={activeSort === "asc" ? "ascending" : activeSort === "desc" ? "descending" : undefined}
+                    className={cn(
+                      "border-b border-dashed border-[var(--star-border)]",
+                      CELL_PAD[size],
+                      "text-xs font-semibold uppercase tracking-[0.08em] text-[var(--star-fg-3)]",
+                      ALIGN_CLASS[column.align ?? "left"],
+                      bordered && "border border-[var(--star-border)]",
+                    )}
+                  >
+                    {canSort ? (
+                      <button
+                        type="button"
+                        onClick={() => toggleSort(column)}
+                        className="inline-flex items-center gap-1 rounded-[4px] hover:text-[var(--star-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
+                      >
+                        {column.title}
+                        <span aria-hidden="true" className="text-[9px]">
+                          {activeSort === "asc" ? "▲" : activeSort === "desc" ? "▼" : "↕"}
+                        </span>
+                      </button>
+                    ) : (
+                      column.title
+                    )}
+                  </th>
+                );
+              })}
             </tr>
           </thead>
           <tbody
@@ -113,39 +290,77 @@ export function Table<T>({
           >
             {rows.length === 0 ? (
               <tr>
-                <td
-                  colSpan={columns.length}
-                  className="px-4 py-10 text-center text-xs text-[var(--star-fg-3)]"
-                >
+                <td colSpan={colSpan} className="px-4 py-10 text-center text-xs text-[var(--star-fg-3)]">
                   {empty}
                 </td>
               </tr>
             ) : (
-              rows.map((row, index) => (
-                <tr
-                  key={rowKey ? rowKey(row, index) : index}
-                  className={cn(
-                    "border-b border-dashed border-[var(--star-border)]",
-                    "transition-colors duration-[var(--star-duration)] ease-[var(--star-ease-standard)]",
-                    "hover:bg-[var(--star-surface-2)]",
-                    index % 2 === 1 && "bg-[var(--star-surface-2)]/40",
-                  )}
-                >
-                  {columns.map((column) => (
-                    <td
-                      key={column.key}
+              rows.map((row, rowIndex) => {
+                const sourceIndex = dataSource.indexOf(row);
+                const key = keyOf(row, sourceIndex);
+                const expanded = expandedSet.has(key);
+                const canExpand = expandable ? (expandable.rowExpandable?.(row) ?? true) : false;
+                return (
+                  <TableRowGroup key={key}>
+                    <tr
                       className={cn(
-                        "px-4 py-2.5 text-[var(--star-fg-2)]",
-                        ALIGN_CLASS[column.align ?? "left"],
+                        "border-b border-dashed border-[var(--star-border)]",
+                        "transition-colors duration-[var(--star-duration)] ease-[var(--star-ease-standard)]",
+                        "hover:bg-[var(--star-surface-2)]",
+                        striped && rowIndex % 2 === 1 && "bg-[var(--star-surface-2)]/45",
                       )}
                     >
-                      {column.render
-                        ? column.render(row, index)
-                        : ((row as Record<string, unknown>)[column.key] as ReactNode)}
-                    </td>
-                  ))}
-                </tr>
-              ))
+                      {rowSelection ? (
+                        <td className={cn(CELL_PAD[size], bordered && "border border-[var(--star-border)]")}>
+                          <Checkbox
+                            aria-label={`选择第 ${sourceIndex + 1} 行`}
+                            checked={selectedSet.has(key)}
+                            disabled={rowSelection.getCheckboxProps?.(row)?.disabled}
+                            onChange={(event) => toggleSelect(row, sourceIndex, event.target.checked)}
+                          />
+                        </td>
+                      ) : null}
+                      {expandable ? (
+                        <td className={cn(CELL_PAD[size], bordered && "border border-[var(--star-border)]")}>
+                          {canExpand ? (
+                            <button
+                              type="button"
+                              aria-label={expanded ? "收起行" : "展开行"}
+                              aria-expanded={expanded}
+                              onClick={() => toggleExpand(row, sourceIndex)}
+                              className="inline-flex size-6 items-center justify-center rounded-[4px] text-[var(--star-fg-3)] hover:bg-[var(--star-surface-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
+                            >
+                              <span className={cn("transition-transform", expanded && "rotate-90")}>›</span>
+                            </button>
+                          ) : null}
+                        </td>
+                      ) : null}
+                      {columns.map((column) => (
+                        <td
+                          key={column.key}
+                          className={cn(
+                            CELL_PAD[size],
+                            "text-[var(--star-fg-2)]",
+                            ALIGN_CLASS[column.align ?? "left"],
+                            bordered && "border border-[var(--star-border)]",
+                          )}
+                        >
+                          {column.render
+                            ? column.render(row, sourceIndex)
+                            : ((row as Record<string, unknown>)[column.key] as ReactNode)}
+                        </td>
+                      ))}
+                    </tr>
+                    {expanded && expandable ? (
+                      <tr className="border-b border-dashed border-[var(--star-border)]">
+                        <td colSpan={colSpan} className="bg-[var(--star-surface-2)]/35 px-4 py-3">
+                          {expandable.expandedRowRender(row, sourceIndex)}
+                        </td>
+                      </tr>
+                    ) : null}
+                  </TableRowGroup>
+                );
+              })
             )}
           </tbody>
         </table>
@@ -164,4 +379,8 @@ export function Table<T>({
       ) : null}
     </div>
   );
+}
+
+function TableRowGroup({ children }: { children: ReactNode }) {
+  return <>{children}</>;
 }

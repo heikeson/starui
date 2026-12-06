@@ -13,6 +13,10 @@ export interface EmptyStateProps extends HTMLAttributes<HTMLDivElement> {
   action?: ReactNode;
   /** 紧凑模式：更小的内边距，适合卡片内部 */
   compact?: boolean;
+  /** 版式，默认 default */
+  variant?: "default" | "inline" | "card";
+  /** 尺寸，默认 md */
+  size?: "sm" | "md";
 }
 
 /**
@@ -29,14 +33,23 @@ export function EmptyState({
   icon,
   action,
   compact = false,
+  variant = "default",
+  size = "md",
   ...props
 }: EmptyStateProps) {
   return (
     <div
       data-star-motion=""
+      data-variant={variant}
+      data-size={size}
       className={cn(
-        "flex flex-col items-center justify-center gap-3 rounded-[var(--star-radius-lg)] border border-dashed border-[var(--star-border-strong)] bg-[var(--star-surface)] text-center",
-        compact ? "px-4 py-6" : "px-6 py-12",
+        "flex items-center justify-center gap-3 bg-[var(--star-surface)] text-center",
+        variant === "default" &&
+          "flex-col rounded-[var(--star-radius-lg)] border border-dashed border-[var(--star-border-strong)]",
+        variant === "inline" && "flex-row justify-start rounded-[var(--star-radius-md)] px-4 py-3 text-left",
+        variant === "card" &&
+          "flex-col rounded-[var(--star-radius-lg)] border border-[var(--star-border)] shadow-[var(--star-shadow-card)]",
+        compact || size === "sm" ? "px-4 py-6" : "px-6 py-12",
         className,
       )}
       {...props}
@@ -46,7 +59,7 @@ export function EmptyState({
         className={cn(
           "grid place-items-center rounded-full border border-dashed border-[var(--star-border-strong)]",
           "bg-[var(--star-surface-2)] text-[var(--star-fg-3)]",
-          compact ? "size-10" : "size-14",
+          compact || size === "sm" ? "size-10" : "size-14",
         )}
       >
         {icon ?? (
@@ -55,7 +68,7 @@ export function EmptyState({
             fill="none"
             stroke="currentColor"
             strokeWidth="1.6"
-            className={compact ? "size-5" : "size-6"}
+            className={compact || size === "sm" ? "size-5" : "size-6"}
           >
             <path d="M4 8.5 12 4l8 4.5v7L12 20l-8-4.5z" strokeLinejoin="round" />
             <path d="M4 8.5 12 13l8-4.5M12 13v7" strokeLinejoin="round" />

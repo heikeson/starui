@@ -13,6 +13,14 @@ export interface TitleProps extends Omit<HTMLAttributes<HTMLDivElement>, "title"
   as?: "h1" | "h2" | "h3";
   /** 尺寸，默认 md */
   size?: "sm" | "md" | "lg";
+  /** 对齐，默认 left */
+  align?: "left" | "center" | "right";
+  /** 字重，默认 semibold */
+  weight?: "normal" | "medium" | "semibold";
+  /** 单行截断 */
+  truncate?: boolean;
+  /** 标题右侧槽位 */
+  extra?: ReactNode;
   /** 底部细分隔线 */
   divider?: boolean;
 }
@@ -37,14 +45,21 @@ export function Title({
   description,
   as: Tag = "h2",
   size = "md",
+  align = "left",
+  weight = "semibold",
+  truncate = false,
+  extra,
   divider = false,
   children,
   ...props
 }: TitleProps) {
   return (
     <div
+      data-align={align}
       className={cn(
         "flex flex-col gap-1",
+        align === "center" && "items-center text-center",
+        align === "right" && "items-end text-right",
         divider && "border-b border-[var(--star-border)] pb-3",
         className,
       )}
@@ -61,12 +76,26 @@ export function Title({
         </span>
       ) : null}
 
-      <Tag className={cn("font-semibold tracking-tight text-[var(--star-fg)]", SIZE_CLASS[size].title)}>
-        {title}
-      </Tag>
+      <div className={cn("flex w-full items-center gap-3", align === "center" && "justify-center", align === "right" && "justify-end")}>
+        <Tag
+          className={cn(
+            "tracking-tight text-[var(--star-fg)]",
+            weight === "normal" && "font-normal",
+            weight === "medium" && "font-medium",
+            weight === "semibold" && "font-semibold",
+            truncate && "min-w-0 truncate",
+            SIZE_CLASS[size].title,
+          )}
+        >
+          {title}
+        </Tag>
+        {extra ? <div className="shrink-0">{extra}</div> : null}
+      </div>
 
       {description ? (
-        <p className="text-sm leading-relaxed text-[var(--star-fg-2)]">{description}</p>
+        <p className={cn("text-sm leading-relaxed text-[var(--star-fg-2)]", truncate && "w-full truncate")}>
+          {description}
+        </p>
       ) : null}
 
       {children}

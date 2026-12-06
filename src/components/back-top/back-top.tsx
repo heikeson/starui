@@ -15,8 +15,19 @@ export interface BackTopProps {
   label?: string;
   /** 是否播放入场 / 退场动画，默认 true */
   animated?: boolean;
+  /** 四角位置，默认 bottom-right */
+  position?: "top-left" | "top-right" | "bottom-left" | "bottom-right";
+  /** 外观：纯图标 / 环形进度 */
+  variant?: "icon" | "progress";
   className?: string;
 }
+
+const POSITION_CLASS = {
+  "top-left": "left-4 top-[calc(1rem+env(safe-area-inset-top))]",
+  "top-right": "right-4 top-[calc(1rem+env(safe-area-inset-top))]",
+  "bottom-left": "left-4 bottom-[calc(1rem+env(safe-area-inset-bottom))]",
+  "bottom-right": "right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))]",
+} as const;
 
 /**
  * 回到顶部
@@ -30,9 +41,12 @@ export function BackTop({
   target,
   label = "回到顶部",
   animated = true,
+  position = "bottom-right",
+  variant = "icon",
   className,
 }: BackTopProps) {
   const [visible, setVisible] = useState(false);
+  const [progress, setProgress] = useState(0);
   const reduce = useReducedMotion();
 
   useEffect(() => {
@@ -42,6 +56,10 @@ export function BackTop({
     function handleScroll() {
       const top = element ? element.scrollTop : window.scrollY;
       setVisible(top > threshold);
+      const max = element
+        ? Math.max(1, element.scrollHeight - element.clientHeight)
+        : Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      setProgress(Math.min(1, Math.max(0, top / max)));
     }
 
     handleScroll();
@@ -67,12 +85,15 @@ export function BackTop({
           aria-label={label}
           onClick={scrollToTop}
           data-star-motion=""
+          data-variant={variant}
+          data-position={position}
           initial={animated ? { opacity: 0, y: 10, scale: 0.94 } : false}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={animated ? { opacity: 0, scale: 0.96, transition: EASE_IN_FAST } : { opacity: 0 }}
           transition={animated && !reduce ? SPRING_POP : { duration: 0 }}
           className={cn(
-            "fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-4 z-40",
+            "fixed z-40",
+            POSITION_CLASS[position],
             "inline-flex size-10 touch-manipulation items-center justify-center rounded-full",
             "border border-[var(--star-border)] bg-[var(--star-surface)] text-[var(--star-fg-2)]",
             "shadow-[var(--star-shadow-pop)]",
@@ -82,13 +103,29 @@ export function BackTop({
             className,
           )}
         >
+          {variant === "progress" ? (
+            <svg viewBox="0 0 40 40" className="absolute inset-0 size-full -rotate-90" aria-hidden="true">
+              <circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" strokeOpacity="0.12" strokeWidth="2" />
+              <circle
+                cx="20"
+                cy="20"
+                r="17"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeDasharray={2 * Math.PI * 17}
+                strokeDashoffset={2 * Math.PI * 17 * (1 - progress)}
+              />
+            </svg>
+          ) : null}
           <svg
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
             strokeWidth="1.8"
             aria-hidden="true"
-            className="size-4"
+            className="relative size-4"
           >
             <path d="m6 14 6-6 6 6" strokeLinecap="round" strokeLinejoin="round" />
           </svg>

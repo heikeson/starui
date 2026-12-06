@@ -6,15 +6,20 @@ import {
   useRef,
   type InputHTMLAttributes,
   type MutableRefObject,
+  type ReactNode,
 } from "react";
 import { cn } from "../../lib/cn";
 
 /** 复选框属性 */
-export interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "type"> {
+export interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "size"> {
   /** 半选态：只改外观与原生 indeterminate，勾选逻辑仍由 checked 控制 */
   indeterminate?: boolean;
   /** 校验失败态 */
   invalid?: boolean;
+  /** 尺寸，默认 md */
+  size?: "sm" | "md";
+  /** 控件下方说明槽位 */
+  description?: ReactNode;
 }
 
 /** 勾选图标 */
@@ -42,7 +47,7 @@ function MinusIcon() {
  * @returns 复选框
  */
 export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Checkbox(
-  { className, indeterminate = false, invalid = false, disabled, ...props },
+  { className, indeterminate = false, invalid = false, size = "md", description, disabled, ...props },
   ref,
 ) {
   const innerRef = useRef<HTMLInputElement | null>(null);
@@ -57,10 +62,15 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
     if (innerRef.current) innerRef.current.indeterminate = indeterminate;
   }, [indeterminate]);
 
-  return (
+  const control = (
     <span
-      className={cn("group relative inline-flex size-4 shrink-0 items-center justify-center", disabled && "opacity-50")}
+      className={cn(
+        "group relative inline-flex shrink-0 items-center justify-center",
+        size === "sm" ? "size-3.5" : "size-4",
+        disabled && "opacity-50",
+      )}
       data-indeterminate={indeterminate || undefined}
+      data-size={size}
     >
       <input
         ref={setRef}
@@ -68,7 +78,8 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
         disabled={disabled}
         aria-invalid={invalid || undefined}
         className={cn(
-          "peer size-4 appearance-none rounded-[4px] border border-[var(--star-border-strong)] bg-[var(--star-surface)]",
+          "peer appearance-none rounded-[4px] border border-[var(--star-border-strong)] bg-[var(--star-surface)]",
+          size === "sm" ? "size-3.5" : "size-4",
           /* 勾选（出现）用常规时长，取消（消失）用更短的 fast，避免取消时拖 */
           "transition-[background-color,border-color] duration-[var(--star-duration-fast)] ease-[var(--star-ease-standard)] peer-checked:duration-[var(--star-duration)]",
           "checked:border-[var(--star-primary)] checked:bg-[var(--star-primary)]",
@@ -92,5 +103,13 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
         <MinusIcon />
       </span>
     </span>
+  );
+
+  if (!description) return control;
+  return (
+    <label className={cn("inline-flex items-start gap-2", disabled && "cursor-not-allowed", className)}>
+      {control}
+      <span className="text-xs leading-4 text-[var(--star-fg-2)]">{description}</span>
+    </label>
   );
 });
