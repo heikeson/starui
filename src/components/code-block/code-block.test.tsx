@@ -42,5 +42,7 @@ describe("CodeBlock", () => {
     const { container } = render(<CodeBlock code={"a\nb"} maxHeight="12rem" />);
     const scroll = container.querySelector("[data-star-scroll]") as HTMLElement;
     expect(scroll.style.maxHeight).toBe("12rem");
+    expect(scroll).toHaveClass("overflow-auto");
+    expect(scroll).toHaveAttribute("data-orientation", "both");
   });
 });

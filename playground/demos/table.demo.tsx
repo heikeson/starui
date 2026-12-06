@@ -75,7 +75,8 @@ export function TableDemo() {
             </div>
           ),
         }}
-        className="max-h-72 w-full overflow-y-auto"
+        maxHeight="18rem"
+        className="w-full"
       />
     </div>
   );

@@ -248,22 +248,29 @@ export function AccordionContent({ className, children, ...props }: AccordionCon
       role="region"
       aria-labelledby={triggerId}
       aria-hidden={!open}
+      inert={!open}
       data-state={open ? "open" : "closed"}
       data-star-motion=""
       className={cn(
         "grid transition-[grid-template-rows]",
-        // 展开慢一点让内容读得清，收起更快；同长会显得拖
+        // 展开用标准时长，收起再快一档；高度与内容透明度同时过渡，避免文字被「擦」出来
         open
-          ? "grid-rows-[1fr] duration-[var(--star-duration-slow)] ease-[var(--star-ease-out)]"
-          : "grid-rows-[0fr] duration-[var(--star-duration)] ease-[var(--star-ease-in)]",
+          ? "grid-rows-[1fr] duration-[var(--star-duration)] ease-[var(--star-ease-out)]"
+          : "grid-rows-[0fr] duration-[var(--star-duration-fast)] ease-[var(--star-ease-in)]",
         className,
       )}
       {...props}
     >
-      <div className="overflow-hidden">
+      <div className="min-h-0 overflow-hidden">
         <div
           data-star-motion=""
-          className="pb-3 text-sm leading-relaxed text-[var(--star-fg-2)]"
+          className={cn(
+            "pb-3 text-sm leading-relaxed text-[var(--star-fg-2)]",
+            "transition-[opacity,transform] ease-[var(--star-ease-out)]",
+            open
+              ? "translate-y-0 opacity-100 duration-[var(--star-duration)]"
+              : "-translate-y-1 opacity-0 duration-[var(--star-duration-fast)]",
+          )}
         >
           {children}
         </div>

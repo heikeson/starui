@@ -85,7 +85,11 @@ export function Tabs({
         data-variant={variant}
         data-size={size}
         data-orientation={orientation}
-        className={cn("flex gap-3", orientation === "vertical" ? "flex-row" : "flex-col", className)}
+        className={cn(
+          "flex min-h-0 gap-3",
+          orientation === "vertical" ? "flex-row" : "flex-col",
+          className,
+        )}
         {...props}
       />
     </TabsContext.Provider>
@@ -139,9 +143,12 @@ export function TabsList({
       role="tablist"
       aria-orientation={orientation}
       data-star-tabs-list=""
+      data-star-scroll=""
       className={cn(
         "relative inline-flex items-center gap-1",
-        orientation === "horizontal" ? "max-sm:w-full overflow-x-auto" : "flex-col overflow-y-auto",
+        orientation === "horizontal"
+          ? "max-sm:w-full overflow-x-auto overscroll-x-contain"
+          : "min-h-0 max-h-full flex-col overflow-y-auto overscroll-y-contain",
         variant === "segmented" && "rounded-[var(--star-radius-sm)] bg-[var(--star-surface-2)] p-1",
         variant === "card" && "rounded-[var(--star-radius-sm)] border border-[var(--star-border)] p-1",
         variant === "line" && "gap-3 border-b border-[var(--star-border)]",
@@ -246,7 +253,7 @@ export function TabsContent({ className, value, ...props }: TabsContentProps) {
       aria-labelledby={`${ctx.baseId}-tab-${value}`}
       hidden={!selected}
       tabIndex={0}
-      className={cn("focus-visible:outline-none", className)}
+      className={cn("min-w-0 focus-visible:outline-none", className)}
       {...props}
     />
   );

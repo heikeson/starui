@@ -71,4 +71,14 @@ describe("Accordion", () => {
     expect(first).toHaveAttribute("aria-expanded", "true");
     expect(second).toHaveAttribute("aria-expanded", "true");
   });
+
+  it("关闭内容不可聚焦，展开后恢复", async () => {
+    render(<Demo />);
+    const trigger = screen.getByRole("button", { name: "第一项" });
+    const content = contentOf(trigger);
+
+    expect(content).toHaveAttribute("inert");
+    await userEvent.click(trigger);
+    expect(content).not.toHaveAttribute("inert");
+  });
 });

@@ -72,6 +72,8 @@ export interface TableProps<T> {
   bordered?: boolean;
   /** 表头吸顶 */
   stickyHeader?: boolean;
+  /** 表体最大高度，超出后在表格内部滚动（配合 stickyHeader 使用） */
+  maxHeight?: string;
   /** 行选择 */
   rowSelection?: TableRowSelection<T>;
   /** 全局开启可排序列 */
@@ -112,6 +114,7 @@ export function Table<T>({
   striped = false,
   bordered = false,
   stickyHeader = false,
+  maxHeight,
   rowSelection,
   sortable = false,
   expandable,
@@ -205,9 +208,15 @@ export function Table<T>({
       data-size={size}
       data-striped={String(striped)}
       data-bordered={String(bordered)}
+      data-star-scroll=""
       className={cn("flex flex-col gap-1", className)}
     >
-      <div data-star-scroll="" className="overflow-x-auto overscroll-contain">
+      <div
+        data-star-scroll=""
+        data-star-table-scroll=""
+        className="overflow-auto overscroll-contain"
+        style={maxHeight ? { maxHeight } : undefined}
+      >
         <table
           className={cn(
             "w-full border-collapse",

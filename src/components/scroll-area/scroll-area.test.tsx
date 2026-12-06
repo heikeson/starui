@@ -19,6 +19,17 @@ describe("ScrollArea", () => {
   it("可切换横竖双向", () => {
     const { container } = render(<ScrollArea orientation="both">内容</ScrollArea>);
 
-    expect(container.querySelector("[data-star-scroll]")).toHaveClass("overflow-auto");
+    const root = container.querySelector("[data-star-scroll]");
+    expect(root).toHaveClass("overflow-auto");
+    expect(root).toHaveAttribute("data-orientation", "both");
+  });
+
+  it("横向滚动可聚焦并挂上方向标记", () => {
+    const { container } = render(<ScrollArea orientation="horizontal">内容</ScrollArea>);
+    const root = container.querySelector("[data-star-scroll]");
+
+    expect(root).toHaveClass("overflow-x-auto");
+    expect(root).toHaveAttribute("data-orientation", "horizontal");
+    expect(root).toHaveAttribute("tabindex", "0");
   });
 });

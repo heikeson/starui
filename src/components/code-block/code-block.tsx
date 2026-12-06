@@ -154,7 +154,7 @@ export function CodeBlock({
         </div>
       ) : null}
 
-      <ScrollArea maxHeight={maxHeight} className="w-full">
+      <ScrollArea orientation="both" maxHeight={maxHeight} className="w-full">
         <pre
           className={cn(
             "min-w-full p-4 text-xs leading-6",

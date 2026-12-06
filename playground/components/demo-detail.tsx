@@ -54,6 +54,7 @@ export function DemoDetail({ entry, viewport, prev, next, onNavigate }: DemoDeta
 
       <section
         aria-label={`${entry.name} 预览`}
+        data-star-scroll=""
         className="pg-stage rounded-[var(--star-radius-lg)] border border-[var(--star-border)]"
       >
         <div

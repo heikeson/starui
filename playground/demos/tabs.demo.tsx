@@ -39,7 +39,7 @@ export function TabsDemo() {
       </Tabs>
 
       <div className="flex flex-col gap-2">
-        <p className="text-xs text-[var(--star-fg-3)]">多标签：窄屏（320）下占满宽度并横向滚动，滚动条不显示</p>
+        <p className="text-xs text-[var(--star-fg-3)]">多标签：窄屏（320）下占满宽度并横向滚动，滚动条为 4px 细条</p>
         <Tabs defaultValue="all">
           <TabsList>
             <TabsTrigger value="all">全部</TabsTrigger>

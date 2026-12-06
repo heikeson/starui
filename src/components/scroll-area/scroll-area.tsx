@@ -42,13 +42,17 @@ export function ScrollArea({
   return (
     <div
       data-star-scroll=""
+      data-orientation={orientation}
       data-size={size}
       data-fade={String(fade)}
       className={cn(
         OVERFLOW_CLASS[orientation],
         contain && "overscroll-contain",
+        orientation !== "vertical" &&
+          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]",
         className,
       )}
+      tabIndex={props.tabIndex ?? (orientation === "vertical" ? undefined : 0)}
       style={
         {
           maxHeight,

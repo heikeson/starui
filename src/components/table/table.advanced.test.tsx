@@ -67,4 +67,14 @@ describe("Table 进阶能力", () => {
     expect(root).toHaveAttribute("data-bordered", "true");
     expect(container.querySelector("thead")).toHaveClass("sticky");
   });
+
+  it("maxHeight 让表体在内部滚动", () => {
+    const { container } = render(
+      <Table columns={COLUMNS} dataSource={ROWS} rowKey={(row) => row.id} maxHeight="12rem" />,
+    );
+    const scroll = container.querySelector("[data-star-table-scroll]") as HTMLElement;
+
+    expect(scroll.style.maxHeight).toBe("12rem");
+    expect(scroll).toHaveClass("overflow-auto");
+  });
 });

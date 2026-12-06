@@ -264,7 +264,12 @@ export function PopoverContent({
         size === "sm" ? "p-2 text-xs" : "p-3 text-sm",
       )}
     >
-      {children}
+      <div
+        data-star-scroll=""
+        className="max-h-[min(24rem,calc(100dvh-2rem))] overflow-y-auto overscroll-contain"
+      >
+        {children}
+      </div>
       {arrow ? (
         <span
           aria-hidden="true"
