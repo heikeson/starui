@@ -1,5 +1,6 @@
-import type { CSSProperties, HTMLAttributes } from "react";
+import { useEffect, useRef, type CSSProperties, type HTMLAttributes } from "react";
 import { cn } from "../../lib/cn";
+import { attachVerticalWheelChain } from "../../lib/scroll";
 
 /** 滚动区域属性 */
 export interface ScrollAreaProps extends HTMLAttributes<HTMLDivElement> {
@@ -39,6 +40,13 @@ export function ScrollArea({
   style,
   ...props
 }: ScrollAreaProps) {
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (orientation === "vertical") return;
+    return attachVerticalWheelChain(scrollRef.current);
+  }, [orientation]);
+
   const fadeMask =
     orientation === "horizontal"
       ? "linear-gradient(to right, transparent, black 4%, black 96%, transparent)"
@@ -48,6 +56,7 @@ export function ScrollArea({
 
   return (
     <div
+      ref={scrollRef}
       data-star-scroll=""
       data-orientation={orientation}
       data-size={size}
