@@ -1,8 +1,13 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { Button, ToastProvider } from "@heikeson/starui";
 import { DemoDetail } from "./components/demo-detail";
 import { Sidebar } from "./components/sidebar";
-import { ThemeToggle, type Theme } from "./components/theme-toggle";
+import {
+  ThemeToggle,
+  type Theme,
+  type ThemeOrigin,
+} from "./components/theme-toggle";
 import { ViewportSwitch, type ViewportId } from "./components/viewport-switch";
 import { demos } from "./registry";
 
@@ -48,6 +53,7 @@ function MenuIcon() {
  */
 export function App() {
   const [theme, setTheme] = useState<Theme>(readTheme);
+  const themeTransition = useRef<ViewTransition | null>(null);
   const [viewport, setViewport] = useState<ViewportId>("full");
   const [query, setQuery] = useState("");
   const [activeId, setActiveId] = useState(() => {
@@ -61,6 +67,50 @@ export function App() {
     document.documentElement.classList.toggle("dark", theme === "dark");
     window.localStorage.setItem(THEME_KEY, theme);
   }, [theme]);
+
+  /**
+   * 亮暗切换：优先用 View Transition 从按钮位置做圆形揭幕。
+   * 快照由浏览器合成，避免全页逐元素变色造成掉帧；减弱动效时直接切换。
+   */
+  const changeTheme = useCallback(
+    (next: Theme, origin: ThemeOrigin) => {
+      if (next === theme) return;
+      const root = document.documentElement;
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (typeof document.startViewTransition !== "function" || reduceMotion) {
+        setTheme(next);
+        return;
+      }
+
+      const width = window.innerWidth;
+      const height = window.innerHeight;
+      const x = Math.min(Math.max(origin.x, 0), width);
+      const y = Math.min(Math.max(origin.y, 0), height);
+      const radius = Math.hypot(Math.max(x, width - x), Math.max(y, height - y)) + 32;
+
+      root.style.setProperty("--pg-theme-x", `${x}px`);
+      root.style.setProperty("--pg-theme-y", `${y}px`);
+      root.style.setProperty("--pg-theme-radius", `${radius}px`);
+
+      const transition = document.startViewTransition(() => {
+        // 先同步写 class，再 flush 状态，让新快照里的控件也已经是目标主题
+        root.classList.toggle("dark", next === "dark");
+        flushSync(() => setTheme(next));
+      });
+      themeTransition.current = transition;
+
+      void transition.finished
+        .catch(() => {})
+        .finally(() => {
+          if (themeTransition.current !== transition) return;
+          themeTransition.current = null;
+          root.style.removeProperty("--pg-theme-x");
+          root.style.removeProperty("--pg-theme-y");
+          root.style.removeProperty("--pg-theme-radius");
+        });
+    },
+    [theme],
+  );
 
   const keyword = query.trim().toLowerCase();
 
@@ -194,7 +244,7 @@ export function App() {
                 {visible.length}/{demos.length} 个组件
               </span>
               <ViewportSwitch value={viewport} onChange={setViewport} />
-              <ThemeToggle theme={theme} onChange={setTheme} />
+              <ThemeToggle theme={theme} onChange={changeTheme} />
             </div>
           </div>
         </header>

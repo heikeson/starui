@@ -170,4 +170,44 @@
   .pg-scroll::-webkit-scrollbar-track {
     background-color: var(--star-scrollbar-track);
   }
+
+  /* 亮暗切换：旧快照不动，新主题从点击位置圆形展开；
+     只用 clip-path 与浏览器快照合成，不逐元素过渡颜色 */
+  ::view-transition,
+  ::view-transition-group(root),
+  ::view-transition-image-pair(root),
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    pointer-events: none;
+  }
+
+  ::view-transition-old(root) {
+    z-index: 1;
+    animation: none;
+    mix-blend-mode: normal;
+  }
+
+  ::view-transition-new(root) {
+    z-index: 2;
+    /* 先慢起再加速扫开，让圆形边界可读；末尾减速收住，不显得闪一下 */
+    animation: pg-theme-reveal 520ms cubic-bezier(0.4, 0, 0.2, 1) both;
+    clip-path: circle(0 at var(--pg-theme-x, 50vw) var(--pg-theme-y, 2rem));
+    mix-blend-mode: normal;
+    will-change: clip-path;
+  }
+
+  @keyframes pg-theme-reveal {
+    to {
+      clip-path: circle(
+        var(--pg-theme-radius, 150vmax) at var(--pg-theme-x, 50vw) var(--pg-theme-y, 2rem)
+      );
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+      animation: none;
+    }
+  }
 }
