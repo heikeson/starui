@@ -50,7 +50,7 @@ export function Demo() {
 |---|---|---|
 | `Button` | 5 语义类型 × 5 尺寸，`danger` / `block` / `icon` / `loading` 独立 | `type` `size` `danger` `block` `icon` `htmlType` `loading` |
 | `Input` | 3 尺寸、4 状态、前后缀 / 附加区 / 字数 / 清除 | `size` `status` `prefix` `suffix` `addonBefore` `addonAfter` `showCount` `clearable` |
-| `Badge` | 6 语义徽标 + 数字上限 / 圆点 / 四角附件 | `variant` `count` `max` `dot` `position` |
+| `Badge` | 6 语义徽标 + 数字上限 / 圆点 / 四角附件，轻微入场 | `variant` `count` `max` `dot` `position` `animated` |
 | `Tag` | 4 外观 × 3 尺寸 × 13 色板，胶囊 / 矩形与状态点 | `size` `variant` `shape` `dot` `color` `closable` `disabled` |
 | `Image` | 加载淡入、失败槽位、灯箱、比例 / 边框 / 缩放 | `src` `alt` `variant` `ratio` `fallback` `zoom` `preview` |
 | `Title` | 三段排版 + 对齐 / 字重 / 截断 / 右侧槽位 | `title` `eyebrow` `description` `align` `weight` `truncate` `extra` |
@@ -66,7 +66,7 @@ export function Demo() {
 | `Separator` | 横 / 纵、实线 / 虚线、2 尺寸、中央标签 | `orientation` `variant` `size` `label` |
 | `Avatar` | 预设 32/40/48 或任意像素；状态点 / 自定义徽标 / 组折叠 | `src` `alt` `size` `shape` `status` `badge` `onError` / `maxCount` `gap` |
 | `Progress` | line / circle × 3 尺寸 × 5 语气，wave / 读数 / 时长 | `value` `max` `variant` `size` `tone` `wave` `showInfo` `infoFormat` |
-| `NotificationBadge` | `99+`、圆点、`showZero`、四角、2 尺寸 / 2 外观 | `count` `max` `dot` `position` `size` `variant` `ring` |
+| `NotificationBadge` | `99+`、圆点、`showZero`、四角、2 尺寸 / 2 外观 | `count` `max` `dot` `position` `size` `variant` `ring` `animated` |
 | `SuccessCheck` | check / cross / warning，3 尺寸、标签槽位 | `variant` `tone` `size` `label` `showLabel` `animated` |
 | `Tooltip` | 4 方向、dark / light、箭头 / 最大宽度 / 3 触发方式 | `content` `side` `variant` `arrow` `maxWidth` `trigger` |
 | `Accordion` | 3 外观 × 2 尺寸，图标位置、单开 / 多开 | `type` `variant` `size` `expandIconPosition` `value` |
@@ -93,17 +93,17 @@ export function Demo() {
 | `Select` | combobox + listbox，多选 / 搜索 / 清空 / 4 状态 | `options` `value` `multiple` `searchable` `clearable` `status` |
 | `Upload` | 拖拽 / 点选，数量 / 大小 / beforeUpload / 5 状态 | `accept` `maxCount` `listType` `beforeUpload` `status` |
 | `Calendar` | 周一起始 42 格，月 / 年模式、禁用日、事件条 | `mode` `disabledDate` `events` `value` `month` |
-| `Carousel` | slide / fade × 横纵方向，拖拽与自动播放 | `effect` `orientation` `draggable` `autoPlay` `loop` |
+| `Carousel` | slide / fade × 横纵方向，拖拽与自动播放；悬停 / 聚焦暂停 | `effect` `orientation` `draggable` `autoPlay` `loop` |
 | `BackTop` | 默认右下角，icon / progress 外观 | `threshold` `position` `variant` `target` |
-| `ScrollArea` | 横 / 纵 / 双向细圆角滚动条，2 尺寸、边缘渐隐；默认允许滚动链 | `orientation` `size` `fade` `maxHeight` `contain` |
-| `Table` | 3 尺寸、斑马纹 / 边框 / 吸顶 / 表体滚动、选择 / 排序 / 展开 | `columns` `size` `striped` `bordered` `stickyHeader` `maxHeight` `rowSelection` `sortable` `expandable` |
+| `ScrollArea` | 横 / 纵 / 双向细圆角滚动条，2 尺寸、边缘渐隐；内层无纵向位移时滚轮继续带动外层 | `orientation` `size` `fade` `maxHeight` `contain` |
+| `Table` | 3 尺寸、斑马纹 / 边框 / 吸顶 / 表体滚动、选择 / 排序 / 展开；窄屏横向滚动且不阻断外层滚轮 | `columns` `size` `striped` `bordered` `stickyHeader` `maxHeight` `rowSelection` `sortable` `expandable` |
 | `Popover` | 锚定气泡，click / hover / focus、偏移 / 箭头 / 尺寸 | `trigger` `offset` `arrow` `size` `side` `align` |
 | `Drawer` | 四向抽屉，overlay / push，4 尺寸预设 | `side` `mode` `size` `mask` `dragToClose` |
 | `ThemeProvider` | 令牌覆盖 + 多主题并联 | `tokens` `darkTokens` `colorScheme` `scopes` `activeScope` |
 | `DatePicker` | date / month / year / range，键盘、禁用日、footer 槽位 | `mode` `size` `value` `format` `disabledDate` `footer` |
 | `TimePicker` | 时 / 分 / 秒三列，步长与清空 | `format` `step` `size` `value` `clearable` |
 | `Form` | horizontal / vertical / inline，校验时机与 useForm | `form` `layout` `labelAlign` `labelWidth` `requiredMark` `validateTrigger` |
-| `CodeBlock` | 5 语言、明暗主题、行号 / 换行 / 复制 / 高亮 | `code` `language` `theme` `lineNumbers` `highlight` `maxHeight` |
+| `CodeBlock` | 5 语言、明暗主题、行号 / 换行 / 复制 / 高亮；长行横向滚动不拦截纵向页面 | `code` `language` `theme` `lineNumbers` `highlight` `maxHeight` |
 | `Cursor` | dot / ring / underline / crosshair × 3 尺寸，拖尾 | `variant` `size` `trail` `blendMode` |
 | `Icon` | 5 尺寸 × 3 线宽 × 4 语气，可旋转 | `size` `strokeWidth` `tone` `spin` `label` |
 | `Time` | relative / absolute / calendar，live 刷新 | `value` `format` `live` `interval` `title` |
@@ -162,6 +162,7 @@ export function Demo() {
 | `Marquee` | 不滚动，内容静态排开 |
 | `Stagger` | 子元素直接显示，不做错峰 |
 | `ShimmerText` | 不扫光，退化为普通文字 |
+| `Badge` | 不播入场 |
 | `NotificationBadge` | 不播弹跳 |
 | `SuccessCheck` | 不描边，直接显示完整对勾 |
 

@@ -22,7 +22,7 @@ export function CarouselDemo() {
         ))}
       </Carousel>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid items-start gap-4 sm:grid-cols-2">
         <Carousel effect="fade" showArrows={false} label="淡入轮播">
           {SLIDES.map((slide) => (
             <div

@@ -58,7 +58,7 @@ export function DemoDetail({ entry, viewport, prev, next, onNavigate }: DemoDeta
         className="pg-stage rounded-[var(--star-radius-lg)] border border-[var(--star-border)]"
       >
         <div
-          className="mx-auto w-full transition-[max-width] duration-[var(--star-duration-slow)] ease-[var(--star-ease-out)]"
+          className="mx-auto w-full min-w-0 transition-[max-width] duration-[var(--star-duration-slow)] ease-[var(--star-ease-out)]"
           style={{ maxWidth: viewport === "full" ? undefined : Number(viewport) }}
         >
           <Demo />
