@@ -36,6 +36,7 @@ describe("Image", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "放大查看：封面图" }));
     expect(await screen.findByRole("dialog", { name: "封面图" })).toBeInTheDocument();
+    expect(document.querySelector("[data-star-lightbox-image]")).toBeInTheDocument();
 
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());

@@ -13,7 +13,7 @@ import {
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { cn } from "../../lib/cn";
-import { EASE_IN_FAST, REDUCED_FADE, SPRING_POP, SPRING_SOFT } from "../../lib/motion";
+import { EASE_OUT_FAST, REDUCED_FADE, SPRING_POP, SPRING_SOFT } from "../../lib/motion";
 
 /** 图片尺寸预设 */
 export type ImageSize = "xs" | "sm" | "md" | "lg" | "xl" | "full";
@@ -337,7 +337,10 @@ export function ImageLightbox({
                   data-star-motion=""
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
-                  exit={{ opacity: 0, transition: EASE_IN_FAST }}
+                  exit={{
+                    opacity: 0,
+                    transition: reduce ? REDUCED_FADE : EASE_OUT_FAST,
+                  }}
                   transition={reduce ? REDUCED_FADE : SPRING_POP}
                   onClick={close}
                   className={cn(
@@ -422,6 +425,7 @@ export function ImageLightbox({
                     <motion.img
                       src={active.src}
                       alt={active.alt}
+                      data-star-lightbox-image=""
                       draggable={false}
                       onClick={(event) => event.stopPropagation()}
                       onDoubleClick={(event) => {
@@ -432,7 +436,13 @@ export function ImageLightbox({
                       onPointerMove={handlePointerMove}
                       onPointerUp={endDrag}
                       onPointerCancel={endDrag}
-                      animate={{ scale: zoom, x: offset.x, y: offset.y }}
+                      initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.84 }}
+                      animate={{ opacity: 1, scale: zoom, x: offset.x, y: offset.y }}
+                      exit={
+                        reduce
+                          ? { opacity: 0, transition: REDUCED_FADE }
+                          : { opacity: 0, scale: 0.92, transition: EASE_OUT_FAST }
+                      }
                       transition={imageTransition}
                       style={{ touchAction: "none" }}
                       className="max-h-[calc(100dvh-11rem)] max-w-[calc(100vw-2rem)] select-none object-contain drop-shadow-[0_28px_48px_rgb(0_0_0_/_0.45)] sm:max-w-[min(88vw,72rem)]"
