@@ -135,69 +135,77 @@ function AvatarBase({
       data-status={status}
       style={sizeStyle}
       className={cn(
-        "relative inline-grid shrink-0 place-items-center overflow-hidden",
+        "relative inline-grid shrink-0 place-items-center",
         "bg-[var(--star-surface-2)] text-[var(--star-fg-2)] font-medium",
         shape === "circle" ? "rounded-[var(--star-radius-full)]" : "rounded-[8px]",
         className,
       )}
       {...props}
     >
-      {src && !failed ? (
-        <img
-          ref={imageRef}
-          src={src}
-          alt={alt ?? ""}
-          onLoad={() => setLoaded(true)}
-          onError={handleError}
-          className={cn(
-            "size-full object-cover",
-            "transition-opacity duration-[var(--star-duration-slow)] ease-[var(--star-ease-out)]",
-            showImage ? "opacity-100" : "opacity-0",
-          )}
-          loading="lazy"
-          decoding="async"
-        />
-      ) : null}
+      <span
+        data-star-avatar-media=""
+        className="absolute inset-0 inline-grid place-items-center overflow-hidden rounded-[inherit]"
+      >
+        {src && !failed ? (
+          <img
+            ref={imageRef}
+            src={src}
+            alt={alt ?? ""}
+            onLoad={() => setLoaded(true)}
+            onError={handleError}
+            className={cn(
+              "size-full object-cover",
+              "transition-opacity duration-[var(--star-duration-slow)] ease-[var(--star-ease-out)]",
+              showImage ? "opacity-100" : "opacity-0",
+            )}
+            loading="lazy"
+            decoding="async"
+            draggable={false}
+          />
+        ) : null}
 
-      {!showImage ? (
-        <span
-          aria-hidden="true"
-          className="absolute inset-0 inline-grid place-items-center"
-          style={{ fontSize: Math.round(px * 0.5) }}
-        >
-          {icon ??
-            (isIconChild ? firstChild : hasText ? null : (
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true" className="size-full">
-                <circle cx="12" cy="8.5" r="3.5" />
-                <path d="M4.5 20c1.2-3.4 4-5 7.5-5s6.3 1.6 7.5 5" strokeLinecap="round" />
-              </svg>
-            ))}
-        </span>
-      ) : null}
+        {!showImage ? (
+          <span
+            aria-hidden="true"
+            className="absolute inset-0 inline-grid place-items-center"
+            style={{ fontSize: Math.round(px * 0.5) }}
+          >
+            {icon ??
+              (isIconChild ? firstChild : hasText ? null : (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true" className="size-full">
+                  <circle cx="12" cy="8.5" r="3.5" />
+                  <path d="M4.5 20c1.2-3.4 4-5 7.5-5s6.3 1.6 7.5 5" strokeLinecap="round" />
+                </svg>
+              ))}
+          </span>
+        ) : null}
 
-      {!showImage && hasText ? (
-        <span
-          ref={textRef}
-          aria-hidden={alt ? undefined : true}
-          className="relative whitespace-nowrap"
-          style={{ fontSize: scale < 1 ? fontPx * scale : fontPx }}
-        >
-          {hasChildren ? children : fallbackText}
-        </span>
-      ) : null}
+        {!showImage && hasText ? (
+          <span
+            ref={textRef}
+            aria-hidden={alt ? undefined : true}
+            className="relative whitespace-nowrap"
+            style={{ fontSize: scale < 1 ? fontPx * scale : fontPx }}
+          >
+            {hasChildren ? children : fallbackText}
+          </span>
+        ) : null}
 
-      {!src && !hasText && !icon && !isIconChild ? (
-        <span className="sr-only">avatar</span>
-      ) : null}
+        {!src && !hasText && !icon && !isIconChild ? (
+          <span className="sr-only">avatar</span>
+        ) : null}
+      </span>
 
       {badge ? (
-        <span className="absolute bottom-0 right-0 translate-x-1/4 translate-y-1/4">{badge}</span>
+        <span className="absolute bottom-0 right-0 z-10 translate-x-1/4 translate-y-1/4">
+          {badge}
+        </span>
       ) : status ? (
         <span
           aria-label={`状态：${status}`}
           data-star-avatar-status=""
           className={cn(
-            "absolute bottom-0 right-0 size-[28%] min-h-2 min-w-2 rounded-full ring-2 ring-[var(--star-bg)]",
+            "absolute bottom-0 right-0 z-10 size-[28%] min-h-2 min-w-2 rounded-full ring-2 ring-[var(--star-bg)]",
             status === "online" && "bg-[var(--star-success)]",
             status === "away" && "bg-[var(--star-warning)]",
             status === "busy" && "bg-[var(--star-danger)]",
@@ -247,6 +255,17 @@ export function AvatarGroup({
   const collapsed = Boolean(maxCount && maxCount > 0 && kids.length > maxCount);
   const shown = collapsed ? kids.slice(0, maxCount) : kids;
   const rest = collapsed ? kids.length - (maxCount as number) : 0;
+  const inheritedSize = shown[0]?.props?.size;
+  const overflowPx =
+    typeof size === "number"
+      ? size
+      : size
+        ? PRESET_SIZE[size]
+        : typeof inheritedSize === "number"
+          ? inheritedSize
+          : inheritedSize
+            ? PRESET_SIZE[inheritedSize]
+            : PRESET_SIZE.middle;
 
   const decorated = shown.map((kid, index) => {
     if (!isValidElement(kid)) return kid;
@@ -273,11 +292,15 @@ export function AvatarGroup({
       {rest > 0 ? (
         <span
           aria-label={`还有 ${rest} 个`}
-          style={maxStyle}
+          style={{
+            width: overflowPx,
+            height: overflowPx,
+            fontSize: Math.max(11, Math.round(overflowPx * 0.3)),
+            ...maxStyle,
+          }}
           className={cn(
             "-ml-[var(--star-avatar-gap)] inline-grid place-items-center rounded-[var(--star-radius-full)]",
             "bg-[var(--star-surface-2)] text-xs font-medium text-[var(--star-fg-2)] ring-2 ring-[var(--star-bg)]",
-            typeof size === "number" ? "" : "size-10",
           )}
         >
           +{rest}

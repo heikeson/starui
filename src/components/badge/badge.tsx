@@ -7,7 +7,7 @@ export type BadgePosition = "top-right" | "top-left" | "bottom-right" | "bottom-
 
 /** 徽标变体 */
 export const badgeVariants = cva(
-  "inline-flex items-center gap-1 rounded-[var(--star-radius-full)] border px-2 py-0.5 text-xs font-medium leading-5",
+  "inline-flex h-5 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-[var(--star-radius-full)] border px-2 text-xs font-medium leading-none tabular-nums",
   {
     variants: {
       variant: {
@@ -49,6 +49,15 @@ const POSITION_CLASS: Record<BadgePosition, string> = {
   "bottom-left": "absolute bottom-0 left-0 -translate-x-1/2 translate-y-1/2",
 };
 
+const COUNTER_CLASS: Record<NonNullable<BadgeProps["variant"]>, string> = {
+  neutral: "border-transparent bg-[var(--star-fg)] text-[var(--star-bg)]",
+  primary: "border-transparent bg-[var(--star-primary)] text-[var(--star-primary-fg)]",
+  success: "border-transparent bg-[var(--star-success)] text-[var(--star-bg)]",
+  warning: "border-transparent bg-[var(--star-warning)] text-[var(--star-bg)]",
+  danger: "border-transparent bg-[var(--star-danger)] text-[var(--star-danger-fg)]",
+  outline: "border-[var(--star-border-strong)] bg-[var(--star-surface)] text-[var(--star-fg)]",
+};
+
 /**
  * 徽标
  * @param props 变体与原生 span 属性
@@ -75,7 +84,10 @@ export function Badge({
       data-animated={String(animated)}
       className={cn(
         badgeVariants({ variant }),
-        isDot && "size-2.5 min-w-2.5 border-0 p-0",
+        (count !== undefined || dot) && COUNTER_CLASS[variant ?? "neutral"],
+        !isDot && count !== undefined && "min-w-5 px-1.5",
+        isDot && "size-2 min-w-2 border-0 p-0 shadow-none",
+        position && "z-10 ring-2 ring-[var(--star-badge-ring,var(--star-surface))]",
         position && POSITION_CLASS[position],
         className,
       )}

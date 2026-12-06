@@ -141,8 +141,8 @@ export type { ScrollAreaProps } from "./scroll-area";
 export { Table } from "./table";
 export type { TableColumn, TablePagination, TableProps } from "./table";
 
-export { Image } from "./image";
-export type { ImageProps } from "./image";
+export { Image, ImageLightbox } from "./image";
+export type { ImageLightboxProps, ImageProps, ImageSize } from "./image";
 
 export { Title } from "./title";
 export type { TitleProps } from "./title";
@@ -207,6 +207,9 @@ export type {
 
 export { TimePicker } from "./time-picker";
 export type { TimePickerProps, TimePickerSize } from "./time-picker";
+
+export { DateTimePicker } from "./date-time-picker";
+export type { DateTimePickerProps, DateTimePickerSize } from "./date-time-picker";
 
 export { Form, FormItem, useForm } from "./form";
 export type {

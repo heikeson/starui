@@ -1,0 +1,4 @@
+interface:
+  display_name: "StarUI Component Development"
+  short_description: "Build and verify StarUI components consistently"
+  default_prompt: "Use $starui-component-dev to implement and verify a StarUI component change."

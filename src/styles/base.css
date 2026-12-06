@@ -33,11 +33,28 @@
 }
 
 /* 滚动条：统一成细圆角半透明，悬停加深。
-   Chromium 走 ::-webkit-scrollbar，Firefox 走 scrollbar-width / scrollbar-color。
-   使用方只要给滚动容器加 data-star-scroll，或直接用 ScrollArea。 */
-[data-star-scroll] {
-  scrollbar-width: thin;
-  scrollbar-color: var(--star-scrollbar-thumb) var(--star-scrollbar-track);
+   WebKit 只走 ::-webkit-scrollbar；如果同时声明标准属性，Chrome 会退回原生滚动条，
+   两端箭头也不再受伪元素控制。标准属性只在没有 WebKit 伪元素的 Firefox 中生效。 */
+@supports not selector(::-webkit-scrollbar) {
+  [data-star-scroll] {
+    scrollbar-width: thin;
+    scrollbar-color: var(--star-scrollbar-thumb) var(--star-scrollbar-track);
+  }
+
+  [data-star-tabs-list] {
+    scrollbar-width: thin;
+    scrollbar-color: var(--star-scrollbar-thumb) transparent;
+  }
+}
+
+/* 宿主可能给 html 设了标准滚动条属性，它会继承进组件；WebKit 下显式关掉，
+   继续使用下面的伪元素主题，避免原生箭头和宽轨道混入。 */
+@supports selector(::-webkit-scrollbar) {
+  [data-star-scroll],
+  [data-star-tabs-list] {
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+  }
 }
 
 /* 显式声明的滚动区域预留滚动条槽位，内容出现 / 消失时不横向抖动 */
@@ -94,6 +111,12 @@
   background: transparent;
 }
 
+/* 深色代码块里沿用同一套滚动条，但滑块跟随代码前景色，避免深底上看不见 */
+[data-code-theme="dark"] {
+  --star-scrollbar-thumb: color-mix(in oklab, var(--star-code-fg) 24%, transparent);
+  --star-scrollbar-thumb-hover: color-mix(in oklab, var(--star-code-fg) 44%, transparent);
+}
+
 /* 移动端：去掉 Android 点击时的蓝色方块高亮（只作用于库内组件，不碰宿主） */
 [data-star-motion],
 [data-star-tabs-list] button {
@@ -102,8 +125,6 @@
 
 /* 标签栏：横向 / 纵向都用 4px 细滚动条，滚动惯性不传给页面 */
 [data-star-tabs-list] {
-  scrollbar-width: thin;
-  scrollbar-color: var(--star-scrollbar-thumb) transparent;
   overscroll-behavior-x: contain;
 }
 

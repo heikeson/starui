@@ -84,13 +84,23 @@ export interface CodeBlockProps extends HTMLAttributes<HTMLDivElement> {
   title?: string;
 }
 
-const TOKEN_CLASS: Record<CodeToken["type"], string> = {
-  plain: "",
-  keyword: "text-[var(--star-primary)]",
-  string: "text-[var(--star-success)]",
-  comment: "text-[var(--star-fg-3)] italic",
-  number: "text-[var(--star-warning)]",
-  tag: "text-[var(--star-danger)]",
+const TOKEN_CLASS: Record<CodeBlockTheme, Record<CodeToken["type"], string>> = {
+  dark: {
+    plain: "",
+    keyword: "text-[var(--star-code-keyword)]",
+    string: "text-[var(--star-code-string)]",
+    comment: "text-[var(--star-code-comment)] italic",
+    number: "text-[var(--star-code-number)]",
+    tag: "text-[var(--star-code-tag)]",
+  },
+  light: {
+    plain: "",
+    keyword: "text-[var(--star-primary)]",
+    string: "text-[var(--star-success)]",
+    comment: "text-[var(--star-fg-3)] italic",
+    number: "text-[var(--star-warning)]",
+    tag: "text-[var(--star-danger)]",
+  },
 };
 
 /**
@@ -128,27 +138,71 @@ export function CodeBlock({
 
   return (
     <div
-      data-theme={theme}
+      data-code-theme={theme}
       data-language={language}
       className={cn(
-        "overflow-hidden rounded-[var(--star-radius-lg)] border border-[var(--star-border)]",
+        "overflow-hidden rounded-[var(--star-radius-lg)] border shadow-[var(--star-shadow-card)]",
         theme === "dark"
-          ? "bg-[color-mix(in_oklab,var(--star-fg)_94%,var(--star-bg))] text-[var(--star-bg)]"
-          : "bg-[var(--star-surface-2)] text-[var(--star-fg)]",
+          ? "border-[var(--star-code-border)] bg-[var(--star-code-bg)] text-[var(--star-code-fg)]"
+          : "border-[var(--star-border)] bg-[var(--star-surface-2)] text-[var(--star-fg)]",
         className,
       )}
       {...props}
     >
       {title || copyable ? (
         <div className="flex items-center justify-between gap-3 border-b border-current/10 px-4 py-2.5">
-          <span className="truncate text-xs font-medium opacity-70">{title ?? language}</span>
+          <span
+            className={cn(
+              "truncate text-xs font-medium",
+              theme === "dark" ? "text-[var(--star-code-muted)]" : "opacity-70",
+            )}
+          >
+            {title ?? language}
+          </span>
           {copyable ? (
             <button
               type="button"
               onClick={() => void copy()}
-              className="rounded-[4px] px-2 py-1 text-xs opacity-70 transition-opacity hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
+              className={cn(
+                "rounded-[var(--star-radius-sm)] px-2 py-1 text-xs",
+                "transition-[color,background-color,opacity] duration-[var(--star-duration-fast)] ease-[var(--star-ease-standard)]",
+                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]",
+                theme === "dark"
+                  ? "text-[var(--star-code-muted)] hover:bg-[var(--star-code-highlight)] hover:text-[var(--star-code-fg)]"
+                  : "opacity-70 hover:bg-[var(--star-surface-3)] hover:opacity-100",
+                copied &&
+                  (theme === "dark"
+                    ? "text-[var(--star-code-string)]"
+                    : "text-[var(--star-success)] opacity-100"),
+              )}
             >
-              {copied ? "已复制" : "复制"}
+              <span className="inline-flex items-center gap-1">
+                {copied ? (
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    aria-hidden="true"
+                    className="size-3"
+                  >
+                    <path d="m5 12.5 4.5 4.5L19 7.5" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                ) : (
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    aria-hidden="true"
+                    className="size-3"
+                  >
+                    <rect x="8" y="8" width="11" height="11" rx="2" />
+                    <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
+                  </svg>
+                )}
+                {copied ? "已复制" : "复制"}
+              </span>
             </button>
           ) : null}
         </div>
@@ -167,18 +221,29 @@ export function CodeBlock({
                 key={lineIndex}
                 data-highlight={highlighted.has(lineIndex + 1) ? "true" : undefined}
                 className={cn(
-                  "grid grid-cols-[auto_1fr] gap-4 px-1",
-                  highlighted.has(lineIndex + 1) && "bg-[var(--star-primary)]/10",
+                  "grid grid-cols-[auto_1fr] gap-4 rounded-[4px] px-1",
+                  highlighted.has(lineIndex + 1) &&
+                    (theme === "dark"
+                      ? "bg-[var(--star-code-highlight)]"
+                      : "bg-[var(--star-primary)]/10"),
                 )}
               >
                 {lineNumbers ? (
-                  <span aria-hidden="true" className="select-none text-right tabular-nums opacity-35">
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      "select-none text-right tabular-nums",
+                      theme === "dark"
+                        ? "text-[var(--star-code-muted)] opacity-60"
+                        : "opacity-35",
+                    )}
+                  >
                     {lineIndex + 1}
                   </span>
                 ) : null}
                 <span>
                   {tokenizeCode(line, language).map((token, tokenIndex) => (
-                    <span key={tokenIndex} className={TOKEN_CLASS[token.type]}>
+                    <span key={tokenIndex} className={TOKEN_CLASS[theme][token.type]}>
                       {token.value}
                     </span>
                   ))}

@@ -32,6 +32,10 @@ describe("Table 进阶能力", () => {
     );
     fireEvent.click(screen.getByRole("checkbox", { name: "选择第 1 行" }));
     expect(onChange).toHaveBeenCalledWith(["1"], [ROWS[0]]);
+    expect(screen.getByRole("checkbox", { name: "选择第 1 行" }).closest("tr")).toHaveAttribute(
+      "data-state",
+      "selected",
+    );
   });
 
   it("sortable 点击表头切换升降序", () => {

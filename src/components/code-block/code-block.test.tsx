@@ -15,7 +15,8 @@ describe("CodeBlock", () => {
     expect(container.querySelectorAll("span[aria-hidden='true']")).toHaveLength(2);
     expect(container.querySelector('[data-highlight="true"]')).not.toBeNull();
     expect(container.firstElementChild).toHaveAttribute("data-language", "tsx");
-    expect(container.firstElementChild).toHaveAttribute("data-theme", "dark");
+    expect(container.firstElementChild).toHaveAttribute("data-code-theme", "dark");
+    expect(container.firstElementChild).not.toHaveAttribute("data-theme");
   });
 
   it("lineNumbers=false 不渲染行号", () => {

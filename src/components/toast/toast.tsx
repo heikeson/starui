@@ -49,6 +49,46 @@ const VARIANT_CLASS: Record<ToastVariant, string> = {
   error: "border-[var(--star-danger)]",
 };
 
+const VARIANT_ICON_CLASS: Record<ToastVariant, string> = {
+  info: "bg-[var(--star-surface-2)] text-[var(--star-fg-2)]",
+  success: "bg-[var(--star-primary-soft)] text-[var(--star-primary)]",
+  warning: "bg-[var(--star-warning-soft)] text-[var(--star-warning)]",
+  error: "bg-[var(--star-danger-soft)] text-[var(--star-danger)]",
+};
+
+function ToastIcon({ variant }: { variant: ToastVariant }) {
+  if (variant === "success") {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true" className="size-3.5">
+        <circle cx="12" cy="12" r="9" />
+        <path d="m8 12.5 2.7 2.7L16.5 9" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    );
+  }
+  if (variant === "warning") {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true" className="size-3.5">
+        <path d="M12 4 3.8 19h16.4L12 4Z" strokeLinejoin="round" />
+        <path d="M12 9v4.5M12 16.5h.01" strokeLinecap="round" />
+      </svg>
+    );
+  }
+  if (variant === "error") {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true" className="size-3.5">
+        <circle cx="12" cy="12" r="9" />
+        <path d="m9 9 6 6M15 9l-6 6" strokeLinecap="round" />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true" className="size-3.5">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 11v5M12 8h.01" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 /**
  * 读取 Toast 上下文
  * @returns toast 方法
@@ -183,31 +223,46 @@ export function ToastProvider({
                     }
                     transition={animated ? (reduce ? REDUCED_FADE : SPRING_POP) : { duration: 0 }}
                   >
-                    <div className="flex items-start justify-between gap-3">
-                      <p className="text-sm font-medium text-[var(--star-fg)]">{item.title}</p>
-                      {item.closable ?? closable ? (
-                        <button
-                          type="button"
-                          aria-label="关闭提示"
-                          onClick={() => remove(item.id)}
-                          className="-mr-1 -mt-1 inline-flex size-6 shrink-0 items-center justify-center rounded-[4px] text-[var(--star-fg-3)] hover:bg-[var(--star-surface-2)] hover:text-[var(--star-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
-                        >
-                          <svg
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="1.8"
-                            aria-hidden="true"
-                            className="size-3.5"
-                          >
-                            <path d="m6 6 12 12M18 6 6 18" strokeLinecap="round" />
-                          </svg>
-                        </button>
-                      ) : null}
+                    <div className="flex items-start gap-3">
+                      <span
+                        data-star-toast-icon=""
+                        className={cn(
+                          "mt-0.5 grid size-7 shrink-0 place-items-center rounded-full",
+                          VARIANT_ICON_CLASS[item.variant ?? "info"],
+                        )}
+                      >
+                        <ToastIcon variant={item.variant ?? "info"} />
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-start justify-between gap-3">
+                          <p className="text-sm font-medium text-[var(--star-fg)]">{item.title}</p>
+                          {item.closable ?? closable ? (
+                            <button
+                              type="button"
+                              aria-label="关闭提示"
+                              onClick={() => remove(item.id)}
+                              className="-mr-1 -mt-1 inline-flex size-6 shrink-0 items-center justify-center rounded-[4px] text-[var(--star-fg-3)] hover:bg-[var(--star-surface-2)] hover:text-[var(--star-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
+                            >
+                              <svg
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="1.8"
+                                aria-hidden="true"
+                                className="size-3.5"
+                              >
+                                <path d="m6 6 12 12M18 6 6 18" strokeLinecap="round" />
+                              </svg>
+                            </button>
+                          ) : null}
+                        </div>
+                        {item.description ? (
+                          <p className="mt-0.5 text-xs leading-relaxed text-[var(--star-fg-2)]">
+                            {item.description}
+                          </p>
+                        ) : null}
+                      </div>
                     </div>
-                    {item.description ? (
-                      <p className="mt-0.5 text-xs text-[var(--star-fg-2)]">{item.description}</p>
-                    ) : null}
                   </motion.div>
                 ))}
               </AnimatePresence>

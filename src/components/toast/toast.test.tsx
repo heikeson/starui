@@ -28,9 +28,15 @@ describe("Toast", () => {
   it("success / warning / error 输出 data-variant", () => {
     render(<Root options={[{ title: "成功", variant: "success" }, { title: "警告", variant: "warning" }, { title: "失败", variant: "error" }]} />);
     fireEvent.click(screen.getByRole("button", { name: "发提示" }));
-    expect(screen.getByText("成功").closest("[data-star-toast]")).toHaveAttribute("data-variant", "success");
-    expect(screen.getByText("警告").closest("[data-star-toast]")).toHaveAttribute("data-variant", "warning");
-    expect(screen.getByText("失败").closest("[data-star-toast]")).toHaveAttribute("data-variant", "error");
+    const success = screen.getByText("成功").closest("[data-star-toast]");
+    const warning = screen.getByText("警告").closest("[data-star-toast]");
+    const error = screen.getByText("失败").closest("[data-star-toast]");
+    expect(success).toHaveAttribute("data-variant", "success");
+    expect(warning).toHaveAttribute("data-variant", "warning");
+    expect(error).toHaveAttribute("data-variant", "error");
+    expect(success?.querySelector("[data-star-toast-icon]")).not.toBeNull();
+    expect(warning?.querySelector("[data-star-toast-icon]")).not.toBeNull();
+    expect(error?.querySelector("[data-star-toast-icon]")).not.toBeNull();
   });
 
   it("closable 显示关闭按钮并可移除", async () => {

@@ -52,13 +52,14 @@ export function Demo() {
 | `Input` | 3 尺寸、4 状态、前后缀 / 附加区 / 字数 / 清除 | `size` `status` `prefix` `suffix` `addonBefore` `addonAfter` `showCount` `clearable` |
 | `Badge` | 6 语义徽标 + 数字上限 / 圆点 / 四角附件，轻微入场 | `variant` `count` `max` `dot` `position` `animated` |
 | `Tag` | 4 外观 × 3 尺寸 × 13 色板，胶囊 / 矩形与状态点 | `size` `variant` `shape` `dot` `color` `closable` `disabled` |
-| `Image` | 加载淡入、失败槽位、灯箱、比例 / 边框 / 缩放 | `src` `alt` `variant` `ratio` `fallback` `zoom` `preview` |
+| `Image` | 加载淡入、失败槽位、尺寸预设 / 像素宽高、灯箱缩放拖拽 | `src` `alt` `size` `width` `height` `variant` `ratio` `fallback` `zoom` `preview` |
+| `ImageLightbox` | 独立灯箱：滚轮 / 按钮缩放、拖拽平移、双击切换、焦点恢复 | `open` `onOpenChange` `src` `alt` `caption` |
 | `Title` | 三段排版 + 对齐 / 字重 / 截断 / 右侧槽位 | `title` `eyebrow` `description` `align` `weight` `truncate` `extra` |
 | `Card` | 3 外观 × 3 内边距 × 5 语气，header / extra / footer / loading | `variant` `size` `tone` `header` `extra` `footer` `loading` |
 | `Switch` | `role="switch"`，3 尺寸、加载、轨道文案 | `checked` `onCheckedChange` `size` `loading` `checkedChildren` `unCheckedChildren` |
 | `Tabs` | line / segmented / card × 3 尺寸 × 横纵方向 | `value` `defaultValue` `variant` `size` `orientation` `animated` |
 | `Dialog` | 原生 `<dialog>` + `showModal`；4 尺寸、语气、居中开关 | `open` `title` `size` `tone` `centered` `footer` |
-| `Toast` | Provider + `useToast()`，portal 渲染，4 语气 | `position` `max` `closable` `duration` `variant` |
+| `Toast` | Provider + `useToast()`，portal 渲染，4 语气语义图标 | `position` `max` `closable` `duration` `variant` |
 | `Skeleton` | 4 形态、重复数量、宽高覆盖、流光开关 | `variant` `count` `width` `height` `animated` |
 | `EmptyState` | default / inline / card 三版式，2 尺寸 | `title` `description` `variant` `size` `action` |
 | `Countdown` | 每秒刷新，text / blocks 与格式串 | `to` `format` `variant` `size` `onEnd` |
@@ -92,18 +93,19 @@ export function Demo() {
 | `Pagination` | 首尾常驻 + 省略号，simple / 对齐 / 单页隐藏 | `total` `pageSize` `simple` `hideOnSinglePage` `align` |
 | `Select` | combobox + listbox，多选 / 搜索 / 清空 / 4 状态 | `options` `value` `multiple` `searchable` `clearable` `status` |
 | `Upload` | 拖拽 / 点选，数量 / 大小 / beforeUpload / 5 状态 | `accept` `maxCount` `listType` `beforeUpload` `status` |
-| `Calendar` | 周一起始 42 格，月 / 年模式、禁用日、事件条 | `mode` `disabledDate` `events` `value` `month` |
+| `Calendar` | 周一起始 42 格，方向切换动画、圆形选中、今天 / 事件点、键盘导航 | `mode` `disabledDate` `events` `value` `month` `onMonthChange` |
 | `Carousel` | slide / fade × 横纵方向，拖拽与自动播放；悬停 / 聚焦暂停 | `effect` `orientation` `draggable` `autoPlay` `loop` |
 | `BackTop` | 默认右下角，icon / progress 外观 | `threshold` `position` `variant` `target` |
 | `ScrollArea` | 横 / 纵 / 双向细圆角滚动条，2 尺寸、边缘渐隐；内层无纵向位移时滚轮继续带动外层 | `orientation` `size` `fade` `maxHeight` `contain` |
-| `Table` | 3 尺寸、斑马纹 / 边框 / 吸顶 / 表体滚动、选择 / 排序 / 展开；窄屏横向滚动且不阻断外层滚轮 | `columns` `size` `striped` `bordered` `stickyHeader` `maxHeight` `rowSelection` `sortable` `expandable` |
+| `Table` | 3 尺寸、斑马纹 / 边框 / 吸顶 / 表体滚动、选中行铺底、选择 / 排序 / 展开；窄屏横向滚动且不阻断外层滚轮 | `columns` `size` `striped` `bordered` `stickyHeader` `maxHeight` `rowSelection` `sortable` `expandable` |
 | `Popover` | 锚定气泡，click / hover / focus、偏移 / 箭头 / 尺寸 | `trigger` `offset` `arrow` `size` `side` `align` |
 | `Drawer` | 四向抽屉，overlay / push，4 尺寸预设 | `side` `mode` `size` `mask` `dragToClose` |
 | `ThemeProvider` | 令牌覆盖 + 多主题并联 | `tokens` `darkTokens` `colorScheme` `scopes` `activeScope` |
 | `DatePicker` | date / month / year / range，键盘、禁用日、footer 槽位 | `mode` `size` `value` `format` `disabledDate` `footer` |
 | `TimePicker` | 时 / 分 / 秒三列，步长与清空 | `format` `step` `size` `value` `clearable` |
+| `DateTimePicker` | 单面板同时选日期与时间，支持秒、分钟步长、禁用日与清空 | `value` `format` `minuteStep` `size` `disabledDate` `allowClear` |
 | `Form` | horizontal / vertical / inline，校验时机与 useForm | `form` `layout` `labelAlign` `labelWidth` `requiredMark` `validateTrigger` |
-| `CodeBlock` | 5 语言、明暗主题、行号 / 换行 / 复制 / 高亮；长行横向滚动不拦截纵向页面 | `code` `language` `theme` `lineNumbers` `highlight` `maxHeight` |
+| `CodeBlock` | 5 语言、固定深色 / 浅色代码面板、行号 / 换行 / 复制 / 高亮；长行横向滚动不拦截纵向页面 | `code` `language` `theme` `lineNumbers` `highlight` `maxHeight` |
 | `Cursor` | dot / ring / underline / crosshair × 3 尺寸，拖尾 | `variant` `size` `trail` `blendMode` |
 | `Icon` | 5 尺寸 × 3 线宽 × 4 语气，可旋转 | `size` `strokeWidth` `tone` `spin` `label` |
 | `Time` | relative / absolute / calendar，live 刷新 | `value` `format` `live` `interval` `title` |
@@ -112,11 +114,11 @@ export function Demo() {
 
 ## A5 对齐口径
 
-当前共 **61 个组件**。A5 指 **API、状态、行为、槽位、密度** 五维与参考库齐平，不是视觉复刻；颜色、字体、圆角与阴影继续只走 `--star-*` 令牌。
+当前共 **62 个组件**。A5 指 **API、状态、行为、槽位、密度** 五维与参考库齐平，不是视觉复刻；颜色、字体、圆角与阴影继续只走 `--star-*` 令牌。
 
 | 维度 | 本轮落地 |
 |---|---|
-| API | props 名称、类型、默认值与参考源码逐字段对照；新增 `DatePicker` / `TimePicker` / `Form` / `CodeBlock` / `Cursor` / `Icon` / `Time` / `Background` / `Footer` |
+| API | props 名称、类型、默认值与参考源码逐字段对照；新增 `DatePicker` / `TimePicker` / `DateTimePicker` / `Form` / `CodeBlock` / `Cursor` / `Icon` / `Time` / `Background` / `Footer` |
 | 状态 | default / hover / active / focus / disabled / loading / invalid / selected / indeterminate / readOnly 各有独立视觉与 `data-*` |
 | 行为 | Enter / Space / 方向键 / Esc、点外关闭、受控 + 非受控、多选 / 搜索、焦点归还、`aria-*` |
 | 槽位 | `icon` / `prefix` / `suffix` / `header` / `footer` / `extra` / 自定义 `render` 可替换 |
@@ -310,7 +312,7 @@ starui/
 - `HoldToConfirm` 在触屏上手指移出按钮即取消，需要文案配合说明。
 - `Tooltip` 由 CSS 驱动，触屏没有 hover，不能替代可访问名称。
 - `Dialog` 依赖原生 `<dialog>`，不支持 IE 与旧版 Safari。
-- 拖拽、弹性、粒子这类手势/物理动画尚未开始，也未引入动画库。
+- 粒子、复杂物理场景尚未覆盖；现有动效只使用 `motion` 与 CSS，不引入额外动画库。
 - 预览页只有 demo 与视口 / 主题切换，没有 props 面板。
 - 暗色与状态色对比度未逐一实测。
 
@@ -319,6 +321,7 @@ starui/
 - [快速开始](docs/getting-started.md)
 - [主题与令牌](docs/theming.md)
 - [组件文档示例：Button](docs/components/button.md)
+- [仓库 Skill](.agents/skills/starui-component-dev/SKILL.md)
 - [贡献指南](CONTRIBUTING.md)
 - [变更记录](CHANGELOG.md)
 

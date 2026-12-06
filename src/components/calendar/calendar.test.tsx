@@ -31,4 +31,23 @@ describe("Calendar", () => {
 
     expect(screen.getByText("2027 年 01 月")).toBeVisible();
   });
+
+  it("受控月份通过 onMonthChange 回写", async () => {
+    const onMonthChange = vi.fn();
+    render(<Calendar month={new Date(2026, 11, 1)} onMonthChange={onMonthChange} />);
+
+    await userEvent.click(screen.getByRole("button", { name: "下个月" }));
+
+    expect(onMonthChange).toHaveBeenCalledWith(new Date(2027, 0, 1));
+  });
+
+  it("方向键在日期格子之间移动焦点", async () => {
+    render(<Calendar defaultMonth={new Date(2026, 11, 1)} />);
+    const start = screen.getByRole("button", { name: "2026-12-15" });
+    start.focus();
+
+    await userEvent.keyboard("{ArrowRight}");
+
+    expect(screen.getByRole("button", { name: "2026-12-16" })).toHaveFocus();
+  });
 });

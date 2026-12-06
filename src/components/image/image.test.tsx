@@ -40,4 +40,24 @@ describe("Image", () => {
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   });
+
+  it("size 预设与显式 width 都能控制缩略图尺寸", () => {
+    const { rerender } = render(<Image src="/a.png" alt="预设" size="sm" />);
+    expect(screen.getByRole("img", { name: "预设" }).closest("[data-preview]") ?? screen.getByRole("img", { name: "预设" }).parentElement).toHaveClass("w-32");
+
+    rerender(<Image src="/a.png" alt="显式" width={240} />);
+    const root = screen.getByRole("img", { name: "显式" }).parentElement;
+    expect(root).toHaveStyle({ width: "240px" });
+  });
+
+  it("灯箱工具栏可放大并复位", async () => {
+    render(<Image src="/a.png" alt="封面图" preview />);
+    await userEvent.click(screen.getByRole("button", { name: "放大查看：封面图" }));
+
+    await userEvent.click(screen.getByRole("button", { name: "放大" }));
+    expect(screen.getByRole("button", { name: "重置缩放" })).toHaveTextContent("125%");
+
+    await userEvent.click(screen.getByRole("button", { name: "重置缩放" }));
+    expect(screen.getByRole("button", { name: "重置缩放" })).toHaveTextContent("100%");
+  });
 });

@@ -50,6 +50,18 @@
   /* 骨架流光高光 */
   --star-shimmer: rgb(255 255 255 / 0.6);
 
+  /* 代码块：固定暗色面板，不随宿主明暗主题反色 */
+  --star-code-bg: #171b1a;
+  --star-code-fg: #e9efec;
+  --star-code-muted: #8b9691;
+  --star-code-border: #2b3330;
+  --star-code-keyword: #7cc7bf;
+  --star-code-string: #9acfac;
+  --star-code-comment: #7f8d87;
+  --star-code-number: #e0bb77;
+  --star-code-tag: #de998a;
+  --star-code-highlight: rgb(124 199 191 / 0.12);
+
   /* 滚动条：细、圆角、半透明，悬停加深；轨道透明不画凹槽 */
   --star-scrollbar-size: 8px;
   --star-scrollbar-thumb: color-mix(in oklab, var(--star-fg-3) 38%, transparent);

@@ -49,6 +49,14 @@ describe("Avatar", () => {
 
     expect(document.querySelector("[data-star-avatar]")).toHaveClass("rounded-[8px]");
   });
+
+  it("状态点挂在裁切层之外，不会被头像圆角裁掉", () => {
+    render(<Avatar size="large" status="online" alt="在线" />);
+    const status = document.querySelector("[data-star-avatar-status]");
+
+    expect(status?.parentElement).toHaveAttribute("data-star-avatar");
+    expect(document.querySelector("[data-star-avatar-media]")).toHaveClass("overflow-hidden");
+  });
 });
 
 describe("AvatarGroup", () => {
@@ -65,6 +73,7 @@ describe("AvatarGroup", () => {
     // 子元素未显式指定 size，接收组下发的 small
     const first = document.querySelectorAll<HTMLElement>("[data-star-avatar]")[0];
     expect(first.style.width).toBe("32px");
+    expect(screen.getByText("+1").style.width).toBe("32px");
   });
 
   it("子元素显式 size 优先于组", () => {

@@ -107,6 +107,8 @@ import { DatePickerDemo } from "./demos/date-picker.demo";
 import datePickerCode from "./demos/date-picker.demo.tsx?raw";
 import { TimePickerDemo } from "./demos/time-picker.demo";
 import timePickerCode from "./demos/time-picker.demo.tsx?raw";
+import { DateTimePickerDemo } from "./demos/date-time-picker.demo";
+import dateTimePickerCode from "./demos/date-time-picker.demo.tsx?raw";
 import { FormDemo } from "./demos/form.demo";
 import formCode from "./demos/form.demo.tsx?raw";
 import { CodeBlockDemo } from "./demos/code-block.demo";
@@ -125,7 +127,7 @@ import footerCode from "./demos/footer.demo.tsx?raw";
 /** 左侧导航分组，顺序即页面呈现顺序 */
 export const demoGroups = [
   { id: "basic", label: "基础", hint: "按钮、徽标、头像、图片、标题、标签、图标、时间" },
-  { id: "form", label: "表单", hint: "输入、多行、勾选、单选、评分、选择、上传、日历、日期、时间与表单" },
+  { id: "form", label: "表单", hint: "输入、多行、勾选、单选、评分、选择、上传、日历、日期、日期时间、时间与表单" },
   { id: "feedback", label: "反馈", hint: "提示、加载、进度、骨架、空状态、倒计时" },
   { id: "motion", label: "动效", hint: "跑马灯、错峰、流光、打字机、3D、聚光与光标" },
   { id: "layout", label: "布局", hint: "容器、滚动区、表格、轮播、背景、页脚与代码块" },
@@ -586,6 +588,14 @@ export const demos: DemoEntry[] = [
     summary: "时 / 分 / 秒三列，step 控制分钟粒度，支持此刻、确定与清空。",
     Demo: TimePickerDemo,
     code: timePickerCode,
+  },
+  {
+    id: "date-time-picker",
+    name: "Date Time Picker",
+    group: "form",
+    summary: "日期网格与时间列共用一张面板，一次完成日期、时分秒与确定。",
+    Demo: DateTimePickerDemo,
+    code: dateTimePickerCode,
   },
   {
     id: "form",

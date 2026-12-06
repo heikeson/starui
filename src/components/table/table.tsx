@@ -345,15 +345,19 @@ export function Table<T>({
                 const sourceIndex = dataSource.indexOf(row);
                 const key = keyOf(row, sourceIndex);
                 const expanded = expandedSet.has(key);
+                const selected = selectedSet.has(key);
                 const canExpand = expandable ? (expandable.rowExpandable?.(row) ?? true) : false;
                 return (
                   <TableRowGroup key={key}>
                     <tr
+                      data-state={selected ? "selected" : undefined}
                       className={cn(
                         "border-b border-dashed border-[var(--star-border)]",
                         "transition-colors duration-[var(--star-duration)] ease-[var(--star-ease-standard)]",
                         "hover:bg-[var(--star-surface-2)]",
-                        striped && rowIndex % 2 === 1 && "bg-[var(--star-surface-2)]/45",
+                        selected
+                          ? "bg-[var(--star-primary-soft)]/70 hover:bg-[var(--star-primary-soft)]"
+                          : striped && rowIndex % 2 === 1 && "bg-[var(--star-surface-2)]/45",
                       )}
                     >
                       {rowSelection ? (
