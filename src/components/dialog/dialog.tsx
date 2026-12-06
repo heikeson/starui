@@ -165,6 +165,7 @@ export function Dialog({
     >
       <div
         data-star-mask=""
+        data-star-motion=""
         data-visible={String(true)}
         aria-hidden="true"
         onClick={() => {
@@ -175,6 +176,7 @@ export function Dialog({
 
       <div
         data-star-dialog-panel=""
+        data-star-motion=""
         style={dragStyle ? ({ ...dragStyle } as CSSProperties) : undefined}
         className={cn(
           "relative z-10 flex max-h-[85vh] flex-col overflow-hidden",

@@ -70,10 +70,10 @@ export function BackTop({
   function scrollToTop() {
     const element = target?.() ?? null;
     if (element) {
-      element.scrollTo({ top: 0, behavior: "smooth" });
+      element.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
       return;
     }
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
   }
 
   return (
@@ -89,7 +89,11 @@ export function BackTop({
           data-position={position}
           initial={animated ? { opacity: 0, y: 10, scale: 0.94 } : false}
           animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={animated ? { opacity: 0, scale: 0.96, transition: EASE_IN_FAST } : { opacity: 0 }}
+          exit={
+            animated
+              ? { opacity: 0, scale: 0.96, pointerEvents: "none", transition: EASE_IN_FAST }
+              : { opacity: 0, transition: { duration: 0 } }
+          }
           transition={animated && !reduce ? SPRING_POP : { duration: 0 }}
           className={cn(
             "fixed z-40",
@@ -103,29 +107,41 @@ export function BackTop({
             className,
           )}
         >
-          {variant === "progress" ? (
-            <svg viewBox="0 0 40 40" className="absolute inset-0 size-full -rotate-90" aria-hidden="true">
-              <circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" strokeOpacity="0.12" strokeWidth="2" />
-              <circle
-                cx="20"
-                cy="20"
-                r="17"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeDasharray={2 * Math.PI * 17}
-                strokeDashoffset={2 * Math.PI * 17 * (1 - progress)}
-              />
-            </svg>
-          ) : null}
+          <svg
+            viewBox="0 0 40 40"
+            data-star-motion=""
+            className={cn(
+              "absolute inset-0 size-full -rotate-90",
+              "transition-[opacity,scale] duration-[var(--star-duration)] ease-[var(--star-ease-out)]",
+              variant === "progress" ? "scale-100 opacity-100" : "scale-90 opacity-0",
+            )}
+            aria-hidden="true"
+          >
+            <circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" strokeOpacity="0.12" strokeWidth="2" />
+            <circle
+              cx="20"
+              cy="20"
+              r="17"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              className="transition-[stroke-dashoffset] duration-[var(--star-duration-fast)] ease-[var(--star-ease-out)]"
+              strokeDasharray={2 * Math.PI * 17}
+              strokeDashoffset={2 * Math.PI * 17 * (1 - progress)}
+            />
+          </svg>
           <svg
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
             strokeWidth="1.8"
             aria-hidden="true"
-            className="relative size-4"
+            data-star-motion=""
+            className={cn(
+              "relative size-4 transition-transform duration-[var(--star-duration)] ease-[var(--star-ease-out)]",
+              variant === "progress" && "scale-90",
+            )}
           >
             <path d="m6 14 6-6 6 6" strokeLinecap="round" strokeLinejoin="round" />
           </svg>

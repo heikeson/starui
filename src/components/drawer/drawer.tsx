@@ -393,6 +393,7 @@ export function Drawer({
       {/* 遮罩层：只压暗，不参与模糊或页面位移 */}
       <div
         data-star-mask=""
+        data-star-motion=""
         data-visible={String(mask)}
         aria-hidden="true"
         onClick={() => {
@@ -403,6 +404,7 @@ export function Drawer({
 
       <div
         data-star-drawer-panel=""
+        data-star-motion=""
         onClick={(event) => event.stopPropagation()}
         style={{ "--star-drawer-size": resolvedSize, ...dragStyle } as CSSProperties}
         className={cn(
