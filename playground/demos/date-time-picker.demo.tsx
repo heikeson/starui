@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { DateTimePicker } from "@heikeson/starui";
+import { DateTimePicker, Switch } from "@heikeson/starui";
 
 const INITIAL = new Date(2026, 11, 6, 9, 30);
 
@@ -9,6 +9,7 @@ export function DateTimePickerDemo() {
   const [precise, setPrecise] = useState<Date | undefined>(
     new Date(2026, 11, 12, 18, 45, 20),
   );
+  const [loop, setLoop] = useState(true);
 
   return (
     <div className="flex w-full max-w-3xl flex-col gap-5">
@@ -24,8 +25,8 @@ export function DateTimePickerDemo() {
           value={precise}
           onValueChange={setPrecise}
           minuteStep={5}
-          infiniteScroll
-          label="精确到秒"
+          infiniteScroll={loop}
+          label={loop ? "精确到秒 · 无限滚动" : "精确到秒 · 边界停住"}
         />
         <DateTimePicker
           defaultValue={INITIAL}
@@ -38,6 +39,21 @@ export function DateTimePickerDemo() {
       </div>
 
       <div className="rounded-[var(--star-radius-lg)] border border-[var(--star-border)] bg-[var(--star-surface)] p-4 text-xs text-[var(--star-fg-2)] shadow-[var(--star-shadow-card)]">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="text-sm font-medium text-[var(--star-fg)]">时间列无限滚动</p>
+            <p className="mt-0.5 text-[var(--star-fg-3)]">
+              开关实时切换，查看时间列在边界停住或无缝循环。
+            </p>
+          </div>
+          <Switch
+            checked={loop}
+            onCheckedChange={setLoop}
+            checkedChildren="开"
+            unCheckedChildren="关"
+            aria-label="日期时间无限滚动"
+          />
+        </div>
         <p>
           当前值：
           <span className="ml-1 font-mono text-[var(--star-fg)]">
@@ -45,7 +61,9 @@ export function DateTimePickerDemo() {
           </span>
         </p>
         <p className="mt-1.5 text-[var(--star-fg-3)]">
-          右侧「精确到秒」使用 `HH:mm:ss` 格式，分钟列为 5 分钟步长，并开启时间列无限滚动；禁用日会同时阻止日期与确认。
+          右侧「精确到秒」使用 `HH:mm:ss` 格式，分钟列为 5 分钟步长；当前无限滚动
+          <span className="mx-1 font-medium text-[var(--star-fg)]">{loop ? "已开启" : "已关闭"}</span>
+          ，禁用日会同时阻止日期与确认。
         </p>
       </div>
     </div>

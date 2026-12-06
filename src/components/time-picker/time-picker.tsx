@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import dayjs from "dayjs";
 import customParseFormat from "dayjs/plugin/customParseFormat";
 import { cn } from "../../lib/cn";
@@ -82,11 +83,19 @@ export function TimePicker({
     defaultValue,
     onChange: onValueChange,
   });
+  const [mounted, setMounted] = useState(false);
   const [open, setOpen] = useState(false);
+  const [position, setPosition] = useState<{
+    left: number;
+    top: number;
+    width: number;
+    maxHeight?: number;
+  }>();
   const [draft, setDraft] = useState(() => parse(current));
   const baseId = useId();
   const panelId = `${baseId}-time-panel`;
   const rootRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const showSeconds = format === "HH:mm:ss";
   const minutes = useMemo(
@@ -95,14 +104,77 @@ export function TimePicker({
   );
 
   useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
     if (!open) return;
     setDraft(parse(current));
     function outside(event: PointerEvent) {
-      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+      const target = event.target as Node;
+      if (!rootRef.current?.contains(target) && !panelRef.current?.contains(target)) {
+        setOpen(false);
+      }
     }
     document.addEventListener("pointerdown", outside);
     return () => document.removeEventListener("pointerdown", outside);
   }, [open, current]);
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    let frame = 0;
+
+    function place() {
+      const trigger = triggerRef.current?.getBoundingClientRect();
+      if (!trigger) return;
+      const width = Math.min(256, window.innerWidth - 24);
+      const naturalHeight = panelRef.current?.scrollHeight ?? 260;
+      const edge = 12;
+      const gap = 4;
+      const below = window.innerHeight - trigger.bottom - gap - edge;
+      const above = trigger.top - gap - edge;
+      const preferAbove = below < Math.min(naturalHeight, 360) && above > below;
+      const available = Math.max(120, preferAbove ? above : below);
+      // 空间足够时不限制高度：等于自然高度会因边框 / 取整多出 1~2px，
+      // 让面板挂上一条几乎撑满的外层滚动条。
+      const maxHeight = naturalHeight > available ? available : undefined;
+      const height = Math.min(naturalHeight, available);
+      const top = preferAbove
+        ? trigger.top - gap - height
+        : Math.min(trigger.bottom + gap, window.innerHeight - edge - height);
+      setPosition({
+        left: Math.min(Math.max(edge, trigger.left), window.innerWidth - width - edge),
+        top: Math.max(edge, top),
+        width,
+        maxHeight,
+      });
+    }
+
+    function queuePlace() {
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
+        place();
+      });
+    }
+
+    function handleScroll(event: Event) {
+      // 时间列自己滚动不改变锚点，避免每帧重新测量
+      if (event.target instanceof Node && panelRef.current?.contains(event.target)) return;
+      queuePlace();
+    }
+
+    place();
+    const initialFrame = window.requestAnimationFrame(place);
+    window.addEventListener("resize", place);
+    window.addEventListener("scroll", handleScroll, true);
+    return () => {
+      window.cancelAnimationFrame(initialFrame);
+      if (frame) window.cancelAnimationFrame(frame);
+      window.removeEventListener("resize", place);
+      window.removeEventListener("scroll", handleScroll, true);
+    };
+  }, [open]);
 
   function commit() {
     const next = showSeconds
@@ -177,67 +249,86 @@ export function TimePicker({
         </span>
       </button>
 
-      {open ? (
-        <div
-          id={panelId}
-          role="dialog"
-          aria-label={label}
-          data-star-motion=""
-          data-star-picker-panel=""
-          className={cn(
-            "absolute left-0 top-full z-40 mt-1 w-64 rounded-[var(--star-radius-md)] border",
-            "border-[var(--star-border)] bg-[var(--star-surface)] p-3 shadow-[var(--star-shadow-pop)]",
-          )}
-        >
-          <div className="flex gap-2">
-            <TimeColumn
-              label="时"
-              values={HOURS}
-              value={draft.hour}
-              onChange={(next) => setDraft((state) => ({ ...state, hour: next }))}
-              itemHeight={ITEM_HEIGHT}
-              columnHeight={COLUMN_HEIGHT}
-              infinite={infiniteScroll}
-            />
-            <TimeColumn
-              label="分"
-              values={minutes}
-              value={draft.minute}
-              onChange={(next) => setDraft((state) => ({ ...state, minute: next }))}
-              itemHeight={ITEM_HEIGHT}
-              columnHeight={COLUMN_HEIGHT}
-              infinite={infiniteScroll}
-            />
-            {showSeconds ? (
+      {open && mounted
+        ? createPortal(
+          <div
+            ref={panelRef}
+            id={panelId}
+            role="dialog"
+            aria-label={label}
+            data-star-motion=""
+            data-star-picker-panel=""
+            data-star-scroll=""
+            onKeyDown={(event) => {
+              if (event.key === "Escape") {
+                event.preventDefault();
+                setOpen(false);
+                triggerRef.current?.focus();
+              }
+            }}
+            style={{
+              left: position?.left ?? 0,
+              top: position?.top ?? 0,
+              width: position?.width,
+              maxHeight: position?.maxHeight,
+              visibility: position ? "visible" : "hidden",
+            }}
+            className={cn(
+              "fixed z-[65] overflow-y-auto rounded-[var(--star-radius-md)] border",
+              "border-[var(--star-border)] bg-[var(--star-surface)] p-3 shadow-[var(--star-shadow-pop)]",
+            )}
+          >
+            <div className="flex gap-2">
               <TimeColumn
-                label="秒"
-                values={SECONDS}
-                value={draft.second}
-                onChange={(next) => setDraft((state) => ({ ...state, second: next }))}
+                label="时"
+                values={HOURS}
+                value={draft.hour}
+                onChange={(next) => setDraft((state) => ({ ...state, hour: next }))}
                 itemHeight={ITEM_HEIGHT}
                 columnHeight={COLUMN_HEIGHT}
                 infinite={infiniteScroll}
               />
-            ) : null}
-          </div>
-          <div className="mt-3 flex items-center justify-between border-t border-[var(--star-border)] pt-2">
-            <button
-              type="button"
-              onClick={now}
-              className="rounded-[4px] px-2 py-1 text-xs text-[var(--star-fg-2)] hover:bg-[var(--star-surface-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
-            >
-              此刻
-            </button>
-            <button
-              type="button"
-              onClick={commit}
-              className="rounded-[4px] bg-[var(--star-primary)] px-3 py-1 text-xs font-medium text-[var(--star-primary-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
-            >
-              确定
-            </button>
-          </div>
-        </div>
-      ) : null}
+              <TimeColumn
+                label="分"
+                values={minutes}
+                value={draft.minute}
+                onChange={(next) => setDraft((state) => ({ ...state, minute: next }))}
+                itemHeight={ITEM_HEIGHT}
+                columnHeight={COLUMN_HEIGHT}
+                infinite={infiniteScroll}
+              />
+              {showSeconds ? (
+                <TimeColumn
+                  label="秒"
+                  values={SECONDS}
+                  value={draft.second}
+                  onChange={(next) => setDraft((state) => ({ ...state, second: next }))}
+                  itemHeight={ITEM_HEIGHT}
+                  columnHeight={COLUMN_HEIGHT}
+                  infinite={infiniteScroll}
+                />
+              ) : null}
+            </div>
+            <div className="mt-3 flex items-center justify-between border-t border-[var(--star-border)] pt-2">
+              <button
+                type="button"
+                onClick={now}
+                className="rounded-[4px] px-2 py-1 text-xs text-[var(--star-fg-2)] hover:bg-[var(--star-surface-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
+              >
+                此刻
+              </button>
+              <button
+                type="button"
+                onClick={commit}
+                className="rounded-[4px] bg-[var(--star-primary)] px-3 py-1 text-xs font-medium text-[var(--star-primary-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
+              >
+                确定
+              </button>
+            </div>
+          </div>,
+          document.body,
+        )
+        : null}
     </div>
   );
 }

@@ -10,6 +10,21 @@ describe("TimePicker", () => {
     expect(screen.getByRole("dialog", { name: "选择时间" })).toBeVisible();
   });
 
+  it("面板 portal 到 body，不被预览舞台裁剪", async () => {
+    render(<TimePicker />);
+    await userEvent.click(screen.getByRole("combobox"));
+    const panel = screen.getByRole("dialog");
+
+    expect(panel.parentElement).toBe(document.body);
+    expect(panel).toHaveAttribute("data-star-picker-panel");
+  });
+
+  it("空间足够时面板不加 maxHeight，避免外层滚动条", async () => {
+    render(<TimePicker />);
+    await userEvent.click(screen.getByRole("combobox"));
+    expect(screen.getByRole("dialog").style.maxHeight).toBe("");
+  });
+
   it("默认渲染时与分两列", async () => {
     render(<TimePicker />);
     await userEvent.click(screen.getByRole("combobox"));
@@ -72,7 +87,7 @@ describe("TimePicker", () => {
     await userEvent.click(screen.getByRole("combobox"));
     expect(
       screen.getByRole("group", { name: "时" }).querySelector("[data-star-scroll]"),
-    ).toHaveAttribute("data-time-infinite", "false");
+    ).toHaveAttribute("data-time-column");
     unmount();
 
     render(<TimePicker infiniteScroll />);

@@ -95,7 +95,7 @@ export function DateTimePicker({
     left: number;
     top: number;
     width: number;
-    maxHeight: number;
+    maxHeight?: number;
   }>();
   const showSeconds = format.includes("ss");
   const baseId = useId();
@@ -146,10 +146,13 @@ export function DateTimePicker({
       const below = window.innerHeight - trigger.bottom - 12;
       const above = trigger.top - 12;
       const preferAbove = below < Math.min(naturalHeight, 440) && above > below;
-      const maxHeight = Math.max(260, preferAbove ? above : below);
+      const available = Math.max(260, preferAbove ? above : below);
+      // 放得下就交给内容撑高，避免面板外层出现多余的滚动条
+      const maxHeight = naturalHeight > available ? available : undefined;
+      const height = Math.min(naturalHeight, available);
       const top = preferAbove
-        ? Math.max(12, trigger.top - 4 - Math.min(naturalHeight, maxHeight))
-        : Math.min(trigger.bottom + 4, window.innerHeight - 260);
+        ? Math.max(12, trigger.top - 4 - height)
+        : Math.min(trigger.bottom + 4, window.innerHeight - 12 - height);
       setPosition({
         left: Math.max(12, Math.min(trigger.left, window.innerWidth - width - 12)),
         top,

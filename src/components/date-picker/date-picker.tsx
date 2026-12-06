@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import dayjs from "dayjs";
 import { cn } from "../../lib/cn";
 import { useControllableState } from "../../hooks";
@@ -290,7 +291,14 @@ export function DatePicker({
     defaultValue,
     onChange: onValueChange,
   });
+  const [mounted, setMounted] = useState(false);
   const [open, setOpen] = useState(false);
+  const [position, setPosition] = useState<{
+    left: number;
+    top: number;
+    width: number;
+    maxHeight?: number;
+  }>();
   const [view, setView] = useState(() => {
     const seed = current ? (Array.isArray(current) ? current[0] : current) : new Date();
     return dayjs(seed).startOf("month").toDate();
@@ -299,16 +307,79 @@ export function DatePicker({
   const baseId = useId();
   const panelId = `${baseId}-date-panel`;
   const rootRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
     function outside(event: PointerEvent) {
-      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+      const target = event.target as Node;
+      if (!rootRef.current?.contains(target) && !panelRef.current?.contains(target)) {
+        setOpen(false);
+      }
     }
     document.addEventListener("pointerdown", outside);
     return () => document.removeEventListener("pointerdown", outside);
   }, [open]);
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    let frame = 0;
+
+    function place() {
+      const trigger = triggerRef.current?.getBoundingClientRect();
+      if (!trigger) return;
+      const wideRange = mode === "range" && window.innerWidth >= 640;
+      const width = Math.min(wideRange ? 554 : 282, window.innerWidth - 24);
+      const naturalHeight = panelRef.current?.scrollHeight ?? 360;
+      const edge = 12;
+      const gap = 4;
+      const below = window.innerHeight - trigger.bottom - gap - edge;
+      const above = trigger.top - gap - edge;
+      const preferAbove = below < Math.min(naturalHeight, 400) && above > below;
+      const available = Math.max(140, preferAbove ? above : below);
+      // 只在空间不足时限制高度，避免面板刚好放下时外层出现细碎滚动条
+      const maxHeight = naturalHeight > available ? available : undefined;
+      const height = Math.min(naturalHeight, available);
+      const top = preferAbove
+        ? trigger.top - gap - height
+        : Math.min(trigger.bottom + gap, window.innerHeight - edge - height);
+      setPosition({
+        left: Math.min(Math.max(edge, trigger.left), window.innerWidth - width - edge),
+        top: Math.max(edge, top),
+        width,
+        maxHeight,
+      });
+    }
+
+    function queuePlace() {
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
+        place();
+      });
+    }
+
+    function handleScroll(event: Event) {
+      if (event.target instanceof Node && panelRef.current?.contains(event.target)) return;
+      queuePlace();
+    }
+
+    place();
+    const initialFrame = window.requestAnimationFrame(place);
+    window.addEventListener("resize", place);
+    window.addEventListener("scroll", handleScroll, true);
+    return () => {
+      window.cancelAnimationFrame(initialFrame);
+      if (frame) window.cancelAnimationFrame(frame);
+      window.removeEventListener("resize", place);
+      window.removeEventListener("scroll", handleScroll, true);
+    };
+  }, [open, mode]);
 
   useEffect(() => {
     if (!open) {
@@ -415,70 +486,82 @@ export function DatePicker({
         </span>
       </button>
 
-      {open ? (
-        <div
-          id={panelId}
-          role="dialog"
-          aria-label={label}
-          data-star-motion=""
-          data-star-picker-panel=""
-          onKeyDown={(event) => {
-            if (event.key === "Escape") {
-              event.preventDefault();
-              setOpen(false);
-              triggerRef.current?.focus();
-            }
-          }}
-          className={cn(
-            "absolute left-0 top-full z-40 mt-1 rounded-[var(--star-radius-md)] border",
-            "border-[var(--star-border)] bg-[var(--star-surface)] p-3 shadow-[var(--star-shadow-pop)]",
-          )}
-        >
-          <div className="flex gap-4">
-            <DateGrid
-              month={view}
-              mode={mode}
-              value={current}
-              pendingStart={pendingStart}
-              disabledDate={disabledDate}
-              onPick={pick}
-              onShift={(step) => setView((date) => dayjs(date).add(step, "month").toDate())}
-            />
-            {mode === "range" ? (
+      {open && mounted
+        ? createPortal(
+          <div
+            ref={panelRef}
+            id={panelId}
+            role="dialog"
+            aria-label={label}
+            data-star-motion=""
+            data-star-picker-panel=""
+            data-star-scroll=""
+            onKeyDown={(event) => {
+              if (event.key === "Escape") {
+                event.preventDefault();
+                setOpen(false);
+                triggerRef.current?.focus();
+              }
+            }}
+            style={{
+              left: position?.left ?? 0,
+              top: position?.top ?? 0,
+              width: position?.width,
+              maxHeight: position?.maxHeight,
+              visibility: position ? "visible" : "hidden",
+            }}
+            className={cn(
+              "fixed z-[65] overflow-y-auto rounded-[var(--star-radius-md)] border",
+              "border-[var(--star-border)] bg-[var(--star-surface)] p-3 shadow-[var(--star-shadow-pop)]",
+            )}
+          >
+            <div className="flex flex-col gap-3 sm:flex-row sm:gap-4">
               <DateGrid
-                month={dayjs(view).add(1, "month").toDate()}
-                mode="date"
+                month={view}
+                mode={mode}
                 value={current}
                 pendingStart={pendingStart}
                 disabledDate={disabledDate}
                 onPick={pick}
                 onShift={(step) => setView((date) => dayjs(date).add(step, "month").toDate())}
               />
-            ) : null}
-          </div>
+              {mode === "range" ? (
+                <DateGrid
+                  month={dayjs(view).add(1, "month").toDate()}
+                  mode="date"
+                  value={current}
+                  pendingStart={pendingStart}
+                  disabledDate={disabledDate}
+                  onPick={pick}
+                  onShift={(step) => setView((date) => dayjs(date).add(step, "month").toDate())}
+                />
+              ) : null}
+            </div>
 
-          <div className="mt-3 flex items-center justify-between border-t border-[var(--star-border)] pt-2">
-            {footer ?? (
-              <>
-                <button
-                  type="button"
-                  onClick={today}
-                  className="rounded-[4px] px-2 py-1 text-xs text-[var(--star-fg-2)] hover:bg-[var(--star-surface-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
-                >
-                  今天
-                </button>
-                <button
-                  type="button"
-                  onClick={clear}
-                  className="rounded-[4px] px-2 py-1 text-xs text-[var(--star-fg-2)] hover:bg-[var(--star-surface-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
-                >
-                  清空
-                </button>
-              </>
-            )}
-          </div>
-        </div>
-      ) : null}
+            <div className="mt-3 flex items-center justify-between border-t border-[var(--star-border)] pt-2">
+              {footer ?? (
+                <>
+                  <button
+                    type="button"
+                    onClick={today}
+                    className="rounded-[4px] px-2 py-1 text-xs text-[var(--star-fg-2)] hover:bg-[var(--star-surface-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
+                  >
+                    今天
+                  </button>
+                  <button
+                    type="button"
+                    onClick={clear}
+                    className="rounded-[4px] px-2 py-1 text-xs text-[var(--star-fg-2)] hover:bg-[var(--star-surface-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
+                  >
+                    清空
+                  </button>
+                </>
+              )}
+            </div>
+          </div>,
+          document.body,
+        )
+        : null}
     </div>
   );
 }

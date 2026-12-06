@@ -111,6 +111,41 @@
   background: transparent;
 }
 
+/* 时间列：滚动条收窄并预留槽位，时 / 分 / 秒三列内容宽度一致 */
+[data-time-column] {
+  overscroll-behavior: contain;
+}
+
+[data-time-column][data-time-infinite="false"] {
+  scrollbar-gutter: stable;
+}
+
+[data-time-column]::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+[data-time-column]::-webkit-scrollbar-thumb {
+  min-width: 2rem;
+  min-height: 2rem;
+  border-width: 1px;
+}
+
+[data-time-column]::-webkit-scrollbar-thumb:hover,
+[data-time-column]::-webkit-scrollbar-thumb:active {
+  border-width: 1px;
+}
+
+/* 循环滚动时滑块只反映三份副本的一部分，边界处还会跳位；
+   隐藏这条没有意义的滚动条，滚轮 / 拖拽照常工作，截断的数字本身就是可滚动提示 */
+[data-time-column][data-time-infinite="true"] {
+  scrollbar-width: none;
+}
+
+[data-time-column][data-time-infinite="true"]::-webkit-scrollbar {
+  display: none;
+}
+
 /* 深色代码块里沿用同一套滚动条，但滑块跟随代码前景色，避免深底上看不见 */
 [data-code-theme="dark"] {
   --star-scrollbar-thumb: color-mix(in oklab, var(--star-code-fg) 24%, transparent);

@@ -88,6 +88,7 @@ export function TimeColumn({
       <div
         ref={listRef}
         data-star-scroll=""
+        data-time-column=""
         data-time-infinite={String(looping)}
         className="overflow-y-auto rounded-[var(--star-radius-sm)] bg-[var(--star-surface-2)] p-1"
         style={{ height: columnHeight }}
