@@ -1,9 +1,10 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Pagination } from "../pagination";
 import { Checkbox } from "../checkbox";
 import { cn } from "../../lib/cn";
+import { attachVerticalWheelChain } from "../../lib/scroll";
 
 /** 列定义 */
 export interface TableColumn<T> {
@@ -95,6 +96,8 @@ const CELL_PAD = {
   lg: "px-5 py-3.5",
 } as const;
 
+const CONTROL_CELL = "w-10 text-center align-middle";
+
 type SortState = { key: string; direction: "asc" | "desc" } | null;
 
 /**
@@ -129,6 +132,10 @@ export function Table<T>({
   const [internalExpanded, setInternalExpanded] = useState<Array<string | number>>(
     expandable?.defaultExpandedRowKeys ?? [],
   );
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => attachVerticalWheelChain(scrollRef.current), []);
+
   const page = pagination && pagination.page ? pagination.page : internalPage;
   const totalPages = Math.max(1, Math.ceil(dataSource.length / pageSize));
   const safePage = Math.min(page, totalPages);
@@ -209,24 +216,32 @@ export function Table<T>({
       data-striped={String(striped)}
       data-bordered={String(bordered)}
       data-star-scroll=""
-      className={cn("flex flex-col gap-1", className)}
+      className={cn("flex min-w-0 flex-col gap-1", className)}
     >
       <div
+        ref={scrollRef}
         data-star-scroll=""
         data-star-table-scroll=""
-        className="overflow-auto"
+        className="min-w-0 overflow-auto"
         style={maxHeight ? { maxHeight } : undefined}
       >
         <table
           className={cn(
-            "w-full border-collapse",
+            "w-full min-w-max border-collapse",
             size === "sm" ? "text-xs" : size === "lg" ? "text-base" : "text-sm",
           )}
         >
           <thead className={cn(stickyHeader && "sticky top-0 z-10 bg-[var(--star-surface)]")}>
             <tr>
               {rowSelection ? (
-                <th scope="col" className={cn(CELL_PAD[size], "w-10", bordered && "border border-[var(--star-border)]")}>
+                <th
+                  scope="col"
+                  className={cn(
+                    CELL_PAD[size],
+                    CONTROL_CELL,
+                    bordered && "border border-[var(--star-border)]",
+                  )}
+                >
                   <Checkbox
                     aria-label="全选"
                     checked={allSelected}
@@ -253,7 +268,16 @@ export function Table<T>({
                   />
                 </th>
               ) : null}
-              {expandable ? <th scope="col" className={cn(CELL_PAD[size], "w-10")} /> : null}
+              {expandable ? (
+                <th
+                  scope="col"
+                  className={cn(
+                    CELL_PAD[size],
+                    CONTROL_CELL,
+                    bordered && "border border-[var(--star-border)]",
+                  )}
+                />
+              ) : null}
               {columns.map((column) => {
                 const activeSort = sort?.key === column.key ? sort.direction : undefined;
                 const canSort = sortable || column.sortable;
@@ -278,9 +302,22 @@ export function Table<T>({
                         className="inline-flex items-center gap-1 rounded-[4px] hover:text-[var(--star-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
                       >
                         {column.title}
-                        <span aria-hidden="true" className="text-[9px]">
-                          {activeSort === "asc" ? "▲" : activeSort === "desc" ? "▼" : "↕"}
-                        </span>
+                        <svg
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          aria-hidden="true"
+                          data-star-motion=""
+                          data-star-sort-icon=""
+                          className={cn(
+                            "size-3.5 shrink-0 transition-[rotate,scale,opacity] duration-[var(--star-duration)] ease-[var(--star-ease-out)]",
+                            activeSort ? "scale-100 opacity-100" : "scale-90 opacity-45",
+                            activeSort === "desc" ? "rotate-180" : "rotate-0",
+                          )}
+                        >
+                          <path d="m7 14 5-5 5 5" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
                       </button>
                     ) : (
                       column.title
@@ -320,7 +357,13 @@ export function Table<T>({
                       )}
                     >
                       {rowSelection ? (
-                        <td className={cn(CELL_PAD[size], bordered && "border border-[var(--star-border)]")}>
+                        <td
+                          className={cn(
+                            CELL_PAD[size],
+                            CONTROL_CELL,
+                            bordered && "border border-[var(--star-border)]",
+                          )}
+                        >
                           <Checkbox
                             aria-label={`选择第 ${sourceIndex + 1} 行`}
                             checked={selectedSet.has(key)}
@@ -330,7 +373,13 @@ export function Table<T>({
                         </td>
                       ) : null}
                       {expandable ? (
-                        <td className={cn(CELL_PAD[size], bordered && "border border-[var(--star-border)]")}>
+                        <td
+                          className={cn(
+                            CELL_PAD[size],
+                            CONTROL_CELL,
+                            bordered && "border border-[var(--star-border)]",
+                          )}
+                        >
                           {canExpand ? (
                             <button
                               type="button"
@@ -339,7 +388,20 @@ export function Table<T>({
                               onClick={() => toggleExpand(row, sourceIndex)}
                               className="inline-flex size-6 items-center justify-center rounded-[4px] text-[var(--star-fg-3)] hover:bg-[var(--star-surface-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
                             >
-                              <span className={cn("transition-transform", expanded && "rotate-90")}>›</span>
+                              <svg
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                aria-hidden="true"
+                                data-star-motion=""
+                                className={cn(
+                                  "size-3.5 transition-transform duration-[var(--star-duration)] ease-[var(--star-ease-out)]",
+                                  expanded && "rotate-90",
+                                )}
+                              >
+                                <path d="m9 6 6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
+                              </svg>
                             </button>
                           ) : null}
                         </td>
@@ -360,12 +422,10 @@ export function Table<T>({
                         </td>
                       ))}
                     </tr>
-                    {expanded && expandable ? (
-                      <tr className="border-b border-dashed border-[var(--star-border)]">
-                        <td colSpan={colSpan} className="bg-[var(--star-surface-2)]/35 px-4 py-3">
-                          {expandable.expandedRowRender(row, sourceIndex)}
-                        </td>
-                      </tr>
+                    {expandable ? (
+                      <TableExpandRow open={expanded} colSpan={colSpan}>
+                        {expandable.expandedRowRender(row, sourceIndex)}
+                      </TableExpandRow>
                     ) : null}
                   </TableRowGroup>
                 );
@@ -392,4 +452,71 @@ export function Table<T>({
 
 function TableRowGroup({ children }: { children: ReactNode }) {
   return <>{children}</>;
+}
+
+interface TableExpandRowProps {
+  open: boolean;
+  colSpan: number;
+  children: ReactNode;
+}
+
+/**
+ * 展开行
+ * 表格行本身不能稳定地做高度动画，于是把内容放进 grid 行里：
+ * 0fr → 1fr 过渡高度，退场结束再把整行卸载；关闭期间内容立即可访问性隐藏。
+ */
+function TableExpandRow({ open, colSpan, children }: TableExpandRowProps) {
+  const [mounted, setMounted] = useState(open);
+  const [visible, setVisible] = useState(open);
+
+  useEffect(() => {
+    if (open) {
+      setMounted(true);
+      // 双 rAF：先让 0fr 的初始帧真正绘制出来，下一帧再切 1fr 才有过渡
+      let innerFrame = 0;
+      const frame = window.requestAnimationFrame(() => {
+        innerFrame = window.requestAnimationFrame(() => setVisible(true));
+      });
+      return () => {
+        window.cancelAnimationFrame(frame);
+        window.cancelAnimationFrame(innerFrame);
+      };
+    }
+
+    setVisible(false);
+    if (!mounted) return;
+    const timer = window.setTimeout(() => setMounted(false), 160);
+    return () => window.clearTimeout(timer);
+  }, [mounted, open]);
+
+  if (!mounted) return null;
+
+  return (
+    <tr
+      data-star-table-expand-row=""
+      data-state={visible ? "open" : "closed"}
+      aria-hidden={!open}
+      inert={!open}
+      className={cn(
+        "border-b border-dashed border-[var(--star-border)]",
+        !visible && "border-transparent",
+      )}
+    >
+      <td colSpan={colSpan} className="p-0">
+        <div
+          data-star-motion=""
+          className={cn(
+            "grid transition-[grid-template-rows,opacity] ease-[var(--star-ease-out)]",
+            visible
+              ? "grid-rows-[1fr] opacity-100 duration-[var(--star-duration)]"
+              : "grid-rows-[0fr] opacity-0 duration-[var(--star-duration-fast)]",
+          )}
+        >
+          <div className="min-h-0 overflow-hidden">
+            <div className="bg-[var(--star-surface-2)]/35 px-4 py-3">{children}</div>
+          </div>
+        </div>
+      </td>
+    </tr>
+  );
 }
