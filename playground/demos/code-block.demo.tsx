@@ -12,7 +12,7 @@ npm run verify`;
 const JSON_CODE = `{
   "name": "starui",
   "private": false,
-  "version": "0.4.0"
+  "version": "0.5.0"
 }`;
 
 const CSS = `@theme {

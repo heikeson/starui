@@ -1,6 +1,6 @@
 {
   "name": "@heikeson/starui",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "StarUI —— React 19 + Tailwind CSS v4 的可组合组件库，令牌驱动、无内置样式重置。",
   "license": "MIT",
   "repository": {

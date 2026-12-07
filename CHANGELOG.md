@@ -1,6 +1,51 @@
 # 变更记录
 
-格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
+> 本文件只在发布版本（`chore(release)` 提交）时更新，非发版一律禁止修改；不设 `## [Unreleased]` 区块。版本号按语义化版本编号，格式遵循 Keep a Changelog 1.1.0。
+
+## [0.5.0] - 2026-12-07
+
+组件库从 30 个扩到 69 个：补齐表单、数据展示、浮层导航与框架容器，新增 7 套内置配色，预览页重做为单组件详情工作台。动效运行时改由 `motion` 承担，并引入 `dayjs` 处理日期；升级需重新安装依赖，无数据库与配置变更。
+
+### 新增 Added
+
+- **39 个组件**：
+  - **框架与容器**：`AppShell`、`PageHeader`、`Stack`、`Grid`、`AspectRatio`、`Toolbar`、`Stat`。
+  - **表单**：`Select`（combobox + listbox，`popup=inline/portal`、`placement=auto`）、`DatePicker`（date/month/year/range）、`TimePicker`、`DateTimePicker`、`Form` + `useForm`、`Upload`、`RadioGroup`、`Rate`。
+  - **数据展示**：`Table`（虚线分行 + hover 铺底、内置客户端分页）、`Calendar`（周一起始、大月历、跨天事件）、`Carousel`、`Image` / `ImageLightbox`（多图切换、缩放拖拽）、`Tag`、`Title`、`CodeBlock`、`Time`、`Countdown`、`Typewriter`、`ShimmerText`、`EmptyState`。
+  - **浮层与导航**：`Drawer`（四向、overlay / push、拖拽收起）、`Pagination`、`BackTop`、`ScrollArea`、`Icon`、`Footer`、`Background`、`Cursor`。
+  - **动效**：`Marquee`、`Stagger`、`NotificationBadge`、`SuccessCheck`。
+- **配色体系**：`ThemeProvider` 增加 `palette`（`teal` / `indigo` / `amber` / `rose` / `forest` / `ocean` / `graphite`）与 `STAR_PALETTES`；令牌补语义 `info` / `overlay` / `selection` 与滚动条变量，间距统一到 8pt。
+- **预览工作台**：单组件详情（点阵舞台、API 与源码检查区、前后翻阅、`pushState` 锚点路由），12 列栅格，顶栏切换预设 / 自定义主色与亮暗，移动端配色改底部抽屉。
+- **工具函数**：`buildMonthGrid`、`buildPaginationItems`、`splitRemaining` 对外导出。
+
+### 变更 Changed
+
+- **动效运行时**：`motion` 接管按压、Tabs 指示条（`layoutId`）与浮层进退场（`AnimatePresence`），`Drawer` / `BackTop` 改用运行时动画；减弱动效下只保留淡入淡出。
+- **Dialog**：改为固定头部 + 可滚动正文 + 固定底部三段结构，窄屏（≤640px）贴底成抽屉并从下方滑入。
+- **遮罩与滚动**：浮层遮罩只做纯色压暗；库内滚动条统一为细圆角样式（Chromium 与 Firefox），横向容器不再吞掉纵向滚轮。
+- **移动端**：输入框窄屏 16px 防 iOS 聚焦放大，按钮与选项命中区扩到 40px，浮层补安全区。
+- **既有组件对齐**：`Tag` / `Avatar` / `Input` / `Pagination` / `NotificationBadge` 按参考库重做尺寸、语义外观与槽位，`Tag` 支持 13 色板。
+
+### 修复 Fixed
+
+- `Popover` 关闭后把焦点交还触发器，`aria-controls` 仅在打开时挂载。
+- `Image` 补齐缓存图片加载态与灯箱滚动锁；`Table` 修复窄屏列宽、控件列对齐与滚动链。
+- `Toast` 定时器回收、纵向 `Tabs` 滚动与 `Select` portal 定位修正。
+- 预览页非法 hash 兜底，搜索过滤后锚点落到首条结果。
+
+### 升级与使用 Upgrading & Usage
+
+- **数据库**：无。组件库不含数据库与服务端结构。
+- **配置**：无新增环境变量。新增运行时依赖 `motion` 与 `dayjs`（已写入 `dependencies`，安装即带入）；Tailwind `@source` 指向 `dist` 的写法不变。
+- **镜像**：无容器镜像。npm 包公开发布：`npm i @heikeson/starui@0.5.0`。
+- **回滚**：把版本锁回 `0.4.0`；本版无破坏性 API 变更，回滚后仅失去新增组件。
+- 需求文档：`docs/requirements/组件库与开发预览需求.md`、`docs/requirements/A5对齐方案.md`。
+
+### 完整变更 Full Changelog
+
+**Full Changelog**: [v0.4.0...v0.5.0](../../compare/v0.4.0...v0.5.0)
+
+---
 
 ## [0.4.0] - 2026-12-04
 
