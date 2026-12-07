@@ -50,12 +50,12 @@ export function Demo() {
 |---|---|---|
 | `Button` | 5 语义类型 × 5 尺寸，`danger` / `block` / `icon` / `loading` 独立，圆角可编程 | `type` `size` `danger` `block` `icon` `htmlType` `loading` `radius` |
 | `Input` | 3 尺寸、4 状态、前后缀 / 附加区 / 字数 / 清除 | `size` `status` `prefix` `suffix` `addonBefore` `addonAfter` `showCount` `clearable` |
-| `Badge` | 6 语义徽标 + 数字上限 / 圆点 / 四角附件，轻微入场 | `variant` `count` `max` `dot` `position` `animated` |
+| `Badge` | 7 语义徽标 + 数字上限 / 圆点 / 四角附件，轻微入场 | `variant` `count` `max` `dot` `position` `animated` |
 | `Tag` | 4 外观 × 3 尺寸 × 13 色板，胶囊 / 矩形与状态点 | `size` `variant` `shape` `dot` `color` `closable` `disabled` |
 | `Image` | 加载淡入、失败槽位、尺寸预设 / 像素宽高、灯箱缩放拖拽、多图预览 | `src` `alt` `size` `width` `height` `variant` `ratio` `fallback` `zoom` `preview` `previewImages` `previewIndex` |
 | `ImageLightbox` | 独立灯箱：滚轮 / 按钮缩放、拖拽平移、双击切换、左右切图、焦点恢复 | `open` `onOpenChange` `src` `alt` `caption` `images` `index` `onIndexChange` |
 | `Title` | 三段排版 + 对齐 / 字重 / 截断 / 右侧槽位 | `title` `eyebrow` `description` `align` `weight` `truncate` `extra` |
-| `Card` | 3 外观 × 3 内边距 × 5 语气，header / extra / footer / loading，圆角可编程 | `variant` `size` `tone` `header` `extra` `footer` `loading` `radius` |
+| `Card` | 3 外观 × 3 内边距 × 6 语气，header / extra / footer / loading，圆角可编程 | `variant` `size` `tone` `header` `extra` `footer` `loading` `radius` |
 | `Switch` | `role="switch"`，3 尺寸、加载、轨道文案 | `checked` `onCheckedChange` `size` `loading` `checkedChildren` `unCheckedChildren` |
 | `Tabs` | line / segmented / card × 3 尺寸 × 横纵方向 | `value` `defaultValue` `variant` `size` `orientation` `animated` |
 | `Dialog` | 原生 `<dialog>` + `showModal`；4 尺寸、语气、居中开关 | `open` `title` `size` `tone` `centered` `footer` |
@@ -91,34 +91,41 @@ export function Demo() {
 | `Label` | 2 尺寸、可选标记、3 语气 | `size` `optional` `tone` `htmlFor` |
 | `Breadcrumb` | 路径导航，最大项数折叠、2 尺寸 | `maxItems` `size` |
 | `Pagination` | 首尾常驻 + 省略号，simple / 对齐 / 单页隐藏 | `total` `pageSize` `simple` `hideOnSinglePage` `align` |
-| `Select` | combobox + listbox，多选 / 搜索 / 清空 / 4 状态 | `options` `value` `multiple` `searchable` `clearable` `status` |
+| `Select` | combobox + listbox，多选 / 搜索 / 清空 / 4 状态；内联或 portal 自动上翻 | `options` `value` `multiple` `searchable` `clearable` `status` `popup` `placement` |
 | `Upload` | 拖拽 / 点选，数量 / 大小 / beforeUpload / 5 状态 | `accept` `maxCount` `listType` `beforeUpload` `status` |
-| `Calendar` | 周一起始 42 格，方向切换动画、圆形选中、今天 / 事件点、键盘导航 | `mode` `disabledDate` `events` `value` `month` `onMonthChange` |
+| `Calendar` | 紧凑 42 格、年视图、大月历；跨天事件条、区间高亮、事件点击与键盘导航 | `mode` `size` `disabledDate` `events` `range` `onEventClick` `maxEventLanes` |
 | `Carousel` | slide / fade × 横纵方向，拖拽与自动播放；悬停 / 聚焦暂停 | `effect` `orientation` `draggable` `autoPlay` `loop` |
 | `BackTop` | 默认右下角，icon / progress 外观 | `threshold` `position` `variant` `target` |
 | `ScrollArea` | 横 / 纵 / 双向细圆角滚动条，2 尺寸、边缘渐隐；内层无纵向位移时滚轮继续带动外层 | `orientation` `size` `fade` `maxHeight` `contain` |
 | `Table` | 3 尺寸、斑马纹 / 边框 / 吸顶 / 表体滚动、选中行铺底、选择 / 排序 / 展开；窄屏横向滚动且不阻断外层滚轮 | `columns` `size` `striped` `bordered` `stickyHeader` `maxHeight` `rowSelection` `sortable` `expandable` |
 | `Popover` | 锚定气泡，click / hover / focus、偏移 / 箭头 / 尺寸 | `trigger` `offset` `arrow` `size` `side` `align` |
 | `Drawer` | 四向抽屉，overlay / push，4 尺寸预设 | `side` `mode` `size` `mask` `dragToClose` |
-| `ThemeProvider` | 令牌覆盖 + 多主题并联 | `tokens` `darkTokens` `colorScheme` `scopes` `activeScope` |
+| `ThemeProvider` | 7 套内置配色 + 自定义令牌覆盖 + 多主题并联 | `tokens` `darkTokens` `palette` `colorScheme` `scopes` `activeScope` |
 | `DatePicker` | date / month / year / range，键盘、禁用日、footer 槽位 | `mode` `size` `value` `format` `disabledDate` `footer` |
 | `TimePicker` | 时 / 分 / 秒三列，步长、清空与可选无限滚动 | `format` `step` `size` `value` `clearable` `infiniteScroll` |
 | `DateTimePicker` | 单面板同时选日期与时间，支持秒、分钟步长、无限滚动、禁用日与清空 | `value` `format` `minuteStep` `size` `disabledDate` `allowClear` `infiniteScroll` |
 | `Form` | horizontal / vertical / inline，校验时机与 useForm | `form` `layout` `labelAlign` `labelWidth` `requiredMark` `validateTrigger` |
 | `CodeBlock` | 5 语言、固定深色 / 浅色代码面板、行号 / 换行 / 复制 / 高亮；长行横向滚动不拦截纵向页面 | `code` `language` `theme` `lineNumbers` `highlight` `maxHeight` |
 | `Cursor` | dot / ring / underline / crosshair × 3 尺寸，拖尾 | `variant` `size` `trail` `blendMode` |
-| `Icon` | 5 尺寸 × 3 线宽 × 4 语气，可旋转 | `size` `strokeWidth` `tone` `spin` `label` |
+| `Icon` | 5 尺寸 × 3 线宽 × 5 语气，可旋转 | `size` `strokeWidth` `tone` `spin` `label` |
 | `Time` | relative / absolute / calendar，live 刷新 | `value` `format` `live` `interval` `title` |
 | `Background` | dot / grid / ray / gradient × 3 密度 × 3 渐隐 | `pattern` `density` `fade` |
 | `Footer` | simple / columns / social，链接 / 列 / 社交槽位 | `variant` `divider` `links` `columns` `social` |
+| `AppShell` | header / sidebar / content / footer 四槽位应用框架，左右侧栏、吸顶与内容宽度 | `header` `sidebar` `footer` `sidebarPlacement` `sidebarWidth` `headerHeight` `contentWidth` |
+| `PageHeader` | 路径 / 眉题 / 标题 / 说明 / 操作区 / 元信息统一排版，可吸顶或居中 | `title` `headingLevel` `breadcrumbs` `description` `actions` `meta` `size` `sticky` |
+| `Stack` | 一维 flex 堆叠，方向 / 间距 / 对齐 / 分布 / 换行与语义元素 | `direction` `gap` `align` `justify` `wrap` `as` |
+| `Grid` | 固定列数或 auto-fit 最小列宽，支持密集回填与语义容器 | `columns` `minColumnWidth` `gap` `align` `dense` `as` |
+| `AspectRatio` | 宽高比、圆角、高度约束与裁切开关 | `ratio` `radius` `maxHeight` `minHeight` `clip` |
+| `Toolbar` | 横向滚动 / 换行 / 纵向操作列，3 尺寸 × 3 外观 | `orientation` `size` `variant` `sticky` `wrap` `scrollable` |
+| `Stat` | 指标值、前后缀、趋势语义、图标、说明与加载骨架 | `label` `value` `prefix` `suffix` `trend` `trendTone` `tone` `loading` |
 
 ## A5 对齐口径
 
-当前共 **62 个组件**。A5 指 **API、状态、行为、槽位、密度** 五维与参考库齐平，不是视觉复刻；颜色、字体、圆角与阴影继续只走 `--star-*` 令牌。
+当前共 **69 个组件**。A5 指 **API、状态、行为、槽位、密度** 五维与参考库齐平，不是视觉复刻；颜色、字体、圆角与阴影继续只走 `--star-*` 令牌。
 
 | 维度 | 本轮落地 |
 |---|---|
-| API | props 名称、类型、默认值与参考源码逐字段对照；新增 `DatePicker` / `TimePicker` / `DateTimePicker` / `Form` / `CodeBlock` / `Cursor` / `Icon` / `Time` / `Background` / `Footer` |
+| API | props 名称、类型、默认值与参考源码逐字段对照；开发预览自动从每个组件 TSX 的 `*Props` 提取类型、必填、默认值与说明 |
 | 状态 | default / hover / active / focus / disabled / loading / invalid / selected / indeterminate / readOnly 各有独立视觉与 `data-*` |
 | 行为 | Enter / Space / 方向键 / Esc、点外关闭、受控 + 非受控、多选 / 搜索、焦点归还、`aria-*` |
 | 槽位 | `icon` / `prefix` / `suffix` / `header` / `footer` / `extra` / 自定义 `render` 可替换 |
@@ -172,13 +179,19 @@ export function Demo() {
 
 颜色只走 `--star-*` 变量，所以换色有两种方式：
 
-1. **全局**：直接改 `tokens.css` 或在宿主 CSS 里覆盖同名变量；
-2. **局部**：用 `ThemeProvider` 在子树根节点覆盖，亮暗各一份。
+1. **预设**：`ThemeProvider palette="teal | indigo | amber | rose | forest | ocean | graphite"`，每套同时调整主色与中性表面；
+2. **全局覆盖**：直接改 `tokens.css` 或在宿主 CSS 里覆盖同名变量；
+3. **局部覆盖**：用 `ThemeProvider tokens` / `darkTokens` 在子树根节点覆盖，亮暗各一份。
 
 ```tsx
 import { ThemeProvider } from "@heikeson/starui";
 
+<ThemeProvider palette="indigo">
+  <App />
+</ThemeProvider>;
+
 <ThemeProvider
+  palette="indigo"
   tokens={{ primary: "#7c3aed", "primary-hover": "#6d28d9", "primary-fg": "#ffffff" }}
   darkTokens={{ primary: "#c4b5fd" }}
   colorScheme="dark"
@@ -188,6 +201,7 @@ import { ThemeProvider } from "@heikeson/starui";
 ```
 
 `STAR_COLOR_TOKENS` 导出全部可覆盖的令牌名（`bg` / `surface` / `fg` / `primary` / `danger` / `success` / `warning` / `ring` 等）。因为只写变量不改类名，作用域内的所有 starui 组件都会跟着变色；`colorScheme="dark"` 会在包装节点上加 `.dark`，暗色令牌挂在 `.dark` 作用域上。
+`STAR_PALETTES` 导出全部内置配色名；同一作用域里 `tokens` 的同名变量优先于 `palette`，方便先选基线再局部微调。
 
 ## 在 blog-heikeson2026 中消费
 
@@ -228,9 +242,9 @@ npm run dev        # http://localhost:5173
 
 页面能力：
 
-- 左侧按「基础 / 表单 / 反馈 / 动效 / 布局 / 浮层 / 导航 / 主题」分组导航，`/` 聚焦搜索框、`Esc` 清空；
-- 主区一次只显示一个组件：标题与说明 + 点阵预览舞台 + 可折叠源码 + 前后翻阅，`#button` 这类锚点即当前组件，浏览器前进后退跟着走；
-- 顶栏切换亮暗主题（写 `html.dark`）与预览视口（320 / 768 / 1024 / 全宽），只改 `max-width`，不缩放。
+- 左侧按「基础 / 框架 / 容器 / 界面 / 表单 / 反馈 / 动效 / 布局 / 浮层 / 导航 / 主题」分组导航，`/` 聚焦搜索框、`Esc` 清空；
+- 主区一次只显示一个组件：页面头部 + 点阵预览舞台 + API / 源码检查区 + 前后翻阅，`#button` 这类锚点即当前组件，浏览器前进后退跟着走；
+- 顶栏切换 7 套预设 / 自定义主色、亮暗主题与预览视口（320 / 768 / 1024 / 全宽）；亮暗与配色切换使用径向揭幕，减弱动效时直接更新。
 
 `playground/**` 只服务于开发预览：`tsup` 的入口只有 `src/index.ts`，`package.json` 的 `files` 不含 `playground`，所以它不会进库产物、也不会进 npm 包。只想监听库构建时用 `npm run dev:lib`。
 
@@ -313,7 +327,7 @@ starui/
 - `Tooltip` 由 CSS 驱动，触屏没有 hover，不能替代可访问名称。
 - `Dialog` 依赖原生 `<dialog>`，不支持 IE 与旧版 Safari。
 - 粒子、复杂物理场景尚未覆盖；现有动效只使用 `motion` 与 CSS，不引入额外动画库。
-- 预览页只有 demo 与视口 / 主题切换，没有 props 面板。
+- 预览页的 API 表由源码自动生成，但仍是只读检查器，不提供实时 props 编辑。
 - 暗色与状态色对比度未逐一实测。
 
 ## 文档
