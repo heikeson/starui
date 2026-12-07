@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Select } from "./select";
 
@@ -38,5 +38,27 @@ describe("Select", () => {
     await userEvent.click(screen.getByRole("option", { name: "选项 C" }));
 
     expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  it("portal 面板挂到 body 并使用 fixed 定位", async () => {
+    render(<Select popup="portal" options={OPTIONS} />);
+
+    await userEvent.click(screen.getByRole("combobox"));
+    const panel = screen.getByRole("listbox");
+
+    expect(panel.parentElement).toBe(document.body);
+    expect(panel).toHaveAttribute("data-popup", "portal");
+    expect(panel.style.position).toBe("fixed");
+  });
+
+  it("portal 模式仍能点选并关闭", async () => {
+    const onValueChange = vi.fn();
+    render(<Select popup="portal" options={OPTIONS} onValueChange={onValueChange} />);
+
+    await userEvent.click(screen.getByRole("combobox"));
+    await userEvent.click(screen.getByRole("option", { name: "选项 B" }));
+
+    expect(onValueChange).toHaveBeenCalledWith("b");
+    await waitFor(() => expect(screen.queryByRole("listbox")).toBeNull());
   });
 });

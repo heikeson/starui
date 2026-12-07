@@ -1,2 +1,10 @@
 export { Select } from "./select";
-export type { SelectOption, SelectProps, SelectSize, SelectStatus, SelectValue } from "./select";
+export type {
+  SelectOption,
+  SelectPlacement,
+  SelectPopup,
+  SelectProps,
+  SelectSize,
+  SelectStatus,
+  SelectValue,
+} from "./select";

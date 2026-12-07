@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useControllableState } from "../../hooks";
 import { cn } from "../../lib/cn";
@@ -18,6 +19,12 @@ export type SelectStatus = "default" | "success" | "warning" | "error";
 
 /** 选择器尺寸 */
 export type SelectSize = "sm" | "md" | "lg";
+
+/** 弹出方式：内联在触发器下方，或 portal 到 body 并自动上下翻转 */
+export type SelectPopup = "inline" | "portal";
+
+/** portal 面板方向；auto 会在下方空间不足时自动上翻 */
+export type SelectPlacement = "auto" | "top" | "bottom";
 
 /** 选择值 */
 export type SelectValue = string | string[];
@@ -48,6 +55,13 @@ export interface SelectProps<V extends SelectValue = string> {
   disabled?: boolean;
   /** 无障碍名称 */
   label?: string;
+  /** 弹出方式，默认 inline；portal 会挂到 body，避免被滚动容器裁切 */
+  popup?: SelectPopup;
+  /** 面板方向，仅 portal 生效，默认 auto */
+  placement?: SelectPlacement;
+  /** portal 面板是否至少与触发器等宽，默认 true */
+  matchTriggerWidth?: boolean;
+  /** 追加到根节点的类名 */
   className?: string;
 }
 
@@ -63,6 +77,14 @@ const STATUS_BORDER: Record<SelectStatus, string> = {
   warning: "border-[var(--star-warning)]",
   error: "border-[var(--star-danger)]",
 };
+
+interface SelectPortalPosition {
+  left: number;
+  width: number;
+  maxHeight: number;
+  top?: number;
+  bottom?: number;
+}
 
 /**
  * 选择器
@@ -84,6 +106,9 @@ export function Select<V extends SelectValue = string>({
   clearable = false,
   disabled = false,
   label = "选择",
+  popup = "inline",
+  placement = "auto",
+  matchTriggerWidth = true,
   className,
 }: SelectProps<V>) {
   const [current, setCurrent] = useControllableState<SelectValue>({
@@ -94,6 +119,7 @@ export function Select<V extends SelectValue = string>({
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
   const [query, setQuery] = useState("");
+  const [portalPosition, setPortalPosition] = useState<SelectPortalPosition>();
   const reduce = useReducedMotion();
   const baseId = useId();
   const listId = `${baseId}-listbox`;
@@ -121,6 +147,75 @@ export function Select<V extends SelectValue = string>({
     document.addEventListener("pointerdown", handlePointerDown);
     return () => document.removeEventListener("pointerdown", handlePointerDown);
   }, [open]);
+
+  useLayoutEffect(() => {
+    if (!open || popup !== "portal") {
+      setPortalPosition(undefined);
+      return;
+    }
+
+    let frame = 0;
+
+    function place() {
+      const trigger = triggerRef.current?.getBoundingClientRect();
+      if (!trigger) return;
+      const edge = 12;
+      const gap = 6;
+      const maxPanelHeight = 320;
+      const width = Math.min(
+        Math.max(matchTriggerWidth ? trigger.width : 192, 160),
+        window.innerWidth - edge * 2,
+      );
+      const below = window.innerHeight - trigger.bottom - gap - edge;
+      const above = trigger.top - gap - edge;
+      const contentHeight = Math.min(
+        panelRef.current?.scrollHeight ?? maxPanelHeight,
+        maxPanelHeight,
+      );
+      const direction =
+        placement === "top" ||
+        (placement === "auto" && below < contentHeight && above > below)
+          ? "top"
+          : "bottom";
+      const maxHeight = Math.min(
+        direction === "top" ? above : below,
+        maxPanelHeight,
+      );
+
+      setPortalPosition({
+        left: Math.min(Math.max(edge, trigger.left), window.innerWidth - width - edge),
+        width,
+        maxHeight: Math.max(120, maxHeight),
+        ...(direction === "top"
+          ? { bottom: window.innerHeight - trigger.top + gap }
+          : { top: trigger.bottom + gap }),
+      });
+    }
+
+    function queuePlace() {
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
+        place();
+      });
+    }
+
+    function handleScroll(event: Event) {
+      if (event.target instanceof Node && panelRef.current?.contains(event.target)) return;
+      queuePlace();
+    }
+
+    place();
+    const initialFrame = window.requestAnimationFrame(place);
+    window.addEventListener("resize", queuePlace);
+    window.addEventListener("scroll", handleScroll, true);
+    return () => {
+      window.cancelAnimationFrame(initialFrame);
+      if (frame) window.cancelAnimationFrame(frame);
+      window.removeEventListener("resize", queuePlace);
+      window.removeEventListener("scroll", handleScroll, true);
+    };
+  }, [matchTriggerWidth, open, placement, popup]);
 
   useEffect(() => {
     if (open) {
@@ -162,6 +257,13 @@ export function Select<V extends SelectValue = string>({
     setCurrent(multiple ? [] : "");
   }
 
+  function close(refocus = false) {
+    setOpen(false);
+    if (refocus) {
+      window.requestAnimationFrame(() => triggerRef.current?.focus());
+    }
+  }
+
   const hasValue = multiple ? values.length > 0 : Boolean(values[0]);
   const summary = multiple
     ? selected.length
@@ -169,8 +271,116 @@ export function Select<V extends SelectValue = string>({
       : placeholder
     : (selected[0]?.label ?? placeholder);
 
+  const panel = (
+    <motion.div
+      ref={panelRef}
+      id={listId}
+      role="listbox"
+      aria-label={label}
+      aria-multiselectable={multiple || undefined}
+      initial={reduce ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.98 }}
+      animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
+      exit={
+        reduce
+          ? { opacity: 0, transition: REDUCED_FADE }
+          : {
+              opacity: 0,
+              scale: 0.98,
+              pointerEvents: "none",
+              transition: EASE_IN_FAST,
+            }
+      }
+      transition={reduce ? REDUCED_FADE : SPRING_POP}
+      style={
+        popup === "portal"
+          ? {
+              position: "fixed",
+              left: portalPosition?.left ?? 0,
+              top: portalPosition?.top,
+              bottom: portalPosition?.bottom,
+              width: portalPosition?.width,
+              maxHeight: portalPosition?.maxHeight,
+              visibility: portalPosition ? "visible" : "hidden",
+            }
+          : undefined
+      }
+      className={cn(
+        "overflow-y-auto [scrollbar-gutter:stable]",
+        popup === "portal"
+          ? "z-[70]"
+          : "absolute left-0 top-full z-40 mt-1 max-h-64 w-full min-w-full",
+        "rounded-[var(--star-radius-md)] border border-[var(--star-border)] bg-[var(--star-surface)] p-1",
+        "shadow-[var(--star-shadow-pop)]",
+      )}
+      data-popup={popup}
+      data-star-scroll=""
+    >
+      {searchable ? (
+        <input
+          ref={searchRef}
+          value={query}
+          aria-label="搜索选项"
+          placeholder="搜索…"
+          onChange={(event) => {
+            setQuery(event.target.value);
+            setActiveIndex(0);
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "ArrowDown") move(1);
+            if (event.key === "ArrowUp") move(-1);
+            if (event.key === "Enter") commit(activeIndex);
+            if (event.key === "Escape") close(true);
+          }}
+          className="mb-1 w-full rounded-[4px] border border-[var(--star-border)] bg-[var(--star-surface)] px-2 py-1.5 text-sm outline-none focus:border-[var(--star-primary)]"
+        />
+      ) : null}
+      {filtered.length === 0 ? (
+        <p className="px-2 py-3 text-center text-xs text-[var(--star-fg-3)]">无匹配选项</p>
+      ) : null}
+      {filtered.map((option, index) => {
+        const isSelected = values.includes(option.value);
+        return (
+          <div
+            key={option.value}
+            role="option"
+            aria-selected={isSelected}
+            aria-disabled={option.disabled || undefined}
+            data-active={index === activeIndex ? "true" : undefined}
+            onMouseEnter={() => setActiveIndex(index)}
+            onClick={() => commit(index)}
+            className={cn(
+              "flex cursor-pointer items-center justify-between gap-2 rounded-[6px] px-2.5 py-1.5 text-sm",
+              "text-[var(--star-fg-2)] transition-colors duration-[var(--star-duration-fast)]",
+              "hover:bg-[var(--star-surface-2)] data-[active=true]:bg-[var(--star-surface-2)] data-[active=true]:text-[var(--star-fg)]",
+              option.disabled && "pointer-events-none opacity-40",
+              isSelected && "text-[var(--star-fg)]",
+            )}
+          >
+            <span className="truncate">{option.label}</span>
+            {isSelected ? (
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                aria-hidden="true"
+                className="size-3.5 shrink-0 text-[var(--star-primary)]"
+              >
+                <path
+                  d="m5 12.5 4.5 4.5L19 7.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            ) : null}
+          </div>
+        );
+      })}
+    </motion.div>
+  );
+
   return (
-    <div className={cn("relative inline-flex flex-col gap-1", className)}>
+    <div data-select-root="" className={cn("relative inline-flex flex-col gap-1", className)}>
       <div
         ref={triggerRef}
         role="combobox"
@@ -192,7 +402,7 @@ export function Select<V extends SelectValue = string>({
             if (!open) setOpen(true);
             else move(event.key === "ArrowDown" ? 1 : -1);
           }
-          if (event.key === "Escape") setOpen(false);
+          if (event.key === "Escape") close();
           if (event.key === "Enter" || event.key === " ") {
             event.preventDefault();
             if (open) commit(activeIndex);
@@ -275,89 +485,14 @@ export function Select<V extends SelectValue = string>({
         </span>
       </div>
 
-      <AnimatePresence>
-        {open ? (
-          <motion.div
-            ref={panelRef}
-            id={listId}
-            role="listbox"
-            aria-label={label}
-            aria-multiselectable={multiple || undefined}
-            initial={reduce ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.98 }}
-            animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
-            exit={
-              reduce
-                ? { opacity: 0, transition: REDUCED_FADE }
-                : { opacity: 0, scale: 0.98, pointerEvents: "none", transition: EASE_IN_FAST }
-            }
-            transition={reduce ? REDUCED_FADE : SPRING_POP}
-            className={cn(
-              "absolute left-0 top-full z-40 mt-1 max-h-64 w-full min-w-full overflow-y-auto [scrollbar-gutter:stable]",
-              "rounded-[var(--star-radius-md)] border border-[var(--star-border)] bg-[var(--star-surface)] p-1",
-              "shadow-[var(--star-shadow-pop)]",
-            )}
-            data-star-scroll=""
-          >
-            {searchable ? (
-              <input
-                ref={searchRef}
-                value={query}
-                aria-label="搜索选项"
-                placeholder="搜索…"
-                onChange={(event) => {
-                  setQuery(event.target.value);
-                  setActiveIndex(0);
-                }}
-                onKeyDown={(event) => {
-                  if (event.key === "ArrowDown") move(1);
-                  if (event.key === "ArrowUp") move(-1);
-                  if (event.key === "Enter") commit(activeIndex);
-                  if (event.key === "Escape") setOpen(false);
-                }}
-                className="mb-1 w-full rounded-[4px] border border-[var(--star-border)] bg-[var(--star-surface)] px-2 py-1.5 text-sm outline-none focus:border-[var(--star-primary)]"
-              />
-            ) : null}
-            {filtered.length === 0 ? (
-              <p className="px-2 py-3 text-center text-xs text-[var(--star-fg-3)]">无匹配选项</p>
-            ) : null}
-            {filtered.map((option, index) => {
-              const isSelected = values.includes(option.value);
-              return (
-                <div
-                  key={option.value}
-                  role="option"
-                  aria-selected={isSelected}
-                  aria-disabled={option.disabled || undefined}
-                  data-active={index === activeIndex ? "true" : undefined}
-                  onMouseEnter={() => setActiveIndex(index)}
-                  onClick={() => commit(index)}
-                  className={cn(
-                    "flex cursor-pointer items-center justify-between gap-2 rounded-[6px] px-2.5 py-1.5 text-sm",
-                    "text-[var(--star-fg-2)] transition-colors duration-[var(--star-duration-fast)]",
-                    "hover:bg-[var(--star-surface-2)] data-[active=true]:bg-[var(--star-surface-2)] data-[active=true]:text-[var(--star-fg)]",
-                    option.disabled && "pointer-events-none opacity-40",
-                    isSelected && "text-[var(--star-fg)]",
-                  )}
-                >
-                  <span className="truncate">{option.label}</span>
-                  {isSelected ? (
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      aria-hidden="true"
-                      className="size-3.5 shrink-0 text-[var(--star-primary)]"
-                    >
-                      <path d="m5 12.5 4.5 4.5L19 7.5" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  ) : null}
-                </div>
-              );
-            })}
-          </motion.div>
-        ) : null}
-      </AnimatePresence>
+      {popup === "portal" && typeof document !== "undefined" ? (
+        createPortal(
+          <AnimatePresence>{open ? panel : null}</AnimatePresence>,
+          document.body,
+        )
+      ) : (
+        <AnimatePresence>{open ? panel : null}</AnimatePresence>
+      )}
     </div>
   );
 }
