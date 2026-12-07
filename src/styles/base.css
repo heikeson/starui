@@ -335,7 +335,7 @@
 [data-star-mask] {
   position: absolute;
   inset: 0;
-  background-color: rgb(0 0 0 / 0.5);
+  background-color: var(--star-overlay);
 }
 
 [data-star-mask][data-visible="false"] {

@@ -17,7 +17,7 @@ export type CardVariant = "default" | "outline" | "ghost";
 export type CardSize = "sm" | "md" | "lg";
 
 /** 卡片语气 */
-export type CardTone = "default" | "primary" | "success" | "warning" | "danger";
+export type CardTone = "default" | "primary" | "success" | "warning" | "danger" | "info";
 
 /** 卡片圆角：预设令牌，或任意 CSS 长度 / 函数 */
 export type CardRadius = "sm" | "md" | "lg" | "full" | (string & {});
@@ -49,6 +49,7 @@ export interface CardProps extends Omit<HTMLMotionProps<"div">, "children"> {
   extra?: ReactNode;
   /** 加载态 */
   loading?: boolean;
+  /** 卡片内容 */
   children?: ReactNode;
 }
 
@@ -71,6 +72,7 @@ const TONE_CLASS: Record<CardTone, string> = {
   success: "border-[var(--star-success)]/35",
   warning: "border-[var(--star-warning)]/35",
   danger: "border-[var(--star-danger)]/35",
+  info: "border-[var(--star-info)]/35",
 };
 
 /**

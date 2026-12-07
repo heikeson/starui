@@ -21,11 +21,45 @@
 | `--star-danger` | 危险 / 错误 | `#a8503f` | `#d98a7a` |
 | `--star-success` | 成功 | `#2f6a4f` | `#7fc09b` |
 | `--star-warning` | 警示 | `#8a6320` | `#d3a45e` |
+| `--star-info` | 信息 / 同步中 | `#2f6f8a` | `#82c4d8` |
+| `--star-info-soft` | 信息浅底 | `#e6f2f6` | `#15272d` |
+| `--star-overlay` | 遮罩 | `rgb(0 0 0 / 0.5)` | `rgb(0 0 0 / 0.62)` |
+| `--star-selection` | 文本选中 | 主色 20% | 主色 20% |
+| `--star-scrollbar-thumb` | 滚动条滑块 | 辅助文字 38% | 同左 |
+| `--star-space-1` ～ `8` | 8pt 间距阶梯 | 4 / 8 / 12 / 16 / 24 / 32 / 48 / 64px | 同左 |
+| `--star-content-prose/width/wide` | 内容宽度 | 42 / 68 / 90rem | 同左 |
+| `--star-shell-header/sidebar` | 应用框架尺寸 | 4 / 16rem | 同左 |
 | `--star-radius-sm/md/lg` | 控件 / 浮层 / 卡片 | 7 / 10 / 14px | 同左 |
 | `--star-shadow-card` | 卡片静置阴影 | — | — |
-| `--star-shadow-pop` | 浮层阴影 | — | — |
+| `--star-shadow-pop/float` | 浮层 / 浮起面板阴影 | — | — |
 | `--star-duration` | 标准过渡时长 | 180ms | 180ms |
 | `--star-ease` | 标准缓动 | `cubic-bezier(.16,1,.3,1)` | 同左 |
+
+## 配色预设
+
+令牌文件内置 7 套配色，每套同时定义主色与带色温的中性表面。可直接在主题根节点写
+`data-star-palette="<name>"`，或交给 `ThemeProvider`：
+
+| `palette` | 风格 | 亮色主色 | 暗色主色 |
+|---|---|---|---|
+| `teal` | 青瓷（默认） | `#1f6f6b` | `#63b8b1` |
+| `indigo` | 靛蓝 | `#4f46e5` | `#9aa8ff` |
+| `amber` | 琥珀 | `#a16207` | `#e3b25d` |
+| `rose` | 玫瑰 | `#be185d` | `#f39ac2` |
+| `forest` | 森林 | `#2f6a4f` | `#7fc09b` |
+| `ocean` | 海蓝 | `#0e7490` | `#6cc5db` |
+| `graphite` | 石墨 | `#475569` | `#b9c3d1` |
+
+```tsx
+import { STAR_PALETTES, ThemeProvider } from "@heikeson/starui";
+
+<ThemeProvider palette="indigo" colorScheme="dark">
+  <App />
+</ThemeProvider>;
+```
+
+`STAR_PALETTES` 可用于生成选择器；`ThemeProvider` 的 `palette` 写在包装节点的
+`data-star-palette` 上，同一作用域的 `tokens` / `darkTokens` 对同名变量有更高优先级。
 
 ## 换主色
 

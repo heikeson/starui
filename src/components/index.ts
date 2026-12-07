@@ -194,10 +194,11 @@ export type { NotificationBadgePosition, NotificationBadgeProps } from "./notifi
 export { SuccessCheck } from "./success-check";
 export type { SuccessCheckProps } from "./success-check";
 
-export { STAR_COLOR_TOKENS, ThemeProvider } from "./theme-provider";
+export { STAR_COLOR_TOKENS, STAR_PALETTES, ThemeProvider } from "./theme-provider";
 export type {
   StarColorToken,
   StarColorTokens,
+  StarPaletteName,
   ThemeProviderProps,
   ThemeScope,
 } from "./theme-provider";

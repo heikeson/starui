@@ -5,7 +5,7 @@ import { cn } from "../../lib/cn";
 export type IconSize = 14 | 16 | 18 | 20 | 24;
 
 /** 图标语气 */
-export type IconTone = "current" | "primary" | "muted" | "danger";
+export type IconTone = "current" | "primary" | "muted" | "danger" | "info";
 
 /** 图标属性 */
 export interface IconProps extends HTMLAttributes<HTMLSpanElement> {
@@ -28,6 +28,7 @@ const TONE_CLASS: Record<IconTone, string> = {
   primary: "text-[var(--star-primary)]",
   muted: "text-[var(--star-fg-3)]",
   danger: "text-[var(--star-danger)]",
+  info: "text-[var(--star-info)]",
 };
 
 /**

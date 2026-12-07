@@ -20,6 +20,7 @@ export const badgeVariants = cva(
         warning:
           "border-transparent bg-[var(--star-warning-soft)] text-[var(--star-warning)]",
         danger: "border-transparent bg-[var(--star-danger-soft)] text-[var(--star-danger)]",
+        info: "border-transparent bg-[var(--star-info-soft)] text-[var(--star-info)]",
         outline: "border-[var(--star-border-strong)] bg-transparent text-[var(--star-fg-2)]",
       },
     },
@@ -55,6 +56,7 @@ const COUNTER_CLASS: Record<NonNullable<BadgeProps["variant"]>, string> = {
   success: "border-transparent bg-[var(--star-success)] text-[var(--star-bg)]",
   warning: "border-transparent bg-[var(--star-warning)] text-[var(--star-bg)]",
   danger: "border-transparent bg-[var(--star-danger)] text-[var(--star-danger-fg)]",
+  info: "border-transparent bg-[var(--star-info)] text-[var(--star-bg)]",
   outline: "border-[var(--star-border-strong)] bg-[var(--star-surface)] text-[var(--star-fg)]",
 };
 

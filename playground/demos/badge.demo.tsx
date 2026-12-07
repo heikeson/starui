@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import { Badge } from "@heikeson/starui";
 
-const VARIANTS = ["neutral", "primary", "success", "warning", "danger", "outline"] as const;
+const VARIANTS = ["neutral", "primary", "success", "warning", "danger", "info", "outline"] as const;
 const POSITIONS = ["top-left", "top-right", "bottom-left", "bottom-right"] as const;
 
 /** 徽标：语义、数值与四角挂载三种典型用法。 */
@@ -16,7 +16,7 @@ export function BadgeDemo() {
             </p>
             <h3 className="mt-1 text-sm font-semibold text-[var(--star-fg)]">语义标签</h3>
           </div>
-          <span className="text-[11px] text-[var(--star-fg-3)]">6 variants</span>
+          <span className="text-[11px] text-[var(--star-fg-3)]">7 variants</span>
         </div>
         <div className="flex flex-wrap gap-2">
           {VARIANTS.map((variant) => (
@@ -29,6 +29,7 @@ export function BadgeDemo() {
           <span className="mr-1 text-xs text-[var(--star-fg-3)]">部署状态</span>
           <Badge variant="success">已上线</Badge>
           <Badge variant="warning">灰度中</Badge>
+          <Badge variant="info">同步中</Badge>
           <Badge variant="neutral">排队</Badge>
         </div>
       </section>

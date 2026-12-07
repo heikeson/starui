@@ -28,6 +28,14 @@ export const STAR_COLOR_TOKENS = [
   "success-soft",
   "warning",
   "warning-soft",
+  "info",
+  "info-soft",
+  "info-ring",
+  "overlay",
+  "selection",
+  "scrollbar-thumb",
+  "scrollbar-thumb-hover",
+  "scrollbar-track",
 ] as const;
 
 /** 颜色令牌名 */
@@ -35,6 +43,20 @@ export type StarColorToken = (typeof STAR_COLOR_TOKENS)[number];
 
 /** 令牌覆盖表 */
 export type StarColorTokens = Partial<Record<StarColorToken, string>>;
+
+/** 内置配色预设 */
+export const STAR_PALETTES = [
+  "teal",
+  "indigo",
+  "amber",
+  "rose",
+  "forest",
+  "ocean",
+  "graphite",
+] as const;
+
+/** 内置配色名 */
+export type StarPaletteName = (typeof STAR_PALETTES)[number];
 
 /** 并联主题作用域 */
 export interface ThemeScope {
@@ -44,6 +66,8 @@ export interface ThemeScope {
   tokens?: StarColorTokens;
   /** 暗色令牌 */
   darkTokens?: StarColorTokens;
+  /** 配色预设 */
+  palette?: StarPaletteName;
   /** 强制明暗 */
   colorScheme?: "light" | "dark";
 }
@@ -54,12 +78,15 @@ export interface ThemeProviderProps extends HTMLAttributes<HTMLDivElement> {
   tokens?: StarColorTokens;
   /** 暗色下的令牌覆盖，在 `.dark` 作用域内生效 */
   darkTokens?: StarColorTokens;
+  /** 配色预设；自定义 tokens 会覆盖同名变量 */
+  palette?: StarPaletteName;
   /** 强制明暗；不传则跟随宿主的 `.dark` */
   colorScheme?: "light" | "dark";
   /** 并联主题列表 */
   scopes?: ThemeScope[];
   /** 当前激活作用域名；默认第一个 */
   activeScope?: string;
+  /** 被主题作用域包裹的内容 */
   children?: ReactNode;
 }
 
@@ -86,6 +113,7 @@ function toCssVars(tokens?: StarColorTokens): string {
 export function ThemeProvider({
   tokens,
   darkTokens,
+  palette,
   colorScheme,
   scopes,
   activeScope,
@@ -98,7 +126,7 @@ export function ThemeProvider({
 
   const themes: ThemeScope[] = scopes?.length
     ? scopes
-    : [{ tokens, darkTokens, colorScheme }];
+    : [{ tokens, darkTokens, palette, colorScheme }];
   const selected = activeScope
     ? themes.find((item, index) => (item.name ?? `scope-${index}`) === activeScope) ?? themes[0]
     : themes[0];
@@ -125,6 +153,7 @@ export function ThemeProvider({
       <div
         data-star-theme={scope}
         data-star-scope={scopes?.length ? selectedName : undefined}
+        data-star-palette={selected?.palette ?? palette}
         className={cn((selected?.colorScheme ?? colorScheme) === "dark" && "dark", className)}
         {...props}
       >

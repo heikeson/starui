@@ -5,11 +5,34 @@
  */
 
 :root {
+  /* 字体与字重 */
+  --star-font-sans: "Inter", "Segoe UI", system-ui, -apple-system, "PingFang SC",
+    "Microsoft YaHei", sans-serif;
+  --star-font-mono: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+
+  /* 8pt 间距阶梯 */
+  --star-space-1: 0.25rem;
+  --star-space-2: 0.5rem;
+  --star-space-3: 0.75rem;
+  --star-space-4: 1rem;
+  --star-space-6: 1.5rem;
+  --star-space-8: 2rem;
+  --star-space-12: 3rem;
+  --star-space-16: 4rem;
+
   /* 圆角 */
+  --star-radius-xs: 4px;
   --star-radius-sm: 7px;
   --star-radius-md: 10px;
   --star-radius-lg: 14px;
   --star-radius-full: 999px;
+
+  /* 版式容器 */
+  --star-content-prose: 42rem;
+  --star-content-width: 68rem;
+  --star-content-wide: 90rem;
+  --star-shell-header: 4rem;
+  --star-shell-sidebar: 16rem;
 
   /* 表面与文字 */
   --star-bg: #fbfbfc;
@@ -36,9 +59,12 @@
   --star-success: #2f6a4f;
   --star-warning: #8a6320;
   --star-danger-ring: rgb(168 80 63 / 0.32);
+  --star-info: #2f6f8a;
+  --star-info-ring: rgb(47 111 138 / 0.3);
   --star-success-soft: #e6f0ea;
   --star-warning-soft: #f5efe0;
   --star-danger-soft: #f7eae7;
+  --star-info-soft: #e6f2f6;
 
   /* 阴影 */
   --star-shadow-card: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 22px -14px rgb(0 0 0 / 0.22);
@@ -67,6 +93,10 @@
   --star-scrollbar-thumb: color-mix(in oklab, var(--star-fg-3) 38%, transparent);
   --star-scrollbar-thumb-hover: color-mix(in oklab, var(--star-fg-3) 62%, transparent);
   --star-scrollbar-track: transparent;
+
+  /* 浮层与选中 */
+  --star-overlay: rgb(0 0 0 / 0.5);
+  --star-selection: color-mix(in oklab, var(--star-primary) 20%, transparent);
 
   /* 浮起面板：三层阴影（贴边硬影 / 中距扩散 / 远距投影）+ 顶部受光 */
   --star-shadow-float:
@@ -110,14 +140,268 @@
   --star-success: #7fc09b;
   --star-warning: #d3a45e;
   --star-danger-ring: rgb(217 138 122 / 0.32);
+  --star-info: #82c4d8;
+  --star-info-ring: rgb(130 196 216 / 0.3);
   --star-success-soft: #16241d;
   --star-warning-soft: #2a2318;
   --star-danger-soft: #2b1d1a;
+  --star-info-soft: #15272d;
 
   --star-shadow-card: 0 1px 2px rgb(0 0 0 / 0.5), 0 12px 28px -18px rgb(0 0 0 / 0.85);
   --star-shadow-pop: 0 16px 40px -20px rgb(0 0 0 / 0.9);
 
   --star-shimmer: rgb(255 255 255 / 0.07);
+  --star-overlay: rgb(0 0 0 / 0.62);
+}
+
+/* ── 配色预设 ─────────────────────────────────────────────────────────────
+   每套预设同时覆盖中性表面与主色，切换后页面的层次也跟随色温变化。
+   用 [data-star-palette="…"] 挂在主题根节点或 ThemeProvider 上；局部覆盖
+   `tokens` 仍具有更高优先级。默认的 teal 与 :root 保持同一组值。 */
+
+[data-star-palette="teal"] {
+  --star-bg: #fbfbfc;
+  --star-surface: #ffffff;
+  --star-surface-2: #f2f3f4;
+  --star-surface-3: #e9eaec;
+  --star-border: #e6e7e9;
+  --star-border-strong: #d5d7da;
+  --star-fg: #1a1c1e;
+  --star-fg-2: #585c61;
+  --star-fg-3: #676c72;
+  --star-primary: #1f6f6b;
+  --star-primary-hover: #185c59;
+  --star-primary-fg: #f7fffe;
+  --star-primary-soft: #e8f2f0;
+  --star-ring: rgb(31 111 107 / 0.35);
+}
+
+[data-star-palette="teal"].dark,
+[data-star-palette="teal"][data-theme="dark"] {
+  --star-bg: #121413;
+  --star-surface: #191c1b;
+  --star-surface-2: #212524;
+  --star-surface-3: #282d2b;
+  --star-border: #2b2f2e;
+  --star-border-strong: #3a3f3e;
+  --star-fg: #e9eae8;
+  --star-fg-2: #b4b8b5;
+  --star-fg-3: #9a9f9b;
+  --star-primary: #63b8b1;
+  --star-primary-hover: #79c7c0;
+  --star-primary-fg: #06211f;
+  --star-primary-soft: #1b2a29;
+  --star-ring: rgb(99 184 177 / 0.35);
+}
+
+[data-star-palette="indigo"] {
+  --star-bg: #f9f9fc;
+  --star-surface: #ffffff;
+  --star-surface-2: #f2f3f9;
+  --star-surface-3: #e8eaf3;
+  --star-border: #e2e4ec;
+  --star-border-strong: #d0d4e0;
+  --star-fg: #1b1d27;
+  --star-fg-2: #565a6a;
+  --star-fg-3: #646879;
+  --star-primary: #4f46e5;
+  --star-primary-hover: #4338ca;
+  --star-primary-fg: #f8f8ff;
+  --star-primary-soft: #eef0ff;
+  --star-ring: rgb(79 70 229 / 0.32);
+}
+
+[data-star-palette="indigo"].dark,
+[data-star-palette="indigo"][data-theme="dark"] {
+  --star-bg: #111219;
+  --star-surface: #191a22;
+  --star-surface-2: #20222d;
+  --star-surface-3: #272a37;
+  --star-border: #2a2d39;
+  --star-border-strong: #3a3e4d;
+  --star-fg: #e9eaf0;
+  --star-fg-2: #b1b4c2;
+  --star-fg-3: #989cab;
+  --star-primary: #9aa8ff;
+  --star-primary-hover: #b3beff;
+  --star-primary-fg: #11152e;
+  --star-primary-soft: #1c2040;
+  --star-ring: rgb(154 168 255 / 0.34);
+}
+
+[data-star-palette="amber"] {
+  --star-bg: #fcfbf7;
+  --star-surface: #ffffff;
+  --star-surface-2: #f5f2e9;
+  --star-surface-3: #ece8dd;
+  --star-border: #e7e1d3;
+  --star-border-strong: #d7cfbd;
+  --star-fg: #211f1a;
+  --star-fg-2: #615d53;
+  --star-fg-3: #6d695f;
+  --star-primary: #a16207;
+  --star-primary-hover: #854d0e;
+  --star-primary-fg: #fffdf5;
+  --star-primary-soft: #f8efd9;
+  --star-ring: rgb(161 98 7 / 0.3);
+}
+
+[data-star-palette="amber"].dark,
+[data-star-palette="amber"][data-theme="dark"] {
+  --star-bg: #14120e;
+  --star-surface: #1b1915;
+  --star-surface-2: #24211b;
+  --star-surface-3: #2b2821;
+  --star-border: #302d26;
+  --star-border-strong: #423d33;
+  --star-fg: #eeeae1;
+  --star-fg-2: #bcb6aa;
+  --star-fg-3: #a19b8e;
+  --star-primary: #e3b25d;
+  --star-primary-hover: #f0c477;
+  --star-primary-fg: #241706;
+  --star-primary-soft: #2c2414;
+  --star-ring: rgb(227 178 93 / 0.34);
+}
+
+[data-star-palette="rose"] {
+  --star-bg: #fcf9fa;
+  --star-surface: #ffffff;
+  --star-surface-2: #f6f1f3;
+  --star-surface-3: #ede5e8;
+  --star-border: #e8dfe3;
+  --star-border-strong: #d8cbd2;
+  --star-fg: #231c1f;
+  --star-fg-2: #62575c;
+  --star-fg-3: #6f6469;
+  --star-primary: #be185d;
+  --star-primary-hover: #9d174d;
+  --star-primary-fg: #fff7fa;
+  --star-primary-soft: #fce9f1;
+  --star-ring: rgb(190 24 93 / 0.3);
+}
+
+[data-star-palette="rose"].dark,
+[data-star-palette="rose"][data-theme="dark"] {
+  --star-bg: #151113;
+  --star-surface: #1c181a;
+  --star-surface-2: #251f22;
+  --star-surface-3: #2d2629;
+  --star-border: #332a2e;
+  --star-border-strong: #463a40;
+  --star-fg: #f0e9ec;
+  --star-fg-2: #c2b5bb;
+  --star-fg-3: #a6989e;
+  --star-primary: #f39ac2;
+  --star-primary-hover: #f7b2d1;
+  --star-primary-fg: #2a0b17;
+  --star-primary-soft: #2f1a23;
+  --star-ring: rgb(243 154 194 / 0.35);
+}
+
+[data-star-palette="forest"] {
+  --star-bg: #f8faf8;
+  --star-surface: #ffffff;
+  --star-surface-2: #f0f4f1;
+  --star-surface-3: #e5ebe7;
+  --star-border: #dde5e0;
+  --star-border-strong: #cbd6ce;
+  --star-fg: #18201b;
+  --star-fg-2: #526057;
+  --star-fg-3: #636f66;
+  --star-primary: #2f6a4f;
+  --star-primary-hover: #275a43;
+  --star-primary-fg: #f6fbf8;
+  --star-primary-soft: #e7f1eb;
+  --star-ring: rgb(47 106 79 / 0.3);
+}
+
+[data-star-palette="forest"].dark,
+[data-star-palette="forest"][data-theme="dark"] {
+  --star-bg: #0f1411;
+  --star-surface: #171d19;
+  --star-surface-2: #1e2621;
+  --star-surface-3: #252e28;
+  --star-border: #29332d;
+  --star-border-strong: #39463e;
+  --star-fg: #e8efea;
+  --star-fg-2: #b0bdb4;
+  --star-fg-3: #96a49b;
+  --star-primary: #7fc09b;
+  --star-primary-hover: #95cdaa;
+  --star-primary-fg: #0c1d13;
+  --star-primary-soft: #192b20;
+  --star-ring: rgb(127 192 155 / 0.34);
+}
+
+[data-star-palette="ocean"] {
+  --star-bg: #f8fbfc;
+  --star-surface: #ffffff;
+  --star-surface-2: #eff4f7;
+  --star-surface-3: #e4ebf0;
+  --star-border: #dce5ea;
+  --star-border-strong: #c9d6de;
+  --star-fg: #172026;
+  --star-fg-2: #506068;
+  --star-fg-3: #5f6f78;
+  --star-primary: #0e7490;
+  --star-primary-hover: #155e75;
+  --star-primary-fg: #f5fdff;
+  --star-primary-soft: #e2f3f7;
+  --star-ring: rgb(14 116 144 / 0.3);
+}
+
+[data-star-palette="ocean"].dark,
+[data-star-palette="ocean"][data-theme="dark"] {
+  --star-bg: #0e1316;
+  --star-surface: #161c20;
+  --star-surface-2: #1d252a;
+  --star-surface-3: #242e34;
+  --star-border: #283238;
+  --star-border-strong: #38464e;
+  --star-fg: #e7eef1;
+  --star-fg-2: #aebcc3;
+  --star-fg-3: #94a4ac;
+  --star-primary: #6cc5db;
+  --star-primary-hover: #8ad5e7;
+  --star-primary-fg: #061c23;
+  --star-primary-soft: #14272e;
+  --star-ring: rgb(108 197 219 / 0.34);
+}
+
+[data-star-palette="graphite"] {
+  --star-bg: #f9f9f9;
+  --star-surface: #ffffff;
+  --star-surface-2: #f1f1f1;
+  --star-surface-3: #e7e7e7;
+  --star-border: #e2e2e2;
+  --star-border-strong: #cfcfcf;
+  --star-fg: #1a1a1a;
+  --star-fg-2: #5a5a5a;
+  --star-fg-3: #696969;
+  --star-primary: #475569;
+  --star-primary-hover: #334155;
+  --star-primary-fg: #f8fafc;
+  --star-primary-soft: #edf0f4;
+  --star-ring: rgb(71 85 105 / 0.32);
+}
+
+[data-star-palette="graphite"].dark,
+[data-star-palette="graphite"][data-theme="dark"] {
+  --star-bg: #111213;
+  --star-surface: #191a1b;
+  --star-surface-2: #222324;
+  --star-surface-3: #2a2b2c;
+  --star-border: #303132;
+  --star-border-strong: #414244;
+  --star-fg: #ececed;
+  --star-fg-2: #b6b7b8;
+  --star-fg-3: #9b9c9e;
+  --star-primary: #b9c3d1;
+  --star-primary-hover: #d2d9e2;
+  --star-primary-fg: #131924;
+  --star-primary-soft: #242933;
+  --star-ring: rgb(185 195 209 / 0.32);
 }
 
 @theme inline {
@@ -131,6 +415,8 @@
   --color-star-primary: var(--star-primary);
   --color-star-primary-soft: var(--star-primary-soft);
   --color-star-danger: var(--star-danger);
+  --color-star-info: var(--star-info);
+  --color-star-primary-hover: var(--star-primary-hover);
   --radius-star-sm: var(--star-radius-sm);
   --radius-star-md: var(--star-radius-md);
   --radius-star-lg: var(--star-radius-lg);
