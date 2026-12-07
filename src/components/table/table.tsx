@@ -80,6 +80,7 @@ export interface TableProps<T> {
   sortable?: boolean;
   /** 展开行 */
   expandable?: TableExpandable<T>;
+  /** 追加到表格根节点的类名 */
   className?: string;
 }
 

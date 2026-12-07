@@ -85,6 +85,7 @@ export interface DrawerProps {
   animated?: boolean;
   /** 面板额外类名 */
   className?: string;
+  /** 抽屉内容 */
   children?: ReactNode;
 }
 

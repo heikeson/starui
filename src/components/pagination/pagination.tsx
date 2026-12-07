@@ -70,6 +70,7 @@ export interface PaginationProps {
   hideOnSinglePage?: boolean;
   /** 对齐 */
   align?: "left" | "center" | "right";
+  /** 追加到根节点的类名 */
   className?: string;
 }
 

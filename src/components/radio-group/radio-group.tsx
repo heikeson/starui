@@ -39,7 +39,9 @@ export interface RadioGroupProps {
   variant?: "dot" | "card";
   /** 整组禁用 */
   disabled?: boolean;
+  /** 单选选项 */
   children: ReactNode;
+  /** 追加到根节点的类名 */
   className?: string;
 }
 

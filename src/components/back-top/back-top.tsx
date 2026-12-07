@@ -19,6 +19,7 @@ export interface BackTopProps {
   position?: "top-left" | "top-right" | "bottom-left" | "bottom-right";
   /** 外观：纯图标 / 环形进度 */
   variant?: "icon" | "progress";
+  /** 追加到根节点的类名 */
   className?: string;
 }
 

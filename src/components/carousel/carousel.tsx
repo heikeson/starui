@@ -35,6 +35,7 @@ export interface CarouselProps {
   animated?: boolean;
   /** 无障碍名称 */
   label?: string;
+  /** 追加到根节点的类名 */
   className?: string;
 }
 

@@ -25,6 +25,7 @@ export interface RateProps {
   size?: "sm" | "md" | "lg";
   /** 无障碍名称，默认「评分」 */
   label?: string;
+  /** 追加到根节点的类名 */
   className?: string;
 }
 

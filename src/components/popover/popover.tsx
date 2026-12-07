@@ -56,6 +56,7 @@ export interface PopoverProps extends Omit<HTMLAttributes<HTMLDivElement>, "onCh
   arrow?: boolean;
   /** 内容尺寸 */
   size?: "sm" | "md";
+  /** 气泡内容 */
   children: ReactNode;
 }
 

@@ -17,6 +17,7 @@ export interface CountdownProps {
   variant?: "text" | "blocks";
   /** 尺寸，默认 md */
   size?: "sm" | "md" | "lg";
+  /** 追加到根节点的类名 */
   className?: string;
 }
 

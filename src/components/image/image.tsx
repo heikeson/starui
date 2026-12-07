@@ -60,6 +60,7 @@ export interface ImageProps {
   fallback?: ReactNode;
   /** 悬停放大倍数，默认 1（不放大） */
   zoom?: number;
+  /** 追加到图片节点的类名 */
   className?: string;
 }
 
@@ -83,6 +84,7 @@ export interface ImageLightboxProps {
   defaultIndex?: number;
   /** 切换图片回调 */
   onIndexChange?: (index: number) => void;
+  /** 追加到灯箱根节点的类名 */
   className?: string;
 }
 

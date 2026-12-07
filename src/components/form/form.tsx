@@ -296,11 +296,17 @@ export interface FormItemProps extends Omit<HTMLAttributes<HTMLDivElement>, "chi
 
 /** 字段渲染参数 */
 export interface FormFieldRenderProps {
+  /** 供 label.htmlFor 使用的字段 id */
   id: string;
+  /** 当前字段值 */
   value: unknown;
+  /** 当前错误文案 */
   error?: string;
+  /** 是否校验失败 */
   invalid: boolean;
+  /** 值变化回写 */
   onChange: (value: unknown) => void;
+  /** 失焦触发校验 */
   onBlur: () => void;
 }
 

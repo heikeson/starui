@@ -46,6 +46,7 @@ export interface TagProps extends Omit<HTMLAttributes<HTMLSpanElement>, "onClick
   onClick?: (event: MouseEvent<HTMLElement>) => void;
   /** 禁用：降到静态形态，关闭按钮也不可用 */
   disabled?: boolean;
+  /** 标签内容 */
   children?: ReactNode;
 }
 

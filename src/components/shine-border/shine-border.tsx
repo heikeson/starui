@@ -15,6 +15,7 @@ export interface ShineBorderProps extends HTMLAttributes<HTMLDivElement> {
   animated?: boolean;
   /** 光带形态，默认 conic */
   variant?: "conic" | "beam";
+  /** 边框内内容 */
   children?: ReactNode;
 }
 

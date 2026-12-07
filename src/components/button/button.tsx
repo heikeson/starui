@@ -116,6 +116,7 @@ export interface ButtonProps extends Omit<HTMLMotionProps<"button">, "children" 
   icon?: ReactNode;
   /** 加载态 */
   loading?: boolean;
+  /** 按钮内容 */
   children?: ReactNode;
 }
 

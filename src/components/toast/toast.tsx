@@ -101,6 +101,7 @@ export function useToast(): ToastContextValue {
 
 /** 提供者属性 */
 export interface ToastProviderProps {
+  /** 应用内容 */
   children: ReactNode;
   /** 出现位置 */
   position?: "top-right" | "bottom-right" | "bottom-center";

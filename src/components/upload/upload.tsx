@@ -33,6 +33,7 @@ export interface UploadProps {
   title?: string;
   /** 副文案 */
   hint?: string;
+  /** 追加到根节点的类名 */
   className?: string;
 }
 
