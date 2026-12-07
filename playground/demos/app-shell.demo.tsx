@@ -105,6 +105,7 @@ export function AppShellDemo() {
           label="平均构建时长"
           value="3m 24s"
           trend="down"
+          trendTone="success"
           delta="-18s"
           description="缓存命中率 82%"
         />

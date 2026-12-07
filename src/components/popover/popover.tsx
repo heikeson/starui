@@ -122,7 +122,7 @@ export function PopoverTrigger({ className, onClick, onMouseEnter, onMouseLeave,
       type="button"
       aria-haspopup="dialog"
       aria-expanded={open}
-      aria-controls={contentId}
+      aria-controls={open ? contentId : undefined}
       data-state={open ? "open" : "closed"}
       data-star-motion=""
       onClick={(event) => {
@@ -220,7 +220,10 @@ export function PopoverContent({
     ref.current?.focus();
 
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") {
+        setOpen(false);
+        document.getElementById(triggerId)?.focus();
+      }
     }
 
     function handlePointerDown(event: PointerEvent) {
@@ -350,7 +353,7 @@ export type PopoverCloseProps = ButtonHTMLAttributes<HTMLButtonElement>;
  * @returns 关闭按钮
  */
 export function PopoverClose({ className, onClick, ...props }: PopoverCloseProps) {
-  const { setOpen } = usePopover();
+  const { setOpen, triggerId } = usePopover();
 
   return (
     <button
@@ -358,7 +361,10 @@ export function PopoverClose({ className, onClick, ...props }: PopoverCloseProps
       data-star-motion=""
       onClick={(event) => {
         onClick?.(event);
-        if (!event.defaultPrevented) setOpen(false);
+        if (!event.defaultPrevented) {
+          setOpen(false);
+          document.getElementById(triggerId)?.focus();
+        }
       }}
       className={cn(
         "inline-flex h-8 items-center justify-center rounded-[var(--star-radius-sm)] px-2.5 text-sm",

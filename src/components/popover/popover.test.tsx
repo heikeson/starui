@@ -33,6 +33,7 @@ describe("Popover", () => {
 
     // AnimatePresence 在退场期间保留节点，播完才真正移出 DOM
     expect(screen.getByRole("dialog")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "打开" })).toHaveFocus();
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 
@@ -48,6 +49,7 @@ describe("Popover", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "收起" }));
 
+    expect(screen.getByRole("button", { name: "打开" })).toHaveFocus();
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 

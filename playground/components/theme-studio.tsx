@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   STAR_PALETTES,
@@ -118,8 +118,31 @@ export function ThemeStudio({
 }: ThemeStudioProps) {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const wasOpenRef = useRef(false);
+  const panelId = useId();
   const [anchor, setAnchor] = useState({ top: 64, right: 16 });
   const active = palette === "custom" ? undefined : PALETTE_META[palette];
+
+  // 打开后聚焦面板，关闭后归还触发器；Esc 在捕获阶段截断，避免同时清空页面搜索。
+  useEffect(() => {
+    if (!open) {
+      if (wasOpenRef.current) triggerRef.current?.focus();
+      wasOpenRef.current = false;
+      return;
+    }
+
+    wasOpenRef.current = true;
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      event.stopPropagation();
+      setOpen(false);
+    }
+
+    document.addEventListener("keydown", handleKeyDown, true);
+    return () => document.removeEventListener("keydown", handleKeyDown, true);
+  }, [open]);
 
   // 顶栏带 backdrop-filter，会成为 fixed 的包含块；面板必须 portal 到 body 才能相对视口定位。
   useLayoutEffect(() => {
@@ -135,6 +158,7 @@ export function ThemeStudio({
     }
 
     measure();
+    panelRef.current?.focus();
     window.addEventListener("resize", measure);
     return () => window.removeEventListener("resize", measure);
   }, [open]);
@@ -151,6 +175,8 @@ export function ThemeStudio({
         type="button"
         aria-label="配色方案"
         aria-expanded={open}
+        aria-haspopup="dialog"
+        aria-controls={open ? panelId : undefined}
         onClick={() => setOpen((current) => !current)}
         className={cn(
           "inline-flex h-8 items-center gap-2 rounded-full border border-[var(--star-border)]",
@@ -190,13 +216,43 @@ export function ThemeStudio({
           <button
             type="button"
             aria-label="关闭配色方案"
+            aria-hidden="true"
+            tabIndex={-1}
             className="fixed inset-0 z-40 cursor-default"
             onClick={() => setOpen(false)}
           />
           <div
+            ref={panelRef}
+            id={panelId}
             role="dialog"
+            aria-modal="true"
             aria-label="配色方案"
+            tabIndex={-1}
             data-star-scroll=""
+            onKeyDown={(event) => {
+              if (event.key !== "Tab") return;
+              const focusable = Array.from(
+                event.currentTarget.querySelectorAll<HTMLElement>(
+                  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+                ),
+              );
+              const first = focusable[0];
+              const last = focusable[focusable.length - 1];
+              if (!first || !last) {
+                event.preventDefault();
+                return;
+              }
+              if (
+                event.shiftKey &&
+                (document.activeElement === first || document.activeElement === event.currentTarget)
+              ) {
+                event.preventDefault();
+                last.focus();
+              } else if (!event.shiftKey && document.activeElement === last) {
+                event.preventDefault();
+                first.focus();
+              }
+            }}
             style={
               {
                 "--pg-palette-top": `${anchor.top}px`,
@@ -223,7 +279,7 @@ export function ThemeStudio({
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label="关闭"
-                className="inline-flex size-7 items-center justify-center rounded-full text-[var(--star-fg-3)] transition-colors hover:bg-[var(--star-surface-2)] hover:text-[var(--star-fg)]"
+                className="inline-flex size-7 items-center justify-center rounded-full text-[var(--star-fg-3)] transition-colors hover:bg-[var(--star-surface-2)] hover:text-[var(--star-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
               >
                 ×
               </button>
@@ -301,7 +357,7 @@ export function ThemeStudio({
                       if (!color) return;
                       onCustomAccentChange(color, eventOrigin(event));
                     }}
-                    className="size-6 cursor-pointer rounded-[5px] border-0 bg-transparent p-0"
+                    className="size-6 cursor-pointer rounded-[5px] border-0 bg-transparent p-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
                   />
                   <code className="pr-1 text-[10px] uppercase tabular-nums text-[var(--star-fg-2)]">
                     {customAccent}
@@ -317,7 +373,7 @@ export function ThemeStudio({
               <button
                 type="button"
                 onClick={(event) => select("teal", event)}
-                className="rounded-[var(--star-radius-sm)] px-2 py-1 text-[10px] text-[var(--star-fg-2)] transition-colors hover:bg-[var(--star-surface-2)] hover:text-[var(--star-fg)]"
+                className="rounded-[var(--star-radius-sm)] px-2 py-1 text-[10px] text-[var(--star-fg-2)] transition-colors hover:bg-[var(--star-surface-2)] hover:text-[var(--star-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
               >
                 恢复默认
               </button>

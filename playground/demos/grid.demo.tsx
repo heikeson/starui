@@ -16,7 +16,15 @@ export function GridDemo() {
         </div>
         <Grid minColumnWidth="10.5rem" gap="0.75rem">
           <Stat bordered size="sm" label="请求" value="2.4M" delta="+12%" trend="up" />
-          <Stat bordered size="sm" label="错误率" value="0.08%" delta="-0.02%" trend="down" />
+          <Stat
+            bordered
+            size="sm"
+            label="错误率"
+            value="0.08%"
+            delta="-0.02%"
+            trend="down"
+            trendTone="success"
+          />
           <Stat bordered size="sm" label="P95" value="182ms" delta="+9ms" trend="up" trendTone="danger" />
           <Stat bordered size="sm" label="节点" value="12" description="3 个可用区" />
         </Grid>

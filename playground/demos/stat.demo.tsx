@@ -34,6 +34,7 @@ export function StatDemo() {
           label="未处理告警"
           value="7"
           trend="down"
+          trendTone="success"
           delta="-3"
           description="其中 2 条为高优先级"
         />
