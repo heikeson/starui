@@ -2,6 +2,7 @@ import { fileURLToPath } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
+import { staruiApiPlugin } from "./scripts/starui-api-plugin.ts";
 
 /**
  * 开发预览配置：只服务 playground，不参与库产物构建（库产物由 tsup 负责）。
@@ -12,7 +13,7 @@ const fromRoot = (path: string) => fileURLToPath(new URL(path, import.meta.url))
 
 export default defineConfig({
   root: fromRoot("./playground"),
-  plugins: [react(), tailwindcss()],
+  plugins: [staruiApiPlugin(), react(), tailwindcss()],
   resolve: {
     alias: [{ find: /^@heikeson\/starui$/, replacement: fromRoot("./src/index.ts") }],
   },

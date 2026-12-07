@@ -52,7 +52,7 @@ export function Sidebar({
 
   return (
     <div className={cn("flex h-full flex-col", className)}>
-      <div className="shrink-0 border-b border-[var(--star-border)] p-3">
+      <div className="shrink-0 border-b border-[var(--star-border)] p-4">
         <div className="relative">
           <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--star-fg-3)]">
             <SearchIcon />
@@ -67,7 +67,7 @@ export function Sidebar({
             autoComplete="off"
             spellCheck={false}
             className={cn(
-              "h-9 w-full rounded-[var(--star-radius-sm)] border border-[var(--star-border)]",
+              "h-10 w-full rounded-[var(--star-radius-sm)] border border-[var(--star-border)]",
               "bg-[var(--star-surface)] pl-8 pr-9 text-[13px] text-[var(--star-fg)]",
               "placeholder:text-[var(--star-fg-3)]",
               "transition-[border-color,box-shadow] duration-[var(--star-duration)] ease-[var(--star-ease-standard)]",
@@ -92,17 +92,17 @@ export function Sidebar({
         </div>
       </div>
 
-      <nav aria-label="组件导航" className="pg-scroll min-h-0 flex-1 overflow-y-auto px-2 py-3">
+      <nav aria-label="组件导航" className="pg-scroll min-h-0 flex-1 overflow-y-auto px-2 py-4">
         {sections.length === 0 ? (
           <p className="px-2 py-6 text-xs leading-relaxed text-[var(--star-fg-3)]">
             没有匹配的组件，换个关键词试试。
           </p>
         ) : (
-          <div className="flex flex-col gap-5">
+          <div className="flex flex-col gap-6">
             {sections.map(({ group, items }) => (
               <div key={group.id} className="flex flex-col gap-0.5">
-                <div className="flex items-baseline justify-between px-2 pb-1">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--star-fg-3)]">
+                <div className="flex items-baseline justify-between px-2 pb-2">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--star-fg-3)]">
                     {group.label}
                   </p>
                   <span className="text-[10px] tabular-nums text-[var(--star-fg-3)]">
@@ -116,11 +116,12 @@ export function Sidebar({
                     <button
                       key={item.id}
                       type="button"
+                      data-demo-id={item.id}
                       onClick={() => onNavigate(item.id)}
                       aria-current={active ? "page" : undefined}
                       title={item.summary}
                       className={cn(
-                        "relative flex w-full items-center gap-2 rounded-[var(--star-radius-sm)] py-1.5 pl-3 pr-2 text-left text-[13px]",
+                        "relative flex h-9 w-full items-center gap-2 rounded-[var(--star-radius-sm)] pl-3 pr-2 text-left text-[13px]",
                         "transition-colors duration-[var(--star-duration)] ease-[var(--star-ease-standard)]",
                         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]",
                         active
@@ -131,7 +132,7 @@ export function Sidebar({
                       <span
                         aria-hidden="true"
                         className={cn(
-                          "absolute left-1 top-1/2 h-4 w-0.5 -translate-y-1/2 rounded-full transition-colors duration-[var(--star-duration)]",
+                          "absolute left-1 top-1/2 h-4 w-[3px] -translate-y-1/2 rounded-full transition-colors duration-[var(--star-duration)]",
                           active ? "bg-[var(--star-primary)]" : "bg-transparent",
                         )}
                       />
@@ -151,7 +152,7 @@ export function Sidebar({
         )}
       </nav>
 
-      <div className="shrink-0 border-t border-[var(--star-border)] px-3 py-3 text-[11px] leading-relaxed text-[var(--star-fg-3)]">
+      <div className="shrink-0 border-t border-[var(--star-border)] px-4 py-4 text-[11px] leading-relaxed text-[var(--star-fg-3)]">
         <p>
           按 <kbd className="rounded border border-[var(--star-border)] px-1">/</kbd> 搜索，
           <kbd className="ml-1 rounded border border-[var(--star-border)] px-1">Esc</kbd> 清空

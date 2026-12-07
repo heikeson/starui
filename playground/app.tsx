@@ -1,8 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { Button, ToastProvider } from "@heikeson/starui";
+import { Button, STAR_PALETTES, ToastProvider } from "@heikeson/starui";
 import { DemoDetail } from "./components/demo-detail";
 import { Sidebar } from "./components/sidebar";
+import {
+  ThemeStudio,
+  customAccentCss,
+  normalizeAccent,
+  type PaletteSelection,
+} from "./components/theme-studio";
 import {
   ThemeToggle,
   type Theme,
@@ -12,12 +18,29 @@ import { ViewportSwitch, type ViewportId } from "./components/viewport-switch";
 import { demos } from "./registry";
 
 const THEME_KEY = "starui-playground-theme";
+const PALETTE_KEY = "starui-playground-palette";
+const ACCENT_KEY = "starui-playground-accent";
 
 /** 读取初始主题：本地记忆优先，否则跟随系统 */
 function readTheme(): Theme {
   const stored = window.localStorage.getItem(THEME_KEY);
   if (stored === "light" || stored === "dark") return stored;
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+
+/** 读取配色选择：只接受已注册预设或 custom */
+function readPalette(): PaletteSelection {
+  const stored = window.localStorage.getItem(PALETTE_KEY);
+  if (stored === "custom") return "custom";
+  if (stored && STAR_PALETTES.some((name) => name === stored)) {
+    return stored as PaletteSelection;
+  }
+  return "teal";
+}
+
+/** 读取自定义主色；非法值回落到默认靛蓝 */
+function readAccent(): string {
+  return normalizeAccent(window.localStorage.getItem(ACCENT_KEY) ?? "") ?? "#4f46e5";
 }
 
 /** 读取地址栏锚点，兼容 `#dialog` 与 `#/dialog`；非法百分号编码时退回原文，不能让整页白屏 */
@@ -53,6 +76,8 @@ function MenuIcon() {
  */
 export function App() {
   const [theme, setTheme] = useState<Theme>(readTheme);
+  const [palette, setPalette] = useState<PaletteSelection>(readPalette);
+  const [customAccent, setCustomAccent] = useState(readAccent);
   const themeTransition = useRef<ViewTransition | null>(null);
   const [viewport, setViewport] = useState<ViewportId>("full");
   const [query, setQuery] = useState("");
@@ -68,6 +93,55 @@ export function App() {
     window.localStorage.setItem(THEME_KEY, theme);
   }, [theme]);
 
+  // 配色写在 html 上，组件、舞台和预览壳层使用同一套令牌
+  useEffect(() => {
+    document.documentElement.dataset.starPalette = palette;
+    window.localStorage.setItem(PALETTE_KEY, palette);
+  }, [palette]);
+
+  useEffect(() => {
+    window.localStorage.setItem(ACCENT_KEY, customAccent);
+  }, [customAccent]);
+
+  /**
+   * 统一执行径向揭幕：先算出圆的半径与原点，再在浏览器快照之间同步写入新主题。
+   * @param apply 在同一帧内完成 DOM 与 React 状态切换
+   * @param origin 动画起点
+   */
+  const reveal = useCallback((apply: () => void, origin: ThemeOrigin) => {
+    const root = document.documentElement;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (typeof document.startViewTransition !== "function" || reduceMotion) {
+      apply();
+      return;
+    }
+
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+    const x = Math.min(Math.max(origin.x, 0), width);
+    const y = Math.min(Math.max(origin.y, 0), height);
+    const radius = Math.hypot(Math.max(x, width - x), Math.max(y, height - y)) + 32;
+
+    root.style.setProperty("--pg-theme-x", `${x}px`);
+    root.style.setProperty("--pg-theme-y", `${y}px`);
+    root.style.setProperty("--pg-theme-radius", `${radius}px`);
+
+    const transition = document.startViewTransition(() => {
+      flushSync(apply);
+    });
+    themeTransition.current = transition;
+
+    void transition.finished
+      .catch(() => {})
+      .finally(() => {
+        if (themeTransition.current !== transition) return;
+        themeTransition.current = null;
+        root.style.removeProperty("--pg-theme-x");
+        root.style.removeProperty("--pg-theme-y");
+        root.style.removeProperty("--pg-theme-radius");
+      });
+  }, []);
+
   /**
    * 亮暗切换：优先用 View Transition 从按钮位置做圆形揭幕。
    * 快照由浏览器合成，避免全页逐元素变色造成掉帧；减弱动效时直接切换。
@@ -76,40 +150,25 @@ export function App() {
     (next: Theme, origin: ThemeOrigin) => {
       if (next === theme) return;
       const root = document.documentElement;
-      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (typeof document.startViewTransition !== "function" || reduceMotion) {
-        setTheme(next);
-        return;
-      }
-
-      const width = window.innerWidth;
-      const height = window.innerHeight;
-      const x = Math.min(Math.max(origin.x, 0), width);
-      const y = Math.min(Math.max(origin.y, 0), height);
-      const radius = Math.hypot(Math.max(x, width - x), Math.max(y, height - y)) + 32;
-
-      root.style.setProperty("--pg-theme-x", `${x}px`);
-      root.style.setProperty("--pg-theme-y", `${y}px`);
-      root.style.setProperty("--pg-theme-radius", `${radius}px`);
-
-      const transition = document.startViewTransition(() => {
+      reveal(() => {
         // 先同步写 class，再 flush 状态，让新快照里的控件也已经是目标主题
         root.classList.toggle("dark", next === "dark");
-        flushSync(() => setTheme(next));
-      });
-      themeTransition.current = transition;
-
-      void transition.finished
-        .catch(() => {})
-        .finally(() => {
-          if (themeTransition.current !== transition) return;
-          themeTransition.current = null;
-          root.style.removeProperty("--pg-theme-x");
-          root.style.removeProperty("--pg-theme-y");
-          root.style.removeProperty("--pg-theme-radius");
-        });
+        setTheme(next);
+      }, origin);
     },
-    [theme],
+    [reveal, theme],
+  );
+
+  const changePalette = useCallback(
+    (next: PaletteSelection, origin: ThemeOrigin, accent?: string) => {
+      const root = document.documentElement;
+      reveal(() => {
+        if (accent) setCustomAccent(accent);
+        root.dataset.starPalette = next;
+        setPalette(next);
+      }, origin);
+    },
+    [reveal],
   );
 
   const keyword = query.trim().toLowerCase();
@@ -211,9 +270,12 @@ export function App() {
 
   return (
     <ToastProvider position="bottom-right">
+      {palette === "custom" ? (
+        <style dangerouslySetInnerHTML={{ __html: customAccentCss(customAccent) }} />
+      ) : null}
       <div className="min-h-dvh">
         <header className="pg-header sticky top-0 z-40 border-b border-[var(--star-border)]">
-          <div className="mx-auto flex h-14 w-full max-w-[1440px] items-center gap-2 px-4 sm:px-6">
+          <div className="mx-auto flex h-[var(--pg-header-h)] w-full max-w-[var(--pg-shell-max)] items-center gap-2 px-[var(--pg-gutter)]">
             <button
               type="button"
               onClick={() => setNavOpen(true)}
@@ -224,37 +286,44 @@ export function App() {
               <MenuIcon />
             </button>
 
-            <div className="flex min-w-0 items-center gap-2.5">
+            <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
               <span
                 aria-hidden="true"
                 className="grid size-8 shrink-0 place-items-center rounded-[10px] bg-[var(--star-fg)] text-[13px] font-semibold text-[var(--star-bg)]"
               >
                 S
               </span>
-              <span className="flex min-w-0 flex-col leading-tight">
+              <span className="hidden min-w-0 flex-col leading-tight sm:flex">
                 <span className="truncate text-sm font-semibold text-[var(--star-fg)]">StarUI</span>
-                <span className="truncate text-[10px] tracking-wide text-[var(--star-fg-3)]">
+                <span className="truncate text-[11px] tracking-wide text-[var(--star-fg-3)]">
                   Playground · 组件预览
                 </span>
               </span>
             </div>
 
             <div className="ml-auto flex items-center gap-2">
-              <span className="hidden text-[11px] tabular-nums text-[var(--star-fg-3)] sm:block">
+              <span className="hidden text-[11px] tabular-nums text-[var(--star-fg-3)] xl:block">
                 {visible.length}/{demos.length} 个组件
               </span>
               <ViewportSwitch value={viewport} onChange={setViewport} />
+              <ThemeStudio
+                theme={theme}
+                palette={palette}
+                customAccent={customAccent}
+                onPaletteChange={changePalette}
+                onCustomAccentChange={(color, origin) => changePalette("custom", origin, color)}
+              />
               <ThemeToggle theme={theme} onChange={changeTheme} />
             </div>
           </div>
         </header>
 
-        <div className="mx-auto flex w-full max-w-[1440px]">
-          <aside className="sticky top-14 hidden h-[calc(100dvh-3.5rem)] w-[264px] shrink-0 border-r border-[var(--star-border)] lg:block">
+        <div className="mx-auto flex w-full max-w-[var(--pg-shell-max)]">
+          <aside className="pg-sidebar hidden shrink-0 border-r border-[var(--star-border)] lg:block">
             <Sidebar {...sidebarProps} />
           </aside>
 
-          <main className="min-w-0 flex-1 px-4 pb-20 pt-6 sm:px-6 lg:px-10">
+          <main className="min-w-0 flex-1 px-[var(--pg-gutter)] pb-24 pt-8">
             {active ? (
               <DemoDetail
                 entry={active}
@@ -264,7 +333,7 @@ export function App() {
                 onNavigate={navigate}
               />
             ) : (
-              <div className="flex flex-col items-start gap-3 rounded-[var(--star-radius-lg)] border border-dashed border-[var(--star-border-strong)] bg-[var(--star-surface)] px-6 py-14">
+              <div className="flex flex-col items-start gap-4 rounded-[var(--star-radius-lg)] border border-dashed border-[var(--star-border-strong)] bg-[var(--star-surface)] px-6 py-16">
                 <p className="text-sm font-medium text-[var(--star-fg)]">
                   没有匹配「{query.trim()}」的组件
                 </p>
@@ -287,8 +356,8 @@ export function App() {
               onClick={() => setNavOpen(false)}
               className="absolute inset-0 bg-black/40 backdrop-blur-[2px]"
             />
-            <div className="absolute inset-y-0 left-0 flex w-[min(84vw,18rem)] flex-col border-r border-[var(--star-border)] bg-[var(--star-bg)] shadow-[var(--star-shadow-pop)]">
-              <div className="flex h-14 shrink-0 items-center justify-between border-b border-[var(--star-border)] px-4">
+            <div className="pg-drawer absolute inset-y-0 left-0 flex flex-col border-r border-[var(--star-border)] bg-[var(--star-bg)] shadow-[var(--star-shadow-pop)]">
+              <div className="flex h-[var(--pg-header-h)] shrink-0 items-center justify-between border-b border-[var(--star-border)] px-4">
                 <span className="text-sm font-semibold text-[var(--star-fg)]">组件导航</span>
                 <button
                   type="button"

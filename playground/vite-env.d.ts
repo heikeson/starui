@@ -3,3 +3,28 @@
 /**
  * 让 TS 认识 Vite 的资源查询后缀（`?raw` 等），demo 源码串靠它导入。
  */
+
+declare module "virtual:star-api" {
+  export interface ApiField {
+    name: string;
+    type: string;
+    required: boolean;
+    description?: string;
+    defaultValue?: string;
+  }
+
+  export interface ApiSection {
+    name: string;
+    fields: ApiField[];
+    inherits: string[];
+  }
+
+  export interface ComponentApi {
+    directory: string;
+    sections: ApiSection[];
+    nativeProps: boolean;
+  }
+
+  const apis: Record<string, ComponentApi>;
+  export default apis;
+}

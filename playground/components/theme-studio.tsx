@@ -1,0 +1,332 @@
+import { useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import {
+  STAR_PALETTES,
+  ThemeProvider,
+  type StarPaletteName,
+  cn,
+} from "@heikeson/starui";
+
+/** 预览页支持的配色选择 */
+export type PaletteSelection = StarPaletteName | "custom";
+
+/** 切换动画原点 */
+export interface PaletteOrigin {
+  x: number;
+  y: number;
+}
+
+interface ThemeStudioProps {
+  /** 当前明暗主题，用于让色板预览也显示对应亮暗值 */
+  theme: "light" | "dark";
+  /** 当前配色 */
+  palette: PaletteSelection;
+  /** 自定义主色 */
+  customAccent: string;
+  /** 选择预设或自定义 */
+  onPaletteChange: (palette: PaletteSelection, origin: PaletteOrigin) => void;
+  /** 修改自定义主色 */
+  onCustomAccentChange: (color: string, origin: PaletteOrigin) => void;
+  className?: string;
+}
+
+const PALETTE_META: Record<
+  StarPaletteName,
+  { label: string; hint: string }
+> = {
+  teal: { label: "青瓷", hint: "默认" },
+  indigo: { label: "靛蓝", hint: "冷静" },
+  amber: { label: "琥珀", hint: "温暖" },
+  rose: { label: "玫瑰", hint: "醒目" },
+  forest: { label: "森林", hint: "自然" },
+  ocean: { label: "海蓝", hint: "清爽" },
+  graphite: { label: "石墨", hint: "中性" },
+};
+
+const HEX_PATTERN = /^#[0-9a-f]{6}$/i;
+
+/** 校验并规范化十六进制颜色 */
+export function normalizeAccent(value: string): string | undefined {
+  const normalized = value.trim().toLowerCase();
+  if (!HEX_PATTERN.test(normalized)) return undefined;
+  return normalized;
+}
+
+/** 让按钮文字在自定义主色上保持可读 */
+function readableOn(hex: string): "black" | "white" {
+  const channels = [1, 3, 5].map((offset) => parseInt(hex.slice(offset, offset + 2), 16) / 255);
+  const [red, green, blue] = channels.map((channel) =>
+    channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4,
+  ) as [number, number, number];
+  const luminance = 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+  return luminance > 0.52 ? "black" : "white";
+}
+
+/**
+ * 由用户主色生成亮暗两套主色令牌。
+ * 颜色只来自 color input，且先经正则校验，避免把任意文本写进 style 标签。
+ */
+export function customAccentCss(value: string): string {
+  const color = normalizeAccent(value);
+  if (!color) return "";
+
+  return `
+:root[data-star-palette="custom"] {
+  --star-primary: ${color};
+  --star-primary-hover: color-mix(in oklab, ${color} 82%, black);
+  --star-primary-fg: ${readableOn(color)};
+  --star-primary-soft: color-mix(in oklab, ${color} 13%, var(--star-surface));
+  --star-ring: color-mix(in oklab, ${color} 36%, transparent);
+  --star-selection: color-mix(in oklab, ${color} 20%, transparent);
+}
+:root[data-star-palette="custom"].dark {
+  --star-primary: color-mix(in oklab, ${color} 68%, white);
+  --star-primary-hover: color-mix(in oklab, ${color} 82%, white);
+  --star-primary-fg: black;
+  --star-primary-soft: color-mix(in oklab, ${color} 22%, var(--star-surface));
+  --star-ring: color-mix(in oklab, ${color} 42%, transparent);
+  --star-selection: color-mix(in oklab, ${color} 28%, transparent);
+}`.trim();
+}
+
+/** 把点击或键盘事件换算成径向揭幕的原点 */
+function eventOrigin(event: { currentTarget: HTMLElement; clientX?: number; clientY?: number }) {
+  const rect = event.currentTarget.getBoundingClientRect();
+  const pointer =
+    typeof event.clientX === "number" &&
+    typeof event.clientY === "number" &&
+    event.clientX > 0 &&
+    event.clientY > 0;
+  return {
+    x: pointer ? event.clientX! : rect.left + rect.width / 2,
+    y: pointer ? event.clientY! : rect.top + rect.height / 2,
+  };
+}
+
+/**
+ * 配色工作室
+ * 每个预设用 ThemeProvider 局部套用，因此色板本身就是真实的令牌预览；
+ * 自定义颜色只在 dev 里注入已校验的十六进制值。
+ */
+export function ThemeStudio({
+  theme,
+  palette,
+  customAccent,
+  onPaletteChange,
+  onCustomAccentChange,
+  className,
+}: ThemeStudioProps) {
+  const [open, setOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const [anchor, setAnchor] = useState({ top: 64, right: 16 });
+  const active = palette === "custom" ? undefined : PALETTE_META[palette];
+
+  // 顶栏带 backdrop-filter，会成为 fixed 的包含块；面板必须 portal 到 body 才能相对视口定位。
+  useLayoutEffect(() => {
+    if (!open) return;
+
+    function measure() {
+      const rect = triggerRef.current?.getBoundingClientRect();
+      if (!rect) return;
+      setAnchor({
+        top: rect.bottom + 8,
+        right: Math.max(16, window.innerWidth - rect.right),
+      });
+    }
+
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [open]);
+
+  function select(next: PaletteSelection, event: React.MouseEvent<HTMLButtonElement>) {
+    onPaletteChange(next, eventOrigin(event));
+    setOpen(false);
+  }
+
+  return (
+    <div className={cn("relative", className)}>
+      <button
+        ref={triggerRef}
+        type="button"
+        aria-label="配色方案"
+        aria-expanded={open}
+        onClick={() => setOpen((current) => !current)}
+        className={cn(
+          "inline-flex h-8 items-center gap-2 rounded-full border border-[var(--star-border)]",
+          "bg-[var(--star-surface)] px-2.5 text-[11px] font-medium text-[var(--star-fg-2)]",
+          "transition-[border-color,color,background-color] duration-[var(--star-duration)]",
+          "hover:border-[var(--star-border-strong)] hover:text-[var(--star-fg)]",
+          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]",
+        )}
+      >
+        {palette === "custom" ? (
+          <span
+            aria-hidden="true"
+            className="size-3 rounded-full border border-black/10"
+            style={{ backgroundColor: customAccent }}
+          />
+        ) : (
+          <span
+            aria-hidden="true"
+            className="size-3 rounded-full bg-[var(--star-primary)] ring-2 ring-[var(--star-primary-soft)]"
+          />
+        )}
+        <span className="hidden md:inline">{active?.label ?? "自定义"}</span>
+        <span
+          aria-hidden="true"
+          className={cn(
+            "hidden text-[9px] text-[var(--star-fg-3)] transition-transform duration-[var(--star-duration)] md:inline",
+            open && "rotate-180",
+          )}
+        >
+          ▾
+        </span>
+      </button>
+
+      {open
+        ? createPortal(
+          <>
+          <button
+            type="button"
+            aria-label="关闭配色方案"
+            className="fixed inset-0 z-40 cursor-default"
+            onClick={() => setOpen(false)}
+          />
+          <div
+            role="dialog"
+            aria-label="配色方案"
+            data-star-scroll=""
+            style={
+              {
+                "--pg-palette-top": `${anchor.top}px`,
+                "--pg-palette-right": `${anchor.right}px`,
+              } as React.CSSProperties
+            }
+            className={cn(
+              "pg-theme-studio fixed inset-x-0 bottom-0 z-50 max-h-[min(82dvh,34rem)] overflow-y-auto",
+              "rounded-t-[var(--star-radius-lg)] border-t border-[var(--star-border)]",
+              "bg-[var(--star-surface)] p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]",
+              "text-[var(--star-fg)] shadow-[var(--star-shadow-float)]",
+              "sm:inset-x-auto sm:bottom-auto sm:right-[var(--pg-palette-right)] sm:top-[var(--pg-palette-top)] sm:w-[18rem]",
+              "sm:max-h-none sm:overflow-visible sm:rounded-[var(--star-radius-lg)] sm:border sm:p-3 sm:pb-3",
+            )}
+          >
+            <div className="mb-3 flex items-end justify-between gap-2 px-1">
+              <div>
+                <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-[var(--star-fg-3)]">
+                  Palette
+                </p>
+                <p className="mt-1 text-sm font-semibold">选择组件配色</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                aria-label="关闭"
+                className="inline-flex size-7 items-center justify-center rounded-full text-[var(--star-fg-3)] transition-colors hover:bg-[var(--star-surface-2)] hover:text-[var(--star-fg)]"
+              >
+                ×
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 gap-1.5">
+              {STAR_PALETTES.map((id) => {
+                const selected = palette === id;
+                const meta = PALETTE_META[id];
+                return (
+                  <ThemeProvider
+                    key={id}
+                    palette={id}
+                    colorScheme={theme}
+                    className="contents"
+                  >
+                    <button
+                      type="button"
+                      aria-pressed={selected}
+                      onClick={(event) => select(id, event)}
+                      className={cn(
+                        "group relative flex items-center gap-2 rounded-[var(--star-radius-sm)] border px-2.5 py-2 text-left",
+                        "transition-[border-color,background-color] duration-[var(--star-duration)]",
+                        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]",
+                        selected
+                          ? "border-[var(--star-primary)] bg-[var(--star-primary-soft)]"
+                          : "border-[var(--star-border)] bg-[var(--star-surface)] hover:border-[var(--star-border-strong)] hover:bg-[var(--star-surface-2)]",
+                      )}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="grid size-7 shrink-0 place-items-center rounded-[7px] bg-[var(--star-primary)] text-[10px] font-semibold text-[var(--star-primary-fg)]"
+                      >
+                        S
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block truncate text-xs font-medium">{meta.label}</span>
+                        <span className="block truncate text-[9px] text-[var(--star-fg-3)]">
+                          {meta.hint}
+                        </span>
+                      </span>
+                      {selected ? (
+                        <span aria-hidden="true" className="ml-auto text-[10px] text-[var(--star-primary)]">
+                          ✓
+                        </span>
+                      ) : null}
+                    </button>
+                  </ThemeProvider>
+                );
+              })}
+            </div>
+
+            <div className="mt-3 border-t border-[var(--star-border)] pt-3">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <p className="text-xs font-medium">自定义主色</p>
+                  <p className="mt-0.5 text-[9px] text-[var(--star-fg-3)]">
+                    自动生成亮暗、hover、soft 与焦点环
+                  </p>
+                </div>
+                <div
+                  className={cn(
+                    "flex items-center gap-2 rounded-[var(--star-radius-sm)] border p-1",
+                    palette === "custom"
+                      ? "border-[var(--star-primary)] bg-[var(--star-primary-soft)]"
+                      : "border-[var(--star-border)]",
+                  )}
+                >
+                  <input
+                    type="color"
+                    value={customAccent}
+                    aria-label="自定义主色"
+                    onChange={(event) => {
+                      const color = normalizeAccent(event.target.value);
+                      if (!color) return;
+                      onCustomAccentChange(color, eventOrigin(event));
+                    }}
+                    className="size-6 cursor-pointer rounded-[5px] border-0 bg-transparent p-0"
+                  />
+                  <code className="pr-1 text-[10px] uppercase tabular-nums text-[var(--star-fg-2)]">
+                    {customAccent}
+                  </code>
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-3 flex items-center justify-between gap-2">
+              <span className="text-[9px] text-[var(--star-fg-3)]">
+                {active ? `当前 · ${active.label}` : "当前 · 自定义"}
+              </span>
+              <button
+                type="button"
+                onClick={(event) => select("teal", event)}
+                className="rounded-[var(--star-radius-sm)] px-2 py-1 text-[10px] text-[var(--star-fg-2)] transition-colors hover:bg-[var(--star-surface-2)] hover:text-[var(--star-fg)]"
+              >
+                恢复默认
+              </button>
+            </div>
+          </div>
+          </>,
+          document.body,
+        )
+        : null}
+    </div>
+  );
+}

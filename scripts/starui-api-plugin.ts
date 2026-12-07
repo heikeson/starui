@@ -1,0 +1,265 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import * as ts from "typescript";
+import type { Plugin } from "vite";
+
+/** 单个 props 字段 */
+export interface ApiField {
+  name: string;
+  type: string;
+  required: boolean;
+  description?: string;
+  defaultValue?: string;
+}
+
+/** 一个导出的 *Props 类型 */
+export interface ApiSection {
+  name: string;
+  fields: ApiField[];
+  inherits: string[];
+}
+
+/** 一个组件目录的全部可编程 API */
+export interface ComponentApi {
+  directory: string;
+  sections: ApiSection[];
+  nativeProps: boolean;
+}
+
+/** `virtual:star-api` 的返回值 */
+export type ApiManifest = Record<string, ComponentApi>;
+
+const VIRTUAL_ID = "virtual:star-api";
+const RESOLVED_ID = `\0${VIRTUAL_ID}`;
+const COMPONENTS_DIR = resolve(process.cwd(), "src/components");
+
+const compact = (value: string) => value.replace(/\s+/g, " ").trim();
+
+function readDoc(node: ts.Node, sourceFile: ts.SourceFile): string | undefined {
+  const text = node.getFullText(sourceFile);
+  const matched = /\/\*\*([\s\S]*?)\*\//.exec(text);
+  if (!matched) return undefined;
+  const description = matched[1]
+    .split("\n")
+    .map((line) => line.replace(/^\s*\*\s?/, "").trim())
+    .filter((line) => line && !line.startsWith("@"))
+    .join(" ");
+  return description || undefined;
+}
+
+function collectTypeFields(
+  typeNode: ts.TypeNode | undefined,
+  sourceFile: ts.SourceFile,
+): { fields: ApiField[]; inherits: string[] } {
+  if (!typeNode) return { fields: [], inherits: [] };
+
+  if (ts.isTypeLiteralNode(typeNode)) {
+    return {
+      fields: typeNode.members
+        .filter(ts.isPropertySignature)
+        .map((field) => ({
+          name: field.name.getText(sourceFile),
+          type: compact(field.type?.getText(sourceFile) ?? "unknown"),
+          required: !field.questionToken,
+          description: readDoc(field, sourceFile),
+        })),
+      inherits: [],
+    };
+  }
+
+  if (ts.isIntersectionTypeNode(typeNode)) {
+    return typeNode.types.reduce(
+      (result, type) => {
+        const nested = collectTypeFields(type, sourceFile);
+        result.fields.push(...nested.fields);
+        result.inherits.push(...nested.inherits);
+        return result;
+      },
+      { fields: [] as ApiField[], inherits: [] as string[] },
+    );
+  }
+
+  return { fields: [], inherits: [compact(typeNode.getText(sourceFile))] };
+}
+
+function collectDefaults(sourceFile: ts.SourceFile): Map<string, Map<string, string>> {
+  const result = new Map<string, Map<string, string>>();
+
+  function record(node: ts.SignatureDeclaration, componentName: string) {
+    if (!node.parameters[0]) return;
+    const parameter = node.parameters[0];
+    if (!ts.isObjectBindingPattern(parameter.name)) return;
+
+    const defaults = new Map<string, string>();
+    for (const element of parameter.name.elements) {
+      if (!ts.isBindingElement(element) || !element.initializer) continue;
+      const key = element.propertyName ?? element.name;
+      defaults.set(key.getText(sourceFile), compact(element.initializer.getText(sourceFile)));
+    }
+    if (defaults.size) result.set(componentName, defaults);
+  }
+
+  function visit(node: ts.Node) {
+    if (
+      (ts.isFunctionDeclaration(node) || ts.isFunctionExpression(node)) &&
+      node.name
+    ) {
+      record(node, node.name.text);
+    } else if (
+      ts.isArrowFunction(node) &&
+      ts.isVariableDeclaration(node.parent) &&
+      ts.isIdentifier(node.parent.name)
+    ) {
+      record(node, node.parent.name.text);
+    }
+    ts.forEachChild(node, visit);
+  }
+
+  visit(sourceFile);
+
+  return result;
+}
+
+function collectHasRest(sourceFile: ts.SourceFile): boolean {
+  let found = false;
+  function visit(node: ts.Node) {
+    if (found) return;
+    if (
+      ts.isObjectBindingPattern(node) &&
+      node.elements.some((element) => ts.isBindingElement(element) && element.dotDotDotToken)
+    ) {
+      found = true;
+      return;
+    }
+    ts.forEachChild(node, visit);
+  }
+  visit(sourceFile);
+  return found;
+}
+
+function isNativeBase(value: string): boolean {
+  return /HTMLAttributes|ButtonHTMLAttributes|InputHTMLAttributes|TextareaHTMLAttributes|AnchorHTMLAttributes|LabelHTMLAttributes|SVGProps|FormHTMLAttributes/.test(
+    value,
+  );
+}
+
+function extractComponent(directory: string, fileName: string): ComponentApi | undefined {
+  const filePath = join(COMPONENTS_DIR, directory, fileName);
+  let text: string;
+  try {
+    text = readFileSync(filePath, "utf8");
+  } catch {
+    return undefined;
+  }
+
+  const sourceFile = ts.createSourceFile(
+    filePath,
+    text,
+    ts.ScriptTarget.Latest,
+    true,
+    ts.ScriptKind.TSX,
+  );
+  const defaults = collectDefaults(sourceFile);
+  const sections: ApiSection[] = [];
+
+  function addSection(name: string, fields: ApiField[], inherits: string[]) {
+    if (!fields.length) return;
+    sections.push({ name, fields, inherits });
+  }
+
+  for (const statement of sourceFile.statements) {
+    const exported =
+      ts.canHaveModifiers(statement) &&
+      ts
+        .getModifiers(statement)
+        ?.some((modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword);
+    if (!exported) continue;
+
+    if (ts.isInterfaceDeclaration(statement) && statement.name.text.endsWith("Props")) {
+      const inherits = (statement.heritageClauses ?? []).flatMap((clause) =>
+        clause.types.map((type) => compact(type.getText(sourceFile))),
+      );
+      const fields = statement.members
+        .filter(ts.isPropertySignature)
+        .map((field) => ({
+          name: field.name.getText(sourceFile),
+          type: compact(field.type?.getText(sourceFile) ?? "unknown"),
+          required: !field.questionToken,
+          description: readDoc(field, sourceFile),
+        }));
+      addSection(statement.name.text, fields, inherits);
+      continue;
+    }
+
+    if (
+      ts.isTypeAliasDeclaration(statement) &&
+      statement.name.text.endsWith("Props")
+    ) {
+      const extracted = collectTypeFields(statement.type, sourceFile);
+      addSection(statement.name.text, extracted.fields, extracted.inherits);
+    }
+  }
+
+  if (!sections.length) return undefined;
+
+  for (const section of sections) {
+    const componentDefaults = defaults.get(section.name.replace(/Props$/, ""));
+    if (!componentDefaults) continue;
+    for (const field of section.fields) {
+      const value = componentDefaults.get(field.name);
+      if (value !== undefined) field.defaultValue = value;
+    }
+  }
+
+  return {
+    directory,
+    sections,
+    nativeProps:
+      collectHasRest(sourceFile) ||
+      sections.some((section) => section.inherits.some(isNativeBase)),
+  };
+}
+
+/** 读取全部组件目录并生成 API 清单；也供测试校验覆盖率。 */
+export function buildApiManifest(): ApiManifest {
+  const manifest: ApiManifest = {};
+  const entries = readdirSync(COMPONENTS_DIR, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .sort((a, b) => a.name.localeCompare(b.name));
+
+  for (const entry of entries) {
+    const fileName = `${entry.name}.tsx`;
+    const api = extractComponent(entry.name, fileName);
+    if (api) manifest[entry.name] = api;
+  }
+
+  return manifest;
+}
+
+function generateModule(): string {
+  return `const apis = ${JSON.stringify(buildApiManifest())};\nexport default apis;\n`;
+}
+
+/** 开发预览用：把组件 TSX 中的 *Props 定义转成可展示的 API 数据。 */
+export function staruiApiPlugin(): Plugin {
+  return {
+    name: "starui-api",
+    enforce: "pre",
+    resolveId(id) {
+      return id === VIRTUAL_ID ? RESOLVED_ID : undefined;
+    },
+    load(id) {
+      return id === RESOLVED_ID ? generateModule() : undefined;
+    },
+    configureServer(server) {
+      server.watcher.add(COMPONENTS_DIR);
+    },
+    handleHotUpdate(context) {
+      if (!context.file.startsWith(COMPONENTS_DIR)) return;
+      const module = context.server.moduleGraph.getModuleById(RESOLVED_ID);
+      if (module) context.server.moduleGraph.invalidateModule(module);
+      context.server.ws.send({ type: "full-reload" });
+      return [];
+    },
+  };
+}

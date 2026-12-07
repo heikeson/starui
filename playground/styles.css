@@ -12,6 +12,28 @@
 @source "./";
 
 @layer base {
+  :root {
+    /* 预览页栅格：12 列 / 1440 容器 / 8pt 间距阶梯 */
+    --pg-shell-max: 90rem;
+    --pg-sidebar-w: 16rem;
+    --pg-header-h: 4rem;
+    --pg-gutter: 1rem;
+    --pg-grid: 1rem;
+    --pg-title: clamp(1.625rem, 1.35rem + 0.9vw, 2rem);
+  }
+
+  @media (min-width: 768px) {
+    :root {
+      --pg-gutter: 1.5rem;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    :root {
+      --pg-gutter: 2rem;
+    }
+  }
+
   html {
     scroll-behavior: smooth;
     color-scheme: light;
@@ -57,8 +79,7 @@
     min-height: 100dvh;
     background-color: var(--star-bg);
     color: var(--star-fg);
-    font-family:
-      "Inter", "Segoe UI", system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-family: var(--star-font-sans);
     font-feature-settings: "cv02", "cv03", "cv04";
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
@@ -71,7 +92,7 @@
   }
 
   ::selection {
-    background-color: var(--star-primary-soft);
+    background-color: var(--star-selection);
     color: var(--star-fg);
   }
 
@@ -91,23 +112,120 @@
 
   /* 预览舞台：居中 + 极淡点阵，用来界定组件的“画布边界” */
   .pg-stage {
+    position: relative;
     display: grid;
     place-items: center;
-    min-height: 300px;
+    min-height: 20rem;
     /* 320 档位下组件可能宽于舞台，横向滚动而不是撑破页面 */
     overflow-x: auto;
     /* 纵向交给页面：舞台不参与纵向滚动，滚轮不会被横向容器截走 */
     overflow-y: clip;
-    padding: clamp(1.5rem, 4vw, 3rem) clamp(1rem, 3vw, 2.5rem);
+    padding: 1.5rem var(--pg-gutter);
     background-color: var(--star-surface);
     background-image: radial-gradient(circle at 1px 1px, var(--star-border) 1px, transparent 0);
-    background-size: 18px 18px;
+    /* 16px = 2×8pt，和 320 / 768 / 1024 三档视口都能整除 */
+    background-size: var(--pg-grid) var(--pg-grid);
     background-position: -1px -1px;
+  }
+
+  @media (min-width: 1024px) {
+    .pg-stage {
+      padding-block: 2rem;
+    }
+  }
+
+  /* 侧栏：宽度、吸顶位置与高度全部走栅格变量 */
+  .pg-sidebar {
+    position: sticky;
+    top: var(--pg-header-h);
+    height: calc(100dvh - var(--pg-header-h));
+    width: var(--pg-sidebar-w);
+  }
+
+  .pg-drawer {
+    width: min(84vw, var(--pg-sidebar-w));
+  }
+
+  /* 非全宽视口：在舞台右上角标出当前边界 */
+  .pg-viewport-badge {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    display: inline-flex;
+    height: 1.5rem;
+    align-items: center;
+    padding-inline: 0.5rem;
+    border: 1px solid var(--star-border);
+    border-radius: var(--star-radius-full);
+    background-color: color-mix(in oklab, var(--star-surface) 88%, transparent);
+    color: var(--star-fg-3);
+    font-size: 0.625rem;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.08em;
+    pointer-events: none;
+  }
+
+  /* 非全宽视口：虚线框标出组件实际占用的宽度；outline 不占布局宽度 */
+  .pg-canvas-bounded {
+    outline: 1px dashed color-mix(in oklab, var(--star-border-strong) 90%, transparent);
+    outline-offset: 1rem;
+    border-radius: var(--star-radius-md);
+  }
+
+  /* 组件切换：只动 opacity + 4px 位移，保持页面稳定 */
+  .pg-page {
+    animation: pg-page-in var(--star-duration) var(--star-ease-out) both;
+  }
+
+  @keyframes pg-page-in {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
   }
 
   /* 源码折叠区：展开时给一点入场，避免生硬弹出 */
   .pg-source[open] pre {
     animation: pg-source-in var(--star-duration) var(--star-ease-out) both;
+  }
+
+  /* 配色工作室：从右上角展开，和顶栏控件保持同一套缓动 */
+  .pg-theme-studio {
+    transform-origin: top right;
+    animation: pg-theme-studio-in var(--star-duration) var(--star-ease-out) both;
+  }
+
+  @keyframes pg-theme-studio-in {
+    from {
+      opacity: 0;
+      transform: translateY(-4px) scale(0.97);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @media (max-width: 639px) {
+    .pg-theme-studio {
+      transform-origin: bottom center;
+      animation-name: pg-theme-studio-sheet-in;
+    }
+  }
+
+  @keyframes pg-theme-studio-sheet-in {
+    from {
+      opacity: 0;
+      transform: translateY(14px) scale(0.985);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
   }
 
   @keyframes pg-source-in {
@@ -122,7 +240,15 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .pg-page {
+      animation: none;
+    }
+
     .pg-source[open] pre {
+      animation: none;
+    }
+
+    .pg-theme-studio {
       animation: none;
     }
   }
