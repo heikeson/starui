@@ -258,3 +258,47 @@ export type {
 
 export { Footer } from "./footer";
 export type { FooterColumn, FooterLink, FooterProps, FooterVariant } from "./footer";
+
+export { AppShell } from "./app-shell";
+export type {
+  AppShellContentWidth,
+  AppShellPadding,
+  AppShellProps,
+  AppShellSidebarPlacement,
+} from "./app-shell";
+
+export { PageHeader } from "./page-header";
+export type { PageHeaderProps, PageHeaderSize } from "./page-header";
+
+export { Stack } from "./stack";
+export type {
+  StackAlign,
+  StackDirection,
+  StackElement,
+  StackGap,
+  StackJustify,
+  StackProps,
+} from "./stack";
+
+export { Grid } from "./grid";
+export type { GridAlign, GridElement, GridProps } from "./grid";
+
+export { AspectRatio } from "./aspect-ratio";
+export type { AspectRatioProps, AspectRatioRadius } from "./aspect-ratio";
+
+export { Toolbar } from "./toolbar";
+export type {
+  ToolbarOrientation,
+  ToolbarProps,
+  ToolbarSize,
+  ToolbarVariant,
+} from "./toolbar";
+
+export { Stat } from "./stat";
+export type {
+  StatProps,
+  StatSize,
+  StatTone,
+  StatTrend,
+  StatTrendTone,
+} from "./stat";

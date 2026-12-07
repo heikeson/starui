@@ -123,10 +123,27 @@ import { BackgroundDemo } from "./demos/background.demo";
 import backgroundCode from "./demos/background.demo.tsx?raw";
 import { FooterDemo } from "./demos/footer.demo";
 import footerCode from "./demos/footer.demo.tsx?raw";
+import { AppShellDemo } from "./demos/app-shell.demo";
+import appShellCode from "./demos/app-shell.demo.tsx?raw";
+import { PageHeaderDemo } from "./demos/page-header.demo";
+import pageHeaderCode from "./demos/page-header.demo.tsx?raw";
+import { StackDemo } from "./demos/stack.demo";
+import stackCode from "./demos/stack.demo.tsx?raw";
+import { GridDemo } from "./demos/grid.demo";
+import gridCode from "./demos/grid.demo.tsx?raw";
+import { AspectRatioDemo } from "./demos/aspect-ratio.demo";
+import aspectRatioCode from "./demos/aspect-ratio.demo.tsx?raw";
+import { ToolbarDemo } from "./demos/toolbar.demo";
+import toolbarCode from "./demos/toolbar.demo.tsx?raw";
+import { StatDemo } from "./demos/stat.demo";
+import statCode from "./demos/stat.demo.tsx?raw";
 
 /** 左侧导航分组，顺序即页面呈现顺序 */
 export const demoGroups = [
   { id: "basic", label: "基础", hint: "按钮、徽标、头像、图片、标题、标签、图标、时间" },
+  { id: "framework", label: "框架", hint: "应用外壳与页面头部" },
+  { id: "container", label: "容器", hint: "堆叠、网格与宽高比" },
+  { id: "interface", label: "界面", hint: "工具栏与指标" },
   { id: "form", label: "表单", hint: "输入、多行、勾选、单选、评分、选择、上传、日历、日期、日期时间、时间与表单" },
   { id: "feedback", label: "反馈", hint: "提示、加载、进度、骨架、空状态、倒计时" },
   { id: "motion", label: "动效", hint: "跑马灯、错峰、流光、打字机、3D、聚光与光标" },
@@ -169,7 +186,7 @@ export const demos: DemoEntry[] = [
     id: "badge",
     name: "Badge",
     group: "basic",
-    summary: "6 种语义徽标，胶囊圆角随令牌换肤。",
+    summary: "7 种语义徽标，胶囊圆角随令牌换肤。",
     Demo: BadgeDemo,
     code: badgeCode,
   },
@@ -457,7 +474,7 @@ export const demos: DemoEntry[] = [
     id: "select",
     name: "Select",
     group: "form",
-    summary: "combobox + listbox：方向键 / Enter / Esc，点外部收起。",
+    summary: "combobox + listbox：方向键 / Enter / Esc，内联或 portal 自动上翻。",
     Demo: SelectDemo,
     code: selectCode,
   },
@@ -473,7 +490,7 @@ export const demos: DemoEntry[] = [
     id: "calendar",
     name: "Calendar",
     group: "form",
-    summary: "周一起始、固定 42 格，今天描边、选中实心。",
+    summary: "紧凑 42 格、年视图与大月历；跨天事件条、区间高亮与事件点击。",
     Demo: CalendarDemo,
     code: calendarCode,
   },
@@ -652,6 +669,62 @@ export const demos: DemoEntry[] = [
     summary: "simple / columns / social 三种版式，分隔线与槽位可换。",
     Demo: FooterDemo,
     code: footerCode,
+  },
+  {
+    id: "app-shell",
+    name: "App Shell",
+    group: "framework",
+    summary: "header / sidebar / content / footer 四槽位框架，支持左右侧栏、吸顶与内容宽度。",
+    Demo: AppShellDemo,
+    code: appShellCode,
+  },
+  {
+    id: "page-header",
+    name: "Page Header",
+    group: "framework",
+    summary: "路径、眉题、标题、说明、操作区与元信息统一排版，可吸顶或居中。",
+    Demo: PageHeaderDemo,
+    code: pageHeaderCode,
+  },
+  {
+    id: "stack",
+    name: "Stack",
+    group: "container",
+    summary: "一维 flex 堆叠：方向、间距、对齐、分布、换行与语义元素。",
+    Demo: StackDemo,
+    code: stackCode,
+  },
+  {
+    id: "grid",
+    name: "Grid",
+    group: "container",
+    summary: "固定列数或 auto-fit 最小列宽，支持密集回填与语义容器。",
+    Demo: GridDemo,
+    code: gridCode,
+  },
+  {
+    id: "aspect-ratio",
+    name: "Aspect Ratio",
+    group: "container",
+    summary: "宽高比、圆角、高度约束与裁切开关，适合媒体和骨架占位。",
+    Demo: AspectRatioDemo,
+    code: aspectRatioCode,
+  },
+  {
+    id: "toolbar",
+    name: "Toolbar",
+    group: "interface",
+    summary: "横向滚动、换行与纵向操作列，三档尺寸和三种外观。",
+    Demo: ToolbarDemo,
+    code: toolbarCode,
+  },
+  {
+    id: "stat",
+    name: "Stat",
+    group: "interface",
+    summary: "指标值、前后缀、趋势语义、图标、说明与加载骨架。",
+    Demo: StatDemo,
+    code: statCode,
   },
 ];
 
