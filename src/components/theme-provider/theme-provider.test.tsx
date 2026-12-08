@@ -60,4 +60,109 @@ describe("ThemeProvider", () => {
       "amber",
     );
   });
+
+  it("design 覆盖圆角、字体、阴影与动效，数字自动补单位", () => {
+    const { container } = render(
+      <ThemeProvider
+        design={{
+          radius: { sm: 4, md: "0.75rem" },
+          fonts: { sans: '"Test Sans", sans-serif' },
+          shadows: { card: "0 0 0 1px red" },
+          motion: { duration: 240, "ease-out": "linear" },
+          vars: { "card-pad": "2rem" },
+        }}
+      >
+        <span>内容</span>
+      </ThemeProvider>,
+    );
+
+    const css = container.querySelector("style")?.textContent ?? "";
+    expect(css).toContain("--star-radius-sm:4px;");
+    expect(css).toContain("--star-radius-md:0.75rem;");
+    expect(css).toContain('--star-font-sans:"Test Sans", sans-serif;');
+    expect(css).toContain("--star-shadow-card:0 0 0 1px red;");
+    expect(css).toContain("--star-duration:240ms;");
+    expect(css).toContain("--star-ease-out:linear;");
+    expect(css).toContain("--star-card-pad:2rem;");
+  });
+
+  it("shape 写入 data-star-shape，default 不输出属性", () => {
+    const { container, rerender } = render(
+      <ThemeProvider shape="soft">
+        <span>内容</span>
+      </ThemeProvider>,
+    );
+    expect(container.querySelector("[data-star-theme]")).toHaveAttribute(
+      "data-star-shape",
+      "soft",
+    );
+
+    rerender(
+      <ThemeProvider shape="default">
+        <span>内容</span>
+      </ThemeProvider>,
+    );
+    expect(container.querySelector("[data-star-theme]")).not.toHaveAttribute(
+      "data-star-shape",
+    );
+  });
+
+  it("surface 写入 data-star-surface，default 不输出属性", () => {
+    const { container, rerender } = render(
+      <ThemeProvider surface="sketch">
+        <span>内容</span>
+      </ThemeProvider>,
+    );
+    expect(container.querySelector("[data-star-theme]")).toHaveAttribute(
+      "data-star-surface",
+      "sketch",
+    );
+
+    rerender(
+      <ThemeProvider surface="default">
+        <span>内容</span>
+      </ThemeProvider>,
+    );
+    expect(container.querySelector("[data-star-theme]")).not.toHaveAttribute(
+      "data-star-surface",
+    );
+  });
+
+  it("作用域可各自选择表面风格", () => {
+    const { container } = render(
+      <ThemeProvider
+        activeScope="tech"
+        scopes={[
+          { name: "sketch", surface: "sketch" },
+          { name: "tech", surface: "tech" },
+        ]}
+      >
+        <span>内容</span>
+      </ThemeProvider>,
+    );
+    expect(container.querySelector("[data-star-theme]")).toHaveAttribute(
+      "data-star-surface",
+      "tech",
+    );
+  });
+
+  it("作用域可各自选择形状与设计令牌", () => {
+    const { container } = render(
+      <ThemeProvider
+        activeScope="sharp"
+        scopes={[
+          { name: "soft", shape: "soft" },
+          { name: "sharp", shape: "sharp", design: { radius: { lg: 2 } } },
+        ]}
+      >
+        <span>内容</span>
+      </ThemeProvider>,
+    );
+
+    const root = container.querySelector("[data-star-theme]");
+    expect(root).toHaveAttribute("data-star-shape", "sharp");
+    expect(container.querySelector("style")?.textContent).toContain(
+      '--star-radius-lg:2px;',
+    );
+  });
 });

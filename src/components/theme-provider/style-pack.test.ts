@@ -1,0 +1,90 @@
+import { describe, expect, it, vi } from "vitest";
+import {
+  StylePackRegistry,
+  defineStylePack,
+  stylePackCss,
+  stylePackTokenCss,
+} from "./style-pack";
+
+const demo = defineStylePack({
+  id: "demo",
+  label: "演示",
+  css: '[data-star-surface="demo"] { color: red; }',
+});
+
+describe("样式包注册表", () => {
+  it("校验 id 与空 CSS，default 为保留字", () => {
+    expect(() => defineStylePack({ id: "Bad Id", label: "x", css: "a{}" })).toThrow();
+    expect(() => defineStylePack({ id: "default", label: "x", css: "a{}" })).toThrow();
+    expect(() => defineStylePack({ id: "empty", label: "x", css: "  " })).toThrow();
+  });
+
+  it("注册、替换与注销，并维护顺序", () => {
+    const registry = new StylePackRegistry([
+      { id: "one", label: "一", css: "a{}" },
+      { id: "two", label: "二", css: "b{}" },
+    ]);
+    const listener = vi.fn();
+    const unsubscribe = registry.subscribe(listener);
+
+    registry.register({ id: "three", label: "三", css: "c{}" });
+    expect(registry.list().map((pack) => pack.id)).toEqual(["one", "two", "three"]);
+
+    registry.register({ id: "one", label: "一改", css: "a{color:red}" });
+    expect(registry.get("one")?.label).toBe("一改");
+    expect(registry.list().map((pack) => pack.id)).toEqual(["one", "two", "three"]);
+
+    registry.unregister("two");
+    expect(registry.has("two")).toBe(false);
+    expect(listener).toHaveBeenCalledTimes(3);
+
+    unsubscribe();
+    registry.unregister("three");
+    expect(listener).toHaveBeenCalledTimes(3);
+  });
+
+  it("replace 内容相同时不触发订阅，toCss 拼接全部包", () => {
+    const registry = new StylePackRegistry([demo]);
+    const listener = vi.fn();
+    registry.subscribe(listener);
+
+    registry.replace([demo]);
+    expect(listener).not.toHaveBeenCalled();
+    expect(registry.toCss()).toContain('[data-star-surface="demo"]');
+  });
+
+  it("把包自带的颜色与形状令牌展开为作用域，并生成暗色覆盖", () => {
+    const themed = defineStylePack({
+      id: "pixel",
+      label: "像素",
+      design: {
+        colors: { bg: "#ffffff", primary: "#ff004d" },
+        radius: { md: 0 },
+      },
+      darkDesign: {
+        colors: { bg: "#101010" },
+      },
+      css: '[data-star-surface="pixel"] { color: red; }',
+    });
+
+    const tokenCss = stylePackTokenCss(themed);
+    expect(tokenCss).toContain('[data-star-surface="pixel"][data-star-surface]{');
+    expect(tokenCss).toContain("--star-bg:#ffffff");
+    expect(tokenCss).toContain("--star-primary:#ff004d");
+    expect(tokenCss).toContain("--star-radius-md:0");
+    expect(tokenCss).toContain(":where(.dark)");
+    expect(tokenCss).toContain("--star-bg:#101010");
+
+    const fullCss = stylePackCss(themed);
+    expect(fullCss.indexOf("--star-bg:#ffffff")).toBeLessThan(
+      fullCss.indexOf("color: red"),
+    );
+
+    const tokensOnly = defineStylePack({
+      id: "tokens-only",
+      label: "仅令牌",
+      design: { colors: { bg: "#fafafa" } },
+    });
+    expect(stylePackCss(tokensOnly)).toContain("--star-bg:#fafafa");
+  });
+});

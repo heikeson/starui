@@ -116,6 +116,21 @@
   --star-ease-standard: cubic-bezier(0.2, 0, 0, 1);
 }
 
+/* 形状预设：只调整圆角，pill 的 full 保持胶囊；可通过 data-star-shape 局部或全局切换 */
+[data-star-shape="sharp"] {
+  --star-radius-xs: 2px;
+  --star-radius-sm: 3px;
+  --star-radius-md: 5px;
+  --star-radius-lg: 7px;
+}
+
+[data-star-shape="soft"] {
+  --star-radius-xs: 6px;
+  --star-radius-sm: 10px;
+  --star-radius-md: 14px;
+  --star-radius-lg: 20px;
+}
+
 .dark,
 [data-theme="dark"] {
   --star-bg: #121413;

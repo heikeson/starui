@@ -2,6 +2,15 @@
 
 import { useId, type HTMLAttributes, type ReactNode } from "react";
 import { cn } from "../../lib/cn";
+import {
+  designTokenCss,
+  type StarDesignTokens,
+  type StarShape,
+  type StarSurface,
+} from "./style-tokens";
+import { StylePackProvider, useOptionalStylePacks } from "./style-pack-provider";
+import { BUILTIN_STYLE_PACKS } from "./style-packs";
+import type { StarStylePack } from "./style-pack";
 
 /** 可覆盖的颜色令牌名（对应 tokens.css 里的 --star-*） */
 export const STAR_COLOR_TOKENS = [
@@ -68,6 +77,14 @@ export interface ThemeScope {
   darkTokens?: StarColorTokens;
   /** 配色预设 */
   palette?: StarPaletteName;
+  /** 设计令牌：圆角、字体、阴影、动效与自定义变量 */
+  design?: StarDesignTokens;
+  /** 暗色下额外的设计令牌覆盖 */
+  darkDesign?: StarDesignTokens;
+  /** 圆角风格预设，默认 default；design.radius 会覆盖预设 */
+  shape?: StarShape;
+  /** 表面风格 id：由已注册的样式包负责令牌与具体绘制 */
+  surface?: StarSurface;
   /** 强制明暗 */
   colorScheme?: "light" | "dark";
 }
@@ -80,6 +97,16 @@ export interface ThemeProviderProps extends HTMLAttributes<HTMLDivElement> {
   darkTokens?: StarColorTokens;
   /** 配色预设；自定义 tokens 会覆盖同名变量 */
   palette?: StarPaletteName;
+  /** 设计令牌：圆角、字体、阴影、动效与自定义变量 */
+  design?: StarDesignTokens;
+  /** 暗色下额外的设计令牌覆盖 */
+  darkDesign?: StarDesignTokens;
+  /** 圆角风格预设，默认 default；design.radius 会覆盖预设 */
+  shape?: StarShape;
+  /** 表面风格 id：由已注册的样式包负责令牌与具体绘制 */
+  surface?: StarSurface;
+  /** 独立使用 ThemeProvider 时注入的样式包；已有 StylePackProvider 时由外层统一管理 */
+  stylePacks?: StarStylePack[];
   /** 强制明暗；不传则跟随宿主的 `.dark` */
   colorScheme?: "light" | "dark";
   /** 并联主题列表 */
@@ -106,6 +133,7 @@ function toCssVars(tokens?: StarColorTokens): string {
 /**
  * 主题提供者
  * 在子树根节点上按作用域覆盖 `--star-*` 令牌：亮色一份、暗色一份（挂在 `.dark` 上）。
+ * `design` 额外覆盖圆角、字体、阴影与动效；`shape` 直接套用样式包的圆角预设。
  * 只写变量，不动组件类名，所以作用域内的所有 starui 组件都会跟着换色。
  * @param props 亮/暗令牌覆盖、强制明暗与原生 div 属性
  * @returns 包装元素（必要时附带一段作用域样式）
@@ -114,6 +142,11 @@ export function ThemeProvider({
   tokens,
   darkTokens,
   palette,
+  design,
+  darkDesign,
+  shape = "default",
+  surface = "default",
+  stylePacks,
   colorScheme,
   scopes,
   activeScope,
@@ -122,11 +155,12 @@ export function ThemeProvider({
   ...props
 }: ThemeProviderProps) {
   const rawId = useId();
+  const stylePackContext = useOptionalStylePacks();
   const scope = `star-theme-${rawId.replace(/[^a-zA-Z0-9_-]/g, "")}`;
 
   const themes: ThemeScope[] = scopes?.length
     ? scopes
-    : [{ tokens, darkTokens, palette, colorScheme }];
+    : [{ tokens, darkTokens, palette, design, darkDesign, shape, surface, colorScheme }];
   const selected = activeScope
     ? themes.find((item, index) => (item.name ?? `scope-${index}`) === activeScope) ?? themes[0]
     : themes[0];
@@ -137,8 +171,12 @@ export function ThemeProvider({
       const selector = scopes?.length
         ? `[data-star-theme="${scope}"][data-star-scope="${name}"]`
         : `[data-star-theme="${scope}"]`;
-      const light = toCssVars(item.tokens);
-      const dark = toCssVars(item.darkTokens);
+      const light = [toCssVars(item.tokens), designTokenCss(item.design)]
+        .filter(Boolean)
+        .join("");
+      const dark = [toCssVars(item.darkTokens), designTokenCss(item.darkDesign)]
+        .filter(Boolean)
+        .join("");
       return [
         light ? `${selector}{${light}}` : "",
         dark ? `${selector}.dark,${selector}[data-theme="dark"]{${dark}}` : "",
@@ -146,19 +184,35 @@ export function ThemeProvider({
     })
     .filter(Boolean)
     .join("\n");
+  const activeShape = selected?.shape ?? shape;
+  const activeSurface = selected?.surface ?? surface;
+
+  const content = (
+    <div
+      data-star-theme={scope}
+      data-star-scope={scopes?.length ? selectedName : undefined}
+      data-star-palette={selected?.palette ?? palette}
+      data-star-shape={activeShape === "default" ? undefined : activeShape}
+      data-star-surface={
+        activeSurface === "default" || !activeSurface ? undefined : activeSurface
+      }
+      className={cn((selected?.colorScheme ?? colorScheme) === "dark" && "dark", className)}
+      {...props}
+    >
+      {children}
+    </div>
+  );
 
   return (
     <>
       {css ? <style dangerouslySetInnerHTML={{ __html: css }} /> : null}
-      <div
-        data-star-theme={scope}
-        data-star-scope={scopes?.length ? selectedName : undefined}
-        data-star-palette={selected?.palette ?? palette}
-        className={cn((selected?.colorScheme ?? colorScheme) === "dark" && "dark", className)}
-        {...props}
-      >
-        {children}
-      </div>
+      {stylePackContext ? (
+        content
+      ) : (
+        <StylePackProvider packs={stylePacks ?? BUILTIN_STYLE_PACKS}>
+          {content}
+        </StylePackProvider>
+      )}
     </>
   );
 }
