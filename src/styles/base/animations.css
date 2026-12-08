@@ -1,0 +1,345 @@
+/* 打字机光标：1.05s 一跳，减弱动效时直接隐藏（不闪） */
+@keyframes star-caret-blink {
+  0%,
+  45% {
+    opacity: 1;
+  }
+  50%,
+  95% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+[data-star-caret] {
+  animation: star-caret-blink 1.05s steps(1, end) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-star-caret] {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+/* 日期 / 时间选择器：从触发器下方轻轻展开，和 Select / Popover 的浮层节奏一致 */
+@keyframes star-picker-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+[data-star-picker-panel] {
+  transform-origin: top center;
+  animation: star-picker-in var(--star-duration) var(--star-ease-out);
+}
+
+/* 骨架：底色由组件类给，这里只叠高光带与动画 */
+[data-star-skeleton] {
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--star-shimmer) 50%,
+    transparent 100%
+  );
+  background-repeat: no-repeat;
+  background-size: 200% 100%;
+  animation: star-shimmer 1.6s var(--star-ease-standard) infinite;
+}
+
+[data-star-skeleton][data-animated="false"] {
+  background-image: none;
+  animation: none;
+}
+
+/* 跑马灯：每份副本各走自己宽度，接缝处没有跳变 */
+@keyframes star-marquee-x {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-100%, 0, 0);
+  }
+}
+
+@keyframes star-marquee-y {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, -100%, 0);
+  }
+}
+
+[data-star-marquee][data-fade="true"] {
+  mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+}
+
+[data-star-marquee][data-fade="true"][data-vertical="true"] {
+  mask-image: linear-gradient(to bottom, transparent, black 8%, black 92%, transparent);
+}
+
+[data-star-marquee-copy] {
+  animation: star-marquee-x var(--star-marquee-duration, 24s) linear infinite;
+  will-change: transform;
+}
+
+[data-star-marquee][data-vertical="true"] [data-star-marquee-copy] {
+  animation-name: star-marquee-y;
+}
+
+[data-star-marquee][data-reverse="true"] [data-star-marquee-copy] {
+  animation-direction: reverse;
+}
+
+[data-star-marquee][data-pause="true"]:hover [data-star-marquee-copy],
+[data-star-marquee][data-pause="true"]:focus-within [data-star-marquee-copy] {
+  animation-play-state: paused;
+}
+
+[data-star-marquee][data-animated="false"] [data-star-marquee-copy] {
+  animation: none;
+}
+
+/* 跑马灯是无限循环，通用的「压到 1ms」会把它定格在半程，这里直接停 */
+@media (prefers-reduced-motion: reduce) {
+  [data-star-marquee-copy] {
+    animation: none;
+  }
+}
+
+/* 滚出视口暂停，回来接着走（不重置进度） */
+[data-star-marquee][data-offscreen="true"] [data-star-marquee-copy] {
+  animation-play-state: paused;
+}
+
+/* 错峰入场：延迟由每个子元素的 transition-delay 决定；
+   blur 默认 0（不清屏不重绘），需要「从模糊里浮出来」时传 blur={4} */
+[data-star-stagger] > * {
+  opacity: 0;
+  transform: translateY(var(--star-stagger-offset, 10px));
+  /* 默认 none：filter: blur(0) 也会占一个滤镜层，列表长时白掉帧 */
+  filter: var(--star-stagger-filter, none);
+  transition:
+    opacity var(--star-stagger-duration, 360ms) var(--star-ease-out),
+    transform var(--star-stagger-duration, 360ms) var(--star-ease-out),
+    filter var(--star-stagger-duration, 360ms) var(--star-ease-out);
+}
+
+[data-star-stagger][data-variant="fade-in"] > * {
+  transform: none;
+}
+
+[data-star-stagger][data-variant="scale"] > * {
+  transform: scale(0.94);
+}
+
+[data-star-stagger][data-state="in"] > * {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+[data-star-stagger][data-animated="false"] > * {
+  opacity: 1;
+  transform: none;
+  filter: none;
+  transition: none;
+}
+
+/* 流光文字：渐变按文字裁切，只动 background-position */
+[data-star-shimmer-text] {
+  background-image: linear-gradient(
+    100deg,
+    currentColor 0%,
+    currentColor 44%,
+    var(--star-shimmer-highlight, var(--star-primary)) 50%,
+    currentColor 56%,
+    currentColor 100%
+  );
+  background-size: 200% 100%;
+  background-repeat: no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: star-shimmer var(--star-shimmer-duration, 2.8s) linear infinite;
+}
+
+[data-star-shimmer-text][data-animated="false"] {
+  background-image: none;
+  -webkit-text-fill-color: currentColor;
+  animation: none;
+}
+
+[data-star-shimmer-text][data-direction="right"] {
+  animation-direction: reverse;
+}
+
+[data-star-shimmer-text][data-variant="glow"] {
+  animation-name: star-shimmer-glow;
+}
+
+@keyframes star-shimmer-glow {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.22);
+  }
+}
+
+/* 角标：只在挂载时弹一次 */
+@keyframes star-badge-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  62% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* 静态徽标：比角标更克制，只从 0.9 淡入，不做明显回弹 */
+@keyframes star-badge-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+[data-star-badge][data-animated="true"] {
+  animation: star-badge-in var(--star-duration) var(--star-ease-out) both;
+}
+
+[data-star-badge][data-animated="false"] {
+  animation: none;
+}
+
+/* 圆点没有数字，靠本体弹；数字形态只让数值那一段弹，改数字时重新挂载即重播 */
+/* 过冲写在关键帧里（62% 处 1.06），曲线本身用顺滑减速，避免「弹簧感」显得发飘 */
+[data-star-notification-badge][data-dot="true"] {
+  animation: star-badge-pop var(--star-duration-slow) var(--star-ease-out) both;
+}
+
+[data-star-badge-value] {
+  display: block;
+  animation: star-badge-pop var(--star-duration) var(--star-ease-out) both;
+}
+
+[data-star-notification-badge][data-animated="false"],
+[data-star-notification-badge][data-animated="false"] [data-star-badge-value] {
+  animation: none;
+}
+
+/* 状态对勾：圆圈先淡入，勾选路径再描出来（path 带 pathLength=1） */
+/* 复制按钮：图标在 idle / copied / failed 之间切换时弹一下，避免文案生硬跳变 */
+@keyframes star-copy-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.55) rotate(-16deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+[data-star-copy-icon] {
+  animation: star-copy-pop var(--star-duration) var(--star-ease-out);
+}
+
+@keyframes star-check-in {
+  from {
+    opacity: 0;
+    transform: scale(0.72);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes star-check-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+[data-star-success-check] {
+  animation: star-check-in var(--star-duration) var(--star-ease-out) both;
+}
+
+[data-star-success-check] [data-star-check-mark] {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  /* 圈先出来一点再描线，避免两者同时起步显得糊成一团 */
+  animation: star-check-draw 300ms var(--star-ease-out) 100ms forwards;
+}
+
+[data-star-success-check][data-animated="false"] {
+  animation: none;
+}
+
+[data-star-success-check][data-animated="false"] [data-star-check-mark] {
+  animation: none;
+  stroke-dashoffset: 0;
+}
+
+/* 提示条：从上方 4px 轻轻落下，只播一次；重复渲染不重播 */
+@keyframes star-alert-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+[data-star-alert][data-animated="true"] {
+  animation: star-alert-in var(--star-duration) var(--star-ease-out) both;
+}
+
+[data-star-alert][data-animated="false"] {
+  animation: none;
+}
+
+/* 点阵光晕：整层缓慢呼吸，比重画每个点便宜 */
+@keyframes star-dot-breathe {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+[data-star-dot-pattern][data-glow="true"] [data-star-dot-halo] {
+  animation: star-dot-breathe 4.5s var(--star-ease-standard) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-star-dot-pattern] [data-star-dot-halo] {
+    animation: none;
+    opacity: 0.5;
+  }
+}

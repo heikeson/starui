@@ -13,7 +13,7 @@ import { useControllableState, useDragDismiss } from "../../hooks";
 import { cn } from "../../lib/cn";
 import { dragTransform } from "../../lib/drag";
 
-/** 退场动画时长（毫秒），需与 base.css 里的 star-dialog-out / sheet-out 对齐 */
+/** 退场动画时长（毫秒），需与 base/overlays.css 里的 star-dialog-out / sheet-out 对齐 */
 const EXIT_MS = 90;
 
 /** 弹层属性 */

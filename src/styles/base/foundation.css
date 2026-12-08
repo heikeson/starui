@@ -1,0 +1,33 @@
+/**
+ * 基础层：只放组件自身需要、但不该由使用方重复写的最小规则。
+ * 不重置全局元素，不给 body 加样式，避免污染宿主项目。
+ */
+
+@layer starui {
+  :where(.star-ui-root) {
+    box-sizing: border-box;
+  }
+
+  /* 所有组件统一：动效可被系统偏好关闭 */
+  @media (prefers-reduced-motion: reduce) {
+    [data-star-motion],
+    [data-star-motion] * {
+      transition-duration: 1ms !important;
+      animation-duration: 1ms !important;
+      animation-iteration-count: 1 !important;
+      transition-delay: 0ms !important;
+      animation-delay: 0ms !important;
+    }
+  }
+
+  /* 弹层容器：统一层级与指针事件；定位交给具体弹层自己决定，
+     避免 inset-0 覆盖 Toast 的右下角定位。 */
+  [data-star-portal] {
+    z-index: 60;
+    pointer-events: none;
+  }
+
+  [data-star-portal] > * {
+    pointer-events: auto;
+  }
+}

@@ -1,0 +1,272 @@
+/* 只做位移 + 淡入：缩放会造成文字重采样抖动，关键帧过冲会「抖一下」，都去掉 */
+@keyframes star-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* 退场只淡出：不位移、不缩放，避免「先缩/先滑一下再消失」的黏滞感 */
+@keyframes star-dialog-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes star-mask-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes star-mask-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* 遮罩：只压暗，不做模糊、不做渐变、不做页面位移。 */
+[data-star-mask] {
+  position: absolute;
+  inset: 0;
+  background-color: var(--star-overlay);
+}
+
+[data-star-mask][data-visible="false"] {
+  background-color: transparent;
+}
+
+
+/* 骨架流光：高光带从右向左扫过，位移走 background-position，不触发重排 */
+@keyframes star-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* 未打开时必须回到 display:none。
+   组件上用了 Tailwind 的 grid / flex（utilities 层），会盖掉浏览器默认的
+   `dialog:not([open]) { display: none }`，结果「没打开也全屏显示 + 遮罩盖住页面」。 */
+dialog[data-star-dialog]:not([open]),
+dialog[data-star-drawer]:not([open]) {
+  display: none;
+}
+
+/* dialog 只当全屏容器（不做动画），遮罩与面板分别动画：
+   遮罩先 200ms 到位，面板延迟 40ms 再浮起。 */
+dialog[data-star-dialog] [data-star-mask] {
+  animation: star-mask-in 200ms var(--star-ease-out) both;
+}
+
+dialog[data-star-dialog][data-state="open"] [data-star-dialog-panel] {
+  animation: star-dialog-in calc(var(--star-duration-slow) * 0.75) var(--star-ease-out) 40ms both;
+}
+
+dialog[data-star-dialog][data-state="closed"] [data-star-mask] {
+  animation: star-mask-out var(--star-duration-instant) var(--star-ease-in) forwards;
+}
+
+dialog[data-star-dialog][data-state="closed"] [data-star-dialog-panel] {
+  animation: star-dialog-out var(--star-duration-instant) var(--star-ease-in) forwards;
+}
+
+/* 窄屏：面板贴底，等同于抽屉，从下方滑上来 */
+@keyframes star-dialog-sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes star-dialog-sheet-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+}
+
+@media (max-width: 640px) {
+  dialog[data-star-dialog][data-state="open"] [data-star-dialog-panel] {
+    animation: star-dialog-sheet-in calc(var(--star-duration-slow) * 0.95) var(--star-ease-out) 32ms
+      both;
+  }
+
+  dialog[data-star-dialog][data-state="closed"] [data-star-dialog-panel] {
+    animation: star-dialog-sheet-out var(--star-duration-instant) var(--star-ease-in) forwards;
+  }
+}
+
+/* 拖拽期间取消入场动画的填充值，否则 `both` 会压住行内 transform */
+dialog[data-star-dialog][data-dragging="true"] [data-star-dialog-panel] {
+  animation: none;
+}
+
+dialog[data-star-dialog][data-animated="false"] [data-star-dialog-panel],
+dialog[data-star-dialog][data-animated="false"] [data-star-mask] {
+  animation: none;
+}
+
+/* 气泡与提示的进退场已交给 motion（AnimatePresence + 弹簧），这里不再写 CSS 动画，
+   避免和 motion 的 transform 抢同一帧。Dialog 仍用原生 <dialog>，保持 CSS 关键帧。 */
+
+/* ── 抽屉 ─────────────────────────────────────────────────────────────
+   原生 <dialog> 只做全屏容器，面板绝对定位到四个方向之一；
+   退场统一 80ms 并向“出去的方向”缩 40%，不再整段滑回起点。 */
+@keyframes star-drawer-in-bottom {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes star-drawer-in-top {
+  from {
+    transform: translateY(-100%);
+  }
+}
+
+@keyframes star-drawer-in-left {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes star-drawer-in-right {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes star-drawer-out-bottom {
+  to {
+    opacity: 0;
+    transform: translateY(40%);
+  }
+}
+
+@keyframes star-drawer-out-top {
+  to {
+    opacity: 0;
+    transform: translateY(-40%);
+  }
+}
+
+@keyframes star-drawer-out-left {
+  to {
+    opacity: 0;
+    transform: translateX(-40%);
+  }
+}
+
+@keyframes star-drawer-out-right {
+  to {
+    opacity: 0;
+    transform: translateX(40%);
+  }
+}
+
+dialog[data-star-drawer] [data-star-mask] {
+  animation: star-mask-in 200ms var(--star-ease-out) both;
+}
+
+dialog[data-star-drawer][data-state="closed"] [data-star-mask] {
+  animation: star-mask-out var(--star-duration-instant) var(--star-ease-in) forwards;
+}
+
+dialog[data-star-drawer][data-state="open"][data-side="bottom"] [data-star-drawer-panel] {
+  animation: star-drawer-in-bottom var(--star-duration-slow) var(--star-ease-out) both;
+}
+
+dialog[data-star-drawer][data-state="open"][data-side="top"] [data-star-drawer-panel] {
+  animation: star-drawer-in-top var(--star-duration-slow) var(--star-ease-out) both;
+}
+
+dialog[data-star-drawer][data-state="open"][data-side="left"] [data-star-drawer-panel] {
+  animation: star-drawer-in-left var(--star-duration-slow) var(--star-ease-out) both;
+}
+
+dialog[data-star-drawer][data-state="open"][data-side="right"] [data-star-drawer-panel] {
+  animation: star-drawer-in-right var(--star-duration-slow) var(--star-ease-out) both;
+}
+
+dialog[data-star-drawer][data-state="closed"][data-side="bottom"] [data-star-drawer-panel] {
+  animation: star-drawer-out-bottom var(--star-duration-instant) var(--star-ease-in) forwards;
+}
+
+dialog[data-star-drawer][data-state="closed"][data-side="top"] [data-star-drawer-panel] {
+  animation: star-drawer-out-top var(--star-duration-instant) var(--star-ease-in) forwards;
+}
+
+dialog[data-star-drawer][data-state="closed"][data-side="left"] [data-star-drawer-panel] {
+  animation: star-drawer-out-left var(--star-duration-instant) var(--star-ease-in) forwards;
+}
+
+dialog[data-star-drawer][data-state="closed"][data-side="right"] [data-star-drawer-panel] {
+  animation: star-drawer-out-right var(--star-duration-instant) var(--star-ease-in) forwards;
+}
+
+dialog[data-star-drawer][data-animated="false"] [data-star-drawer-panel],
+dialog[data-star-drawer][data-animated="false"] [data-star-mask] {
+  animation: none;
+}
+
+/* 拖拽期间取消入场动画的填充值，否则 `both` 会压住行内 transform */
+dialog[data-star-drawer][data-dragging="true"] [data-star-drawer-panel] {
+  animation: none;
+}
+
+/* 挤压模式：外层收放，内层尺寸固定，动画期间内容不被压扁 */
+[data-star-drawer-push] {
+  transition:
+    width var(--star-duration) var(--star-ease-out),
+    height var(--star-duration) var(--star-ease-out);
+}
+
+[data-star-drawer-push][data-side="left"],
+[data-star-drawer-push][data-side="right"] {
+  width: 0;
+  height: 100%;
+}
+
+[data-star-drawer-push][data-side="top"],
+[data-star-drawer-push][data-side="bottom"] {
+  height: 0;
+  width: 100%;
+}
+
+[data-star-drawer-push][data-open="true"][data-side="left"],
+[data-star-drawer-push][data-open="true"][data-side="right"] {
+  width: var(--star-drawer-size, 20rem);
+}
+
+[data-star-drawer-push][data-open="true"][data-side="top"],
+[data-star-drawer-push][data-open="true"][data-side="bottom"] {
+  height: var(--star-drawer-size, 18rem);
+}
+
+[data-star-drawer-push][data-animated="false"] {
+  transition: none;
+}

@@ -33,7 +33,7 @@ export interface MarqueeProps extends Omit<HTMLAttributes<HTMLDivElement>, "chil
 /**
  * 跑马灯
  * 内容复制成多份并排，每份各走自己宽度（`translateX(-100%)`），因此接缝处没有跳变；
- * 位移只走 transform，不触发重排。系统要求减弱动效时由 `base.css` 压平。
+ * 位移只走 transform，不触发重排。系统要求减弱动效时由 `base/animations.css` 压平。
  * @param props 内容、速度、方向与动画开关
  * @returns 滚动容器
  */

@@ -22,7 +22,7 @@ export type DrawerMode = "overlay" | "push";
 /** 抽屉预设尺寸 */
 export type DrawerSize = "sm" | "md" | "lg" | "full";
 
-/** 退场时长（毫秒），与 base.css 的 star-drawer-*-out 对齐 */
+/** 退场时长（毫秒），与 base/overlays.css 的 star-drawer-*-out 对齐 */
 const EXIT_MS = 90;
 
 /** 尺寸默认值：左右有宽度上限，上下给一个可预期的默认高度 */

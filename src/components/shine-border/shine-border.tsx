@@ -23,7 +23,7 @@ export interface ShineBorderProps extends HTMLAttributes<HTMLDivElement> {
  * 流光边框
  * 三层结构：外层只负责内边距与圆角，中层是铺满的锥形渐变（`@property` 驱动角度旋转），
  * 内层不透明并抬到 z-index 1，把渐变中间遮住，只露出 `borderWidth` 宽的一圈。
- * 边框的可见性不依赖使用方的 Tailwind 扫描结果——核心规则都在库自己的 `base.css` 里。
+ * 边框的可见性不依赖使用方的 Tailwind 扫描结果——核心规则都在库自己的 `base/effects.css` 里。
  * @param props 颜色、时长、边框宽度、圆角与动画开关
  * @returns 带流光边框的容器
  */

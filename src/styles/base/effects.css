@@ -1,0 +1,92 @@
+/* 流光边框：光带铺满外层，内层不透明把它盖住，只露 --star-shine-width 宽的一圈。
+   边框是否可见不依赖使用方的 Tailwind 扫描结果，核心样式全部写在库自己的 styles.css 里。 */
+@property --star-shine-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes star-shine-rotate {
+  to {
+    --star-shine-angle: 360deg;
+  }
+}
+
+[data-star-shine-border] {
+  position: relative;
+  /* grid 单格：内层两个方向都会 stretch，宿主把它拉高时内层跟着填满，不会露底 */
+  display: grid;
+  /* 独立层叠上下文，避免被宿主的 z-index 打乱 */
+  isolation: isolate;
+  border-radius: var(--star-shine-radius, var(--star-radius-lg));
+  padding: var(--star-shine-width, 1px);
+}
+
+[data-star-shine-layer] {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  /* 底色常驻（任一角度都有可见边框）+ 一段窄高光：高光只有约 43°，不是半个圆 */
+  background: conic-gradient(
+    from var(--star-shine-angle),
+    color-mix(in oklab, var(--star-shine-color, var(--star-primary)) 22%, transparent) 0 76%,
+    var(--star-shine-color, var(--star-primary)) 88%,
+    color-mix(in oklab, var(--star-shine-color, var(--star-primary)) 45%, transparent) 94%,
+    color-mix(in oklab, var(--star-shine-color, var(--star-primary)) 22%, transparent) 100%
+  );
+  animation: star-shine-rotate var(--star-shine-duration, 3s) linear infinite;
+  transition: filter var(--star-duration) var(--star-ease-standard);
+}
+
+/* 悬停时整圈略微提亮，光带更抓眼；只改 filter，不重算渐变 */
+[data-star-shine-border]:hover [data-star-shine-layer],
+[data-star-shine-border]:focus-within [data-star-shine-layer] {
+  filter: saturate(1.15) brightness(1.05);
+}
+
+[data-star-shine-inner] {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  /* 边框比圆角还宽时归零，避免出现负半径 */
+  border-radius: max(
+    0px,
+    calc(var(--star-shine-radius, var(--star-radius-lg)) - var(--star-shine-width, 1px))
+  );
+  /* 内层底色可被覆盖：在 style 里传 --star-shine-bg 即可（如放图或渐变上时用 transparent） */
+  background: var(--star-shine-bg, var(--star-surface));
+}
+
+[data-star-shine-border][data-variant="beam"] [data-star-shine-layer] {
+  background: linear-gradient(
+    110deg,
+    color-mix(in oklab, var(--star-shine-color, var(--star-primary)) 18%, transparent) 0 38%,
+    var(--star-shine-color, var(--star-primary)) 50%,
+    color-mix(in oklab, var(--star-shine-color, var(--star-primary)) 18%, transparent) 62% 100%
+  );
+  background-size: 220% 100%;
+  animation: star-beam-move var(--star-shine-duration, 3s) linear infinite;
+}
+
+@keyframes star-beam-move {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+/* 静态态：停动画，并把高光挪到右下（@property 不继承，必须写在光带层自己身上） */
+[data-star-shine-border][data-animated="false"] [data-star-shine-layer] {
+  --star-shine-angle: 135deg;
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-star-shine-layer] {
+    animation: none;
+  }
+}
