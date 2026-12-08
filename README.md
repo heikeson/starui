@@ -69,7 +69,7 @@ export function Demo() {
 | `Progress` | line / circle × 3 尺寸 × 5 语气，wave / 读数 / 时长 | `value` `max` `variant` `size` `tone` `wave` `showInfo` `infoFormat` |
 | `NotificationBadge` | `99+`、圆点、`showZero`、四角、2 尺寸 / 2 外观 | `count` `max` `dot` `position` `size` `variant` `ring` `animated` |
 | `SuccessCheck` | check / cross / warning，3 尺寸、标签槽位 | `variant` `tone` `size` `label` `showLabel` `animated` |
-| `Tooltip` | 4 方向、dark / light、箭头 / 最大宽度 / 3 触发方式 | `content` `side` `variant` `arrow` `maxWidth` `trigger` |
+| `Tooltip` | 4 方向、dark / light、箭头 / 最大宽度 / 3 触发方式；触屏按下即显示并在松手后保留 | `content` `side` `variant` `arrow` `maxWidth` `trigger` `touchHold` |
 | `Accordion` | 3 外观 × 2 尺寸，图标位置、单开 / 多开 | `type` `variant` `size` `expandIconPosition` `value` |
 | `NumberTicker` | rAF 缓出，decimal / percent / compact × 3 尺寸 | `value` `format` `size` `decimals` `duration` |
 | `HoldToConfirm` | fill / ring × 3 尺寸 × 2 语气 | `onConfirm` `variant` `tone` `size` `duration` |
@@ -93,12 +93,12 @@ export function Demo() {
 | `Pagination` | 首尾常驻 + 省略号，simple / 对齐 / 单页隐藏 | `total` `pageSize` `simple` `hideOnSinglePage` `align` |
 | `Select` | combobox + listbox，多选 / 搜索 / 清空 / 4 状态；内联或 portal 自动上翻 | `options` `value` `multiple` `searchable` `clearable` `status` `popup` `placement` |
 | `Upload` | 拖拽 / 点选，数量 / 大小 / beforeUpload / 5 状态 | `accept` `maxCount` `listType` `beforeUpload` `status` |
-| `Calendar` | 紧凑 42 格、年视图、大月历；跨天事件条、区间高亮、事件点击与键盘导航 | `mode` `size` `disabledDate` `events` `range` `onEventClick` `maxEventLanes` |
+| `Calendar` | 紧凑 42 格、年视图、大月历；跨天事件条、区间高亮、事件点击与键盘导航；同目录 `CalendarAgenda` 提供窄屏议程 | `mode` `size` `disabledDate` `events` `range` `onEventClick` `maxEventLanes` |
 | `Carousel` | slide / fade × 横纵方向，拖拽与自动播放；悬停 / 聚焦暂停 | `effect` `orientation` `draggable` `autoPlay` `loop` |
 | `BackTop` | 默认右下角，icon / progress 外观 | `threshold` `position` `variant` `target` |
 | `ScrollArea` | 横 / 纵 / 双向细圆角滚动条，2 尺寸、边缘渐隐；内层无纵向位移时滚轮继续带动外层 | `orientation` `size` `fade` `maxHeight` `contain` |
 | `Table` | 3 尺寸、斑马纹 / 边框 / 吸顶 / 表体滚动、选中行铺底、选择 / 排序 / 展开；窄屏横向滚动且不阻断外层滚轮 | `columns` `size` `striped` `bordered` `stickyHeader` `maxHeight` `rowSelection` `sortable` `expandable` |
-| `Popover` | 锚定气泡，click / hover / focus、偏移 / 箭头 / 尺寸 | `trigger` `offset` `arrow` `size` `side` `align` |
+| `Popover` | 锚定气泡，click / hover / focus、偏移 / 箭头 / 尺寸、窄屏视口回推 | `trigger` `offset` `arrow` `size` `side` `align` `collisionPadding` |
 | `Drawer` | 四向抽屉，overlay / push，4 尺寸预设 | `side` `mode` `size` `mask` `dragToClose` |
 | `ThemeProvider` | 7 套内置配色 + 自定义令牌覆盖 + 多主题并联 | `tokens` `darkTokens` `palette` `colorScheme` `scopes` `activeScope` |
 | `DatePicker` | date / month / year / range，键盘、禁用日、footer 槽位 | `mode` `size` `value` `format` `disabledDate` `footer` |
@@ -119,11 +119,11 @@ export function Demo() {
 | `Toolbar` | 横向滚动 / 换行 / 纵向操作列，3 尺寸 × 3 外观 | `orientation` `size` `variant` `sticky` `wrap` `scrollable` |
 | `Stat` | 指标值、前后缀、趋势语义、图标、说明与加载骨架 | `label` `value` `prefix` `suffix` `trend` `trendTone` `tone` `loading` |
 | `Chart` | Recharts 图表族：折线 / 面积 / 柱状 / 饼环 / 雷达，共用数据与系列 API | `data` `series` `variant` `xKey` `stacked` `horizontal` `donut` `valueFormatter` |
-| `Sortable` | 受控 / 非受控拖动排序，横向布局、禁用项、新条目对齐与完整键盘移动 | `items` `value` `defaultValue` `onValueChange` `orientation` `disabled` `handle` `renderItem` |
-| `SortableBoard` | 跨列拖动看板，列内重排、跨列移动、空列投放、移动限制与键盘操作 | `columns` `value` `defaultValue` `onValueChange` `canMove` `renderItem` `empty` |
+| `Sortable` | 受控 / 非受控拖动排序，横向布局、容器拖动边界、禁用项、新条目对齐与完整键盘移动 | `items` `value` `defaultValue` `onValueChange` `orientation` `dragBoundary` `disabled` `handle` `renderItem` |
+| `SortableBoard` | 跨列拖动看板，列内重排、跨列移动、投放高亮、空列投放、响应式列宽、移动限制与键盘操作 | `columns` `value` `defaultValue` `onValueChange` `canMove` `columnWidth` `showCount` `highlightDropTarget` `renderItem` `empty` |
 | `SortableTree` | 多层级拖动排序，跨层级投放、层级白名单、抓取点对齐、连续自动滚动与键盘浏览 | `items` `value` `draggableLevels` `canDrag` `maxDepth` `canDrop` `indent` `dragThreshold` `autoScroll` `previewWidth` `onDrop` `renderDragPreview` |
-| `SplitPane` | 左右 / 上下可调分栏，指针拖动 rAF 合并、方向键、Shift 加速、可配分隔条与双击复位 | `value` `defaultValue` `onResizeStart` `onValueChange` `onResizeEnd` `orientation` `min` `max` `dividerSize` `showHandle` `keyboardResizable` |
-| `ContextMenu` | 右键 / 键盘 / 点击触发，portal 视口夹取、方向键循环、危险项与焦点归还 | `items` `trigger` `open` `onOpenChange` `onSelect` `closeOnSelect` `closeOnEscape` `closeOnOutsideClick` `restoreFocus` `offset` `boundaryPadding` `renderItem` |
+| `SplitPane` | 左右 / 上下可调分栏，指针拖动 rAF 合并、方向键、Shift 加速、可配分隔条与双击复位；同目录 `SplitPaneMobile` 提供窄屏标签切换 | `value` `defaultValue` `onResizeStart` `onValueChange` `onResizeEnd` `orientation` `min` `max` `dividerSize` `showHandle` `keyboardResizable` |
+| `ContextMenu` | 右键 / 长按 / 键盘 / 点击触发，portal 视口夹取、方向键循环、危险项与焦点归还 | `items` `trigger` `open` `onOpenChange` `onSelect` `closeOnSelect` `closeOnEscape` `closeOnOutsideClick` `restoreFocus` `longPress` `longPressDelay` `offset` `boundaryPadding` `renderItem` |
 | `IconButton` | 只放图标的按钮：30 / 38 / 44 三档、方形或正圆，`label` 自动写进 `aria-label` 与默认提示 | `icon` `label` `size` `shape` `tooltip` `tooltipSide` |
 | `Alert` | 行内提示条：5 种语气、左侧色条 + 低饱和小底、动作区、可关闭与通栏模式 | `tone` `title` `description` `icon` `action` `closable` `banner` `showBar` |
 | `Segmented` | 分段控件：radiogroup 语义、方向键循环选中、禁用项跳过、选中块滑动与等分模式 | `options` `value` `defaultValue` `onValueChange` `size` `block` `animated` |
@@ -327,18 +327,22 @@ starui/
 
 ## 移动端
 
+- **容器自适应**：`Timeline` / `Steps` / `Tabs` / `PageHeader` / `AppShell` 用容器查询按组件自身宽度重排，预览画布的 320px 与真实手机共用同一套版式；时间轴把时间移到内容上方，横向步骤转纵向，纵向 Tabs 折回顶部标签栏，页头操作区落到标题下方，AppShell 侧栏可折成横向导航条；
 - **命中区**：`Switch` 用伪元素把可点区域上下各扩 8px（外观尺寸不变）；`Dialog` 关闭按钮与 `Tabs` 选项在窄屏放大到 40px；
+- **触摸替代右键 / 悬停**：`ContextMenu` 默认支持长按打开（位移超过 10px 自动取消并让位给滚动），`longPress={false}` 可关闭；`Tooltip` 在 `trigger="hover"` 下按下即显示，松手后保留 `touchHold` 再淡出。
 - **iOS 输入缩放**：`Input` / `Textarea` 在窄屏用 16px 字号，避免聚焦时整页被放大；
 - **安全区**：`Toast` 与 `Dialog` 抽屉的底部内边距带 `env(safe-area-inset-bottom)`，全面屏的 home indicator 不会盖住内容；
 - **标签栏**：窄屏占满宽度并横向滚动，隐藏滚动条、滚动惯性不外溢；
-- **弹层**：`Dialog` 窄屏贴底成抽屉并从下方滑入，同样可以下拉收起；`Drawer` 四向滑入，底部抽屉让开安全区，上下用手柄、左右用内侧 12px 拖拽带（拖过 96px 或甩动即关闭，未过阈值回弹）；`Popover` 宽度取 `min(18rem, 100vw − 1.5rem)`，不会顶出视口；
+- **弹层**：`Dialog` 窄屏贴底成抽屉并从下方滑入，同样可以下拉收起；`Drawer` 四向滑入，底部抽屉让开安全区，上下用手柄、左右用内侧 12px 拖拽带（拖过 96px 或甩动即关闭，未过阈值回弹）；`Popover` 宽度取 `min(18rem, 100vw − 1.5rem)`，并会按 `collisionPadding` 自动回推到视口内；
+- **不越界**：`Image` 的显式宽高在窄容器里以 `max-width: 100%` 收住；`Switch` 命中区只向上/下扩展，不再把窄容器撑出 8px 横向滚动；
+- **同目录替代组件**：常规组件直接按容器宽度重排；确实塞不进 320px 的复杂组件在原目录提供替代实现——大月历用 `CalendarAgenda` 按日期纵向列事件，分栏用 `SplitPaneMobile` 以顶部标签切换完整宽度面板。替代组件与主组件同目录、同包导出，并在同一预览页按容器宽度切换展示，不另起一套 `MobileXxx` 包；后续出现新的不可适配组件时沿用这一约定。
 - **点击反馈**：库内可交互元素关闭 Android 的蓝色点击高亮，统一走自己的按压反馈。
 
 ## 已知限制
 
 - `Accordion` 关闭后内容仍保留在 DOM（为了高度过渡），里面不要放必填表单控件。
 - `HoldToConfirm` 在触屏上手指移出按钮即取消，需要文案配合说明。
-- `Tooltip` 由 CSS 驱动，触屏没有 hover，不能替代可访问名称。
+- `Tooltip` 由 CSS 驱动；触屏按下会短暂显示并在松手后保留 `touchHold`，但它仍不能替代可访问名称。
 - `Dialog` 依赖原生 `<dialog>`，不支持 IE 与旧版 Safari。
 - 粒子、复杂物理场景尚未覆盖；现有动效只使用 `motion` 与 CSS，不引入额外动画库。
 - 预览页的 API 表由源码自动生成，但仍是只读检查器，不提供实时 props 编辑。
