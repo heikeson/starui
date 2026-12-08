@@ -17,7 +17,7 @@ starui 是**自用包**：只服务作者自有项目（`blog-heikeson2026` 等�
 
 提交组件时必须守住四条：
 
-1. **独立实现**：按形态自行实现，可用仓库已有的 `motion` / `dayjs` 与原生事件；不新增 GSAP / Three / Radix / Base UI。
+1. **独立实现**：按形态自行实现，可用仓库已有的 `motion` / `recharts` / `dayjs` 与原生事件；不新增 GSAP / Three / Radix / Base UI。
 2. **不 vendored**：不把第三方组件文件贴进 `src/`，也不改写其源码后混入；需要同类效果就按形态重写。
 3. **不碰 Commons Clause 的源码**：React Bits 与 Animate UI 禁止把组件移植进另一个对外发布的库，只能读效果。
 4. **标注出处**：实现若参考了某项目，在文件头注释里写「形态参考：<项目名>」；没参考就不写。
@@ -53,7 +53,7 @@ src/components/<name>/
 4. **交互态可关**：带过渡的元素加 `data-star-motion`；`prefers-reduced-motion` 下由 `base.css` 统一压平。
 5. **键盘可达**：不是原生按钮 / 链接的可点击元素，必须补 `role`、`tabIndex`、`onKeyDown`。
 6. **不动宿主**：不写 `body`、`html`、`*` 选择器；不引全局 reset。
-7. **运行时克制**：现有运行时为 `motion` + `dayjs` + `clsx` / `tailwind-merge` / `cva`；再加依赖需要单独说明理由，能用一个 CSS 变量或一个弹簧预设解决的不加包。
+7. **运行时克制**：现有运行时为 `motion` + `recharts` + `dayjs` + `clsx` / `tailwind-merge` / `cva`；再加依赖需要单独说明理由，能用一个 CSS 变量或一个弹簧预设解决的不加包。
 
 ## 测试
 

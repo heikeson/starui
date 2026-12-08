@@ -55,7 +55,7 @@ export function Demo() {
 | `Image` | 加载淡入、失败槽位、尺寸预设 / 像素宽高、灯箱缩放拖拽、多图预览 | `src` `alt` `size` `width` `height` `variant` `ratio` `fallback` `zoom` `preview` `previewImages` `previewIndex` |
 | `ImageLightbox` | 独立灯箱：滚轮 / 按钮缩放、拖拽平移、双击切换、左右切图、焦点恢复 | `open` `onOpenChange` `src` `alt` `caption` `images` `index` `onIndexChange` |
 | `Title` | 三段排版 + 对齐 / 字重 / 截断 / 右侧槽位 | `title` `eyebrow` `description` `align` `weight` `truncate` `extra` |
-| `Card` | 3 外观 × 3 内边距 × 6 语气，header / extra / footer / loading，圆角可编程 | `variant` `size` `tone` `header` `extra` `footer` `loading` `radius` |
+| `Card` | 5 外观（含 muted / dashed）× 3 内边距 × 6 语气，`flush` 去内边距，圆角可编程 | `variant` `size` `tone` `flush` `header` `extra` `footer` `loading` `radius` |
 | `Switch` | `role="switch"`，3 尺寸、加载、轨道文案 | `checked` `onCheckedChange` `size` `loading` `checkedChildren` `unCheckedChildren` |
 | `Tabs` | line / segmented / card × 3 尺寸 × 横纵方向 | `value` `defaultValue` `variant` `size` `orientation` `animated` |
 | `Dialog` | 原生 `<dialog>` + `showModal`；4 尺寸、语气、居中开关 | `open` `title` `size` `tone` `centered` `footer` |
@@ -118,10 +118,24 @@ export function Demo() {
 | `AspectRatio` | 宽高比、圆角、高度约束与裁切开关 | `ratio` `radius` `maxHeight` `minHeight` `clip` |
 | `Toolbar` | 横向滚动 / 换行 / 纵向操作列，3 尺寸 × 3 外观 | `orientation` `size` `variant` `sticky` `wrap` `scrollable` |
 | `Stat` | 指标值、前后缀、趋势语义、图标、说明与加载骨架 | `label` `value` `prefix` `suffix` `trend` `trendTone` `tone` `loading` |
+| `Chart` | Recharts 图表族：折线 / 面积 / 柱状 / 饼环 / 雷达，共用数据与系列 API | `data` `series` `variant` `xKey` `stacked` `horizontal` `donut` `valueFormatter` |
+| `Sortable` | 受控 / 非受控拖动排序，横向布局、禁用项、新条目对齐与完整键盘移动 | `items` `value` `defaultValue` `onValueChange` `orientation` `disabled` `handle` `renderItem` |
+| `SortableBoard` | 跨列拖动看板，列内重排、跨列移动、空列投放、移动限制与键盘操作 | `columns` `value` `defaultValue` `onValueChange` `canMove` `renderItem` `empty` |
+| `SortableTree` | 多层级拖动排序，跨层级投放、层级白名单、抓取点对齐、连续自动滚动与键盘浏览 | `items` `value` `draggableLevels` `canDrag` `maxDepth` `canDrop` `indent` `dragThreshold` `autoScroll` `previewWidth` `onDrop` `renderDragPreview` |
+| `SplitPane` | 左右 / 上下可调分栏，指针拖动 rAF 合并、方向键、Shift 加速、可配分隔条与双击复位 | `value` `defaultValue` `onResizeStart` `onValueChange` `onResizeEnd` `orientation` `min` `max` `dividerSize` `showHandle` `keyboardResizable` |
+| `ContextMenu` | 右键 / 键盘 / 点击触发，portal 视口夹取、方向键循环、危险项与焦点归还 | `items` `trigger` `open` `onOpenChange` `onSelect` `closeOnSelect` `closeOnEscape` `closeOnOutsideClick` `restoreFocus` `offset` `boundaryPadding` `renderItem` |
+| `IconButton` | 只放图标的按钮：30 / 38 / 44 三档、方形或正圆，`label` 自动写进 `aria-label` 与默认提示 | `icon` `label` `size` `shape` `tooltip` `tooltipSide` |
+| `Alert` | 行内提示条：5 种语气、左侧色条 + 低饱和小底、动作区、可关闭与通栏模式 | `tone` `title` `description` `icon` `action` `closable` `banner` `showBar` |
+| `Segmented` | 分段控件：radiogroup 语义、方向键循环选中、禁用项跳过、选中块滑动与等分模式 | `options` `value` `defaultValue` `onValueChange` `size` `block` `animated` |
+| `Steps` | 横向 / 纵向步骤条：`aria-current`、完成与出错态、只放行已到达步骤的点击 | `items` `current` `status` `direction` `size` `clickable` `onChange` |
+| `DotPattern` | SVG pattern 平铺点阵：间距 / 半径 / 位移 / 色调可调，支持渐隐与呼吸光晕 | `width` `height` `cx` `cy` `cr` `x` `y` `glow` `fade` `tone` |
+| `Lens` | 圆形放大镜：指针跟随、键盘方向键移动、固定镜片与倍数 / 尺寸可调 | `zoomFactor` `lensSize` `isStatic` `position` `defaultPosition` `disabled` `onActiveChange` |
+| `DescriptionList` | `dl` / `dt` / `dd` 语义键值表：1–3 列、横纵版式、分隔线与跨列 | `items` `columns` `layout` `bordered` `size` `tabular` |
+| `Timeline` | 时间轴：时间列可放左右、语气节点、进行中呼吸点与反转排列 | `items` `timePosition` `size` `pending` `reverse` |
 
 ## A5 对齐口径
 
-当前共 **69 个组件**。A5 指 **API、状态、行为、槽位、密度** 五维与参考库齐平，不是视觉复刻；颜色、字体、圆角与阴影继续只走 `--star-*` 令牌。
+当前共 **83 个组件**。A5 指 **API、状态、行为、槽位、密度** 五维与参考库齐平，不是视觉复刻；颜色、字体、圆角与阴影继续只走 `--star-*` 令牌。
 
 | 维度 | 本轮落地 |
 |---|---|
@@ -131,7 +145,7 @@ export function Demo() {
 | 槽位 | `icon` / `prefix` / `suffix` / `header` / `footer` / `extra` / 自定义 `render` 可替换 |
 | 密度 | 3 档尺寸 + 统一间距阶梯；展示型组件按需补 `xl`，不为了凑档位加无语义枚举 |
 
-**不做清单**：不复制参考库的 hex / 字体 / 圆角 / 阴影；不引入 Radix / Base UI / Prism / 图标库 / 日期组件库（日期只加 `dayjs`）；不做虚拟化、拖拽排序与 schema 校验。
+**不做清单**：不复制参考库的 hex / 字体 / 圆角 / 阴影；不引入 Radix / Base UI / Prism / 图标库 / 日期组件库（日期只加 `dayjs`）；不做虚拟化列表、自由画布与 schema 校验。
 
 ## 动效
 
@@ -150,7 +164,7 @@ export function Demo() {
 - 时长分四档：`--star-duration-instant` / `-fast` / `--star-duration` / `-slow`；
 - 缓动三档：进场 `--star-ease-out`、退场 `--star-ease-in`、颜色与描边 `--star-ease-standard`；`--star-ease` 保留为进场的别名。过冲一律交给弹簧或关键帧，不再提供 CSS 弹性曲线（`--star-ease-spring` 已移除）。
 
-交互形态参考 Spectrum UI（Animated / Loading / Hold 这类状态化组件），微交互细节参考 bencho.dev（复制反馈、加载占位、长按确认）。拖拽、物理弹性这类需要手势与弹簧动画的组件，等基础层稳定后再评估是否引入动画库。
+交互形态参考 Spectrum UI（Animated / Loading / Hold 这类状态化组件），微交互细节参考 bencho.dev（复制反馈、加载占位、长按确认）。拖动排序复用现有 `motion` 的 `Reorder`，图表坐标与 tooltip 交给 `recharts`，均不复制第三方组件源码。
 
 ### 动画开关
 
@@ -242,7 +256,7 @@ npm run dev        # http://localhost:5173
 
 页面能力：
 
-- 左侧按「基础 / 框架 / 容器 / 界面 / 表单 / 反馈 / 动效 / 布局 / 浮层 / 导航 / 主题」分组导航，`/` 聚焦搜索框、`Esc` 清空；
+- 左侧按「基础 / 框架 / 容器 / 界面 / 数据 / 交互 / 表单 / 反馈 / 动效 / 布局 / 浮层 / 导航 / 主题」分组导航，`/` 聚焦搜索框、`Esc` 清空；
 - 主区一次只显示一个组件：页面头部 + 点阵预览舞台 + API / 源码检查区 + 前后翻阅，`#button` 这类锚点即当前组件，浏览器前进后退跟着走；
 - 顶栏切换 7 套预设 / 自定义主色、亮暗主题与预览视口（320 / 768 / 1024 / 全宽）；亮暗与配色切换使用径向揭幕，减弱动效时直接更新。
 
@@ -290,7 +304,7 @@ starui/
 2. **颜色只走变量**：组件里不出现字面色值，全部 `var(--star-*)`，换主题只改 `tokens.css`。
 3. **动效可关**：所有过渡带 `data-star-motion`，`prefers-reduced-motion: reduce` 下统一压到 1ms。
 4. **可访问性优先**：键盘可达、`aria-*` 完整、遮罩与弹层交给原生元素。
-5. **运行时克制**：只依赖 `motion`（弹簧与挂载动画）、`dayjs`（日期解析）+ `clsx` / `tailwind-merge` / `cva`，不引 Radix、Base UI 等底座，也不引 GSAP / Three。
+5. **运行时克制**：只依赖 `motion`（弹簧、挂载动画与排序手势）、`recharts`（图表坐标与提示）、`dayjs`（日期解析）+ `clsx` / `tailwind-merge` / `cva`，不引 Radix、Base UI 等底座，也不引 GSAP / Three。
 
 ## 实现来源与许可
 
@@ -309,7 +323,7 @@ starui/
 - **未移植第三方源码**：`src/` 内没有 vendored 的组件文件，也没有从其他组件库拷来的代码；运行时只显式依赖 `motion` / `dayjs` 等基础库，不引 `gsap` / `three` / `ogl` / `@radix-ui` / `@base-ui`。
 - **只参考交互形态**：组件形态参考 Spectrum UI（Animated / Loading / Hold 这类状态化组件）与 bencho.dev（复制反馈、加载占位、长按确认）；Magic UI 与 animate-ui 是下游消费方已在用的库，本库只按效果自行用 CSS 变量、指针事件、`requestAnimationFrame` 与 `motion` 弹簧实现，未复制其源码。
 - **明确不取的两类**：React Bits 与 Animate UI 采用 MIT + Commons Clause，条款禁止把组件移植进另一个对外发布的库，因此既不安装它的包，也不搬它的源码；需要同类效果时按形态重写。
-- **运行时依赖许可**：`motion`（MIT）、`dayjs`（MIT）、`clsx`（MIT）、`tailwind-merge`（MIT）、`class-variance-authority`（Apache-2.0）；构建与测试工具只在 devDependencies，不进 npm 产物。
+- **运行时依赖许可**：`motion`（MIT）、`recharts`（MIT）、`dayjs`（MIT）、`clsx`（MIT）、`tailwind-merge`（MIT）、`class-variance-authority`（Apache-2.0）；构建与测试工具只在 devDependencies，不进 npm 产物。
 
 ## 移动端
 
