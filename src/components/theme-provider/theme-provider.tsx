@@ -190,6 +190,7 @@ export function ThemeProvider({
   const content = (
     <div
       data-star-theme={scope}
+      data-star-theme-provider=""
       data-star-scope={scopes?.length ? selectedName : undefined}
       data-star-palette={selected?.palette ?? palette}
       data-star-shape={activeShape === "default" ? undefined : activeShape}

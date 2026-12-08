@@ -57,6 +57,7 @@ export const neumorphicStylePack = defineStylePack({
   label: "新拟物",
   description: "同色材质、左上高光与右下暗影、按压翻成凹陷",
   builtin: true,
+  tone: "both",
   design: neumorphicDesign,
   // 新拟物依赖浅色基底；暗色模式下也保持同一套光照，避免出现没有光源的脏灰
   darkDesign: neumorphicDesign,

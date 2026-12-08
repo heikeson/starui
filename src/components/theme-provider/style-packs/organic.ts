@@ -11,6 +11,7 @@ export const organicStylePack = defineStylePack({
   label: "自然有机",
   description: "暖米纸感、亚麻纤维、大圆角与 blob 标签",
   builtin: true,
+  tone: "both",
   design: {
     colors: {
       bg: "#faf6f1",

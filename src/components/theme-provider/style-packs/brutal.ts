@@ -12,6 +12,7 @@ export const brutalStylePack = defineStylePack({
   label: "新野兽派",
   description: "2px 墨框、硬阴影、酸柠绿 hover 与按压归零",
   builtin: true,
+  tone: "both",
   design: {
     colors: {
       bg: "#ffffff",

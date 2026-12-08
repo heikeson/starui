@@ -13,6 +13,14 @@ export interface StarStylePack {
   label: string;
   /** 预览面板里的一句话说明 */
   description?: string;
+  /**
+   * 支持的明暗模式：
+   * - `both`：亮色与暗色都支持（有 darkDesign 或本身无色）
+   * - `light`：只支持亮色
+   * - `dark`：只支持暗色
+   * 默认 `both`。暗色专用包不写 darkDesign，亮色令牌即暗色令牌。
+   */
+  tone?: "light" | "dark" | "both";
   /** 包自带的亮色设计令牌；颜色、圆角、字体、阴影都随包走 */
   design?: StarDesignTokens;
   /** 包自带的暗色设计令牌；省略时沿用亮色令牌，相当于固定该风格的光照 */
@@ -45,6 +53,7 @@ export function defineStylePack(pack: StarStylePack): StarStylePack {
     ...pack,
     id,
     label: pack.label.trim() || id,
+    tone: pack.tone ?? (pack.darkDesign ? "both" : "light"),
     css,
   };
 }

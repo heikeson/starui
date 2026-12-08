@@ -146,7 +146,7 @@ export function ThemeStudio({
   const panelRef = useRef<HTMLDivElement>(null);
   const wasOpenRef = useRef(false);
   const panelId = useId();
-  const [anchor, setAnchor] = useState({ top: 64, right: 16 });
+  const [anchor, setAnchor] = useState({ top: 64, right: 16, maxHeight: 560 });
   const active = palette === "custom" ? undefined : PALETTE_META[palette];
   const surfaceOptions = [
     { id: "default", label: "默认", hint: "描边 + 轻投影", pack: undefined },
@@ -200,9 +200,12 @@ export function ThemeStudio({
     function measure() {
       const rect = triggerRef.current?.getBoundingClientRect();
       if (!rect) return;
+      const top = rect.bottom + 8;
       setAnchor({
-        top: rect.bottom + 8,
+        top,
         right: Math.max(16, window.innerWidth - rect.right),
+        // 面板展开样式包列表后会变高；按视口剩余空间限制高度，超出部分在面板内滚动。
+        maxHeight: Math.max(240, Math.min(640, window.innerHeight - top - 16)),
       });
     }
 
@@ -306,15 +309,17 @@ export function ThemeStudio({
               {
                 "--pg-palette-top": `${anchor.top}px`,
                 "--pg-palette-right": `${anchor.right}px`,
+                "--pg-palette-max-height": `${anchor.maxHeight}px`,
               } as React.CSSProperties
             }
             className={cn(
               "pg-theme-studio fixed inset-x-0 bottom-0 z-50 max-h-[min(88dvh,40rem)] overflow-y-auto",
+              "overscroll-contain overflow-x-hidden",
               "rounded-t-[var(--star-radius-lg)] border-t border-[var(--star-border)]",
               "bg-[var(--star-surface)] p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]",
               "text-[var(--star-fg)] shadow-[var(--star-shadow-float)]",
               "sm:inset-x-auto sm:bottom-auto sm:right-[var(--pg-palette-right)] sm:top-[var(--pg-palette-top)] sm:w-[18rem]",
-              "sm:max-h-none sm:overflow-visible sm:rounded-[var(--star-radius-lg)] sm:border sm:p-3 sm:pb-3",
+              "sm:max-h-[var(--pg-palette-max-height)] sm:overflow-y-auto sm:rounded-[var(--star-radius-lg)] sm:border sm:p-3 sm:pb-3",
             )}
           >
             <div className="mb-3 flex items-end justify-between gap-2 px-1">
@@ -548,14 +553,29 @@ export function ThemeStudio({
                     packs.map((pack) => (
                       <div
                         key={pack.id}
-                        className="flex items-center gap-2 rounded-[var(--star-radius-sm)] border border-[var(--star-border)] bg-[var(--star-surface)] px-2 py-1.5"
+                        className="flex min-w-0 items-center gap-2 rounded-[var(--star-radius-sm)] border border-[var(--star-border)] bg-[var(--star-surface)] px-2 py-1.5"
                       >
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-[11px] font-medium">
                             {pack.label}
                           </span>
                           <span className="block truncate font-mono text-[9px] text-[var(--star-fg-3)]">
-                            {pack.id} · {pack.builtin ? "内置" : "自定义"}
+                            {pack.id} · {pack.builtin ? "内置" : "自定义"} ·{" "}
+                            <span
+                              className={
+                                pack.tone === "dark"
+                                  ? "text-[var(--star-danger)]"
+                                  : pack.tone === "light"
+                                    ? "text-[var(--star-warning)]"
+                                    : "text-[var(--star-success)]"
+                              }
+                            >
+                              {pack.tone === "dark"
+                                ? "暗色专用"
+                                : pack.tone === "light"
+                                  ? "亮色专用"
+                                  : "亮暗兼得"}
+                            </span>
                           </span>
                         </span>
                         <button

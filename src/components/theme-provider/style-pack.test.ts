@@ -5,6 +5,7 @@ import {
   stylePackCss,
   stylePackTokenCss,
 } from "./style-pack";
+import { BUILTIN_STYLE_PACKS } from "./style-packs";
 
 const demo = defineStylePack({
   id: "demo",
@@ -86,5 +87,25 @@ describe("样式包注册表", () => {
       design: { colors: { bg: "#fafafa" } },
     });
     expect(stylePackCss(tokensOnly)).toContain("--star-bg:#fafafa");
+  });
+
+  it("tone 声明明暗支持，默认按 darkDesign 推断", () => {
+    const lightOnly = defineStylePack({
+      id: "light-only",
+      label: "亮色",
+      design: { colors: { bg: "#ffffff" } },
+    });
+    expect(lightOnly.tone).toBe("light");
+
+    const both = defineStylePack({
+      id: "both-tones",
+      label: "双",
+      design: { colors: { bg: "#ffffff" } },
+      darkDesign: { colors: { bg: "#000000" } },
+    });
+    expect(both.tone).toBe("both");
+
+    expect(BUILTIN_STYLE_PACKS.find((pack) => pack.id === "tech")?.tone).toBe("dark");
+    expect(BUILTIN_STYLE_PACKS.find((pack) => pack.id === "plain")?.tone).toBe("both");
   });
 });

@@ -6,6 +6,7 @@ export const plainStylePack = defineStylePack({
   label: "素面",
   description: "去掉投影，只留描边与层次",
   builtin: true,
+  tone: "both",
   design: {
     shadows: {
       card: "none",

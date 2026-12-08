@@ -46,6 +46,7 @@ export const sketchStylePack = defineStylePack({
   label: "手绘涂鸦",
   description: "纸纤维、胶带、咖啡渍与多色马克笔",
   builtin: true,
+  tone: "both",
   design: {
     colors: sketchColors,
     radius: { xs: 5, sm: 9, md: 12, lg: 16, full: 999 },

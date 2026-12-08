@@ -79,4 +79,28 @@ describe("StylePackProvider", () => {
       "sketch",
     );
   });
+
+  it("inject 只注入指定包，注册表仍保留全部", () => {
+    const { container } = render(
+      <StylePackProvider packs={[first, second]} inject="second">
+        <Probe />
+      </StylePackProvider>,
+    );
+
+    const css = container.querySelector("[data-star-style-packs]")?.textContent ?? "";
+    expect(css).toContain('[data-star-surface="second"]');
+    expect(css).not.toContain('[data-star-surface="first"]');
+    expect(screen.getByTestId("ids")).toHaveTextContent("first,second");
+  });
+
+  it("inject 传空数组时不注入任何包", () => {
+    const { container } = render(
+      <StylePackProvider packs={[first, second]} inject={[]}>
+        <Probe />
+      </StylePackProvider>,
+    );
+
+    expect(container.querySelector("[data-star-style-packs]")).toBeNull();
+    expect(screen.getByTestId("ids")).toHaveTextContent("first,second");
+  });
 });

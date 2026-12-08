@@ -18,6 +18,7 @@ export const pixelStylePack = defineStylePack({
   label: "像素艺术",
   description: "8-bit 调色板、零圆角、4px 墨框与硬切状态",
   builtin: true,
+  tone: "both",
   design: {
     colors: {
       bg: "#ffffff",

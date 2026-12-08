@@ -15,6 +15,7 @@ import {
   stylePackCss,
   type StarStylePack,
 } from "./style-pack";
+import type { StarSurface } from "./style-tokens";
 
 interface StylePackContextValue {
   /** 当前可用的样式包 */
@@ -35,6 +36,11 @@ export interface StylePackProviderProps {
   packs?: StarStylePack[];
   /** 自定义注册表；传入后由外部统一管理生命周期 */
   registry?: StylePackRegistry;
+  /**
+   * 只注入这些 id 的包 CSS；注册表仍保留全部包，之后切 surface 随时可用。
+   * 不传注入全部已注册包；传空数组则不注入。生产环境可传当前 surface 减小体积。
+   */
+  inject?: StarSurface | StarSurface[];
   /** 子树 */
   children?: ReactNode;
 }
@@ -49,6 +55,7 @@ export interface StylePackProviderProps {
 export function StylePackProvider({
   packs,
   registry: externalRegistry,
+  inject,
   children,
 }: StylePackProviderProps) {
   const [registry] = useState(
@@ -65,10 +72,18 @@ export function StylePackProvider({
     registry.replace(packs);
   }, [externalRegistry, packs, registry]);
 
-  const css = useMemo(
-    () => items.map(stylePackCss).join("\n"),
-    [items],
+  const injectKey =
+    inject == null ? null : Array.isArray(inject) ? inject.join("|") : inject;
+  const injectIds = useMemo(
+    () => (injectKey == null ? null : new Set(injectKey.split("|").filter(Boolean))),
+    [injectKey],
   );
+  const css = useMemo(() => {
+    const visible = injectIds
+      ? items.filter((pack) => injectIds.has(pack.id))
+      : items;
+    return visible.map(stylePackCss).join("\n");
+  }, [items, injectIds]);
   const value = useMemo<StylePackContextValue>(
     () => ({
       packs: items,
