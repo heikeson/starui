@@ -87,6 +87,13 @@
   --star-code-number: #e0bb77;
   --star-code-tag: #de998a;
   --star-code-highlight: rgb(124 199 191 / 0.12);
+  --star-code-radius: var(--star-radius-lg);
+  --star-code-shadow: var(--star-shadow-card);
+  --star-code-font: var(--star-font-mono);
+  /* 代码块是固定暗色面板，滚动条默认从代码前景推导；
+     样式包可用 --star-code-scrollbar-* 换成自己的强调色 */
+  --star-code-scrollbar-thumb: color-mix(in oklab, var(--star-code-fg) 26%, transparent);
+  --star-code-scrollbar-thumb-hover: color-mix(in oklab, var(--star-code-fg) 48%, transparent);
 
   /* 滚动条：细、圆角、半透明，悬停加深；轨道透明不画凹槽 */
   --star-scrollbar-size: 8px;

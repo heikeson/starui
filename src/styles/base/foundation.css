@@ -31,3 +31,24 @@
     pointer-events: auto;
   }
 }
+
+/*
+ * 代码块选中态：必须放在 layer 之外。
+ * 材质包与代码样式包注入的是无层 CSS，按级联规则会压过任何 @layer 规则；
+ * 选择器带 [data-star-code-block]，特异性高于样式包的 `:where(...) ::selection`。
+ * 选中时统一用代码前景色，避免宿主全局 ::selection 把文字改成页面 fg
+ * （深色面板上就是深色字压深色底），也避免浅色语法色叠在浅底上。
+ * 底色在代码块作用域内推导，才能跟着代码样式包的 bg / fg 一起换。
+ */
+[data-star-code-block] {
+  --star-code-selection: color-mix(
+    in oklab,
+    var(--star-code-fg) 25%,
+    var(--star-code-bg)
+  );
+}
+
+[data-star-code-block] ::selection {
+  background-color: var(--star-code-selection);
+  color: var(--star-code-fg);
+}

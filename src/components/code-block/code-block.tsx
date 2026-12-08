@@ -1,14 +1,172 @@
 "use client";
 
-import { useMemo, useState, type HTMLAttributes } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type HTMLAttributes,
+  type RefObject,
+} from "react";
 import { cn } from "../../lib/cn";
 import { ScrollArea } from "../scroll-area";
+import { codeStylePackCss, type CodeStylePack } from "./code-style-pack";
+import {
+  BUILTIN_CODE_STYLE_PACKS,
+  DEFAULT_CODE_STYLE,
+} from "./code-style-packs";
+import { useOptionalCodeStylePacks } from "./code-style-provider";
 
 /** 代码语言 */
 export type CodeLanguage = "tsx" | "ts" | "bash" | "json" | "css";
 
 /** 代码块主题 */
-export type CodeBlockTheme = "dark" | "light";
+export type CodeBlockTheme = "light" | "dark" | "auto";
+
+/** 解析后的实际主题 */
+export type ResolvedCodeBlockTheme = Exclude<CodeBlockTheme, "auto">;
+
+/** 代码样式来源，用于调试与钩子观察 */
+export type CodeStyleSource = "explicit" | "surface" | "light" | "dark" | "theme";
+
+/** 代码样式选择：字符串，或按亮暗 / 材质主题映射 */
+export type CodeStyleSelection =
+  | string
+  | {
+      /** 亮色宿主下使用的代码样式包 id */
+      light?: string;
+      /** 暗色宿主下使用的代码样式包 id */
+      dark?: string;
+      /** 按最近一层 `data-star-surface` 材质包 id 映射，优先级高于亮暗 */
+      surface?: Record<string, string>;
+    };
+
+function readHostTheme(scope?: Element | null): ResolvedCodeBlockTheme {
+  if (typeof document === "undefined") return "light";
+  const scoped = scope?.closest(".dark, .light, [data-theme='dark'], [data-theme='light']");
+  if (scoped) {
+    if (scoped.classList.contains("dark") || scoped.getAttribute("data-theme") === "dark") {
+      return "dark";
+    }
+    if (scoped.classList.contains("light") || scoped.getAttribute("data-theme") === "light") {
+      return "light";
+    }
+  }
+  const root = document.documentElement;
+  if (root.classList.contains("dark") || root.dataset.theme === "dark") return "dark";
+  if (root.classList.contains("light") || root.dataset.theme === "light") return "light";
+  if (
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-color-scheme: dark)").matches
+  ) {
+    return "dark";
+  }
+  return "light";
+}
+
+function readHostSurface(scope?: Element | null): string | undefined {
+  if (typeof document === "undefined") return undefined;
+  const scoped = scope?.closest("[data-star-surface]");
+  const value = scoped?.getAttribute("data-star-surface") ?? document.documentElement.dataset.starSurface;
+  return value || undefined;
+}
+
+function useResolvedCodeTheme(
+  theme: CodeBlockTheme,
+  scopeRef: RefObject<HTMLDivElement | null>,
+): ResolvedCodeBlockTheme {
+  const [hostTheme, setHostTheme] = useState<ResolvedCodeBlockTheme>("light");
+
+  // 每次渲染后同步读一次宿主标记：主题类可能由外部直接写在 html 上，
+  // 没有可依赖的 prop 变化；setState 带相等判断，不会形成无限更新。
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useLayoutEffect(() => {
+    if (theme !== "auto") return;
+    const next = readHostTheme(scopeRef.current);
+    setHostTheme((current) => (current === next ? current : next));
+  });
+
+  useEffect(() => {
+    if (theme !== "auto") return;
+    const scope = scopeRef.current?.closest(
+      ".dark, .light, [data-theme='dark'], [data-theme='light']",
+    );
+    const sync = () => setHostTheme(readHostTheme(scopeRef.current));
+    sync();
+
+    const media =
+      typeof window.matchMedia === "function"
+        ? window.matchMedia("(prefers-color-scheme: dark)")
+        : null;
+    media?.addEventListener?.("change", sync);
+
+    const observer =
+      typeof MutationObserver === "undefined" ? null : new MutationObserver(sync);
+    const options: MutationObserverInit = {
+      attributes: true,
+      attributeFilter: ["class", "data-theme"],
+    };
+    observer?.observe(document.documentElement, options);
+    if (scope && scope !== document.documentElement) observer?.observe(scope, options);
+
+    return () => {
+      media?.removeEventListener?.("change", sync);
+      observer?.disconnect();
+    };
+  }, [theme, scopeRef]);
+
+  return theme === "auto" ? hostTheme : theme;
+}
+
+function useHostSurface(scopeRef: RefObject<HTMLDivElement | null>): string | undefined {
+  const [surface, setSurface] = useState<string | undefined>(undefined);
+
+  // 材质包 id 同样可能由外层 data-star-surface 直接改动，理由同上。
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useLayoutEffect(() => {
+    const next = readHostSurface(scopeRef.current);
+    setSurface((current) => (current === next ? current : next));
+  });
+
+  useEffect(() => {
+    const sync = () => setSurface(readHostSurface(scopeRef.current));
+    const target = scopeRef.current?.closest("[data-star-surface]");
+    const observer =
+      typeof MutationObserver === "undefined" ? null : new MutationObserver(sync);
+    const options: MutationObserverInit = {
+      attributes: true,
+      attributeFilter: ["data-star-surface"],
+    };
+    observer?.observe(document.documentElement, options);
+    if (target && target !== document.documentElement) observer?.observe(target, options);
+    return () => observer?.disconnect();
+  }, [scopeRef]);
+
+  return surface;
+}
+
+/**
+ * 解析代码样式选择
+ * 顺序：材质主题映射 > 当前亮暗 > 交给调用方回退到主题默认包。
+ * @param selection 字符串或映射对象
+ * @param theme 实际亮暗
+ * @param surface 最近一层材质包 id
+ * @returns 命中的包 id 与来源
+ */
+export function resolveCodeStyleSelection(
+  selection: CodeStyleSelection | undefined,
+  theme: ResolvedCodeBlockTheme,
+  surface?: string,
+): { id?: string; source: CodeStyleSource } {
+  if (selection == null || selection === "") return { source: "theme" };
+  if (typeof selection === "string") return { id: selection, source: "explicit" };
+  const bySurface = surface ? selection.surface?.[surface] : undefined;
+  if (bySurface) return { id: bySurface, source: "surface" };
+  const byTheme = theme === "light" ? selection.light : selection.dark;
+  if (byTheme) return { id: byTheme, source: theme };
+  return { source: "theme" };
+}
 
 /** 代码片段 */
 export interface CodeToken {
@@ -68,39 +226,38 @@ export interface CodeBlockProps extends HTMLAttributes<HTMLDivElement> {
   code: string;
   /** 语言，默认 tsx */
   language?: CodeLanguage;
-  /** 主题，默认 dark */
+  /** 主题，默认 dark；auto 跟随宿主 .dark / data-theme 与系统偏好 */
   theme?: CodeBlockTheme;
   /** 显示行号，默认 true */
   lineNumbers?: boolean;
-  /** 长行换行，默认 false */
+  /** 长行自动换行，默认 true；传 false 时横向滚动 */
   wrap?: boolean;
   /** 显示复制按钮，默认 true */
   copyable?: boolean;
   /** 高亮行号（1 起） */
   highlight?: number[];
-  /** 最大高度，超出滚动 */
-  maxHeight?: string;
+  /**
+   * 最大高度，默认 `24rem`；只封顶，内容不足时容器自动收缩，超出才出现纵向滚动条。
+   * 传 `false` 表示不封顶，完全按内容自动高度。
+   */
+  maxHeight?: string | false;
   /** 文件名或标题 */
   title?: string;
+  /**
+   * 代码样式包 id，或按亮暗 / 材质主题映射：
+   * `{ light, dark, surface: { sketch: "sketch" } }`。
+   * 优先级：材质主题映射 > 当前亮暗 > 主题默认（paper / midnight）。
+   */
+  codeStyle?: CodeStyleSelection;
 }
 
-const TOKEN_CLASS: Record<CodeBlockTheme, Record<CodeToken["type"], string>> = {
-  dark: {
-    plain: "",
-    keyword: "text-[var(--star-code-keyword)]",
-    string: "text-[var(--star-code-string)]",
-    comment: "text-[var(--star-code-comment)] italic",
-    number: "text-[var(--star-code-number)]",
-    tag: "text-[var(--star-code-tag)]",
-  },
-  light: {
-    plain: "",
-    keyword: "text-[var(--star-primary)]",
-    string: "text-[var(--star-success)]",
-    comment: "text-[var(--star-fg-3)] italic",
-    number: "text-[var(--star-warning)]",
-    tag: "text-[var(--star-danger)]",
-  },
+const TOKEN_CLASS: Record<CodeToken["type"], string> = {
+  plain: "",
+  keyword: "text-[var(--star-code-keyword)]",
+  string: "text-[var(--star-code-string)]",
+  comment: "text-[var(--star-code-comment)] italic",
+  number: "text-[var(--star-code-number)]",
+  tag: "text-[var(--star-code-tag)]",
 };
 
 /**
@@ -115,16 +272,36 @@ export function CodeBlock({
   language = "tsx",
   theme = "dark",
   lineNumbers = true,
-  wrap = false,
+  wrap = true,
   copyable = true,
   highlight = [],
   maxHeight = "24rem",
   title,
+  codeStyle,
   ...props
 }: CodeBlockProps) {
   const [copied, setCopied] = useState(false);
+  const scopeRef = useRef<HTMLDivElement>(null);
   const lines = useMemo(() => code.replace(/\n$/, "").split("\n"), [code]);
   const highlighted = new Set(highlight);
+  const resolvedTheme = useResolvedCodeTheme(theme, scopeRef);
+  const hostSurface = useHostSurface(scopeRef);
+  const codeStyleContext = useOptionalCodeStylePacks();
+  const availablePacks: CodeStylePack[] =
+    codeStyleContext?.packs ?? [...BUILTIN_CODE_STYLE_PACKS];
+  const themeStyle = resolvedTheme === "light" ? "paper" : DEFAULT_CODE_STYLE;
+  const selection = resolveCodeStyleSelection(codeStyle, resolvedTheme, hostSurface);
+  const requestedStyle = selection.id ?? themeStyle;
+  const activePack =
+    availablePacks.find((pack) => pack.id === requestedStyle) ??
+    availablePacks.find((pack) => pack.id === themeStyle) ??
+    availablePacks.find((pack) => pack.id === DEFAULT_CODE_STYLE) ??
+    availablePacks[0];
+  const styleId = activePack?.id ?? DEFAULT_CODE_STYLE;
+  const packTheme = activePack?.tone ?? resolvedTheme;
+  const injectedCss =
+    !codeStyleContext && activePack ? codeStylePackCss(activePack) : "";
+  const resolvedMaxHeight = maxHeight === false ? undefined : maxHeight;
 
   async function copy() {
     try {
@@ -137,122 +314,135 @@ export function CodeBlock({
   }
 
   return (
-    <div
-      data-code-theme={theme}
-      data-language={language}
-      className={cn(
-        "overflow-hidden rounded-[var(--star-radius-lg)] border shadow-[var(--star-shadow-card)]",
-        theme === "dark"
-          ? "border-[var(--star-code-border)] bg-[var(--star-code-bg)] text-[var(--star-code-fg)]"
-          : "border-[var(--star-border)] bg-[var(--star-surface-2)] text-[var(--star-fg)]",
-        className,
-      )}
-      {...props}
-    >
-      {title || copyable ? (
-        <div className="flex items-center justify-between gap-3 border-b border-current/10 px-4 py-2.5">
-          <span
-            className={cn(
-              "truncate text-xs font-medium",
-              theme === "dark" ? "text-[var(--star-code-muted)]" : "opacity-70",
-            )}
+    <>
+      <div
+        ref={scopeRef}
+        data-star-code-block=""
+        data-star-code-style={styleId}
+        data-code-theme={packTheme}
+        data-code-theme-mode={theme}
+        data-code-style-source={selection.source}
+        data-code-surface={hostSurface}
+        data-language={language}
+        className={cn(
+          "w-full min-w-0 self-start overflow-hidden rounded-[var(--star-code-radius)] border border-[var(--star-code-border)]",
+          "bg-[var(--star-code-bg)] text-[var(--star-code-fg)] shadow-[var(--star-code-shadow)]",
+          className,
+        )}
+        {...props}
+      >
+        {title || copyable ? (
+          <div
+            data-star-code-toolbar=""
+            className="flex items-center justify-between gap-3 border-b border-[var(--star-code-border)] px-4 py-2.5"
           >
-            {title ?? language}
-          </span>
-          {copyable ? (
-            <button
-              type="button"
-              onClick={() => void copy()}
-              className={cn(
-                "rounded-[var(--star-radius-sm)] px-2 py-1 text-xs",
-                "transition-[color,background-color,opacity] duration-[var(--star-duration-fast)] ease-[var(--star-ease-standard)]",
-                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]",
-                theme === "dark"
-                  ? "text-[var(--star-code-muted)] hover:bg-[var(--star-code-highlight)] hover:text-[var(--star-code-fg)]"
-                  : "opacity-70 hover:bg-[var(--star-surface-3)] hover:opacity-100",
-                copied &&
-                  (theme === "dark"
-                    ? "text-[var(--star-code-string)]"
-                    : "text-[var(--star-success)] opacity-100"),
-              )}
-            >
-              <span className="inline-flex items-center gap-1">
-                {copied ? (
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.2"
-                    aria-hidden="true"
-                    className="size-3"
-                  >
-                    <path d="m5 12.5 4.5 4.5L19 7.5" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                ) : (
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    aria-hidden="true"
-                    className="size-3"
-                  >
-                    <rect x="8" y="8" width="11" height="11" rx="2" />
-                    <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
-                  </svg>
-                )}
-                {copied ? "已复制" : "复制"}
-              </span>
-            </button>
-          ) : null}
-        </div>
-      ) : null}
-
-      <ScrollArea orientation="both" maxHeight={maxHeight} className="w-full">
-        <pre
-          className={cn(
-            "min-w-full p-4 text-xs leading-6",
-            wrap ? "whitespace-pre-wrap break-words" : "whitespace-pre",
-          )}
-        >
-          <code>
-            {lines.map((line, lineIndex) => (
-              <span
-                key={lineIndex}
-                data-highlight={highlighted.has(lineIndex + 1) ? "true" : undefined}
+            <span className="min-w-0 flex-1 truncate text-xs font-medium text-[var(--star-code-muted)]">
+              {title ?? language}
+            </span>
+            {copyable ? (
+              <button
+                type="button"
+                data-star-code-copy=""
+                onClick={() => void copy()}
                 className={cn(
-                  "grid grid-cols-[auto_1fr] gap-4 rounded-[var(--star-radius-xs)] px-1",
-                  highlighted.has(lineIndex + 1) &&
-                    (theme === "dark"
-                      ? "bg-[var(--star-code-highlight)]"
-                      : "bg-[var(--star-primary)]/10"),
+                  "shrink-0 whitespace-nowrap rounded-[var(--star-radius-sm)] px-2 py-1 text-xs",
+                  "transition-[color,background-color,opacity] duration-[var(--star-duration-fast)] ease-[var(--star-ease-standard)]",
+                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]",
+                  "text-[var(--star-code-muted)] hover:bg-[var(--star-code-highlight)] hover:text-[var(--star-code-fg)]",
+                  copied && "text-[var(--star-code-string)]",
                 )}
               >
-                {lineNumbers ? (
+                <span className="inline-flex items-center gap-1">
+                  {copied ? (
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.2"
+                      aria-hidden="true"
+                      className="size-3"
+                    >
+                      <path d="m5 12.5 4.5 4.5L19 7.5" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  ) : (
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      aria-hidden="true"
+                      className="size-3"
+                    >
+                      <rect x="8" y="8" width="11" height="11" rx="2" />
+                      <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
+                    </svg>
+                  )}
+                  {copied ? "已复制" : "复制"}
+                </span>
+              </button>
+            ) : null}
+          </div>
+        ) : null}
+
+        <ScrollArea
+          data-star-code-scroll=""
+          orientation={wrap ? "vertical" : "both"}
+          maxHeight={resolvedMaxHeight}
+          size="thin"
+          tabIndex={0}
+          className="w-full"
+        >
+          <pre
+            className={cn(
+              "min-w-full p-4 text-xs leading-6 [font-family:var(--star-code-font)]",
+              wrap
+                ? "w-full whitespace-pre-wrap break-words [overflow-wrap:anywhere]"
+                : "w-max whitespace-pre",
+            )}
+          >
+            <code>
+              {lines.map((line, lineIndex) => (
+                <span
+                  key={lineIndex}
+                  data-highlight={highlighted.has(lineIndex + 1) ? "true" : undefined}
+                  className={cn(
+                    "grid grid-cols-[auto_1fr] gap-4 rounded-[var(--star-radius-xs)] px-1",
+                    highlighted.has(lineIndex + 1) && "bg-[var(--star-code-highlight)]",
+                  )}
+                >
+                  {lineNumbers ? (
+                    <span
+                      aria-hidden="true"
+                      className="select-none text-right tabular-nums text-[var(--star-code-muted)] opacity-60"
+                    >
+                      {lineIndex + 1}
+                    </span>
+                  ) : null}
                   <span
-                    aria-hidden="true"
                     className={cn(
-                      "select-none text-right tabular-nums",
-                      theme === "dark"
-                        ? "text-[var(--star-code-muted)] opacity-60"
-                        : "opacity-35",
+                      wrap && "min-w-0 break-words [overflow-wrap:anywhere]",
                     )}
                   >
-                    {lineIndex + 1}
+                    {tokenizeCode(line, language).map((token, tokenIndex) => (
+                      <span key={tokenIndex} className={TOKEN_CLASS[token.type]}>
+                        {token.value}
+                      </span>
+                    ))}
                   </span>
-                ) : null}
-                <span>
-                  {tokenizeCode(line, language).map((token, tokenIndex) => (
-                    <span key={tokenIndex} className={TOKEN_CLASS[theme][token.type]}>
-                      {token.value}
-                    </span>
-                  ))}
                 </span>
-              </span>
-            ))}
-          </code>
-        </pre>
-      </ScrollArea>
-    </div>
+              ))}
+            </code>
+          </pre>
+        </ScrollArea>
+      </div>
+      {injectedCss ? (
+        <style
+          data-star-code-style-pack={styleId}
+          dangerouslySetInnerHTML={{
+            __html: injectedCss.replace(/<\/style/gi, "<\\/style"),
+          }}
+        />
+      ) : null}
+    </>
   );
 }

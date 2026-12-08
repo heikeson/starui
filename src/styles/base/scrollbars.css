@@ -112,10 +112,24 @@
   display: none;
 }
 
-/* 深色代码块里沿用同一套滚动条，但滑块跟随代码前景色，避免深底上看不见 */
-[data-code-theme="dark"] {
-  --star-scrollbar-thumb: color-mix(in oklab, var(--star-code-fg) 24%, transparent);
-  --star-scrollbar-thumb-hover: color-mix(in oklab, var(--star-code-fg) 44%, transparent);
+/* 代码块沿用同一套滚动条：默认跟随代码前景色，
+   代码样式包可通过 --star-code-scrollbar-* 换成自己的强调色 */
+[data-star-code-block] {
+  --star-scrollbar-thumb: var(--star-code-scrollbar-thumb);
+  --star-scrollbar-thumb-hover: var(--star-code-scrollbar-thumb-hover);
+  --star-scrollbar-track: transparent;
+}
+
+/* 代码块里的滚动条再收一档，避免在深色面板上显得笨重 */
+[data-star-code-block] [data-star-scroll]::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+[data-star-code-block] [data-star-scroll]::-webkit-scrollbar-thumb {
+  min-width: 1.5rem;
+  min-height: 1.5rem;
+  border-width: 1px;
 }
 
 /* 移动端：去掉 Android 点击时的蓝色方块高亮（只作用于库内组件，不碰宿主） */

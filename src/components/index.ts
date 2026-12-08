@@ -287,12 +287,42 @@ export type {
   ValidateTrigger,
 } from "./form";
 
-export { CodeBlock, tokenizeCode } from "./code-block";
+export {
+  CodeBlock,
+  resolveCodeStyleSelection,
+  tokenizeCode,
+  CodeStylePackRegistry,
+  codeStylePackCss,
+  codeStylePackTokenCss,
+  defineCodeStylePack,
+  BUILTIN_CODE_STYLE_PACKS,
+  DEFAULT_CODE_STYLE,
+  draculaCodeStyle,
+  githubDarkCodeStyle,
+  githubLightCodeStyle,
+  midnightCodeStyle,
+  monokaiCodeStyle,
+  nordCodeStyle,
+  paperCodeStyle,
+  rosePineCodeStyle,
+  sketchCodeStyle,
+  solarizedDarkCodeStyle,
+  solarizedLightCodeStyle,
+  terminalCodeStyle,
+  CodeStyleProvider,
+  useCodeStylePacks,
+  useOptionalCodeStylePacks,
+} from "./code-block";
 export type {
   CodeBlockProps,
   CodeBlockTheme,
   CodeLanguage,
+  CodeStyleSelection,
+  CodeStyleSource,
   CodeToken,
+  ResolvedCodeBlockTheme,
+  CodeStylePack,
+  CodeStyleProviderProps,
 } from "./code-block";
 
 export { Cursor } from "./cursor";
