@@ -113,8 +113,7 @@
   /* 预览舞台：居中 + 极淡点阵，用来界定组件的“画布边界” */
   .pg-stage {
     position: relative;
-    display: grid;
-    place-items: center;
+    display: block;
     min-height: 20rem;
     /* 320 档位下组件可能宽于舞台，横向滚动而不是撑破页面 */
     overflow-x: auto;
@@ -126,6 +125,12 @@
     /* 16px = 2×8pt，和 320 / 768 / 1024 三档视口都能整除 */
     background-size: var(--pg-grid) var(--pg-grid);
     background-position: -1px -1px;
+  }
+
+  /* 画布必须成为可收缩的块级子项；grid + place-items:center 会按 max-content
+     撑开轨道，导致 320px 档位仍按桌面宽度排版再被裁切。 */
+  .pg-stage > * {
+    min-width: 0;
   }
 
   @media (min-width: 1024px) {
@@ -357,6 +362,25 @@
   display: grid;
   gap: 0.75rem;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+}
+
+/* Inspector：真实窄屏与预览站的 320 / 768 档位都改用逐项卡片，不再要求横向拖表格 */
+.pg-api-cards {
+  display: none;
+}
+
+.pg-api-table {
+  display: block;
+}
+
+@media (max-width: 767px) {
+  .pg-api-cards {
+    display: block;
+  }
+
+  .pg-api-table {
+    display: none;
+  }
 }
 
 /* 四角挂载示例：窄卡片使用 2×2，宽卡片再回到一行四列 */

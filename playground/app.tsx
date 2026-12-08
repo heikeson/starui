@@ -11,6 +11,8 @@ import {
   type StarSurface,
 } from "@heikeson/starui";
 import { DemoDetail } from "./components/demo-detail";
+import { GuidePage } from "./components/guide-page";
+import { OverviewPage } from "./components/overview-page";
 import { Sidebar } from "./components/sidebar";
 import {
   ThemeStudio,
@@ -31,6 +33,11 @@ const PALETTE_KEY = "starui-playground-palette";
 const ACCENT_KEY = "starui-playground-accent";
 const SHAPE_KEY = "starui-playground-shape";
 const SURFACE_KEY = "starui-playground-surface";
+const OVERVIEW_ID = "overview";
+const GUIDE_ID = "guide";
+
+/** 非组件页面：概览与安装指南 */
+const PAGE_IDS = [OVERVIEW_ID, GUIDE_ID];
 
 /** 读取初始主题：本地记忆优先，否则跟随系统 */
 function readTheme(): Theme {
@@ -115,7 +122,9 @@ export function App() {
   const [query, setQuery] = useState("");
   const [activeId, setActiveId] = useState(() => {
     const hashId = readHashId();
-    return demos.some((item) => item.id === hashId) ? hashId : (demos[0]?.id ?? "");
+    return PAGE_IDS.includes(hashId) || demos.some((item) => item.id === hashId)
+      ? hashId
+      : OVERVIEW_ID;
   });
   const [navOpen, setNavOpen] = useState(false);
 
@@ -243,14 +252,21 @@ export function App() {
 
   // 搜索把当前组件过滤掉时，自动落到第一条结果，而不是显示「没有匹配」
   useEffect(() => {
+    if (!keyword) return;
+    if ((activeId === OVERVIEW_ID || activeId === GUIDE_ID) && visible.length > 0) {
+      setActiveId(visible[0].id);
+      window.history.replaceState(null, "", `#${visible[0].id}`);
+      return;
+    }
     if (visible.length === 0) return;
     if (visible.some((item) => item.id === activeId)) return;
     const first = visible[0].id;
     setActiveId(first);
     window.history.replaceState(null, "", `#${first}`);
-  }, [visible, activeId]);
+  }, [visible, activeId, keyword]);
 
   const navigate = useCallback((id: string) => {
+    if (id === OVERVIEW_ID || id === GUIDE_ID) setQuery("");
     setActiveId(id);
     setNavOpen(false);
     window.history.pushState(null, "", `#${id}`);
@@ -261,7 +277,15 @@ export function App() {
   useEffect(() => {
     function handlePopState() {
       const hashId = readHashId();
-      if (hashId && demos.some((item) => item.id === hashId)) setActiveId(hashId);
+      if (!hashId || hashId === OVERVIEW_ID) {
+        setActiveId(OVERVIEW_ID);
+        return;
+      }
+      if (hashId === GUIDE_ID) {
+        setActiveId(GUIDE_ID);
+        return;
+      }
+      if (demos.some((item) => item.id === hashId)) setActiveId(hashId);
     }
     window.addEventListener("popstate", handlePopState);
     return () => window.removeEventListener("popstate", handlePopState);
@@ -320,6 +344,8 @@ export function App() {
     activeId,
     onNavigate: navigate,
     visible,
+    onOverview: () => navigate(OVERVIEW_ID),
+    onGuide: () => navigate(GUIDE_ID),
   };
 
   return (
@@ -341,16 +367,18 @@ export function App() {
             </button>
 
             <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
-              <span
-                aria-hidden="true"
-                className="grid size-8 shrink-0 place-items-center rounded-[10px] bg-[var(--star-fg)] text-[13px] font-semibold text-[var(--star-bg)]"
+              <button
+                type="button"
+                onClick={() => navigate(OVERVIEW_ID)}
+                aria-label="返回 StarUI 组件概览"
+                className="grid size-8 shrink-0 place-items-center rounded-[10px] bg-[var(--star-fg)] text-[13px] font-semibold text-[var(--star-bg)] transition-transform duration-[var(--star-duration)] hover:scale-[1.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
               >
                 S
-              </span>
+              </button>
               <span className="hidden min-w-0 flex-col leading-tight sm:flex">
                 <span className="truncate text-sm font-semibold text-[var(--star-fg)]">StarUI</span>
                 <span className="truncate text-[11px] tracking-wide text-[var(--star-fg-3)]">
-                  Playground · 组件预览
+                  {import.meta.env.DEV ? "Playground · 组件预览" : "组件目录 · 预览站"}
                 </span>
               </span>
             </div>
@@ -382,7 +410,11 @@ export function App() {
           </aside>
 
           <main className="min-w-0 flex-1 px-[var(--pg-gutter)] pb-24 pt-8">
-            {active ? (
+            {activeId === OVERVIEW_ID ? (
+              <OverviewPage onNavigate={navigate} />
+            ) : activeId === GUIDE_ID ? (
+              <GuidePage onNavigate={navigate} />
+            ) : active ? (
               <DemoDetail
                 entry={active}
                 viewport={viewport}

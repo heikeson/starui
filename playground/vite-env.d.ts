@@ -28,3 +28,8 @@ declare module "virtual:star-api" {
   const apis: Record<string, ComponentApi>;
   export default apis;
 }
+
+declare module "virtual:star-exports" {
+  const componentExports: Record<string, string[]>;
+  export default componentExports;
+}

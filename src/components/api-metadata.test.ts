@@ -120,7 +120,7 @@ describe("组件 API 清单", () => {
       ]),
     );
     expect(stylePackProvider?.fields.map((field) => field.name)).toEqual(
-      expect.arrayContaining(["packs", "registry"]),
+      expect.arrayContaining(["packs", "registry", "inject"]),
     );
     expect(appShell?.fields.map((field) => field.name)).toEqual(
       expect.arrayContaining([

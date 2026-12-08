@@ -722,7 +722,7 @@ export const demos: DemoEntry[] = [
     id: "code-block",
     name: "Code Block",
     group: "layout",
-    summary: "轻量分词、行号 / 换行 / 复制开关、高亮行与最大高度。",
+    summary: "默认自动换行，可切换横向滚动；代码样式包注册与切换。",
     Demo: CodeBlockDemo,
     code: codeBlockCode,
   },

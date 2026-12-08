@@ -1,0 +1,359 @@
+---
+name: starui
+description: Use @heikeson/starui to build React interfaces. Trigger when a project depends on @heikeson/starui, when importing StarUI components, or when asked to add, restyle, theme, or debug StarUI UI. Covers installation, style entry choice, providers, the full component index, tokens, style packs, portals, scrolling, responsive behavior, and accessibility.
+metadata:
+  short-description: Build UI with the StarUI React library
+---
+
+# StarUI
+
+This file is published at `/skill.md` by the StarUI preview site.
+
+Use this skill when writing UI that imports from `@heikeson/starui`.
+The library is token-driven, React 18.2+, and Tailwind v4 is optional.
+
+## Read The Project First
+
+1. Read `package.json` and the global CSS entry before adding imports.
+2. Confirm exactly one style entry is present:
+   - `@heikeson/starui/styles.css` when the host already uses Tailwind v4.
+   - `@heikeson/starui/styles.standalone.css` when it does not.
+3. Never import both. `styles.css` requires the host to scan the package:
+
+```css
+@import "tailwindcss";
+@import "@heikeson/starui/styles.css";
+@source "../node_modules/@heikeson/starui/dist";
+```
+
+```css
+/* No Tailwind: only this line */
+@import "@heikeson/starui/styles.standalone.css";
+```
+
+4. Check whether `ToastProvider` and `ThemeProvider` already exist before adding another.
+5. Look up the component before writing it. Do not guess a prop name.
+6. Look at one working example before composing several components. The preview
+   site has a runnable demo for every directory, and its source tab is the
+   canonical usage, not a marketing snippet.
+
+## Start By Task, Not By Alphabet
+
+The library has 83 directories. Do not scan the whole index for every request.
+Match the request to a task first, then open only those component pages.
+
+| The user wants | Start with | Then add |
+|---|---|---|
+| A page or dashboard shell | `app-shell`, `page-header` | `grid`, `stack`, `card` |
+| A form | `form`, `input`, `select`, `checkbox`, `switch` | `label`, `textarea`, `upload`, `toast` |
+| Dates and times | `calendar`, `date-picker`, `time-picker`, `date-time-picker` | `CalendarAgenda` from `@heikeson/starui/calendar` on narrow screens |
+| Data display | `table`, `chart`, `stat`, `description-list`, `timeline` | `empty-state`, `skeleton` |
+| Dialogs and feedback | `dialog`, `drawer`, `popover`, `toast`, `alert` | `empty-state`, `tooltip` |
+| Drag and drop | `sortable`, `sortable-board`, `sortable-tree` | `scroll-area` for long lists |
+| Navigation | `tabs`, `accordion`, `steps`, `pagination`, `back-top` | `breadcrumb` |
+| Motion and decoration | `blur-fade`, `stagger`, `tilt-card`, `typewriter`, `number-ticker` | `spotlight-card`, `marquee` |
+
+The first twelve components most pages need:
+
+`button`, `input`, `select`, `card`, `form`, `table`, `dialog`, `tabs`,
+`toast`, `chart`, `calendar`, `sortable`.
+
+The preview site shows the same task entries on `#overview`, and each component
+page has the live props table, the exact import line, and the source.
+
+## What The Skill Can And Cannot See
+
+This document is a curated map, not the whole implementation. It can tell you:
+
+- which directory owns a capability and what it exports;
+- the props that are commonly guessed wrong;
+- which defaults are deliberate (wrap, scroll, portal, placement);
+- which pitfalls break layout, focus, or nested scrolling.
+
+It cannot tell you:
+
+- props added after this file was published;
+- exact enum members that are not listed here;
+- implementation details of a demo.
+
+When this happens, read the installed declaration:
+
+```text
+node_modules/@heikeson/starui/dist/components/<directory>/index.d.ts
+```
+
+Never invent a prop because it "should" exist. If the declaration does not have
+it, compose the component instead of patching the package.
+
+## Response Shape For AI Agents
+
+When asked to build UI with StarUI, answer in this order:
+
+1. Name the components you will use and why.
+2. State the provider and style entry the host needs.
+3. Write the code using exact exported names and subpaths.
+4. Call out any prop you could not verify, instead of silently guessing.
+5. List the checks that were not run (typecheck, narrow viewport, keyboard).
+
+Do not paste the whole component index into the answer. Use the task table, then
+open only the directories that are relevant.
+
+## Where The Real API Lives
+
+Read the installed declaration instead of inventing props:
+
+```text
+node_modules/@heikeson/starui/dist/components/<directory>/index.d.ts
+```
+
+On the preview site, `#<directory>` shows the same Props table, the real demo,
+the source, and an exact `import { ... } from "@heikeson/starui/<directory>"`
+line that can be copied.
+
+If this skill and the installed types disagree, the installed types win.
+
+## Import Rules
+
+```tsx
+// One component: use the subpath
+import { Button } from "@heikeson/starui/button";
+
+// Mixed usage: the root entry still tree-shakes by chunk
+import { Card, CardContent, ToastProvider } from "@heikeson/starui";
+```
+
+Subpaths are ESM only. Use the root entry when the host needs `require()`.
+Several directories export more than one component; import every part from the
+same directory:
+
+```tsx
+import { Card, CardContent, CardHeader, CardTitle } from "@heikeson/starui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@heikeson/starui/tabs";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@heikeson/starui/accordion";
+import { Image, ImageLightbox } from "@heikeson/starui/image";
+import { Popover, PopoverContent, PopoverTrigger } from "@heikeson/starui/popover";
+import { Calendar, CalendarAgenda } from "@heikeson/starui/calendar";
+import { SplitPane, SplitPaneMobile } from "@heikeson/starui/split-pane";
+```
+
+## Provider Rules
+
+- `ToastProvider` is required for `useToast()` and renders toasts in a portal.
+- `ThemeProvider` is optional; use it for a palette, dark mode, a surface style
+  pack, or scoped token overrides.
+- `StylePackProvider` owns style-pack registration and CSS injection. Without
+  it, `ThemeProvider` can inject the packs passed to `stylePacks`.
+
+```tsx
+<ToastProvider position="bottom-right">
+  <ThemeProvider palette="indigo" colorScheme="dark">
+    <App />
+  </ThemeProvider>
+</ToastProvider>
+```
+
+`palette` accepts `teal | indigo | amber | rose | forest | ocean | graphite`.
+Dark mode also follows an ancestor `.dark` class or `data-theme="dark"`.
+
+## Component Index
+
+Every directory below is also a subpath, for example
+`@heikeson/starui/sortable-tree`. Directory names use kebab-case; export names
+use PascalCase.
+
+| Group | Directory → exports |
+|---|---|
+| Basic | `button` → Button · `icon-button` → IconButton · `badge` → Badge · `avatar` → Avatar, AvatarGroup · `separator` → Separator · `breadcrumb` → Breadcrumb family · `image` → Image, ImageLightbox · `lens` → Lens · `title` → Title · `tag` → Tag · `icon` → Icon · `time` → Time |
+| Framework | `app-shell` → AppShell · `page-header` → PageHeader |
+| Container | `stack` → Stack · `grid` → Grid · `aspect-ratio` → AspectRatio |
+| Interface | `toolbar` → Toolbar · `stat` → Stat |
+| Data | `chart` → Chart · `description-list` → DescriptionList · `timeline` → Timeline · `sortable` → Sortable · `sortable-board` → SortableBoard |
+| Interaction | `sortable-tree` → SortableTree · `split-pane` → SplitPane, SplitPaneMobile · `context-menu` → ContextMenu |
+| Form | `form` → Form, FormItem, useForm · `input` → Input · `textarea` → Textarea · `label` → Label · `select` → Select · `checkbox` → Checkbox · `radio-group` → RadioGroup, Radio · `switch` → Switch · `segmented` → Segmented · `rate` → Rate · `upload` → Upload · `calendar` → Calendar, CalendarAgenda · `date-picker` → DatePicker · `time-picker` → TimePicker · `date-time-picker` → DateTimePicker |
+| Feedback | `toast` → ToastProvider, useToast · `alert` → Alert · `spinner` → Spinner · `progress` → Progress · `skeleton` → Skeleton · `empty-state` → EmptyState · `success-check` → SuccessCheck · `notification-badge` → NotificationBadge · `countdown` → Countdown |
+| Motion | `accordion` → Accordion family · `blur-fade` → BlurFade · `stagger` → Stagger · `tilt-card` → TiltCard · `spotlight-card` → SpotlightCard · `shine-border` → ShineBorder · `magnetic` → Magnetic · `marquee` → Marquee · `shimmer-text` → ShimmerText · `typewriter` → Typewriter · `number-ticker` → NumberTicker · `cursor` → Cursor · `hold-to-confirm` → HoldToConfirm · `copy-button` → CopyButton · `loading-button` → LoadingButton |
+| Layout | `card` → Card family · `scroll-area` → ScrollArea · `table` → Table · `carousel` → Carousel · `code-block` → CodeBlock, CodeStyleProvider · `background` → Background · `dot-pattern` → DotPattern · `footer` → Footer |
+| Overlay | `dialog` → Dialog family · `drawer` → Drawer, DrawerClose · `popover` → Popover family · `tooltip` → Tooltip |
+| Navigation | `tabs` → Tabs family · `pagination` → Pagination · `steps` → Steps · `back-top` → BackTop |
+| Theme | `theme-provider` → ThemeProvider, StylePackProvider, useStylePacks, style packs |
+
+Prefer these over hand-rolled markup. A missing component is a reason to
+compose the existing ones, not to copy their internals.
+
+## Component Choice Cheat Sheet
+
+| Need | Use |
+|---|---|
+| Actions, async actions, copy feedback | `Button`, `LoadingButton`, `CopyButton`, `IconButton` |
+| Page frame and header | `AppShell`, `PageHeader`, `Toolbar`, `Breadcrumb` |
+| Layout | `Stack`, `Grid`, `SplitPane`, `AspectRatio`, `Separator` |
+| Cards, metrics, key-value, history | `Card`, `Stat`, `DescriptionList`, `Timeline` |
+| Forms | `Form`, `Input`, `Textarea`, `Label`, `Select`, `Checkbox`, `RadioGroup`, `Switch`, `Segmented`, `Rate`, `Upload` |
+| Dates and time | `Calendar`, `CalendarAgenda`, `DatePicker`, `TimePicker`, `DateTimePicker`, `Countdown`, `Time` |
+| Overlays | `Dialog`, `Drawer`, `Popover`, `Tooltip`, `ContextMenu`, `ImageLightbox` |
+| Feedback | `Toast`, `Alert`, `EmptyState`, `Skeleton`, `Spinner`, `Progress`, `SuccessCheck`, `NotificationBadge` |
+| Navigation | `Tabs`, `Pagination`, `Accordion`, `Steps`, `BackTop` |
+| Data and drag | `Table`, `Chart`, `Sortable`, `SortableBoard`, `SortableTree` |
+| Motion and decoration | `BlurFade`, `Stagger`, `TiltCard`, `SpotlightCard`, `Marquee`, `Typewriter`, `NumberTicker`, `ShimmerText`, `ShineBorder`, `Magnetic`, `Cursor` |
+
+## High-Value APIs
+
+These are the ones most often guessed wrong.
+
+**Select** — `popup="portal"` escapes a scrolling ancestor; `placement`
+auto-flips. Keep the default `inline` only when the trigger is not inside a
+clipped container.
+
+```tsx
+<Select
+  options={options}
+  popup="portal"
+  placement="auto"
+  searchable
+  clearable
+  onValueChange={setValue}
+/>
+```
+
+**DatePicker / TimePicker / DateTimePicker** — panels are portaled and flip
+against the viewport. `TimePicker` and `DateTimePicker` accept
+`infiniteScroll` (off by default). `DateTimePicker` combines both in one panel.
+
+**CodeBlock** — wraps by default; `wrap={false}` scrolls horizontally.
+`theme="auto"` follows the host, `maxHeight={false}` means natural height, and
+`codeStyle` accepts an id or `{ light, dark, surface }`.
+
+```tsx
+<CodeBlock code={source} language="tsx" theme="auto" maxHeight={false} />
+```
+
+**ScrollArea** — natural height by default. `height` fixes it; `maxHeight` only
+caps it. Do not set both unless the design needs a fixed viewport.
+
+**BackTop** — bottom-right by default and portaled to `body`. Use `container`
+only when the host wants a different mount point; do not place it inside a
+`container-type` demo canvas.
+
+**Calendar** — `size="lg"` renders the large month view with event lanes.
+`events` accepts the old `Record<string, ReactNode[]>` or structured
+`CalendarEvent[]`; `range` is visual-only, and `onEventClick` returns the event.
+`CalendarAgenda` is the narrow-screen list.
+
+**Chart** — one `Chart` API with `data`, `series`, and `variant`; do not import
+Recharts primitives directly for a standard chart.
+
+**Sortable family** — `Sortable` reorders one list, `SortableBoard` moves across
+columns, `SortableTree` moves across depth. Use `dragBoundary` on `Sortable`
+when the drag must stay inside a scroll container.
+
+**SplitPane** — `SplitPaneMobile` replaces the draggable divider on narrow
+screens with labelled tabs.
+
+## Styling Contract
+
+- Use `var(--star-*)` tokens; do not hard-code colors, radii, or shadows.
+- For one-off geometry, prefer props such as `radius`, `size`, `variant`,
+  `tone`, `surface`, `gap`, and `align`.
+- `Button` and `Card` accept `radius="sm" | "md" | "lg" | "full"` or any CSS
+  length. Prefer the preset so the value follows the active style pack.
+- Use the 8pt spacing scale (`--star-space-*` or Tailwind steps), not arbitrary
+  pixel values.
+- Global overrides belong in the host theme CSS:
+
+```css
+:root {
+  --star-primary: #2f6a8f;
+  --star-primary-hover: #255a7a;
+  --star-radius-md: 12px;
+}
+```
+
+When changing a primary color, also provide hover / soft / ring variants,
+otherwise derived states keep the old hue.
+
+## Style Packs
+
+Built-ins: `plain`, `sketch`, `tech`, `pixel`, `brutal`, `neumorphic`, `organic`.
+
+```tsx
+import { StylePackProvider, sketchStylePack, ThemeProvider } from "@heikeson/starui";
+
+<StylePackProvider packs={[sketchStylePack]}>
+  <ThemeProvider surface="sketch">
+    <App />
+  </ThemeProvider>
+</StylePackProvider>;
+```
+
+Style packs own drawing and tokens. Components must not branch on a pack id.
+Use `inject` on `StylePackProvider` to ship only the active pack CSS.
+
+## Interaction And Scrolling Pitfalls
+
+- Floating panels must be portaled to `document.body`; ancestors with
+  `transform`, `filter`, or `backdrop-filter` break `position: fixed`.
+- Popovers, pickers, menus, dialogs, and drawers must support Escape, outside
+  click where appropriate, focus return, and viewport clamping/flip.
+- For nested scrolling, only intercept the axis that can actually scroll.
+  Horizontal containers should use `overflow-y: clip` so vertical wheel input
+  reaches the outer scroller.
+- Use `ScrollArea` for tokenized thin scrollbars. Do not add
+  `overscroll-contain` unless locking the scroll chain is intentional.
+- Fullscreen overlays lock page scroll and restore it on close.
+- Keep interactive non-native elements keyboard reachable and visible on
+  `focus-visible`.
+- Respect reduced motion. StarUI already degrades its own animations; do not add
+  custom animation that ignores `prefers-reduced-motion`.
+
+## Responsive Rules
+
+- Test at 320, 768, 1024, and 1440 widths.
+- Do not scale components to fit; change layout or max-width instead.
+- Prefer stacking toolbars and page-header actions on narrow screens.
+- Tables, code blocks, and wide demos may scroll inside their own container,
+  but the document itself must not gain horizontal overflow.
+- Swap `SplitPane` for `SplitPaneMobile` and `Calendar` for `CalendarAgenda`
+  when the interaction cannot work with a touch target that narrow.
+- Touch users need an alternative to right-click. Use long-press or an explicit
+  menu button when a `ContextMenu` is the only path.
+
+## Diagnose Before Changing
+
+| Symptom | Likely cause | Fix |
+|---|---|---|
+| Structure but no styling | No style entry, or Tailwind did not scan `dist` | Import one entry; with `styles.css` add `@source` |
+| Dark mode does nothing | No `.dark` / `data-theme="dark"` and no provider | Add the class or `ThemeProvider colorScheme="dark"` |
+| Floating panel is clipped | Ancestor `overflow: hidden` / `transform` | Use the portaled picker / menu / dialog, or move the panel to `body` |
+| Inner wheel does nothing | Inner container captured the wheel without vertical overflow | Let the wheel pass through; use `overflow-y: clip` on horizontal-only containers |
+| Page overflows horizontally at 320px | A fixed-width child or unscoped table | Scroll inside the component; do not widen the document |
+| Right-click is the only path | No touch alternative | Add long-press or a visible menu button |
+| Animation feels broken | Reduced motion is on | Verify `prefers-reduced-motion`; this is expected |
+| Select panel opens off-screen | Inline popup near the viewport edge | Set `popup="portal"` and `placement="auto"` |
+
+## Accessibility Checklist
+
+- Every input has a label or `aria-label`.
+- Icon-only buttons have an accessible name.
+- Dialogs and drawers restore focus to the trigger.
+- Tabs, menus, and trees support arrow keys where the component advertises it.
+- Disabled and loading states are visible, not only non-interactive.
+- Status is not conveyed by color alone; add text or an icon.
+
+## Verification
+
+1. Run the host typecheck and tests.
+2. Open the page in a real browser at 320, 768, 1024, and 1440.
+3. Check the console for errors.
+4. Check `document.documentElement.scrollWidth - clientWidth <= 1`.
+5. Exercise open/close, Escape, outside click, keyboard focus, and focus return.
+6. Toggle light/dark and the selected palette; confirm surfaces and borders
+   change together.
+
+If the component behaves differently from this skill, trust the installed
+package’s type declarations and the StarUI docs, then update the page rather
+than patching library internals.

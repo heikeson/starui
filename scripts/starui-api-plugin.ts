@@ -31,6 +31,8 @@ export type ApiManifest = Record<string, ComponentApi>;
 
 const VIRTUAL_ID = "virtual:star-api";
 const RESOLVED_ID = `\0${VIRTUAL_ID}`;
+const EXPORTS_VIRTUAL_ID = "virtual:star-exports";
+const EXPORTS_RESOLVED_ID = `\0${EXPORTS_VIRTUAL_ID}`;
 const API_ENDPOINT = "/__starui/api";
 const COMPONENTS_DIR = resolve(process.cwd(), "src/components");
 
@@ -264,8 +266,45 @@ export function buildApiManifest(): ApiManifest {
   return manifest;
 }
 
+/**
+ * 读取每个组件目录 `index.ts` 的运行时导出名。
+ * 预览站用它生成准确的 `import { X } from "@heikeson/starui/<dir>"`，
+ * 避免按目录名猜组件名（例如 `image` 目录还导出 `ImageLightbox`）。
+ * @returns 目录名到导出名的映射
+ */
+export function buildExportManifest(): Record<string, string[]> {
+  const manifest: Record<string, string[]> = {};
+  const entries = readdirSync(COMPONENTS_DIR, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .sort((a, b) => a.name.localeCompare(b.name));
+
+  for (const entry of entries) {
+    let text: string;
+    try {
+      text = readFileSync(join(COMPONENTS_DIR, entry.name, "index.ts"), "utf8");
+    } catch {
+      continue;
+    }
+    const names = new Set<string>();
+    for (const matched of text.matchAll(/export\s*\{([^}]*)\}/g)) {
+      for (const raw of matched[1].split(",")) {
+        const value = raw.trim();
+        if (!value || value.startsWith("type ") || value.includes(" as ")) continue;
+        if (/^[A-Za-z_$][\w$]*$/.test(value)) names.add(value);
+      }
+    }
+    if (names.size) manifest[entry.name] = [...names];
+  }
+
+  return manifest;
+}
+
 function generateModule(): string {
   return `const apis = ${JSON.stringify(buildApiManifest())};\nexport default apis;\n`;
+}
+
+function generateExportsModule(): string {
+  return `const exports = ${JSON.stringify(buildExportManifest())};\nexport default exports;\n`;
 }
 
 const WATCH_EVENTS = new Set(["add", "addDir", "change", "unlink", "unlinkDir"]);
@@ -283,10 +322,14 @@ export function staruiApiPlugin(): Plugin {
     name: "starui-api",
     enforce: "pre",
     resolveId(id) {
-      return id === VIRTUAL_ID ? RESOLVED_ID : undefined;
+      if (id === VIRTUAL_ID) return RESOLVED_ID;
+      if (id === EXPORTS_VIRTUAL_ID) return EXPORTS_RESOLVED_ID;
+      return undefined;
     },
     load(id) {
-      return id === RESOLVED_ID ? generateModule() : undefined;
+      if (id === RESOLVED_ID) return generateModule();
+      if (id === EXPORTS_RESOLVED_ID) return generateExportsModule();
+      return undefined;
     },
     configureServer(server) {
       lastSerialized = JSON.stringify(buildApiManifest());
@@ -314,6 +357,8 @@ export function staruiApiPlugin(): Plugin {
         lastSerialized = nextSerialized;
         const module = server.moduleGraph.getModuleById(RESOLVED_ID);
         if (module) server.moduleGraph.invalidateModule(module);
+        const exportsModule = server.moduleGraph.getModuleById(EXPORTS_RESOLVED_ID);
+        if (exportsModule) server.moduleGraph.invalidateModule(exportsModule);
         server.ws.send({
           type: "custom",
           event: "starui:api-updated",
