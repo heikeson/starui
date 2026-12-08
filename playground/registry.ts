@@ -137,19 +137,49 @@ import { ToolbarDemo } from "./demos/toolbar.demo";
 import toolbarCode from "./demos/toolbar.demo.tsx?raw";
 import { StatDemo } from "./demos/stat.demo";
 import statCode from "./demos/stat.demo.tsx?raw";
+import { ChartDemo } from "./demos/chart.demo";
+import chartCode from "./demos/chart.demo.tsx?raw";
+import { SortableDemo } from "./demos/sortable.demo";
+import sortableCode from "./demos/sortable.demo.tsx?raw";
+import { SortableBoardDemo } from "./demos/sortable-board.demo";
+import sortableBoardCode from "./demos/sortable-board.demo.tsx?raw";
+import { SortableTreeDemo } from "./demos/sortable-tree.demo";
+import sortableTreeCode from "./demos/sortable-tree.demo.tsx?raw";
+import { SplitPaneDemo } from "./demos/split-pane.demo";
+import splitPaneCode from "./demos/split-pane.demo.tsx?raw";
+import { ContextMenuDemo } from "./demos/context-menu.demo";
+import contextMenuCode from "./demos/context-menu.demo.tsx?raw";
+import { IconButtonDemo } from "./demos/icon-button.demo";
+import iconButtonCode from "./demos/icon-button.demo.tsx?raw";
+import { AlertDemo } from "./demos/alert.demo";
+import alertCode from "./demos/alert.demo.tsx?raw";
+import { SegmentedDemo } from "./demos/segmented.demo";
+import segmentedCode from "./demos/segmented.demo.tsx?raw";
+import { StepsDemo } from "./demos/steps.demo";
+import stepsCode from "./demos/steps.demo.tsx?raw";
+import { DotPatternDemo } from "./demos/dot-pattern.demo";
+import dotPatternCode from "./demos/dot-pattern.demo.tsx?raw";
+import { LensDemo } from "./demos/lens.demo";
+import lensCode from "./demos/lens.demo.tsx?raw";
+import { DescriptionListDemo } from "./demos/description-list.demo";
+import descriptionListCode from "./demos/description-list.demo.tsx?raw";
+import { TimelineDemo } from "./demos/timeline.demo";
+import timelineCode from "./demos/timeline.demo.tsx?raw";
 
 /** 左侧导航分组，顺序即页面呈现顺序 */
 export const demoGroups = [
-  { id: "basic", label: "基础", hint: "按钮、徽标、头像、图片、标题、标签、图标、时间" },
+  { id: "basic", label: "基础", hint: "按钮、图标按钮、徽标、头像、图片、放大镜、标题、标签、图标、时间" },
   { id: "framework", label: "框架", hint: "应用外壳与页面头部" },
   { id: "container", label: "容器", hint: "堆叠、网格与宽高比" },
   { id: "interface", label: "界面", hint: "工具栏与指标" },
-  { id: "form", label: "表单", hint: "输入、多行、勾选、单选、评分、选择、上传、日历、日期、日期时间、时间与表单" },
-  { id: "feedback", label: "反馈", hint: "提示、加载、进度、骨架、空状态、倒计时" },
+  { id: "data", label: "数据", hint: "图表、键值表、时间轴与排序" },
+  { id: "interaction", label: "交互", hint: "层级排序、可调分栏与上下文菜单" },
+  { id: "form", label: "表单", hint: "输入、多行、勾选、单选、分段、评分、选择、上传、日历、日期、日期时间、时间与表单" },
+  { id: "feedback", label: "反馈", hint: "提示条、轻提示、加载、进度、骨架、空状态、倒计时" },
   { id: "motion", label: "动效", hint: "跑马灯、错峰、流光、打字机、3D、聚光与光标" },
-  { id: "layout", label: "布局", hint: "容器、滚动区、表格、轮播、背景、页脚与代码块" },
+  { id: "layout", label: "布局", hint: "容器、滚动区、表格、轮播、点阵、背景、页脚与代码块" },
   { id: "overlay", label: "浮层", hint: "弹层、抽屉、气泡与提示" },
-  { id: "navigation", label: "导航", hint: "分页与回到顶部" },
+  { id: "navigation", label: "导航", hint: "步骤条、分页与回到顶部" },
   { id: "theme", label: "主题", hint: "令牌覆盖与明暗" },
 ] as const;
 
@@ -181,6 +211,14 @@ export const demos: DemoEntry[] = [
     summary: "5 种变体、4 种尺寸，加载态保留原宽度。",
     Demo: ButtonDemo,
     code: buttonCode,
+  },
+  {
+    id: "icon-button",
+    name: "Icon Button",
+    group: "basic",
+    summary: "30 / 38 / 44 三档，方形或正圆；label 自动写进 aria-label 与默认提示。",
+    Demo: IconButtonDemo,
+    code: iconButtonCode,
   },
   {
     id: "badge",
@@ -231,6 +269,14 @@ export const demos: DemoEntry[] = [
     code: switchCode,
   },
   {
+    id: "segmented",
+    name: "Segmented",
+    group: "form",
+    summary: "radiogroup 语义，方向键循环选中，选中块随尺寸滑动。",
+    Demo: SegmentedDemo,
+    code: segmentedCode,
+  },
+  {
     id: "tabs",
     name: "Tabs",
     group: "form",
@@ -269,6 +315,14 @@ export const demos: DemoEntry[] = [
     summary: "Provider + useToast，portal 渲染，自动消失。",
     Demo: ToastDemo,
     code: toastCode,
+  },
+  {
+    id: "alert",
+    name: "Alert",
+    group: "feedback",
+    summary: "5 种语气的行内提示条，左侧色条 + 低饱和小底，可关闭或通栏。",
+    Demo: AlertDemo,
+    code: alertCode,
   },
   {
     id: "spinner",
@@ -378,7 +432,7 @@ export const demos: DemoEntry[] = [
     id: "card",
     name: "Card",
     group: "layout",
-    summary: "容器 + Header/Title/Description/Content/Footer。",
+    summary: "容器 + Header/Title/Description/Content/Footer；5 外观、flush 与可编程圆角。",
     Demo: CardDemo,
     code: cardCode,
   },
@@ -453,6 +507,14 @@ export const demos: DemoEntry[] = [
     summary: "加载淡入、失败占位；preview 开启后点击进灯箱。",
     Demo: ImageDemo,
     code: imageCode,
+  },
+  {
+    id: "lens",
+    name: "Lens",
+    group: "basic",
+    summary: "圆形放大镜跟随指针，支持键盘移动与固定镜片；倍数 / 尺寸可调。",
+    Demo: LensDemo,
+    code: lensCode,
   },
   {
     id: "title",
@@ -541,6 +603,14 @@ export const demos: DemoEntry[] = [
     summary: "滚动超过阈值浮出，点击平滑回顶；可指定滚动容器。",
     Demo: BackTopDemo,
     code: backTopCode,
+  },
+  {
+    id: "steps",
+    name: "Steps",
+    group: "navigation",
+    summary: "横向 / 纵向步骤，当前步 aria-current，可点击已到达步骤并支持出错态。",
+    Demo: StepsDemo,
+    code: stepsCode,
   },
   {
     id: "radio-group",
@@ -663,6 +733,14 @@ export const demos: DemoEntry[] = [
     code: backgroundCode,
   },
   {
+    id: "dot-pattern",
+    name: "Dot Pattern",
+    group: "layout",
+    summary: "SVG pattern 平铺点阵，间距 / 半径 / 位移可调，支持呼吸光晕与渐隐。",
+    Demo: DotPatternDemo,
+    code: dotPatternCode,
+  },
+  {
     id: "footer",
     name: "Footer",
     group: "layout",
@@ -725,6 +803,70 @@ export const demos: DemoEntry[] = [
     summary: "指标值、前后缀、趋势语义、图标、说明与加载骨架。",
     Demo: StatDemo,
     code: statCode,
+  },
+  {
+    id: "chart",
+    name: "Chart",
+    group: "data",
+    summary: "Recharts 图表族：折线、面积、柱状、饼环与雷达，共用数据 / 系列 API。",
+    Demo: ChartDemo,
+    code: chartCode,
+  },
+  {
+    id: "description-list",
+    name: "Description List",
+    group: "data",
+    summary: "dl / dt / dd 语义的键值表，1–3 列、横纵版式、分隔线与跨列。",
+    Demo: DescriptionListDemo,
+    code: descriptionListCode,
+  },
+  {
+    id: "timeline",
+    name: "Timeline",
+    group: "data",
+    summary: "时间列可放左右，语气节点 + 呼吸进行中；反转用于最新在前。",
+    Demo: TimelineDemo,
+    code: timelineCode,
+  },
+  {
+    id: "sortable",
+    name: "Sortable",
+    group: "data",
+    summary: "拖动排序列表，支持受控顺序、新增项对齐、横向布局与完整键盘移动。",
+    Demo: SortableDemo,
+    code: sortableCode,
+  },
+  {
+    id: "sortable-board",
+    name: "Sortable Board",
+    group: "data",
+    summary: "跨列拖动看板，支持列内重排、跨列移动、空列投放、移动限制与键盘操作。",
+    Demo: SortableBoardDemo,
+    code: sortableBoardCode,
+  },
+  {
+    id: "sortable-tree",
+    name: "Sortable Tree",
+    group: "interaction",
+    summary: "多层级拖动树，支持跨层级投放、可拖动层级白名单、最大深度与键盘浏览。",
+    Demo: SortableTreeDemo,
+    code: sortableTreeCode,
+  },
+  {
+    id: "split-pane",
+    name: "Split Pane",
+    group: "interaction",
+    summary: "左右 / 上下可调分栏，指针拖动经 rAF 合并，支持方向键、边界与双击复位。",
+    Demo: SplitPaneDemo,
+    code: splitPaneCode,
+  },
+  {
+    id: "context-menu",
+    name: "Context Menu",
+    group: "interaction",
+    summary: "右键或键盘触发，portal 视口夹取；方向键循环、禁用项跳过、Esc 归还焦点。",
+    Demo: ContextMenuDemo,
+    code: contextMenuCode,
   },
 ];
 

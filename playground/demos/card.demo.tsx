@@ -62,6 +62,20 @@ export function CardDemo() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
+        <Card variant="dashed">
+          <CardContent className="py-8 text-center text-sm text-[var(--star-fg-3)]">
+            variant=&quot;dashed&quot; · 空态占位
+          </CardContent>
+        </Card>
+        <Card flush>
+          <div className="h-20 bg-[var(--star-primary-soft)]" />
+          <CardContent className="px-5 pb-5 pt-3 text-sm text-[var(--star-fg-2)]">
+            flush · 通栏封面不留内边距
+          </CardContent>
+        </Card>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
         <Card interactive tabIndex={0}>
           <CardHeader>
             <div className="flex items-center justify-between gap-2">
