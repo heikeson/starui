@@ -55,7 +55,7 @@ export function Demo() {
 | `Image` | 加载淡入、失败槽位、尺寸预设 / 像素宽高、灯箱缩放拖拽、多图预览 | `src` `alt` `size` `width` `height` `variant` `ratio` `fallback` `zoom` `preview` `previewImages` `previewIndex` |
 | `ImageLightbox` | 独立灯箱：滚轮 / 按钮缩放、拖拽平移、双击切换、左右切图、焦点恢复 | `open` `onOpenChange` `src` `alt` `caption` `images` `index` `onIndexChange` |
 | `Title` | 三段排版 + 对齐 / 字重 / 截断 / 右侧槽位 | `title` `eyebrow` `description` `align` `weight` `truncate` `extra` |
-| `Card` | 5 外观（含 muted / dashed）× 3 内边距 × 6 语气，`flush` 去内边距，圆角可编程 | `variant` `size` `tone` `flush` `header` `extra` `footer` `loading` `radius` |
+| `Card` | 5 外观（含 muted / dashed）× 3 内边距 × 6 语气，`flush` 去内边距，圆角与表面皮肤可编程 | `variant` `size` `tone` `flush` `header` `extra` `footer` `loading` `radius` `surface` |
 | `Switch` | `role="switch"`，3 尺寸、加载、轨道文案 | `checked` `onCheckedChange` `size` `loading` `checkedChildren` `unCheckedChildren` |
 | `Tabs` | line / segmented / card × 3 尺寸 × 横纵方向 | `value` `defaultValue` `variant` `size` `orientation` `animated` |
 | `Dialog` | 原生 `<dialog>` + `showModal`；4 尺寸、语气、居中开关 | `open` `title` `size` `tone` `centered` `footer` |
@@ -100,7 +100,8 @@ export function Demo() {
 | `Table` | 3 尺寸、斑马纹 / 边框 / 吸顶 / 表体滚动、选中行铺底、选择 / 排序 / 展开；窄屏横向滚动且不阻断外层滚轮 | `columns` `size` `striped` `bordered` `stickyHeader` `maxHeight` `rowSelection` `sortable` `expandable` |
 | `Popover` | 锚定气泡，click / hover / focus、偏移 / 箭头 / 尺寸、窄屏视口回推 | `trigger` `offset` `arrow` `size` `side` `align` `collisionPadding` |
 | `Drawer` | 四向抽屉，overlay / push，4 尺寸预设 | `side` `mode` `size` `mask` `dragToClose` |
-| `ThemeProvider` | 7 套内置配色 + 自定义令牌覆盖 + 多主题并联 | `tokens` `darkTokens` `palette` `colorScheme` `scopes` `activeScope` |
+| `ThemeProvider` | 7 套配色、3 档圆角、表面样式包选择、令牌覆盖与多主题并联 | `tokens` `darkTokens` `palette` `design` `darkDesign` `shape` `surface` `stylePacks` `colorScheme` `scopes` `activeScope` |
+| `StylePackProvider` | 统一注册 / 注销 / 注入 `StarStylePack`（含包自带的颜色、圆角、字体、阴影与 CSS），默认加载 7 套内置包 | `packs` `registry` |
 | `DatePicker` | date / month / year / range，键盘、禁用日、footer 槽位 | `mode` `size` `value` `format` `disabledDate` `footer` |
 | `TimePicker` | 时 / 分 / 秒三列，步长、清空与可选无限滚动 | `format` `step` `size` `value` `clearable` `infiniteScroll` |
 | `DateTimePicker` | 单面板同时选日期与时间，支持秒、分钟步长、无限滚动、禁用日与清空 | `value` `format` `minuteStep` `size` `disabledDate` `allowClear` `infiniteScroll` |
@@ -158,7 +159,7 @@ export function Demo() {
 - **退场必须明显比进场短**：面板进场约 256ms、气泡 / 提示约 230ms（弹簧），退场只用 **80ms** 短曲线，且不做反向位移（反向位移会让元素「缩回去」，显黏），退场期间同时断开指针事件；`Accordion` 收起、`SpotlightCard` 聚光离场、`Checkbox` 取消勾选、`Tooltip` 消失同样各走更短的 fast / instant 档；
 - 减弱动效不是「全部关掉」：弹簧退回 `REDUCED_FADE`（只淡入淡出），按钮按压改用亮度变化，循环动画（`Marquee` / `ShimmerText` / `Skeleton`）直接停；
 - `Marquee` 滚出视口自动暂停，回到视口接着走；
-- CSS 过渡全部带 `data-star-motion`，`base.css` 在 `prefers-reduced-motion: reduce` 下统一压到 1ms；motion 组件统一走 `useReducedMotion()`，命中时关掉手势与弹簧；
+- CSS 过渡全部带 `data-star-motion`，`base.css` 聚合的 `base/foundation.css` 在 `prefers-reduced-motion: reduce` 下统一压到 1ms；motion 组件统一走 `useReducedMotion()`，命中时关掉手势与弹簧；
 - JS 动画（`NumberTicker`、`HoldToConfirm`）先调 `prefersReducedMotion()`，要求减弱动效时直接跳到终态；
 - `ShineBorder` 的边框环与内层底色可单独定制：`--star-shine-color`、`--star-shine-width`、`--star-shine-radius`、`--star-shine-bg`（内层透明时传 `transparent`，叠在图片或渐变上）；
 - 时长分四档：`--star-duration-instant` / `-fast` / `--star-duration` / `-slow`；
@@ -189,20 +190,25 @@ export function Demo() {
 | `NotificationBadge` | 不播弹跳 |
 | `SuccessCheck` | 不描边，直接显示完整对勾 |
 
-## 配色自定义
+## 主题与样式自定义
 
-颜色只走 `--star-*` 变量，所以换色有两种方式：
+颜色、圆角、字体、阴影与动效都只走 `--star-*` 变量，换样式不需要改组件：
 
 1. **预设**：`ThemeProvider palette="teal | indigo | amber | rose | forest | ocean | graphite"`，每套同时调整主色与中性表面；
 2. **全局覆盖**：直接改 `tokens.css` 或在宿主 CSS 里覆盖同名变量；
 3. **局部覆盖**：用 `ThemeProvider tokens` / `darkTokens` 在子树根节点覆盖，亮暗各一份。
+4. **形状预设**：`shape="default | sharp | soft"` 套用样式包里的圆角梯度；
+5. **表面样式包**：`StylePackProvider` 统一管理 `StarStylePack`，内置 `plain / sketch / tech / pixel / brutal / neumorphic / organic`；每个包可自带 `design` / `darkDesign` 令牌与 CSS，用 `defineStylePack` 新增、`useStylePacks` 运行时增删，再由 `surface` 选择；
+6. **设计令牌**：`design` 覆盖 `radius` / `fonts` / `shadows` / `motion`，`vars` 可写任意 `--star-*` 变量；数字在圆角按 px、动效按 ms 处理。
 
 ```tsx
-import { ThemeProvider } from "@heikeson/starui";
+import { StylePackProvider, ThemeProvider } from "@heikeson/starui";
 
-<ThemeProvider palette="indigo">
-  <App />
-</ThemeProvider>;
+<StylePackProvider>
+  <ThemeProvider palette="indigo">
+    <App />
+  </ThemeProvider>
+</StylePackProvider>;
 
 <ThemeProvider
   palette="indigo"
@@ -216,6 +222,16 @@ import { ThemeProvider } from "@heikeson/starui";
 
 `STAR_COLOR_TOKENS` 导出全部可覆盖的令牌名（`bg` / `surface` / `fg` / `primary` / `danger` / `success` / `warning` / `ring` 等）。因为只写变量不改类名，作用域内的所有 starui 组件都会跟着变色；`colorScheme="dark"` 会在包装节点上加 `.dark`，暗色令牌挂在 `.dark` 作用域上。
 `STAR_PALETTES` 导出全部内置配色名；同一作用域里 `tokens` 的同名变量优先于 `palette`，方便先选基线再局部微调。
+
+```tsx
+<ThemeProvider
+  shape="soft"
+  surface="sketch"
+  design={{ radius: { md: 12 }, fonts: { sans: '"Your Sans", sans-serif' } }}
+>
+  <App />
+</ThemeProvider>;
+```
 
 ## 在 blog-heikeson2026 中消费
 
@@ -270,7 +286,7 @@ starui/
 │  ├─ components/          # 每个组件一个目录：实现 + 出口 + 测试
 │  ├─ hooks/               # 跨组件复用逻辑
 │  ├─ lib/                 # cn 等纯函数
-│  ├─ styles/              # tokens.css / base.css
+│  ├─ styles/              # tokens.css / base.css 聚合入口 / base/*.css
 │  └─ index.ts             # 库入口
 ├─ playground/             # 开发预览页（不进产物）
 │  ├─ demos/               # 每个组件一个 demo

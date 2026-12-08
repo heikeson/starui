@@ -39,7 +39,7 @@
 - **配置**：无新增环境变量。新增运行时依赖 `motion` 与 `dayjs`（已写入 `dependencies`，安装即带入）；Tailwind `@source` 指向 `dist` 的写法不变。
 - **镜像**：无容器镜像。npm 包公开发布：`npm i @heikeson/starui@0.5.0`。
 - **回滚**：把版本锁回 `0.4.0`；本版无破坏性 API 变更，回滚后仅失去新增组件。
-- 需求文档：`docs/requirements/组件库与开发预览需求.md`、`docs/requirements/A5对齐方案.md`。
+- 需求文档：`docs/requirements/组件库与开发预览需求.md`。
 
 ### 完整变更 Full Changelog
 

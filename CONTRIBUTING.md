@@ -50,7 +50,7 @@ src/components/<name>/
 1. **样式只走令牌**：颜色、圆角、阴影一律 `var(--star-*)`，不写字面色值。
 2. **透明转发**：`...props` 放最后，`className` 用 `cn()` 合并，保证使用方能覆盖。
 3. **状态用 `useControllableState`**：受控与非受控只写一套分支，导出 `xxx` + `defaultXxx` + `onXxxChange`。
-4. **交互态可关**：带过渡的元素加 `data-star-motion`；`prefers-reduced-motion` 下由 `base.css` 统一压平。
+4. **交互态可关**：带过渡的元素加 `data-star-motion`；`prefers-reduced-motion` 下由 `base/foundation.css` 统一压平。
 5. **键盘可达**：不是原生按钮 / 链接的可点击元素，必须补 `role`、`tabIndex`、`onKeyDown`。
 6. **不动宿主**：不写 `body`、`html`、`*` 选择器；不引全局 reset。
 7. **运行时克制**：现有运行时为 `motion` + `recharts` + `dayjs` + `clsx` / `tailwind-merge` / `cva`；再加依赖需要单独说明理由，能用一个 CSS 变量或一个弹簧预设解决的不加包。
