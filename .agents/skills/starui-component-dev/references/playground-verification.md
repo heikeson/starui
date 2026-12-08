@@ -5,7 +5,7 @@
 - Vite's root is `playground/`; `@heikeson/starui` aliases to `src/index.ts`, so demos consume the public entry rather than internal files.
 - `playground/registry.ts` is the route manifest. Every entry owns its id, group, summary, demo component, and `?raw` source string.
 - `playground/components/demo-detail.tsx` renders the page header, bounded preview stage, API/source inspector, and previous/next navigation.
-- `scripts/starui-api-plugin.ts` scans `src/components/<name>/<name>.tsx` and serves `virtual:star-api`. `src/components/api-metadata.test.ts` guards coverage and descriptions.
+- `scripts/starui-api-plugin.ts` scans `src/components/<name>/<name>.tsx`, serves `virtual:star-api` for initial load / build, and exposes `GET /__starui/api?id=<name>` for the live dev manifest. When the derived manifest actually changes it emits the `starui:api-updated` HMR event and `demo-detail.tsx` refetches in place without a full reload. `src/components/api-metadata.test.ts` guards coverage and descriptions.
 - `playground/components/theme-studio.tsx` owns the preset/custom palette UI. The global theme lives on `html`; nested demos may use `ThemeProvider`.
 
 ## Preview Rules

@@ -7,7 +7,8 @@ import {
   TabsTrigger,
   cn,
 } from "@heikeson/starui";
-import componentApis from "virtual:star-api";
+import { useEffect, useState } from "react";
+import componentApis, { type ComponentApi } from "virtual:star-api";
 import { groupLabel, type DemoEntry } from "../registry";
 import type { ViewportId } from "./viewport-switch";
 
@@ -30,7 +31,35 @@ interface DemoDetailProps {
 export function DemoDetail({ entry, viewport, prev, next, onNavigate }: DemoDetailProps) {
   const { Demo } = entry;
   const lineCount = entry.code.split("\n").length;
-  const api = componentApis[entry.id];
+  const staticApi = componentApis[entry.id];
+  const [liveApi, setLiveApi] = useState<{ id: string; api?: ComponentApi } | null>(null);
+  const api = liveApi?.id === entry.id ? liveApi.api : staticApi;
+
+  useEffect(() => {
+    setLiveApi(null);
+    if (!import.meta.env.DEV) return;
+
+    let active = true;
+    const load = async () => {
+      try {
+        const response = await fetch(`/__starui/api?id=${encodeURIComponent(entry.id)}`, {
+          cache: "no-store",
+        });
+        if (!response.ok) return;
+        const payload = (await response.json()) as { api?: ComponentApi | null };
+        if (active) setLiveApi({ id: entry.id, api: payload.api ?? undefined });
+      } catch {
+        /* 取不到时沿用构建期静态清单 */
+      }
+    };
+    void load();
+    import.meta.hot?.on("starui:api-updated", load);
+    return () => {
+      active = false;
+      import.meta.hot?.off("starui:api-updated", load);
+    };
+  }, [entry.id]);
+
   const apiFieldCount =
     api?.sections.reduce((count, section) => count + section.fields.length, 0) ?? 0;
 
@@ -230,7 +259,7 @@ export function DemoDetail({ entry, viewport, prev, next, onNavigate }: DemoDeta
               </>
             ) : (
               <p className="px-4 py-8 text-xs text-[var(--star-fg-3)]">
-                这个目录还没有导出的 *Props 类型。
+                这个目录还没有导出的 *Props 类型；补充后保存文件会自动同步。
               </p>
             )}
           </TabsContent>

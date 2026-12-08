@@ -31,6 +31,7 @@ export type ApiManifest = Record<string, ComponentApi>;
 
 const VIRTUAL_ID = "virtual:star-api";
 const RESOLVED_ID = `\0${VIRTUAL_ID}`;
+const API_ENDPOINT = "/__starui/api";
 const COMPONENTS_DIR = resolve(process.cwd(), "src/components");
 
 const compact = (value: string) => value.replace(/\s+/g, " ").trim();
@@ -240,8 +241,17 @@ function generateModule(): string {
   return `const apis = ${JSON.stringify(buildApiManifest())};\nexport default apis;\n`;
 }
 
-/** 开发预览用：把组件 TSX 中的 *Props 定义转成可展示的 API 数据。 */
+const WATCH_EVENTS = new Set(["add", "addDir", "change", "unlink", "unlinkDir"]);
+
+/**
+ * 开发预览用：把组件 TSX 中的 *Props 定义转成可展示的 API 数据。
+ *
+ * 虚拟模块在 dev 下会被 Vite 缓存，新增组件或补完 Props 后不一定失效，
+ * 因此额外提供 `GET /__starui/api` 读取实时清单，并在清单变化时通知页面刷新。
+ */
 export function staruiApiPlugin(): Plugin {
+  let lastSerialized = "";
+
   return {
     name: "starui-api",
     enforce: "pre",
@@ -252,14 +262,37 @@ export function staruiApiPlugin(): Plugin {
       return id === RESOLVED_ID ? generateModule() : undefined;
     },
     configureServer(server) {
+      lastSerialized = JSON.stringify(buildApiManifest());
       server.watcher.add(COMPONENTS_DIR);
-    },
-    handleHotUpdate(context) {
-      if (!context.file.startsWith(COMPONENTS_DIR)) return;
-      const module = context.server.moduleGraph.getModuleById(RESOLVED_ID);
-      if (module) context.server.moduleGraph.invalidateModule(module);
-      context.server.ws.send({ type: "full-reload" });
-      return [];
+
+      server.middlewares.use(API_ENDPOINT, (request, response, next) => {
+        if (request.method !== "GET" && request.method !== "HEAD") {
+          next();
+          return;
+        }
+        const url = new URL(request.url ?? "/", "http://localhost");
+        const id = url.searchParams.get("id");
+        const manifest = buildApiManifest();
+        const payload = id ? { id, api: manifest[id] ?? null } : { manifest };
+        response.setHeader("Content-Type", "application/json; charset=utf-8");
+        response.setHeader("Cache-Control", "no-store");
+        response.end(request.method === "HEAD" ? undefined : JSON.stringify(payload));
+      });
+
+      server.watcher.on("all", (event, file) => {
+        if (!WATCH_EVENTS.has(event)) return;
+        if (!file.startsWith(COMPONENTS_DIR)) return;
+        const nextSerialized = JSON.stringify(buildApiManifest());
+        if (nextSerialized === lastSerialized) return;
+        lastSerialized = nextSerialized;
+        const module = server.moduleGraph.getModuleById(RESOLVED_ID);
+        if (module) server.moduleGraph.invalidateModule(module);
+        server.ws.send({
+          type: "custom",
+          event: "starui:api-updated",
+          data: { updatedAt: Date.now() },
+        });
+      });
     },
   };
 }
