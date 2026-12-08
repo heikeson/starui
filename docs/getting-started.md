@@ -8,11 +8,35 @@
 npm install @heikeson/starui
 ```
 
-`react` / `react-dom` 是 peer 依赖，不会重复安装；`tailwindcss` 是可选 peer，不装则组件只有结构、没有样式。
+`react` / `react-dom` 是 peer 依赖，不会重复安装。样式有两种入口：
+
+- `@heikeson/starui/styles.css`：给已有 Tailwind v4 的项目，工具类由宿主生成。
+- `@heikeson/starui/styles.standalone.css`：工具类已预编译，宿主不需要 Tailwind。
+
+`tailwindcss` 因此是 optional peer：只有使用 `styles.css` 时才需要安装。
+
+如果使用 `styles.css`，按项目构建工具补插件；已配置 Tailwind v4 的项目不需要重复安装：
+
+```bash
+# Vite
+npm i -D tailwindcss @tailwindcss/vite
+
+# Next.js / PostCSS
+npm i -D tailwindcss @tailwindcss/postcss
+```
+
+```ts
+// Vite：vite.config.ts
+import tailwindcss from "@tailwindcss/vite";
+export default defineConfig({ plugins: [tailwindcss()] });
+
+// Next.js：postcss.config.mjs
+export default { plugins: { "@tailwindcss/postcss": {} } };
+```
 
 ## 2. 引入样式
 
-Tailwind v4 项目（推荐）：
+已有 Tailwind v4 的项目：
 
 ```css
 /* app/globals.css */
@@ -21,7 +45,14 @@ Tailwind v4 项目（推荐）：
 @source "../node_modules/@heikeson/starui/dist";
 ```
 
-非 Tailwind 项目：只引 `starui/styles.css`，但组件上的工具类不会生成，需要自己按类名补样式——不建议。
+没有 Tailwind 的项目：改用独立入口，安装后即可用，不需要插件或 `@source`：
+
+```css
+/* app/globals.css */
+@import "@heikeson/starui/styles.standalone.css";
+```
+
+两种入口不要同时引入。独立入口同样保留 `--star-*` 令牌与样式包，主题覆盖方式不变。
 
 ## 3. 主题
 
@@ -67,17 +98,69 @@ export default function App() {
 }
 ```
 
-## 5. 服务端组件（RSC）注意
+## 5. 按需引入
+
+只使用少量组件时优先走组件子路径：
+
+```tsx
+import { Button } from "@heikeson/starui/button";
+import { Select } from "@heikeson/starui/select";
+import { Calendar } from "@heikeson/starui/calendar";
+```
+
+根入口继续兼容，且 ESM 产物已按 chunk 拆分：
+
+```tsx
+import { Button, Card } from "@heikeson/starui";
+```
+
+注意：
+
+- 组件子路径是 ESM；CJS 使用根入口。
+- `Chart` 子路径会带 `recharts`，`DatePicker` / `TimePicker` 会带 `dayjs`，只引基础组件时不会。
+- 默认 `StylePackProvider` 仍会注册全部内置样式包；需要最小样式包时使用
+  `@heikeson/starui/style-packs/plain` 等独立入口并显式传入 `packs`。
+
+## 6. 本地预览与静态输出
+
+仓库自带预览站，直接渲染 `src` 源码并即时热更新：
+
+```bash
+npm install
+npm run dev        # http://localhost:5173
+```
+
+- 左侧按「基础 / 框架 / 容器 / 界面 / 数据 / 交互 / 表单 / 反馈 / 动效 / 布局 / 浮层 / 导航 / 主题」分组；
+  `/` 聚焦搜索、`Esc` 清空；
+- `#overview` 是组件概览，`#button` 这类锚点直达组件；顶栏可切 320 / 768 / 1024 / 全宽、
+  7 套配色、自定义主色、亮暗与样式包；
+- 组件页的 API 表由 TSX 类型定义自动生成，源码与 API 在同一检查区切换。
+
+需要一份不依赖服务端的静态站时：
+
+```powershell
+npm run preview:build   # 输出到 preview/dist
+npm run preview:serve   # 本地检查静态产物（4173 端口）
+```
+
+静态包使用 hash 路由，API、源码与组件目录都会写进产物，不需要服务端重写。
+预览站只消费公开入口，不直接引用组件内部文件，避免「预览对了、包是错的」。
+
+`#guide` 是面向首次接入者的「安装与使用」页：安装命令、样式入口二选一、按需引入、
+ThemeProvider 与样式包都能在同一页看到。需要让 AI 直接使用这套组件时，把预览站的
+`/skill.md` 链接和一句需求一起交给 AI 即可。
+
+## 7. 服务端组件（RSC）注意
 
 带状态的组件（`Switch`、`Tabs`、`Dialog`、`Toast`、`Avatar`）文件首行有 `"use client"`，可以直接在 RSC 里作为客户端边界引入；纯展示组件（`Button`、`Card`、`Badge`、`Skeleton`、`Separator`、`Progress`）不带指令，可在服务端渲染。
 
 需要交互时，把使用它们的那一层标 `"use client"`。
 
-## 6. 排错
+## 8. 排错
 
 | 现象 | 原因 |
 |---|---|
-| 组件有结构没样式 | 没引 `styles.css`，或 Tailwind 未 `@source` 扫描 dist |
+| 组件有结构没样式 | 没引样式入口；用 `styles.css` 时 Tailwind 未 `@source` 扫描 dist，或应改用 `styles.standalone.css` |
 | 暗色不生效 | 没给 `html` 加 `dark` 类或 `data-theme="dark"` |
 | 弹层被父级裁切 | 父级有 `overflow: hidden` 或 `transform`，原生 dialog 已置顶，检查是否用了自定义弹层 |
 | 动效不播放 | 系统开启了「减弱动态效果」，这是预期行为 |

@@ -120,18 +120,126 @@ import { StylePackProvider, ThemeProvider } from "@heikeson/starui";
 </StylePackProvider>;
 ```
 
-| 内置包 | 效果 |
-|---|---|
-| `plain` | 去掉卡片与弹层投影，保留描边 |
-| `sketch` | 纸纤维、胶带、咖啡渍、彩色铅笔页边线、马克笔与手写体，自带暖纸调色板 |
-| `tech` | 深空 HUD、双层网格、切角按钮、四角标记、扫描线与青 / 蓝 / 品红状态色 |
-| `pixel` | 8-bit 调色板、4px 墨框、零圆角、硬阴影与瞬间状态切换 |
-| `brutal` | 2px 墨框、硬阴影、直角、酸柠绿 hover 与按压归零 |
-| `neumorphic` | 同色材质、左上高光 / 右下暗影、凸起与凹陷双阴影 |
-| `organic` | 暖米纸感、亚麻纤维、大圆角、衬线标题与 blob 标签 |
+| 内置包 | 明暗支持 | 效果 |
+|---|---|---|
+| `plain` | 亮暗兼得 | 去掉卡片与弹层投影，保留描边 |
+| `sketch` | 亮暗兼得 | 纸纤维、胶带、咖啡渍、彩色铅笔页边线、马克笔与手写体，自带暖纸调色板 |
+| `tech` | **暗色专用** | 深空 HUD、双层网格、切角按钮、四角标记、扫描线与青 / 蓝 / 品红状态色；不写 `darkDesign`，亮色令牌即暗色令牌 |
+| `pixel` | 亮暗兼得 | 8-bit 调色板、4px 墨框、零圆角、硬阴影与瞬间状态切换 |
+| `brutal` | 亮暗兼得 | 2px 墨框、硬阴影、直角、酸柠绿 hover 与按压归零 |
+| `neumorphic` | 亮暗兼得 | 同色材质、左上高光 / 右下暗影、凸起与凹陷双阴影 |
+| `organic` | 亮暗兼得 | 暖米纸感、亚麻纤维、大圆角、衬线标题与 blob 标签 |
+
+每个包用 `tone` 声明支持的明暗模式：`both`（默认，有 `darkDesign` 时成立）、
+`light`（只支持亮色）、`dark`（只支持暗色）。暗色专用包不写 `darkDesign`，
+其 `design` 同时用于亮暗两侧；预览站的样式包列表会显示该状态。
 
 `default` 不是包，表示不注入任何皮肤。内置包位于
 `src/components/theme-provider/style-packs/`，新增风格只需要再建一个包文件。
+
+### 代码样式包
+
+代码块有独立的 `CodeStylePack`，与页面材质包解耦，避免浅色纸面材质强行套到代码面板上。
+每个包只声明 `data-star-code-style` 作用域内的 `--star-code-*` 令牌与可选 CSS，
+`CodeBlock` 只负责读取 `codeStyle`。`CodeStyleProvider` 负责注册、注销和注入；
+没有 Provider 时，`CodeBlock` 会为当前内置包注入一份回退 CSS。
+
+```tsx
+import {
+  CodeBlock,
+  CodeStyleProvider,
+  defineCodeStylePack,
+} from "@heikeson/starui";
+
+const blueprintCode = defineCodeStylePack({
+  id: "blueprint",
+  label: "蓝图",
+  tone: "dark",
+  vars: {
+    bg: "#0b1f33",
+    fg: "#d8ecff",
+    keyword: "#65c4ff",
+    border: "#2b5b76",
+  },
+  css: `
+    [data-star-code-style="blueprint"] {
+      border-style: dashed;
+    }
+  `,
+});
+
+<CodeStyleProvider packs={[blueprintCode]}>
+  <CodeBlock code={source} codeStyle="blueprint" />
+</CodeStyleProvider>;
+```
+
+| 内置代码样式 | 基调 | 效果 |
+|---|---|---|
+| `midnight` | 深色 | 默认墨绿面板，低饱和语法色 |
+| `paper` | 浅色 | 暖白纸面与柔和描边 |
+| `terminal` | 深色 | 黑底荧光绿、扫描线与等宽字 |
+| `sketch` | 浅色 | 暖纸纹、虚线墨框与马克笔高亮 |
+| `github-dark` | 深色 | GitHub 暗色：中性灰蓝、清晰语法色 |
+| `github-light` | 浅色 | 白底细边框，适合文档与浅色工作台 |
+| `nord` | 深色 | 低饱和极地蓝灰，冷色语法 |
+| `dracula` | 深色 | 紫黑底、粉紫与青绿高饱和语法 |
+| `solarized-dark` | 深色 | 经典青黑底、暖黄与青色语法 |
+| `solarized-light` | 浅色 | 暖纸底、低对比语法，适合长读 |
+| `monokai` | 深色 | 黑底暖黄关键字与荧光强调 |
+| `rose-pine` | 深色 | 低饱和紫灰底、玫瑰与鸢尾语法 |
+
+代码块的选中态由面板自身令牌推导，不读页面 `--star-selection`：
+选中底色为 `fg` 25% 混入 `bg`，选中文字固定为 `--star-code-fg`。
+因此深色包不会出现「深色字压深色底」，浅色包也不会出现浅色语法字叠浅底。
+包内仍可覆盖 `selection` 令牌或写自己的 `[data-star-code-style="<id>"] ::selection`。
+
+`wrap` 默认 `true`，长行在面板宽度内自动换行；传 `wrap={false}` 时由 `ScrollArea`
+横向延伸并滚动。`theme` 支持 `light / dark / auto`：`auto` 先读宿主根节点的
+`.dark` / `data-theme`，没有显式标记时再跟随系统 `prefers-color-scheme`；
+显式 `codeStyle` 始终优先于主题映射，未传 `codeStyle` 时才映射到
+`paper`（亮）/ `midnight`（暗）。
+
+### 按亮暗与材质主题选包
+
+`codeStyle` 除了字符串，还可以传映射对象，让同一份页面在不同亮暗或材质包下自动换代码样式：
+
+```tsx
+<CodeBlock
+  code={source}
+  theme="auto"
+  codeStyle={{
+    light: "github-light",
+    dark: "github-dark",
+    surface: {
+      sketch: "sketch",
+      tech: "terminal",
+      pixel: "monokai",
+    },
+  }}
+/>
+```
+
+解析顺序固定为：
+
+1. 最近的 `[data-star-surface]`（没有则看根节点）命中 `surface` 映射；
+2. 当前亮暗命中 `light` / `dark`；
+3. 都没有时回到主题默认 `paper` / `midnight`。
+
+`theme` 只决定“当前是亮还是暗”，不覆盖显式字符串；`surface` 映射只按材质包 id 匹配，
+不会读取材质包的颜色。材质包被移除或未配置映射时，会自动回落到亮暗映射，不需要改组件。
+
+### 滚动区高度
+
+`ScrollArea` 的高度默认是自动的：内容多高容器多高，`maxHeight` 只做上限，
+超过后才出现纵向滚动条。需要固定视觉高度时传 `height`：
+
+```tsx
+<ScrollArea maxHeight="16rem">{children}</ScrollArea>
+<ScrollArea height="12rem">{children}</ScrollArea>
+```
+
+`CodeBlock` 默认 `maxHeight="24rem"`，同样是“封顶 + 自动高度”；传 `maxHeight={false}`
+可完全取消封顶，让代码块按行数自然撑开。
 
 自定义包：
 
@@ -181,10 +289,25 @@ has("sketch");            // 查询
 `ThemeProvider` 时会自动补一个 Provider，也可以用 `stylePacks` 传入自定义包；
 已经有外层 Provider 时，由外层统一管理，避免重复注入。
 
+默认会注入**全部已注册包**的 CSS。生产环境如果只需要一套皮肤，用 `inject` 收窄注入，
+注册表仍然保留全部包，之后切换 `surface` 时不需要重新注册：
+
+```tsx
+<StylePackProvider packs={BUILTIN_STYLE_PACKS} inject="sketch">
+  <ThemeProvider surface="sketch">
+    <App />
+  </ThemeProvider>
+</StylePackProvider>;
+```
+
+`inject` 可传单个 id 或 id 数组；传空数组则不注入。七套内置包全量注入约 44 KB CSS，
+单套 0.5–12 KB，按需收窄能直接减小 DOM 样式体积。
+
 `surface` 会接管对应组件的描边、阴影与圆角语言；需要保留自己的圆角时，
 继续用 `design.radius` 覆盖。
 
-样式包优先复用这些稳定标记，不必依赖组件内部类名：
+样式包优先复用这些稳定标记，不必依赖组件内部类名（完整契约与逐组件清单见
+`docs/hooks.md`）：
 
 - 表面：`data-star-card`、`data-star-card-title`、`data-star-table`、`data-star-table-scroll`
 - 控件：`data-star-button`、`data-star-input`、`data-star-tag`、`data-star-select`
@@ -239,6 +362,9 @@ const design: StarDesignTokens = {
 ## 与 Tailwind v4 的关系
 
 `tokens.css` 末尾有 `@theme inline` 映射，装了 Tailwind v4 的项目会额外得到 `bg-star-surface`、`text-star-fg`、`rounded-star-md` 这类工具类。没装 Tailwind 时该块被忽略，`var(--star-*)` 依然可用。
+
+非 Tailwind 项目请引 `@heikeson/starui/styles.standalone.css`：它已把组件实际用到的工具类预编译进产物，
+并保留同一套 `--star-*` 令牌与样式包。两种入口只选一种，主题覆盖代码不需要改。
 
 ## 对比度
 

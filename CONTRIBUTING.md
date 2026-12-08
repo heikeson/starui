@@ -44,6 +44,21 @@ src/components/<name>/
 ```
 
 新增组件后，必须在 `src/components/index.ts` 里补导出，否则使用方拿不到。
+构建入口与预览 API 都会从这份公开 barrel 自动生成，不需要手工维护 83 条子路径。
+
+涉及包入口时还要跑：
+
+```bash
+npm test -- src/components/package-contract.test.ts
+npm run build   # 会额外执行 scripts/verify-package.mjs
+```
+
+组件子路径只提供 ESM；根入口保留 CJS。不要为了新增子路径复制一份 CJS 公共代码。
+
+样式产物有两个入口：`styles.css` 给 Tailwind v4 宿主，`styles.standalone.css` 由
+`scripts/build-standalone-css.mjs` 预编译工具类，供没有 Tailwind 的宿主安装即用。
+后者不含 Preflight，只补 `--tw-border-style`、`border: 0 solid` 等组件必需项；
+改组件类名后要重新构建，`scripts/verify-package.mjs` 会校验产物。
 
 ## 实现规范
 
@@ -52,8 +67,11 @@ src/components/<name>/
 3. **状态用 `useControllableState`**：受控与非受控只写一套分支，导出 `xxx` + `defaultXxx` + `onXxxChange`。
 4. **交互态可关**：带过渡的元素加 `data-star-motion`；`prefers-reduced-motion` 下由 `base/foundation.css` 统一压平。
 5. **键盘可达**：不是原生按钮 / 链接的可点击元素，必须补 `role`、`tabIndex`、`onKeyDown`。
-6. **不动宿主**：不写 `body`、`html`、`*` 选择器；不引全局 reset。
+6. **不动宿主**：组件源码不写 `body`、`html`、`*` 选择器；不往 `styles.css` 加全局 reset。
+   独立入口的最小兼容层只允许出现在 `scripts/build-standalone-css.mjs`。
 7. **运行时克制**：现有运行时为 `motion` + `recharts` + `dayjs` + `clsx` / `tailwind-merge` / `cva`；再加依赖需要单独说明理由，能用一个 CSS 变量或一个弹簧预设解决的不加包。
+
+完整公开边界见 `docs/contracts.md`，滚动与样式钩子见 `docs/hooks.md`。
 
 ## 测试
 

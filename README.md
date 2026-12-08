@@ -1,23 +1,51 @@
 # StarUI
 
-React 19 + Tailwind CSS v4 的组件库。令牌驱动、无全局重置、不绑定任意路由或状态库。
+React 19 的组件库。令牌驱动、默认样式不含 Preflight、不绑定任意路由或状态库；Tailwind v4 可选。
 
 - **定位**：**自用**组件包，只服务作者自有项目（如 `blog-heikeson2026`），不追求替代任何通用组件库；要完整清单、官方文档与长期支持，请直接用[原项目](#实现来源与许可)。
 - **当前版本**：`0.5.0`（发布到 npm：`@heikeson/starui`）
-- **运行要求**：React ≥ 18.2、Tailwind CSS ≥ 4（可选，不装 Tailwind 时组件样式会缺失）
-- **产物体积**：`dist` 内只有一份 ESM + 一份 CJS + 类型声明 + 一份 `styles.css`
+- **运行要求**：React ≥ 18.2；Tailwind CSS ≥ 4 仅在使用 `styles.css` 时需要
+- **产物体积**：根 ESM + CJS、83 个组件 ESM 子路径、7 套样式包子路径、类型声明、`styles.css` 与预编译的 `styles.standalone.css`
 
 ## 安装
 
 ```bash
 npm install @heikeson/starui
-# 若项目未装 Tailwind v4
-npm install -D tailwindcss @tailwindcss/postcss
+```
+
+安装后有两种接入方式，按宿主项目是否已有 Tailwind v4 选择：
+
+| 宿主项目 | 样式入口 | 需要 Tailwind |
+|---|---|---|
+| 已有 Tailwind v4 | `@heikeson/starui/styles.css` | 是，让 Tailwind 扫描库产物 |
+| 没有 Tailwind | `@heikeson/starui/styles.standalone.css` | 否，工具类已预编译 |
+
+`styles.css` 只带令牌与基础层，组件上的工具类由消费端 Tailwind 生成；
+`styles.standalone.css` 在发布时已扫描 `dist` 并编译全部实际用到的工具类，
+不含 Preflight，只补组件需要的最小兼容 reset。两种入口都保留 `--star-*` 令牌与样式包能力。
+
+只在选择 `styles.css` 时安装 Tailwind。按项目已有的接入方式补插件，不要重复装两套：
+
+| 构建工具 | 额外安装 | 说明 |
+|---|---|---|
+| Vite | `npm i -D tailwindcss @tailwindcss/vite` | 在 `vite.config.ts` 注册 `tailwindcss()` |
+| Next.js / PostCSS | `npm i -D tailwindcss @tailwindcss/postcss` | 在 `postcss.config.mjs` 注册插件 |
+| 已配置 Tailwind v4 | 不需要额外安装 | 只补 `@import` 与 `@source` |
+
+`@tailwindcss/postcss` 只用于 Next.js / PostCSS；Vite 项目应使用 `@tailwindcss/vite`。
+
+```ts
+// Vite
+import tailwindcss from "@tailwindcss/vite";
+export default defineConfig({ plugins: [tailwindcss()] });
+
+// Next.js / PostCSS：postcss.config.mjs
+export default { plugins: { "@tailwindcss/postcss": {} } };
 ```
 
 ## 接入
 
-在全局 CSS 里引入令牌，并让 Tailwind 扫描库产物（否则打包时会摇掉库内用到的工具类）：
+**已有 Tailwind v4**：在全局 CSS 里引入令牌，并让 Tailwind 扫描库产物：
 
 ```css
 @import "tailwindcss";
@@ -27,7 +55,14 @@ npm install -D tailwindcss @tailwindcss/postcss
 @source "../node_modules/@heikeson/starui/dist";
 ```
 
-然后在组件里直接用：
+**没有 Tailwind**：只引独立入口，不需要 `@source`，也不需要任何 Tailwind 插件：
+
+```css
+/* app/globals.css */
+@import "@heikeson/starui/styles.standalone.css";
+```
+
+两种方式只能选一种，不要同时引入。组件用法完全相同：
 
 ```tsx
 import { Button, Card, CardContent, Switch } from "@heikeson/starui";
@@ -43,6 +78,22 @@ export function Demo() {
   );
 }
 ```
+
+### 按需引入
+
+组件子路径会直接进入单个组件及其依赖；根入口的 ESM 产物也已按 chunk 拆分，
+消费端 bundler 同样可以摇掉未使用组件：
+
+```tsx
+import { Button } from "@heikeson/starui/button";
+import { Chart } from "@heikeson/starui/chart";
+import { Calendar } from "@heikeson/starui/calendar";
+```
+
+- 组件子路径只提供 **ESM**；需要 `require()` 时继续用根入口。
+- 只引 `Button` 时不会带入 `Chart`、日期组件、`dayjs`、`recharts` 或 7 套样式包代码。
+- 样式包也可按需引入：`import { plainStylePack } from "@heikeson/starui/style-packs/plain";`
+- 完整入口与组件作者边界见 [公开契约](docs/contracts.md)。
 
 ## 组件
 
@@ -95,18 +146,19 @@ export function Demo() {
 | `Upload` | 拖拽 / 点选，数量 / 大小 / beforeUpload / 5 状态 | `accept` `maxCount` `listType` `beforeUpload` `status` |
 | `Calendar` | 紧凑 42 格、年视图、大月历；跨天事件条、区间高亮、事件点击与键盘导航；同目录 `CalendarAgenda` 提供窄屏议程 | `mode` `size` `disabledDate` `events` `range` `onEventClick` `maxEventLanes` |
 | `Carousel` | slide / fade × 横纵方向，拖拽与自动播放；悬停 / 聚焦暂停 | `effect` `orientation` `draggable` `autoPlay` `loop` |
-| `BackTop` | 默认右下角，icon / progress 外观 | `threshold` `position` `variant` `target` |
-| `ScrollArea` | 横 / 纵 / 双向细圆角滚动条，2 尺寸、边缘渐隐；内层无纵向位移时滚轮继续带动外层 | `orientation` `size` `fade` `maxHeight` `contain` |
+| `BackTop` | 默认右下角，icon / progress 外观；默认 portal 到 `body`，不会被带 `container-type` 的祖先困住 | `threshold` `position` `variant` `target` `container` |
+| `ScrollArea` | 横 / 纵 / 双向细圆角滚动条，2 尺寸、边缘渐隐；高度默认随内容，`height` 固定、`maxHeight` 只封顶；内层无纵向位移时滚轮继续带动外层 | `orientation` `size` `fade` `height` `maxHeight` `contain` |
 | `Table` | 3 尺寸、斑马纹 / 边框 / 吸顶 / 表体滚动、选中行铺底、选择 / 排序 / 展开；窄屏横向滚动且不阻断外层滚轮 | `columns` `size` `striped` `bordered` `stickyHeader` `maxHeight` `rowSelection` `sortable` `expandable` |
 | `Popover` | 锚定气泡，click / hover / focus、偏移 / 箭头 / 尺寸、窄屏视口回推 | `trigger` `offset` `arrow` `size` `side` `align` `collisionPadding` |
 | `Drawer` | 四向抽屉，overlay / push，4 尺寸预设 | `side` `mode` `size` `mask` `dragToClose` |
 | `ThemeProvider` | 7 套配色、3 档圆角、表面样式包选择、令牌覆盖与多主题并联 | `tokens` `darkTokens` `palette` `design` `darkDesign` `shape` `surface` `stylePacks` `colorScheme` `scopes` `activeScope` |
-| `StylePackProvider` | 统一注册 / 注销 / 注入 `StarStylePack`（含包自带的颜色、圆角、字体、阴影与 CSS），默认加载 7 套内置包 | `packs` `registry` |
+| `StylePackProvider` | 统一注册 / 注销 / 注入 `StarStylePack`（含包自带的颜色、圆角、字体、阴影与 CSS），默认加载 7 套内置包；`inject` 可只注入指定包 | `packs` `registry` `inject` |
+| `CodeStyleProvider` | 代码样式包注册表与注入器，默认提供 12 套代码样式；可运行时增删并只注入指定包 | `packs` `registry` `inject` |
 | `DatePicker` | date / month / year / range，键盘、禁用日、footer 槽位 | `mode` `size` `value` `format` `disabledDate` `footer` |
 | `TimePicker` | 时 / 分 / 秒三列，步长、清空与可选无限滚动 | `format` `step` `size` `value` `clearable` `infiniteScroll` |
 | `DateTimePicker` | 单面板同时选日期与时间，支持秒、分钟步长、无限滚动、禁用日与清空 | `value` `format` `minuteStep` `size` `disabledDate` `allowClear` `infiniteScroll` |
 | `Form` | horizontal / vertical / inline，校验时机与 useForm | `form` `layout` `labelAlign` `labelWidth` `requiredMark` `validateTrigger` |
-| `CodeBlock` | 5 语言、固定深色 / 浅色代码面板、行号 / 换行 / 复制 / 高亮；长行横向滚动不拦截纵向页面 | `code` `language` `theme` `lineNumbers` `highlight` `maxHeight` |
+| `CodeBlock` | 5 语言、默认自动换行，`wrap={false}` 时横向滚动；`light / dark / auto` 主题、12 套代码样式包、行号 / 复制 / 高亮；`maxHeight={false}` 完全自动高度 | `code` `language` `theme` `codeStyle` `wrap` `lineNumbers` `highlight` `maxHeight` |
 | `Cursor` | dot / ring / underline / crosshair × 3 尺寸，拖尾 | `variant` `size` `trail` `blendMode` |
 | `Icon` | 5 尺寸 × 3 线宽 × 5 语气，可旋转 | `size` `strokeWidth` `tone` `spin` `label` |
 | `Time` | relative / absolute / calendar，live 刷新 | `value` `format` `live` `interval` `title` |
@@ -159,7 +211,7 @@ export function Demo() {
 - **退场必须明显比进场短**：面板进场约 256ms、气泡 / 提示约 230ms（弹簧），退场只用 **80ms** 短曲线，且不做反向位移（反向位移会让元素「缩回去」，显黏），退场期间同时断开指针事件；`Accordion` 收起、`SpotlightCard` 聚光离场、`Checkbox` 取消勾选、`Tooltip` 消失同样各走更短的 fast / instant 档；
 - 减弱动效不是「全部关掉」：弹簧退回 `REDUCED_FADE`（只淡入淡出），按钮按压改用亮度变化，循环动画（`Marquee` / `ShimmerText` / `Skeleton`）直接停；
 - `Marquee` 滚出视口自动暂停，回到视口接着走；
-- CSS 过渡全部带 `data-star-motion`，`base.css` 聚合的 `base/foundation.css` 在 `prefers-reduced-motion: reduce` 下统一压到 1ms；motion 组件统一走 `useReducedMotion()`，命中时关掉手势与弹簧；
+- CSS 过渡全部带 `data-star-motion`，`base.css` 聚合的 `base/foundation.css` 在 `prefers-reduced-motion: reduce` 下统一压到 1ms；motion 组件统一走 `useReducedMotion()`，命中时关掉手势与弹簧；组件与样式包的稳定钩子契约见 `docs/hooks.md`；
 - JS 动画（`NumberTicker`、`HoldToConfirm`）先调 `prefersReducedMotion()`，要求减弱动效时直接跳到终态；
 - `ShineBorder` 的边框环与内层底色可单独定制：`--star-shine-color`、`--star-shine-width`、`--star-shine-radius`、`--star-shine-bg`（内层透明时传 `transparent`，叠在图片或渐变上）；
 - 时长分四档：`--star-duration-instant` / `-fast` / `--star-duration` / `-slow`；
@@ -198,8 +250,23 @@ export function Demo() {
 2. **全局覆盖**：直接改 `tokens.css` 或在宿主 CSS 里覆盖同名变量；
 3. **局部覆盖**：用 `ThemeProvider tokens` / `darkTokens` 在子树根节点覆盖，亮暗各一份。
 4. **形状预设**：`shape="default | sharp | soft"` 套用样式包里的圆角梯度；
-5. **表面样式包**：`StylePackProvider` 统一管理 `StarStylePack`，内置 `plain / sketch / tech / pixel / brutal / neumorphic / organic`；每个包可自带 `design` / `darkDesign` 令牌与 CSS，用 `defineStylePack` 新增、`useStylePacks` 运行时增删，再由 `surface` 选择；
+5. **表面样式包**：`StylePackProvider` 统一管理 `StarStylePack`，内置 `plain / sketch / tech / pixel / brutal / neumorphic / organic`；每个包可自带 `design` / `darkDesign` 令牌与 CSS，并用 `tone` 声明 `both / light / dark` 明暗支持（`tech` 为暗色专用包）；用 `defineStylePack` 新增、`useStylePacks` 运行时增删，再由 `surface` 选择；
 6. **设计令牌**：`design` 覆盖 `radius` / `fonts` / `shadows` / `motion`，`vars` 可写任意 `--star-*` 变量；数字在圆角按 px、动效按 ms 处理。
+7. **代码样式包**：`CodeStyleProvider` 管理 `CodeStylePack`，内置 `midnight / paper / terminal / sketch / github-dark / github-light / nord / dracula / solarized-dark / solarized-light / monokai / rose-pine`；用 `defineCodeStylePack` 注册自定义包，再由 `CodeBlock codeStyle="<id>"` 指定。`theme="auto"` 跟随宿主 `.dark` / `data-theme` 与系统偏好。`codeStyle` 也可传映射对象，按材质主题或亮暗自动选包，优先级为 **材质主题 > 当前亮暗 > 主题默认**。代码块默认自动换行，需要横向滚动时传 `wrap={false}`。
+
+```tsx
+<CodeBlock
+  code={source}
+  theme="auto"
+  codeStyle={{
+    light: "github-light",
+    dark: "github-dark",
+    surface: { sketch: "sketch", tech: "terminal", pixel: "monokai" },
+  }}
+/>
+```
+
+最近的 `data-star-surface`（或根节点）命中 `surface` 映射时优先使用它；未命中的材质回落到 `light` / `dark`；两者都没有时使用主题默认 `paper` / `midnight`。实际生效来源可通过 `data-code-style-source`（`explicit` / `surface` / `light` / `dark` / `theme`）与 `data-code-surface` 观察。
 
 ```tsx
 import { StylePackProvider, ThemeProvider } from "@heikeson/starui";
@@ -259,24 +326,51 @@ import { BlurFade, SpotlightCard, TiltCard } from "@heikeson/starui";
 - 带状态的组件（`Tabs`、`Dialog`、`Popover`、`TiltCard`、`BlurFade` 等）自带 `"use client"`，App Router 里直接用；
 - 令牌是 `--star-*`，与 blog 的 `--blkes-*` 互不覆盖；想统一观感就在 `styles/theme.css` 里做映射；
 - 动效统一走 `prefers-reduced-motion`，与 blog 的 `styles/motion.css` 不冲突；
-- `@source` 那行不能省：Tailwind v4 只扫项目文件，不扫 `node_modules`。
+- 使用 `styles.css` 时 `@source` 那行不能省：Tailwind v4 只扫项目文件，不扫 `node_modules`；
+  改用 `styles.standalone.css` 的项目则不需要这一行。
 
 ## 本地预览
 
-仓库自带一个 Vite 预览页，直接渲染 `src` 源码，改组件或令牌即时热更新，不需要另起项目：
+仓库自带组件预览站：左侧是 83 个组件的分组目录，`#overview` 提供使用方式与契约说明，
+组件页同时展示组件介绍、功能概览、真实 demo、自动生成的 API 表与源码。
 
 ```bash
 npm install
 npm run dev        # http://localhost:5173
 ```
 
+需要交付一份不依赖服务端的静态站：
+
+```powershell
+npm run preview:build   # 输出到 preview/dist
+npm run preview:serve   # 本地检查静态产物
+```
+
+静态包使用 hash 路由，API、源码和组件目录都会写进产物，不需要服务端重写。
+首次接入可打开预览站的 `#guide`：安装、样式入口二选一、按需引入、主题与样式包都在同一页。
+入口、钩子与样式包的稳定边界见 [公开契约](docs/contracts.md) 与 [组件钩子](docs/hooks.md)。
+
+### 给 AI 的技能
+
+预览站根目录直接提供 `/skill.md`。把链接和一句需求一起交给 AI 即可：
+
+```text
+帮我用 StarUI 写一个带保存反馈的表单页面。
+请先阅读 https://your-preview-host/skill.md，按里面的组件、样式入口和令牌约定实现。
+```
+
+仓库内还有一份 `.agents/skills/starui-component-dev/SKILL.md`，只用于修改这个仓库本身。
+
 页面能力：
 
 - 左侧按「基础 / 框架 / 容器 / 界面 / 数据 / 交互 / 表单 / 反馈 / 动效 / 布局 / 浮层 / 导航 / 主题」分组导航，`/` 聚焦搜索框、`Esc` 清空；
 - 主区一次只显示一个组件：页面头部 + 点阵预览舞台 + API / 源码检查区 + 前后翻阅，`#button` 这类锚点即当前组件，浏览器前进后退跟着走；
 - 顶栏切换 7 套预设 / 自定义主色、亮暗主题与预览视口（320 / 768 / 1024 / 全宽）；亮暗与配色切换使用径向揭幕，减弱动效时直接更新。
+- 首页「组件概览」介绍按需入口、令牌、可访问性与组件目录；组件页会从真实 Props 自动归纳功能概览。
+- 静态构建保留组件目录、源码、API 与主题切换，不需要服务端路由；API 表在窄屏改为逐项卡片，
+  不要求横向拖动。
 
-`playground/**` 只服务于开发预览：`tsup` 的入口只有 `src/index.ts`，`package.json` 的 `files` 不含 `playground`，所以它不会进库产物、也不会进 npm 包。只想监听库构建时用 `npm run dev:lib`。
+`playground/**` 只服务于开发预览：组件与样式包由 `scripts/library-entries.ts` 自动生成多入口构建表，`package.json` 的 `files` 不含 `playground`，所以它不会进库产物、也不会进 npm 包。只想监听库构建时用 `npm run dev:lib`。
 
 ## 目录结构
 
@@ -290,9 +384,11 @@ starui/
 │  └─ index.ts             # 库入口
 ├─ playground/             # 开发预览页（不进产物）
 │  ├─ demos/               # 每个组件一个 demo
-│  └─ components/          # 预览页自身的 UI：侧栏 / 详情 / 主题 / 视口
+│  └─ components/          # 预览页自身的 UI：概览 / 侧栏 / 详情 / 主题 / 视口
 ├─ scripts/
 │  ├─ copy-styles.mjs      # 构建后合并样式产物
+│  ├─ library-entries.ts   # 从公开 barrel 生成组件与样式包入口
+│  ├─ verify-package.mjs   # 构建后校验子路径、类型与样式产物
 │  └─ run-vitest.mjs       # 测试启动封装
 ├─ docs/                   # 使用与主题文档
 ├─ .github/workflows/      # CI 与发布
@@ -308,7 +404,9 @@ starui/
 |---|---|
 | `npm run dev` | 起 Vite 预览页（`playground/`，5173 端口） |
 | `npm run dev:lib` | tsup 监听构建，只看产物时用 |
-| `npm run build` | 产物 + 类型声明 + styles.css |
+| `npm run build` | 产物 + 类型声明 + styles.css + styles.standalone.css |
+| `npm run preview:build` | 静态构建预览站到 `preview/dist` |
+| `npm run preview:serve` | 本地服务静态预览产物（4173 端口） |
 | `npm run typecheck` | `tsc --noEmit`（含 playground） |
 | `npm run lint` | ESLint 扁平配置 |
 | `npm run test` | Vitest（jsdom） |
@@ -362,27 +460,19 @@ starui/
 - `Dialog` 依赖原生 `<dialog>`，不支持 IE 与旧版 Safari。
 - 粒子、复杂物理场景尚未覆盖；现有动效只使用 `motion` 与 CSS，不引入额外动画库。
 - 预览页的 API 表由源码自动生成，但仍是只读检查器，不提供实时 props 编辑。
-- 暗色与状态色对比度未逐一实测。
+- 组件特有的叠色、半透明遮罩与自定义样式包组合仍需按实际页面单独验收对比度。
 
 ## 文档
 
 - [快速开始](docs/getting-started.md)
+- [公开契约](docs/contracts.md)
 - [主题与令牌](docs/theming.md)
+- [组件钩子契约](docs/hooks.md)
 - [组件文档示例：Button](docs/components/button.md)
+- [消费者技能：预览站 /skill.md](playground/public/skill.md)
 - [仓库 Skill](.agents/skills/starui-component-dev/SKILL.md)
 - [贡献指南](CONTRIBUTING.md)
 - [变更记录](CHANGELOG.md)
-
-## 发布
-
-发布由 tag 触发，两件事分成两个 job：`publish` 跑 `npm run verify` + `npm publish --provenance`，`release` 从 `CHANGELOG.md` 切出本版段落建 GitHub Release。两者用 `needs` + `if: always()` 解耦，npm 失败不会挡住 Release，正文开头会带一行状态提示。
-
-### 发一版
-
-1. `package.json` → `version` 与 `CHANGELOG.md` 的版本段写进**同一笔**提交：`chore(release): 版本 x.y.z`
-2. `git tag vx.y.z`，再分别推送 `main` 与该 tag（不推无关 tag）
-3. 仓库 Secrets 配 `NPM_TOKEN`（npmjs → Access Tokens → Automation，绕过 2FA）
-4. `--provenance` 要求源码仓库**公开**；仓库私有就先去掉 publish 步骤里的 `--provenance`
 
 ### 只在本地发
 

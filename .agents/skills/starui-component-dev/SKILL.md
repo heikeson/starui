@@ -14,6 +14,14 @@ metadata:
 - Preserve existing public props and behavior. Prefer additive changes; treat breakage as an explicit migration.
 - Keep a component inside `src/components/<name>/` with `<name>.tsx`, `index.ts`, and tests. New components also need a demo and registry entry.
 
+## Find Before You Build
+
+- The library currently exposes 83 component directories. Never guess an id from memory; search `src/components/index.ts` or `playground/registry.ts`.
+- Start from the user's task, not the alphabet. `playground/components/task-entries.ts` maps page, form, date, data, overlay, drag, navigation, and motion requests to a short reading order.
+- `playground/components/component-capabilities.ts` groups props into capability labels for the preview; extend it when a new capability would otherwise be invisible.
+- For consumer-facing answers, the published map is `playground/public/skill.md`. Keep its component index and task table in sync when adding or renaming a component.
+- The preview API table is generated from TSX, so a component without an exported `*Props` interface is invisible to users. Add the interface and JSDoc before adding the demo.
+
 ## Repo Invariants
 
 - Do not add literal colors, radii, or shadows in components. Define reusable values in `src/styles/tokens.css` and consume `var(--star-*)`.

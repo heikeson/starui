@@ -1,0 +1,132 @@
+# 公开契约
+
+> 这份文档定义使用方、组件作者与样式包作者之间的稳定边界。字段可以增加，
+> 已有的导出路径、`data-star-*` 钩子和 Props 名称不能静默删除或改名。
+
+## 一、包入口
+
+| 入口 | 运行时 | 用途 |
+|---|---|---|
+| `@heikeson/starui` | ESM + CJS | 完整兼容入口；ESM 产物按 chunk 拆分，消费端仍可 tree-shake |
+| `@heikeson/starui/<component>` | ESM | 单组件入口，例如 `@heikeson/starui/button` |
+| `@heikeson/starui/styles.css` | CSS | 令牌与基础样式；工具类由宿主 Tailwind 生成 |
+| `@heikeson/starui/styles.standalone.css` | CSS | 预编译工具类与最小兼容 reset；不需要 Tailwind |
+| `@heikeson/starui/style-pack` | ESM | `defineStylePack`、注册表与 CSS 序列化 |
+| `@heikeson/starui/style-packs` | ESM | 全部内置样式包聚合 |
+| `@heikeson/starui/style-packs/<name>` | ESM | 单个内置样式包，例如 `plain` |
+
+规则：
+
+- `src/components/index.ts` 是公开组件清单的唯一来源。
+- `scripts/library-entries.ts` 从该文件生成构建表，不靠手工维护 83 条入口。
+- 组件子路径只提供 ESM。需要 `require()` 时使用根入口，避免每个组件复制一份 CJS 公共代码。
+- `package.json#exports`、构建表与 `scripts/verify-package.mjs` 必须同时通过；
+  `src/components/package-contract.test.ts` 防止三者漂移。
+- 根入口保持向后兼容，不要求使用方一次性迁移到子路径。
+
+```tsx
+// 推荐：只要一个组件时使用子路径
+import { Button } from "@heikeson/starui/button";
+
+// 兼容：根入口现在也会按需摇掉未使用的组件与依赖
+import { Button, Card } from "@heikeson/starui";
+```
+
+## 二、使用方契约
+
+使用方只需要守住下面几条，组件的受控状态、键盘与弹层行为就不会被宿主破坏：
+
+1. **样式入口只引一次**：Tailwind 项目先 `@import "tailwindcss"`，再 `@import "@heikeson/starui/styles.css"`，
+   并让 Tailwind 通过 `@source` 扫描 `dist`；非 Tailwind 项目只引 `styles.standalone.css`。
+   两者不要同时引入。`styles.css` 不带全局 reset；`styles.standalone.css` 会带一份
+   组件必需的最小兼容 reset（`box-sizing`、`body` 外边距、表单字体继承等），但同样不做
+   `prefers-color-scheme`、字体族覆盖之外的宿主主题接管。
+2. **受控状态成对使用**：`value` / `defaultValue` / `onValueChange`、`open` / `defaultOpen` /
+   `onOpenChange`、`checked` / `defaultChecked` / `onCheckedChange` 不要混用两套来源。
+3. **交互组件放在客户端边界**：带状态的组件文件含 `"use client"`；在 RSC 中由使用方提供
+   客户端边界，纯展示组件可以继续在服务端渲染。
+4. **不要给弹层祖先加 `transform` / `filter` / `backdrop-filter`**：这些属性会改变
+   `position: fixed` 的包含块。库内弹层已 portal 到 `body`，宿主弹层也应遵循同一规则。
+5. **嵌套滚动只拦截能滚的轴**：横向容器用 `overflow-y: clip`，不要把纵向滚轮锁在内部；
+   需要自定义滚动条时使用 `data-star-scroll`，不要复制组件内部类名。
+6. **主题只走公开入口**：优先 `ThemeProvider` / `StylePackProvider` 与 `--star-*` 令牌；
+   不要依赖具体样式包 id 或组件内部类名做分支。
+
+完整主题、样式包与令牌说明见 [`theming.md`](./theming.md)；组件根节点与部件钩子见
+[`hooks.md`](./hooks.md)。
+
+## 三、组件作者契约
+
+一个公开组件目录固定包含：
+
+```text
+src/components/<name>/
+├─ <name>.tsx
+├─ <name>.test.tsx
+└─ index.ts
+```
+
+新增或修改组件时必须同时处理：
+
+1. 在 `src/components/index.ts` 增加公开导出；否则不会进入包入口与预览 API。
+2. 每个公开 Props 字段写中文 JSDoc；`api-metadata.test.ts` 会检查说明完整性。
+3. 根节点输出 `data-star-<component>`，可换肤部位输出稳定部件钩子。
+   `hooks-contract.test.ts` 会逐个扫描公开组件目录，防止根钩子回退。
+4. 内部滚动区使用 `data-star-scroll` 或 `ScrollArea`；弹层处理点外、Esc、焦点归还。
+   浮层（BackTop、Toast、Dialog 等）默认 portal 到 `body`；不要放进带 `container-type` / `transform`
+   的预览画布，否则 `position: fixed` 会以画布为包含块。
+5. 受控 / 非受控使用 `value` + `defaultValue` + `onValueChange` 同组命名。
+6. 状态、空态、禁用、加载、窄屏与 reduced-motion 属于实现，不是 demo 装饰。
+7. 补 demo 与 `playground/registry.ts`；预览页是运行时验收面，不是可选附件。
+
+稳定钩子的逐组件清单见 [`hooks.md`](./hooks.md)。
+
+## 四、样式包契约
+
+- 组件只使用 `var(--star-*)`，不写颜色、阴影、圆角的字面值。
+- 组件不得根据 `surface`、`tone` 或具体样式包 id 分支。
+- 样式包只通过 `data-star-*` 钩子、`data-size` / `data-variant` / `data-tone`
+  等状态属性与 `--star-*` 变量接管外观。
+- 自定义包使用 `defineStylePack()`；可通过 `StylePackRegistry` 注册、替换、注销。
+- 包默认同时支持亮暗；只有单侧令牌时用 `tone` 明确标注 `light` 或 `dark`。
+- `inject` 只控制运行时注入的 CSS 范围，不改变注册表内容。
+- 代码块使用独立的 `CodeStylePack`：`defineCodeStylePack()` + `CodeStylePackRegistry`，
+  通过 `CodeStyleProvider` 注入，再由 `CodeBlock codeStyle="<id>"` 选择。
+- 代码样式包只使用 `--star-code-*` 令牌与 `data-star-code-*` 钩子，不读取页面材质包 id。
+- `CodeBlock theme="auto"` 的解析顺序固定为：显式 `codeStyle` > 宿主根节点
+  `.dark` / `data-theme` > 系统 `prefers-color-scheme` > 亮色兜底；SSR 首次输出亮色，
+  客户端挂载后再同步宿主。
+- `codeStyle` 支持 `string | { light?, dark?, surface? }`。字符串视为显式固定；
+  对象先按最近 `[data-star-surface]` 命中 `surface`，再按当前亮暗命中 `light` / `dark`，
+  最后回落主题默认 `paper` / `midnight`。组件只读取材质包 id，不读取材质包令牌。
+- `data-code-style-source` 暴露实际命中来源（`explicit` / `surface` / `light` / `dark` / `theme`），
+  `data-code-surface` 暴露当前材质包 id，用于调试与样式钩子。
+- `ScrollArea` 默认自动高度：不传 `height` 时容器随内容收缩，`maxHeight` 只做上限；
+  传 `height` 才固定高度。`CodeBlock maxHeight={false}` 等价于取消封顶。
+
+完整令牌与内置包说明见 [`theming.md`](./theming.md)。
+
+## 五、预览与静态输出契约
+
+- API 表只从组件 TSX 的导出 Props 提取，不手写生成数据。
+- dev 模式通过 `/__starui/api?id=<component>` 获取实时清单；静态构建使用构建期清单。
+- 静态预览使用 hash 路由，构建命令：
+
+```powershell
+npm run preview:build   # preview/dist
+npm run preview:serve   # 本地检查静态产物
+```
+
+- 静态包不依赖服务端重写；API、源码与组件目录都会写入产物。
+- 预览页只消费公开入口，不直接引用组件内部文件，避免“预览对了、包是错的”。
+
+## 六、破坏性变更
+
+以下改动必须按 major 处理，并在 `CHANGELOG.md` 写迁移方式：
+
+- 删除或改名公开组件、Props、导出类型与子路径。
+- 删除或改名 `data-star-*` 钩子。
+- 改变受控 / 非受控配对语义或键盘行为。
+- 删除 `styles.css` 中已有的令牌名。
+
+新增组件、可选 Props、子路径、样式包和钩子属于 additive change，可走 minor。
