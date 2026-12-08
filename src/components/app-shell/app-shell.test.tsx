@@ -18,6 +18,9 @@ describe("AppShell", () => {
     expect(screen.getByRole("complementary", { name: "侧边导航" })).toContainElement(
       screen.getByText("导航"),
     );
+    expect(screen.getByRole("complementary", { name: "侧边导航" })).toHaveAttribute(
+      "data-star-scroll",
+    );
     expect(screen.getByRole("main")).toContainElement(screen.getByText("内容"));
     expect(screen.getByText("页脚")).toBeVisible();
   });

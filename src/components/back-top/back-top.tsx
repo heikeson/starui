@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { cn } from "../../lib/cn";
 import { EASE_IN_FAST, SPRING_POP } from "../../lib/motion";
@@ -19,6 +20,11 @@ export interface BackTopProps {
   position?: "top-left" | "top-right" | "bottom-left" | "bottom-right";
   /** 外观：纯图标 / 环形进度 */
   variant?: "icon" | "progress";
+  /**
+   * 挂载容器，默认 `document.body`。
+   * 浮层必须脱离带 `container-type` / `transform` 的祖先，否则 `fixed` 会以祖先为包含块。
+   */
+  container?: HTMLElement | null;
   /** 追加到根节点的类名 */
   className?: string;
 }
@@ -44,11 +50,15 @@ export function BackTop({
   animated = true,
   position = "bottom-right",
   variant = "icon",
+  container,
   className,
 }: BackTopProps) {
   const [visible, setVisible] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [mounted, setMounted] = useState(false);
   const reduce = useReducedMotion();
+
+  useEffect(() => setMounted(true), []);
 
   useEffect(() => {
     const element = target?.() ?? null;
@@ -77,7 +87,8 @@ export function BackTop({
     window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
   }
 
-  return (
+  const portalTarget = container ?? (typeof document === "undefined" ? null : document.body);
+  const content = (
     <AnimatePresence>
       {visible ? (
         <motion.button
@@ -85,6 +96,7 @@ export function BackTop({
           type="button"
           aria-label={label}
           onClick={scrollToTop}
+          data-star-back-top=""
           data-star-motion=""
           data-variant={variant}
           data-position={position}
@@ -150,4 +162,7 @@ export function BackTop({
       ) : null}
     </AnimatePresence>
   );
+
+  if (!mounted || !portalTarget) return null;
+  return createPortal(content, portalTarget);
 }

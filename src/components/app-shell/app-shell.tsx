@@ -118,6 +118,7 @@ export const AppShell = forwardRef<HTMLDivElement, AppShellProps>(function AppSh
     <aside
       aria-label={sidebarLabel}
       data-star-app-shell-sidebar=""
+      data-star-scroll=""
       className={cn(
         "w-[var(--star-shell-sidebar,16rem)] shrink-0 border-[var(--star-border)] bg-[var(--star-bg)]",
         sidebarPlacement === "left" ? "border-r" : "border-l",

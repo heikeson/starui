@@ -115,6 +115,7 @@ export function Card({
       style={
         {
           "--star-card-pad": flush ? "0px" : SIZE_PAD[size],
+          ...(header || extra ? { "--star-card-content-pt": "0px" } : null),
           ...(radius
             ? { borderRadius: RADIUS_VALUE[radius as keyof typeof RADIUS_VALUE] ?? radius }
             : null),
@@ -173,7 +174,11 @@ export function Card({
  */
 export function CardHeader({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={cn("flex flex-col gap-1.5 p-[var(--star-card-pad)]", className)} {...props} />
+    <div
+      data-star-card-header=""
+      className={cn("flex flex-col gap-1.5 p-[var(--star-card-pad)]", className)}
+      {...props}
+    />
   );
 }
 
@@ -208,7 +213,16 @@ export function CardDescription({ className, ...props }: HTMLAttributes<HTMLPara
  */
 export function CardContent({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={cn("px-[var(--star-card-pad)] pb-[var(--star-card-pad)]", className)} {...props} />
+    <div
+      data-star-card-content=""
+      className={cn(
+        "px-[var(--star-card-pad)] pb-[var(--star-card-pad)]",
+        "pt-[var(--star-card-content-pt,var(--star-card-pad))]",
+        "[&:not(:first-child)]:pt-0",
+        className,
+      )}
+      {...props}
+    />
   );
 }
 

@@ -1,4 +1,4 @@
-import { Badge, Button, PageHeader } from "@heikeson/starui";
+import { Badge, Button, PageHeader, ScrollArea } from "@heikeson/starui";
 
 /** 页面头部：完整信息层级、居中对齐与吸顶形态。 */
 export function PageHeaderDemo() {
@@ -38,7 +38,7 @@ export function PageHeaderDemo() {
 
       <div className="pg-demo-grid">
         <div className="overflow-hidden rounded-[var(--star-radius-lg)] border border-[var(--star-border)] bg-[var(--star-surface)]">
-          <div className="max-h-56 overflow-y-auto p-5">
+          <ScrollArea maxHeight="14rem" size="thin" className="p-5">
             <PageHeader
               sticky
               size="sm"
@@ -55,7 +55,7 @@ export function PageHeaderDemo() {
                 </p>
               ))}
             </div>
-          </div>
+          </ScrollArea>
         </div>
 
         <div className="rounded-[var(--star-radius-lg)] border border-[var(--star-border)] bg-[var(--star-surface)] p-5">

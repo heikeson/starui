@@ -25,4 +25,35 @@ describe("BackTop", () => {
     expect(screen.getByRole("button", { name: "回到顶部" })).toHaveClass("right-4");
     window.scrollY = 0;
   });
+
+  it("浮层挂到 body，不受带 container-type 的祖先限制", async () => {
+    const { container } = render(
+      <div data-testid="bounded" style={{ containerType: "inline-size" }}>
+        <BackTop threshold={100} />
+      </div>,
+    );
+
+    window.scrollY = 400;
+    window.dispatchEvent(new Event("scroll"));
+
+    const button = await screen.findByRole("button", { name: "回到顶部" });
+    expect(container.contains(button)).toBe(false);
+    expect(button.parentElement).toBe(document.body);
+    expect(button).toHaveClass("fixed");
+    window.scrollY = 0;
+  });
+
+  it("container 可指定挂载节点", async () => {
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    render(<BackTop threshold={100} container={host} />);
+
+    window.scrollY = 400;
+    window.dispatchEvent(new Event("scroll"));
+
+    const button = await screen.findByRole("button", { name: "回到顶部" });
+    expect(button.parentElement).toBe(host);
+    window.scrollY = 0;
+    host.remove();
+  });
 });

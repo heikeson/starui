@@ -31,6 +31,38 @@ export function ScrollAreaDemo() {
       </ScrollArea>
 
       <div className="pg-demo-grid">
+        <div className="flex min-w-0 flex-col gap-2">
+          <p className="text-[11px] font-medium text-[var(--star-fg-2)]">
+            自动高度 · 内容短时自然收缩
+          </p>
+          <ScrollArea
+            maxHeight="10rem"
+            className="rounded-[var(--star-radius-md)] border border-[var(--star-border)] p-3"
+          >
+            <div className="flex flex-col gap-2 text-xs text-[var(--star-fg-2)]">
+              <p>只有三行，容器跟着内容变矮。</p>
+              <p>不会撑满 maxHeight。</p>
+              <p>超出上限后才出现纵向滚动条。</p>
+            </div>
+          </ScrollArea>
+        </div>
+        <div className="flex min-w-0 flex-col gap-2">
+          <p className="text-[11px] font-medium text-[var(--star-fg-2)]">
+            固定高度 · height=&quot;7rem&quot;
+          </p>
+          <ScrollArea
+            height="7rem"
+            className="rounded-[var(--star-radius-md)] border border-[var(--star-border)] p-3"
+          >
+            <div className="flex flex-col gap-2 text-xs text-[var(--star-fg-2)]">
+              <p>内容少也保持 7rem。</p>
+              <p>适合需要固定视觉高度的面板。</p>
+            </div>
+          </ScrollArea>
+        </div>
+      </div>
+
+      <div className="pg-demo-grid">
         <ScrollArea size="thin" maxHeight="7rem" fade className="rounded-[var(--star-radius-md)] border border-[var(--star-border)] p-3">
           <div className="flex flex-col gap-2 text-xs text-[var(--star-fg-2)]">
             {Array.from({ length: 12 }, (_, index) => (

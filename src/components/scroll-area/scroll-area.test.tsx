@@ -53,4 +53,24 @@ describe("ScrollArea", () => {
     expect(root.style.maskImage).toContain("to bottom");
     expect(root.style.maskComposite).toBe("intersect");
   });
+
+  it("不传 height 时高度随内容，maxHeight 只封顶", () => {
+    const { container } = render(
+      <ScrollArea maxHeight="10rem">内容</ScrollArea>,
+    );
+    const root = container.querySelector("[data-star-scroll]") as HTMLElement;
+    expect(root.style.height).toBe("");
+    expect(root.style.maxHeight).toBe("10rem");
+  });
+
+  it("传 height 时固定高度并保留 maxHeight", () => {
+    const { container } = render(
+      <ScrollArea height="8rem" maxHeight="12rem">
+        内容
+      </ScrollArea>,
+    );
+    const root = container.querySelector("[data-star-scroll]") as HTMLElement;
+    expect(root.style.height).toBe("8rem");
+    expect(root.style.maxHeight).toBe("12rem");
+  });
 });

@@ -5,7 +5,11 @@ import { cn } from "../../lib/cn";
 export interface ScrollAreaProps extends HTMLAttributes<HTMLDivElement> {
   /** 滚动方向，默认 vertical */
   orientation?: "vertical" | "horizontal" | "both";
-  /** 最大高度，常用 `min(60vh, 24rem)` 这类写法 */
+  /**
+   * 固定高度。不传时高度自动：内容多高容器多高，超过 `maxHeight` 才出现纵向滚动条。
+   */
+  height?: string;
+  /** 最大高度，常用 `min(60vh, 24rem)` 这类写法；只封顶，不改变自动高度 */
   maxHeight?: string;
   /** 是否阻止滚动链传到外层（`overscroll-contain`），默认 false */
   contain?: boolean;
@@ -33,6 +37,7 @@ const OVERFLOW_CLASS = {
 export function ScrollArea({
   className,
   orientation = "vertical",
+  height,
   maxHeight,
   contain = false,
   size = "default",
@@ -50,6 +55,7 @@ export function ScrollArea({
   return (
     <div
       data-star-scroll=""
+      data-star-scroll-area=""
       data-orientation={orientation}
       data-size={size}
       data-fade={String(fade)}
@@ -64,6 +70,7 @@ export function ScrollArea({
       style={
         {
           maxHeight,
+          height,
           "--star-scrollbar-size": size === "thin" ? "6px" : "10px",
           ...(fade
             ? {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { Card } from "./card";
+import { Card, CardContent, CardHeader } from "./card";
 
 describe("Card 进阶档位", () => {
   it("size / tone 写入 data 标记", () => {
@@ -38,5 +38,39 @@ describe("Card 进阶档位", () => {
   it("size 映射到 --star-card-pad", () => {
     const { container } = render(<Card size="sm">内容</Card>);
     expect((container.firstElementChild as HTMLElement).style.getPropertyValue("--star-card-pad")).toBe("0.875rem");
+  });
+
+  it("单独使用 CardContent 时保留顶部内边距", () => {
+    const { container } = render(
+      <Card>
+        <CardContent>正文</CardContent>
+      </Card>,
+    );
+    const card = container.firstElementChild as HTMLElement;
+    expect(card.style.getPropertyValue("--star-card-pad")).toBe("1.25rem");
+    expect(card.style.getPropertyValue("--star-card-content-pt")).toBe("");
+    expect(screen.getByText("正文")).toHaveAttribute("data-star-card-content");
+  });
+
+  it("有 CardHeader 时 CardContent 不再重复顶部间距", () => {
+    render(
+      <Card>
+        <CardHeader>标题</CardHeader>
+        <CardContent>正文</CardContent>
+      </Card>,
+    );
+    expect(screen.getByText("标题")).toHaveAttribute("data-star-card-header");
+    expect(screen.getByText("正文")).toHaveAttribute("data-star-card-content");
+    expect(screen.getByText("正文")).toHaveClass("[&:not(:first-child)]:pt-0");
+  });
+
+  it("header 属性存在时 CardContent 的顶部间距归零", () => {
+    const { container } = render(
+      <Card header={<span>标题</span>}>
+        <CardContent>正文</CardContent>
+      </Card>,
+    );
+    const card = container.firstElementChild as HTMLElement;
+    expect(card.style.getPropertyValue("--star-card-content-pt")).toBe("0px");
   });
 });
