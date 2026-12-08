@@ -183,6 +183,22 @@
 }
 
 /* 面板切换：指示块滑动的同时，内容从下方 4px 淡入，避免只换文字 */
+/* 移动端分栏切到另一栏时轻轻托起，保留两栏挂载的同时避免内容硬切 */
+@keyframes star-split-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+[data-star-split-panel][data-active="true"] {
+  animation: star-split-panel-in var(--star-duration) var(--star-ease-out);
+}
+
 @keyframes star-tab-panel-in {
   from {
     opacity: 0;
@@ -208,6 +224,260 @@
 
 [data-star-tree-drop-line] {
   animation: star-tree-drop-in calc(var(--star-duration) * 0.55) var(--star-ease-out);
+}
+
+/* 看板投放：用 data 属性驱动，拖动过程中不触发 React 重渲染，
+   避免状态更新打断 Reorder.Board 的跨列命中。 */
+[data-star-sortable-board-column][data-drop-target="true"] {
+  border-color: var(--star-border-strong);
+}
+
+[data-star-sortable-board-column][data-drop-allowed="true"] {
+  border-color: var(--star-primary);
+  background-color: var(--star-primary-soft);
+  box-shadow:
+    0 0 0 1px var(--star-ring),
+    var(--star-shadow-pop);
+}
+
+[data-star-sortable-board-empty][data-drop-target="true"] {
+  border-color: var(--star-border-strong);
+  background-color: var(--star-surface);
+  color: var(--star-fg-2);
+}
+
+[data-star-sortable-board-empty][data-drop-active="true"] {
+  border-color: var(--star-primary);
+  background-color: var(--star-primary-soft);
+  color: var(--star-primary);
+}
+
+[data-star-sortable-board-empty][data-drop-target="true"]
+  [data-star-sortable-board-empty-idle],
+[data-star-sortable-board-empty][data-drop-target="true"]
+  [data-star-sortable-board-empty-active],
+[data-star-sortable-board-empty][data-drop-target="true"]
+  [data-star-sortable-board-empty-blocked] {
+  display: none;
+}
+
+[data-star-sortable-board-empty][data-drop-target="true"][data-drop-active="true"]
+  [data-star-sortable-board-empty-active],
+[data-star-sortable-board-empty][data-drop-target="true"][data-drop-active="false"]
+  [data-star-sortable-board-empty-blocked] {
+  display: inline;
+}
+
+/* 键值表用容器宽度而不是浏览器视口决定换行：
+   预览里的 320px 画布与真实窄屏都能得到同一套版式。 */
+[data-star-description-list-frame] {
+  container-type: inline-size;
+}
+
+[data-star-description-list] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+[data-star-description-row] {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+[data-star-description-list][data-layout="vertical"] [data-star-description-row] {
+  gap: 0.25rem;
+}
+
+@container (min-width: 28rem) {
+  [data-star-description-list][data-layout="horizontal"]
+    [data-star-description-row] {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 0.75rem;
+  }
+
+  [data-star-description-list][data-layout="horizontal"]
+    [data-star-description-label] {
+    width: 7.5rem;
+    flex-shrink: 0;
+  }
+}
+
+@container (min-width: 40rem) {
+  [data-star-description-list][data-columns="2"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  [data-star-description-list][data-columns="3"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  [data-star-description-list][data-columns="2"]
+    > [data-star-description-row][data-span="2"],
+  [data-star-description-list][data-columns="3"]
+    > [data-star-description-row][data-span="2"],
+  [data-star-description-list][data-columns="3"]
+    > [data-star-description-row][data-span="3"] {
+    grid-column: span 2;
+  }
+}
+
+@container (min-width: 56rem) {
+  [data-star-description-list][data-columns="3"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  [data-star-description-list][data-columns="3"]
+    > [data-star-description-row][data-span="3"] {
+    grid-column: span 3;
+  }
+}
+
+/* 窄容器适配：预览画布里 320px 与真实窄屏共用同一套容器查询。
+   组件根节点声明容器，内部布局按「组件自身宽度」重排，不依赖浏览器视口断点。 */
+[data-star-timeline],
+[data-star-steps],
+[data-star-tabs],
+[data-star-page-header],
+[data-star-footer],
+[data-star-app-shell] {
+  container-type: inline-size;
+}
+
+@container (max-width: 26rem) {
+  /* 时间轴：时间从左右列移到内容上方，轴线固定在左侧 */
+  [data-star-timeline-item] {
+    grid-template-columns: 1.25rem minmax(0, 1fr) !important;
+    grid-template-rows: auto auto;
+  }
+
+  [data-star-timeline-time] {
+    grid-column: 2;
+    grid-row: 1;
+    padding-top: 0;
+    padding-bottom: 0.125rem;
+    text-align: left !important;
+  }
+
+  [data-star-timeline-axis] {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+
+  [data-star-timeline-content] {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  [data-star-timeline-pending] [data-star-timeline-content] {
+    grid-row: 1 / span 2;
+    align-self: center;
+  }
+}
+
+@container (max-width: 28rem) {
+  /* 步骤条：横向步骤在窄容器里转成纵向列表，保留序号与文案的完整宽度 */
+  [data-star-steps][data-direction="horizontal"] {
+    flex-direction: column;
+  }
+
+  [data-star-steps][data-direction="horizontal"] [data-star-steps-item] {
+    flex: 0 0 auto;
+  }
+
+  [data-star-steps][data-direction="horizontal"] [data-star-steps-row] {
+    align-items: flex-start;
+  }
+
+  [data-star-steps][data-direction="horizontal"] [data-star-steps-connector] {
+    display: none;
+  }
+
+  [data-star-steps][data-direction="horizontal"]
+    [data-star-steps-item]
+    + [data-star-steps-item] {
+    margin-top: 0.75rem;
+  }
+}
+
+@container (max-width: 26rem) {
+  /* 纵向 Tabs：窄容器改为顶部横向标签栏，内容区恢复整行宽度 */
+  [data-star-tabs][data-orientation="vertical"] {
+    flex-direction: column;
+  }
+
+  [data-star-tabs][data-orientation="vertical"] > [role="tablist"] {
+    width: 100%;
+    max-height: none;
+    flex-direction: row;
+    align-items: center;
+    overflow-x: auto;
+    overflow-y: clip;
+    overscroll-behavior-x: contain;
+  }
+
+  [data-star-tabs][data-orientation="vertical"] [role="tab"] {
+    width: auto;
+    justify-content: center;
+  }
+}
+
+@container (max-width: 30rem) {
+  /* 页头：窄容器把操作区落到标题下方，标题不再被操作按钮挤成两行 */
+  [data-star-page-header][data-align="left"] [data-star-page-header-row] {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  /* 页脚：多列在窄容器里改成单列，避免品牌说明被挤成竖排 */
+  [data-star-footer-columns] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+
+  [data-star-footer-row] {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  /* 应用框架：侧栏在窄容器里落到内容上方，避免主区域被固定侧栏挤扁 */
+  [data-star-app-shell-body] {
+    flex-direction: column;
+  }
+
+  [data-star-app-shell-sidebar] {
+    position: static;
+    width: 100%;
+    max-height: 10rem;
+    border-right-width: 0;
+    border-left-width: 0;
+    border-bottom: 1px solid var(--star-border);
+    overflow-y: auto;
+  }
+
+  [data-star-app-shell][data-mobile-sidebar="row"] [data-star-app-shell-sidebar] {
+    max-height: none;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  [data-star-app-shell][data-mobile-sidebar="row"]
+    [data-star-app-shell-sidebar]
+    > * {
+    width: max-content;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  [data-star-app-shell][data-mobile-sidebar="row"]
+    [data-star-app-shell-sidebar]
+    > *
+    > * {
+    flex: 0 0 auto;
+  }
 }
 
 /* 流光边框：光带铺满外层，内层不透明把它盖住，只露 --star-shine-width 宽的一圈。
@@ -827,6 +1097,22 @@ dialog[data-star-drawer][data-dragging="true"] [data-star-drawer-panel] {
 }
 
 /* 状态对勾：圆圈先淡入，勾选路径再描出来（path 带 pathLength=1） */
+/* 复制按钮：图标在 idle / copied / failed 之间切换时弹一下，避免文案生硬跳变 */
+@keyframes star-copy-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.55) rotate(-16deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+[data-star-copy-icon] {
+  animation: star-copy-pop var(--star-duration) var(--star-ease-out);
+}
+
 @keyframes star-check-in {
   from {
     opacity: 0;
