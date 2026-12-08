@@ -198,6 +198,18 @@
   animation: star-tab-panel-in var(--star-duration) var(--star-ease-out);
 }
 
+/* 树排序：投放线出现时从抓取点横向展开，避免只在两帧之间突然出现 */
+@keyframes star-tree-drop-in {
+  from {
+    opacity: 0;
+    transform: scaleX(0.55);
+  }
+}
+
+[data-star-tree-drop-line] {
+  animation: star-tree-drop-in calc(var(--star-duration) * 0.55) var(--star-ease-out);
+}
+
 /* 流光边框：光带铺满外层，内层不透明把它盖住，只露 --star-shine-width 宽的一圈。
    边框是否可见不依赖使用方的 Tailwind 扫描结果，核心样式全部写在库自己的 styles.css 里。 */
 @property --star-shine-angle {
