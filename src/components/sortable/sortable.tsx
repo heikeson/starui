@@ -52,6 +52,12 @@ export interface SortableProps
   onValueChange?: (ids: string[], items: SortableItem[]) => void;
   /** 排列方向，默认 vertical */
   orientation?: SortableOrientation;
+  /**
+   * 指针拖动的边界，默认 "container"。
+   * "container" 时拖动被限制在 Sortable 列表容器的可视范围内；
+   * "none" 时保持自由拖动，不做容器边界限制。
+   */
+  dragBoundary?: "container" | "none";
   /** 是否整体禁用，默认 false */
   disabled?: boolean;
   /** 条目间距，默认 8px */
@@ -163,6 +169,7 @@ export const Sortable = forwardRef<HTMLDivElement, SortableProps>(function Sorta
     defaultValue,
     onValueChange,
     orientation = "vertical",
+    dragBoundary = "container",
     disabled = false,
     gap = "var(--star-space-2)",
     handle = true,
@@ -186,6 +193,7 @@ export const Sortable = forwardRef<HTMLDivElement, SortableProps>(function Sorta
   const originalOrderRef = useRef<string[]>([]);
   const orderRef = useRef<string[]>([]);
   const itemRefs = useRef(new Map<string, HTMLLIElement>());
+  const dragBoundaryRef = useRef<HTMLUListElement | null>(null);
   const instructionsId = useId();
   const reduce = useReducedMotion();
   const order = reconcileOrder(items, current);
@@ -244,6 +252,7 @@ export const Sortable = forwardRef<HTMLDivElement, SortableProps>(function Sorta
       data-star-sortable=""
       data-orientation={orientation}
       data-disabled={String(disabled)}
+      data-drag-boundary={dragBoundary}
       className={cn("relative min-w-0", className)}
       {...props}
     >
@@ -253,6 +262,7 @@ export const Sortable = forwardRef<HTMLDivElement, SortableProps>(function Sorta
 
       {orderedItems.length ? (
         <Reorder.Group
+          ref={dragBoundaryRef}
           as="ul"
           axis={orientation === "horizontal" ? "x" : "y"}
           values={order}
@@ -260,6 +270,7 @@ export const Sortable = forwardRef<HTMLDivElement, SortableProps>(function Sorta
           aria-label={ariaLabel}
           aria-describedby={instructionsId}
           data-star-scroll=""
+          data-drag-boundary={dragBoundary}
           className={cn(
             "flex min-w-0 list-none p-0",
             orientation === "horizontal"
@@ -283,7 +294,10 @@ export const Sortable = forwardRef<HTMLDivElement, SortableProps>(function Sorta
                 }}
                 {...(itemDisabled ? { drag: false } : {})}
                 {...(itemDisabled ? { tabIndex: -1 } : {})}
-                dragElastic={0.08}
+                dragConstraints={
+                  dragBoundary === "container" ? dragBoundaryRef : false
+                }
+                dragElastic={dragBoundary === "container" ? 0 : 0.08}
                 aria-label={
                   item.label ??
                   (typeof item.content === "string" ? item.content : undefined)
@@ -292,6 +306,7 @@ export const Sortable = forwardRef<HTMLDivElement, SortableProps>(function Sorta
                 aria-disabled={itemDisabled || undefined}
                 data-dragging={String(dragging)}
                 data-disabled={String(itemDisabled)}
+                data-drag-boundary={dragBoundary}
                 data-star-motion=""
                 onDragStart={() => {
                   setGrabbedId(undefined);

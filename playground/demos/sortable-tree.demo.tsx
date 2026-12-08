@@ -84,7 +84,7 @@ export function SortableTreeDemo() {
         </div>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_15rem]">
+      <div className="pg-demo-grid">
         <div className="min-w-0 rounded-[var(--star-radius-lg)] border border-[var(--star-border)] bg-[var(--star-surface-2)] p-3">
           <SortableTree
             value={tree}

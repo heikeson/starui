@@ -37,6 +37,32 @@ describe("Sortable", () => {
     expect(screen.getByRole("listitem", { name: "接口联调" })).toHaveAttribute("tabindex", "-1");
   });
 
+  it("默认把指针拖动限制在容器内", () => {
+    const { container } = render(<Sortable items={ITEMS} ariaLabel="今日任务" />);
+
+    expect(container.querySelector("[data-star-sortable]")).toHaveAttribute(
+      "data-drag-boundary",
+      "container",
+    );
+    screen.getAllByRole("listitem").forEach((item) => {
+      expect(item).toHaveAttribute("data-drag-boundary", "container");
+    });
+  });
+
+  it("dragBoundary=none 时关闭容器限制", () => {
+    const { container } = render(
+      <Sortable items={ITEMS} ariaLabel="今日任务" dragBoundary="none" />,
+    );
+
+    expect(container.querySelector("[data-star-sortable]")).toHaveAttribute(
+      "data-drag-boundary",
+      "none",
+    );
+    screen.getAllByRole("listitem").forEach((item) => {
+      expect(item).toHaveAttribute("data-drag-boundary", "none");
+    });
+  });
+
   it("未抓取时方向键只移动焦点，不改变顺序", () => {
     const onChange = vi.fn();
     render(<Sortable items={ITEMS} ariaLabel="今日任务" onValueChange={onChange} />);

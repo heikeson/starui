@@ -6,10 +6,17 @@ import { afterEach } from "vitest";
  * jsdom 的 requestAnimationFrame 在测试里不一定推进，rAF 驱动的动效组件会停在第 0 帧。
  * 统一换成 16ms 定时器，保证「帧」在假时间与真时间下都可确定地跑起来。
  */
+const rafTimeout = globalThis.setTimeout;
+const rafClearTimeout = globalThis.clearTimeout;
+
 window.requestAnimationFrame = ((callback: FrameRequestCallback) =>
-  window.setTimeout(() => callback(performance.now()), 16)) as typeof window.requestAnimationFrame;
+  rafTimeout(() => {
+    // 测试环境可能已经拆除，迟到的帧直接丢弃，避免 motion 的清理钩子访问 window
+    if (typeof window === "undefined") return;
+    callback(performance.now());
+  }, 16) as unknown as number) as typeof window.requestAnimationFrame;
 window.cancelAnimationFrame = ((handle: number) =>
-  window.clearTimeout(handle)) as typeof window.cancelAnimationFrame;
+  rafClearTimeout(handle)) as typeof window.cancelAnimationFrame;
 
 /**
  * 未开启 globals 时 RTL 不会自动注册清理，需手动 unmount，
