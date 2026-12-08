@@ -13,4 +13,5 @@ Thumbs.db
 
 # 命令输出、临时校验脚本与构建探测产物
 .tmp/
+preview/dist/
 *.log

@@ -1,0 +1,104 @@
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+
+const root = process.cwd();
+const pkg = JSON.parse(readFileSync(resolve(root, "package.json"), "utf8"));
+const componentSource = readFileSync(resolve(root, "src/components/index.ts"), "utf8");
+const componentNames = [
+  ...new Set(
+    [...componentSource.matchAll(/from\s+["']\.\/([^"']+)["']/g)].map(
+      (match) => match[1],
+    ),
+  ),
+];
+const stylePackNames = readdirSync(
+  resolve(root, "src/components/theme-provider/style-packs"),
+)
+  .filter((file) => file.endsWith(".ts") && file !== "index.ts" && !file.includes(".test."))
+  .map((file) => file.slice(0, -3))
+  .sort();
+
+const failures = [];
+const required = [
+  "dist/index.js",
+  "dist/index.cjs",
+  "dist/index.d.ts",
+  "dist/styles.css",
+  "dist/styles.standalone.css",
+  "dist/style-pack.js",
+  "dist/components/theme-provider/style-pack.d.ts",
+  "dist/style-packs/index.js",
+  "dist/components/theme-provider/style-packs/index.d.ts",
+];
+
+for (const file of required) {
+  if (!existsSync(resolve(root, file))) failures.push(`缺少产物：${file}`);
+}
+
+for (const name of componentNames) {
+  for (const file of [
+    `dist/components/${name}/index.js`,
+    `dist/components/${name}/index.d.ts`,
+  ]) {
+    if (!existsSync(resolve(root, file))) failures.push(`缺少组件产物：${file}`);
+  }
+}
+
+for (const name of stylePackNames) {
+  for (const file of [
+    `dist/style-packs/${name}.js`,
+    `dist/components/theme-provider/style-packs/${name}.d.ts`,
+  ]) {
+    if (!existsSync(resolve(root, file))) failures.push(`缺少样式包产物：${file}`);
+  }
+}
+
+const exportsMap = pkg.exports ?? {};
+const wildcard = exportsMap["./*"];
+if (wildcard?.types !== "./dist/components/*/index.d.ts") {
+  failures.push("package.json exports[\"./*\"].types 未指向组件类型入口");
+}
+if (wildcard?.import !== "./dist/components/*/index.js") {
+  failures.push("package.json exports[\"./*\"].import 未指向组件 ESM 入口");
+}
+if (exportsMap["./style-packs/*"]?.import !== "./dist/style-packs/*.js") {
+  failures.push("package.json exports[\"./style-packs/*\"] 未指向样式包入口");
+}
+if (exportsMap["./styles.standalone.css"] !== "./dist/styles.standalone.css") {
+  failures.push("package.json exports[\"./styles.standalone.css\"] 未指向独立样式入口");
+}
+
+const standaloneStyles = readFileSync(resolve(root, "dist/styles.standalone.css"), "utf8");
+if (!standaloneStyles.includes("--star-standalone: 1")) {
+  failures.push("dist/styles.standalone.css 缺少独立样式兼容层");
+}
+if (!standaloneStyles.includes(".items-center")) {
+  failures.push("dist/styles.standalone.css 缺少预编译工具类");
+}
+if (!standaloneStyles.includes("--tw-border-style: solid")) {
+  failures.push("dist/styles.standalone.css 缺少 Tailwind 边框变量初始化");
+}
+if (!standaloneStyles.includes("border: 0 solid")) {
+  failures.push("dist/styles.standalone.css 缺少表单元素边框重置");
+}
+if (standaloneStyles.includes('@import "tailwindcss')) {
+  failures.push("dist/styles.standalone.css 不应再依赖 Tailwind @import");
+}
+
+if (failures.length) {
+  console.error(failures.join("\n"));
+  process.exit(1);
+}
+
+const button = await import(
+  pathToFileURL(resolve(root, "dist/components/button/index.js")).href
+);
+if (!button.Button) {
+  console.error("dist/components/button/index.js 没有导出 Button");
+  process.exit(1);
+}
+
+console.log(
+  `包入口校验通过：${componentNames.length} 个组件、${stylePackNames.length} 套样式包。`,
+);

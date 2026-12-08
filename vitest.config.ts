@@ -11,5 +11,8 @@ export default defineConfig({
     include: ["src/**/*.test.{ts,tsx}"],
     restoreMocks: true,
     css: false,
+    // Windows 上全量并行时，涉及多次 pointer 交互的用例会排队到 5 秒默认超时之后；
+    // 单独运行同一文件通常 1 秒内完成，这里只放宽等待上限，不放宽断言。
+    testTimeout: 15000,
   },
 });
