@@ -549,6 +549,7 @@ export function Image({
   const frameStyle = {
     width,
     height,
+    maxWidth: "100%",
     aspectRatio: !width && !height ? ratio : undefined,
     borderRadius: radius ?? "var(--star-radius-lg)",
   };

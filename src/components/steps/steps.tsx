@@ -182,14 +182,16 @@ export function Steps({
             key={index}
             aria-current={index === current ? "step" : undefined}
             data-state={state}
+            data-star-steps-item=""
             className={cn("min-w-0", direction === "horizontal" ? "flex-1" : "flex gap-3")}
           >
             {direction === "horizontal" ? (
-              <div className="flex items-center gap-2.5">
+              <div data-star-steps-row="" className="flex items-center gap-2.5">
                 {interactive}
                 {index < last ? (
                   <span
                     aria-hidden="true"
+                    data-star-steps-connector=""
                     className={cn(
                       "h-px min-w-3 flex-1 transition-colors duration-[var(--star-duration)]",
                       index < current
@@ -206,6 +208,7 @@ export function Steps({
                   {index < last ? (
                     <span
                       aria-hidden="true"
+                      data-star-steps-connector=""
                       className={cn(
                         "my-1 w-px flex-1",
                         index < current

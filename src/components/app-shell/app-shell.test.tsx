@@ -52,4 +52,16 @@ describe("AppShell", () => {
     expect((screen.getByRole("main").firstElementChild as HTMLElement).style.maxWidth).toBe("72rem");
     expect(container.firstElementChild).toHaveAttribute("data-star-app-shell");
   });
+
+  it("窄容器侧栏可切换为横向导航条", () => {
+    const { container, rerender } = render(<AppShell sidebar={<span>导航</span>}>x</AppShell>);
+    expect(container.firstElementChild).toHaveAttribute("data-mobile-sidebar", "stack");
+
+    rerender(
+      <AppShell mobileSidebar="row" sidebar={<span>导航</span>}>
+        x
+      </AppShell>,
+    );
+    expect(container.firstElementChild).toHaveAttribute("data-mobile-sidebar", "row");
+  });
 });

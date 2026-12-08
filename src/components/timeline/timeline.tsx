@@ -84,6 +84,7 @@ export function Timeline({
         return (
           <li
             key={item.id ?? index}
+            data-star-timeline-item=""
             data-tone={item.tone ?? "default"}
             className={cn(
               "grid items-start gap-x-3",
@@ -96,6 +97,7 @@ export function Timeline({
             }}
           >
             <time
+              data-star-timeline-time=""
               className={cn(
                 "pt-0.5 leading-5 text-[var(--star-fg-3)] tabular-nums",
                 timeFirst ? "order-1 text-right" : "order-3 text-left",
@@ -106,6 +108,7 @@ export function Timeline({
             </time>
 
             <span
+              data-star-timeline-axis=""
               className="relative order-2 flex h-full self-stretch justify-center"
               aria-hidden="true"
             >
@@ -126,6 +129,7 @@ export function Timeline({
             </span>
 
             <div
+              data-star-timeline-content=""
               className={cn(
                 "order-3 min-w-0",
                 timeFirst ? "col-start-3" : "col-start-1 row-start-1",
@@ -150,6 +154,8 @@ export function Timeline({
 
       {pending ? (
         <li
+          data-star-timeline-item=""
+          data-star-timeline-pending=""
           className="grid items-start gap-x-3"
           style={{
             gridTemplateColumns: timeFirst
@@ -157,11 +163,16 @@ export function Timeline({
               : `minmax(0, 1fr) 1.25rem ${timeWidth}`,
           }}
         >
-          <span className="relative col-start-2 flex justify-center" aria-hidden="true">
+          <span
+            data-star-timeline-axis=""
+            className="relative col-start-2 flex justify-center"
+            aria-hidden="true"
+          >
             <span className="absolute -top-5 h-6 w-px bg-[var(--star-border-strong)]" />
             <span className="mt-1 size-2.5 animate-pulse rounded-[var(--star-radius-full)] bg-[var(--star-primary)]/60" />
           </span>
           <p
+            data-star-timeline-content=""
             className={cn(
               "min-w-0 text-xs text-[var(--star-fg-3)]",
               timeFirst ? "col-start-3" : "col-start-1 row-start-1",

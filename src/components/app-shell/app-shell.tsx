@@ -22,6 +22,9 @@ export type AppShellContentWidth =
 /** 内容内边距阶梯 */
 export type AppShellPadding = "none" | "sm" | "md" | "lg";
 
+/** 窄容器下的侧栏排布：纵向堆叠，或折成可横向滚动的导航条 */
+export type AppShellMobileSidebar = "stack" | "row";
+
 const CONTENT_WIDTH: Record<"prose" | "content" | "wide", string> = {
   prose: "var(--star-content-prose)",
   content: "var(--star-content-width)",
@@ -53,6 +56,8 @@ export interface AppShellProps extends HTMLAttributes<HTMLDivElement> {
   headerSticky?: boolean;
   /** 侧栏吸顶，默认 true */
   sidebarSticky?: boolean;
+  /** 窄容器下的侧栏排布，默认 stack；导航型侧栏可用 row 折成顶部横条 */
+  mobileSidebar?: AppShellMobileSidebar;
   /** 主内容最大宽度，默认 content */
   contentWidth?: AppShellContentWidth;
   /** 主内容内边距，默认 md */
@@ -85,6 +90,7 @@ export const AppShell = forwardRef<HTMLDivElement, AppShellProps>(function AppSh
     headerHeight,
     headerSticky = true,
     sidebarSticky = true,
+    mobileSidebar = "stack",
     contentWidth = "content",
     contentPadding = "md",
     contentClassName,
@@ -144,6 +150,7 @@ export const AppShell = forwardRef<HTMLDivElement, AppShellProps>(function AppSh
     <div
       ref={ref}
       data-star-app-shell=""
+      data-mobile-sidebar={mobileSidebar}
       style={shellStyle}
       className={cn(
         "flex min-h-dvh w-full flex-col bg-[var(--star-bg)] text-[var(--star-fg)]",
@@ -164,7 +171,7 @@ export const AppShell = forwardRef<HTMLDivElement, AppShellProps>(function AppSh
         </header>
       ) : null}
 
-      <div className="flex min-h-0 flex-1">
+      <div data-star-app-shell-body="" className="flex min-h-0 flex-1">
         {sidebarPlacement === "left" ? sidebarNode : null}
         {mainNode}
         {sidebarPlacement === "right" ? sidebarNode : null}

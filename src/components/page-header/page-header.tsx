@@ -83,6 +83,7 @@ export function PageHeader({
       ) : null}
 
       <div
+        data-star-page-header-row=""
         className={cn(
           "flex w-full flex-col gap-3",
           align === "center" ? "items-center" : "sm:flex-row sm:items-start sm:justify-between",

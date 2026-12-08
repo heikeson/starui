@@ -137,8 +137,8 @@ export function Card({
       )}
     >
       {header ? (
-        <div className="flex items-start justify-between gap-3 p-[var(--star-card-pad)] pb-0">
-          <div className="min-w-0 flex-1">{header}</div>
+        <div className="flex flex-wrap items-start justify-between gap-3 p-[var(--star-card-pad)] pb-0">
+          <div className="min-w-0 flex-1 basis-32">{header}</div>
           {extra ? <div className="shrink-0">{extra}</div> : null}
         </div>
       ) : extra ? (

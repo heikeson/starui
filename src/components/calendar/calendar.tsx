@@ -502,7 +502,7 @@ export function Calendar({
       data-size={size}
       className={cn(
         "flex flex-col rounded-[var(--star-radius-lg)] border border-[var(--star-border)] bg-[var(--star-surface)] shadow-[var(--star-shadow-card)]",
-        isLarge ? "w-full gap-4 p-4 sm:p-5" : "inline-flex w-[20rem] gap-3 p-4",
+        isLarge ? "w-full gap-4 p-4 sm:p-5" : "inline-flex w-[20rem] max-w-full gap-3 p-4",
         className,
       )}
     >

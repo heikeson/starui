@@ -83,8 +83,8 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(function Switch
       data-loading={String(loading)}
       className={cn(
         "relative inline-flex shrink-0 touch-manipulation items-center rounded-[var(--star-radius-full)]",
-        // 视觉尺寸不变，命中区向上/下各扩 8px，手指更容易点到
-        "before:absolute before:-inset-2 before:content-['']",
+        // 视觉尺寸不变，命中区上下各扩 8px；横向不越界，避免在窄容器里撑出滚动条
+        "before:absolute before:inset-x-0 before:-inset-y-2 before:content-['']",
         "transition-colors duration-[var(--star-duration)] ease-[var(--star-ease-standard)]",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--star-bg)]",
         "disabled:cursor-not-allowed disabled:opacity-50",

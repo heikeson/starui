@@ -81,6 +81,7 @@ export function Footer({
 }: FooterProps) {
   return (
     <footer
+      data-star-footer=""
       data-variant={variant}
       className={cn(
         "w-full bg-[var(--star-surface)] px-6 py-8 text-[var(--star-fg-2)]",
@@ -91,7 +92,7 @@ export function Footer({
     >
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
         {variant === "columns" ? (
-          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+          <div data-star-footer-columns="" className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
             {brand ? <div className="max-w-xs text-sm leading-relaxed">{brand}</div> : null}
             {columns.map((column, index) => (
               <div key={index} className="flex flex-col gap-3">
@@ -103,7 +104,10 @@ export function Footer({
             ))}
           </div>
         ) : (
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div
+            data-star-footer-row=""
+            className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
+          >
             <div className="flex flex-col gap-2">
               {brand}
               <LinkList links={links} />

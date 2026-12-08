@@ -82,6 +82,7 @@ export function Tabs({
       value={{ value: current, setValue: setCurrent, baseId, animated, variant, size, orientation }}
     >
       <div
+        data-star-tabs=""
         data-variant={variant}
         data-size={size}
         data-orientation={orientation}

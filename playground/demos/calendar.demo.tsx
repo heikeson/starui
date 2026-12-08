@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Calendar, Switch, type CalendarEvent } from "@heikeson/starui";
+import { Calendar, CalendarAgenda, Switch, type CalendarEvent } from "@heikeson/starui";
 
 const WEEKDAY = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
 
@@ -49,6 +49,7 @@ export function CalendarDemo() {
   return (
     <div className="flex w-full flex-col gap-5">
       <Calendar
+        className="pg-calendar-large"
         size="lg"
         month={month}
         onMonthChange={setMonth}
@@ -57,6 +58,17 @@ export function CalendarDemo() {
         events={events}
         range={range}
         maxEventLanes={3}
+        disabledDate={disableSunday ? (date) => date.getDay() === 0 : undefined}
+        onEventClick={setActiveEvent}
+      />
+
+      <CalendarAgenda
+        className="pg-calendar-agenda"
+        month={month}
+        onMonthChange={setMonth}
+        value={picked}
+        onSelect={setPicked}
+        events={events}
         disabledDate={disableSunday ? (date) => date.getDay() === 0 : undefined}
         onEventClick={setActiveEvent}
       />

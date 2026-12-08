@@ -30,18 +30,6 @@ export interface DescriptionListProps
   tabular?: boolean;
 }
 
-const COLUMNS_CLASS = {
-  1: "",
-  2: "sm:grid-cols-2",
-  3: "sm:grid-cols-2 lg:grid-cols-3",
-} as const;
-
-const SPAN_CLASS = {
-  1: "",
-  2: "sm:col-span-2",
-  3: "sm:col-span-2 lg:col-span-3",
-} as const;
-
 const PAD_CLASS = { sm: "gap-x-4 gap-y-2.5", md: "gap-x-6 gap-y-3.5" } as const;
 
 /**
@@ -62,59 +50,56 @@ export function DescriptionList({
   ...props
 }: DescriptionListProps) {
   return (
-    <dl
-      data-star-description-list=""
-      data-layout={layout}
-      data-size={size}
-      className={cn(
-        "grid w-full",
-        COLUMNS_CLASS[columns],
-        PAD_CLASS[size],
-        bordered &&
-          (columns === 1
-            ? "divide-y divide-[var(--star-border)]"
-            : "[&>div]:border-b [&>div]:border-[var(--star-border)]"),
-        className,
-      )}
-      {...props}
-    >
-      {items.map((item, index) => (
-        <div
-          key={index}
-          className={cn(
-            "min-w-0",
-            SPAN_CLASS[item.span ?? 1],
-            layout === "horizontal"
-              ? "flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:gap-3"
-              : "flex flex-col gap-1",
-            bordered && "py-2.5",
-          )}
-        >
-          <dt
-            className={cn(
-              "flex shrink-0 items-center gap-1.5 text-[var(--star-fg-3)]",
-              size === "sm" ? "text-[11px]" : "text-xs",
-              layout === "horizontal" && "sm:w-[7.5rem]",
-            )}
+    <div data-star-description-list-frame="" className="w-full">
+      <dl
+        data-star-description-list=""
+        data-layout={layout}
+        data-size={size}
+        data-columns={columns}
+        className={cn(
+          "grid w-full min-w-0",
+          PAD_CLASS[size],
+          bordered &&
+            (columns === 1
+              ? "divide-y divide-[var(--star-border)]"
+              : "[&>div]:border-b [&>div]:border-[var(--star-border)]"),
+          className,
+        )}
+        {...props}
+      >
+        {items.map((item, index) => (
+          <div
+            key={index}
+            data-star-description-row=""
+            data-span={Math.min(item.span ?? 1, columns)}
+            className={cn("min-w-0", bordered && "py-2.5")}
           >
-            {item.icon ? (
-              <span aria-hidden="true" className="grid place-items-center [&>svg]:size-3.5">
-                {item.icon}
-              </span>
-            ) : null}
-            {item.label}
-          </dt>
-          <dd
-            className={cn(
-              "min-w-0 break-words text-[var(--star-fg)]",
-              size === "sm" ? "text-xs" : "text-sm",
-              tabular && "tabular-nums",
-            )}
-          >
-            {item.value}
-          </dd>
-        </div>
-      ))}
-    </dl>
+            <dt
+              data-star-description-label=""
+              className={cn(
+                "flex items-center gap-1.5 text-[var(--star-fg-3)]",
+                size === "sm" ? "text-[11px]" : "text-xs",
+              )}
+            >
+              {item.icon ? (
+                <span aria-hidden="true" className="grid place-items-center [&>svg]:size-3.5">
+                  {item.icon}
+                </span>
+              ) : null}
+              {item.label}
+            </dt>
+            <dd
+              className={cn(
+                "min-w-0 break-words text-[var(--star-fg)]",
+                size === "sm" ? "text-xs" : "text-sm",
+                tabular && "tabular-nums",
+              )}
+            >
+              {item.value}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
   );
 }

@@ -5,6 +5,7 @@ import {
   useContext,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type ButtonHTMLAttributes,
@@ -191,6 +192,8 @@ export interface PopoverContentProps extends HTMLAttributes<HTMLDivElement> {
   animated?: boolean;
   /** 与触发器的距离（px），默认 8 */
   offset?: number;
+  /** 距视口边缘的最小留白（px），默认 12；用于窄屏自动回推 */
+  collisionPadding?: number;
 }
 
 /**
@@ -208,12 +211,50 @@ export function PopoverContent({
   align = "center",
   animated = true,
   offset = 8,
+  collisionPadding = 12,
   style,
   ...props
 }: PopoverContentProps) {
   const { open, setOpen, triggerId, contentId, arrow, size } = usePopover();
   const ref = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
+  const [collisionShift, setCollisionShift] = useState({ x: 0, y: 0 });
+  const collisionShiftRef = useRef(collisionShift);
+  collisionShiftRef.current = collisionShift;
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    const node = ref.current;
+    if (!node) return;
+    const rect = node.getBoundingClientRect();
+    if (!rect.width && !rect.height) return;
+
+    const padding = Math.max(0, collisionPadding);
+    const viewportWidth = window.innerWidth;
+    const viewportHeight = window.innerHeight;
+    const currentShift = collisionShiftRef.current;
+    const layoutWidth = node.offsetWidth || rect.width;
+    const layoutHeight = node.offsetHeight || rect.height;
+    const centerX = rect.left + rect.width / 2 - currentShift.x;
+    const centerY = rect.top + rect.height / 2 - currentShift.y;
+    const baseLeft = centerX - layoutWidth / 2;
+    const baseRight = centerX + layoutWidth / 2;
+    const baseTop = centerY - layoutHeight / 2;
+    const baseBottom = centerY + layoutHeight / 2;
+    let x = 0;
+    let y = 0;
+    if (baseLeft < padding) x = padding - baseLeft;
+    else if (baseRight > viewportWidth - padding) {
+      x = viewportWidth - padding - baseRight;
+    }
+    if (baseTop < padding) y = padding - baseTop;
+    else if (baseBottom > viewportHeight - padding) {
+      y = viewportHeight - padding - baseBottom;
+    }
+    setCollisionShift((current) =>
+      current.x === x && current.y === y ? current : { x, y },
+    );
+  }, [align, collisionPadding, offset, open, side, size]);
 
   useEffect(() => {
     if (!open) return;
@@ -260,6 +301,9 @@ export function PopoverContent({
         : side === "left"
           ? { marginRight: offset }
           : { marginLeft: offset };
+  const collisionStyle = {
+    translate: `${collisionShift.x}px ${collisionShift.y}px`,
+  };
   const body = (
     <div
       data-star-motion=""
@@ -302,7 +346,7 @@ export function PopoverContent({
         data-star-popover=""
         data-state="open"
         data-animated="false"
-        style={{ ...offsetStyle, ...style }}
+        style={{ ...offsetStyle, ...style, ...collisionStyle }}
         className={classes}
         {...props}
       >
@@ -323,7 +367,7 @@ export function PopoverContent({
           data-star-popover=""
           data-state={open ? "open" : "closed"}
           data-animated="true"
-          style={{ ...offsetStyle, ...style }}
+          style={{ ...offsetStyle, ...style, ...collisionStyle }}
           className={classes}
           /* 减弱动效时只留淡入淡出：状态变化仍然可读，但不做位移与缩放 */
           initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: lift }}

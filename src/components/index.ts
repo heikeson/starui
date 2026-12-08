@@ -140,8 +140,9 @@ export type { UploadProps } from "./upload";
 export { Carousel } from "./carousel";
 export type { CarouselProps } from "./carousel";
 
-export { buildMonthGrid, Calendar } from "./calendar";
+export { buildMonthGrid, Calendar, CalendarAgenda } from "./calendar";
 export type {
+  CalendarAgendaProps,
   CalendarEvent,
   CalendarEventTone,
   CalendarProps,
@@ -380,8 +381,13 @@ export type {
   SortableTreeRow,
 } from "./sortable-tree";
 
-export { SplitPane } from "./split-pane";
-export type { SplitPaneOrientation, SplitPaneProps } from "./split-pane";
+export { SplitPane, SplitPaneMobile } from "./split-pane";
+export type {
+  SplitPaneMobileProps,
+  SplitPaneMobileValue,
+  SplitPaneOrientation,
+  SplitPaneProps,
+} from "./split-pane";
 
 export { ContextMenu, isMenuItem } from "./context-menu";
 export type {

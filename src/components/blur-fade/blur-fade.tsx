@@ -45,6 +45,7 @@ export function BlurFade({
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once });
   const show = !animated || inView || prefersReducedMotion();
+  const horizontal = direction === "left" || direction === "right";
 
   return (
     <div
@@ -52,22 +53,28 @@ export function BlurFade({
       data-star-motion=""
       data-direction={direction}
       className={cn(
-        animated && "transition-[opacity,transform,filter] ease-[var(--star-ease-out)]",
+        animated && "transition-[opacity,transform,filter,clip-path] ease-[var(--star-ease-out)]",
         className,
       )}
       style={{
         transitionDuration: `${duration}ms`,
         transitionDelay: `${delay}ms`,
         opacity: show ? 1 : 0,
+        // 横向方向用 clip-path 揭开，避免整块平移在窄容器里短暂撑出横向滚动
         transform: show
           ? "none"
-          : direction === "up"
-            ? `translateY(${offset}px)`
-            : direction === "down"
-              ? `translateY(-${offset}px)`
-              : direction === "left"
-                ? `translateX(${offset}px)`
-                : `translateX(-${offset}px)`,
+          : horizontal
+            ? "none"
+            : direction === "up"
+              ? `translateY(${offset}px)`
+              : `translateY(-${offset}px)`,
+        clipPath: show
+          ? "none"
+          : direction === "left"
+            ? `inset(0 0 0 ${offset}px)`
+            : direction === "right"
+              ? `inset(0 ${offset}px 0 0)`
+              : "none",
         filter: show ? "blur(0px)" : `blur(${blur}px)`,
         ...style,
       }}

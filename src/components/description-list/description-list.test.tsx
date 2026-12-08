@@ -20,7 +20,7 @@ describe("DescriptionList", () => {
     expect(container.querySelectorAll("dd")).toHaveLength(2);
   });
 
-  it("列数与版式写进 data 属性，跨列条目进位", () => {
+  it("列数与版式写进 data 属性，跨列条目按列数夹取", () => {
     const { container } = render(
       <DescriptionList
         columns={3}
@@ -36,10 +36,24 @@ describe("DescriptionList", () => {
     const rows = container.querySelectorAll("dl > div");
 
     expect(root).toHaveAttribute("data-layout", "vertical");
-    expect(root.className).toContain("lg:grid-cols-3");
+    expect(root).toHaveAttribute("data-columns", "3");
     expect(root.className).toContain("[&>div]:border-b");
-    expect(rows[1].className).toContain("sm:col-span-2");
-    expect(rows[0].className).not.toContain("col-span-2");
+    expect(rows[1]).toHaveAttribute("data-span", "2");
+    expect(rows[0]).toHaveAttribute("data-span", "1");
+  });
+
+  it("跨列不会超过当前列数", () => {
+    const { container } = render(
+      <DescriptionList
+        columns={2}
+        items={[{ label: "A", value: "1", span: 3 }]}
+      />,
+    );
+
+    expect(container.querySelector("[data-star-description-row]")).toHaveAttribute(
+      "data-span",
+      "2",
+    );
   });
 
   it("单列分隔线用 divide-y，不会在行内断开", () => {
