@@ -11,7 +11,7 @@ import { SPRING_SOFT } from "../../lib/motion";
 import { Spinner } from "../spinner";
 
 /** 卡片外观 */
-export type CardVariant = "default" | "outline" | "ghost";
+export type CardVariant = "default" | "outline" | "ghost" | "muted" | "dashed";
 
 /** 卡片尺寸 */
 export type CardSize = "sm" | "md" | "lg";
@@ -39,6 +39,8 @@ export interface CardProps extends Omit<HTMLMotionProps<"div">, "children"> {
   tone?: CardTone;
   /** 圆角：sm / md / lg / full，或任意 CSS 值；默认跟随令牌 lg */
   radius?: CardRadius;
+  /** 去掉内边距，交给子元素自己控制；适合通栏封面或整块图片 */
+  flush?: boolean;
   /** 可点击态：悬停上浮并加深阴影，键盘聚焦时带焦点环 */
   interactive?: boolean;
   /** 头部槽位 */
@@ -58,6 +60,8 @@ const VARIANT_CLASS: Record<CardVariant, string> = {
     "border border-[var(--star-border)] bg-[var(--star-surface)] shadow-[var(--star-shadow-card)]",
   outline: "border border-[var(--star-border-strong)] bg-transparent",
   ghost: "border border-transparent bg-[var(--star-surface-2)]",
+  muted: "border border-transparent bg-[var(--star-surface-2)]",
+  dashed: "border border-dashed border-[var(--star-border-strong)] bg-transparent",
 };
 
 const SIZE_PAD: Record<CardSize, string> = {
@@ -88,6 +92,7 @@ export function Card({
   size = "md",
   tone = "default",
   radius,
+  flush = false,
   interactive = false,
   header,
   footer,
@@ -105,7 +110,7 @@ export function Card({
       {...props}
       style={
         {
-          "--star-card-pad": SIZE_PAD[size],
+          "--star-card-pad": flush ? "0px" : SIZE_PAD[size],
           ...(radius
             ? { borderRadius: RADIUS_VALUE[radius as keyof typeof RADIUS_VALUE] ?? radius }
             : null),

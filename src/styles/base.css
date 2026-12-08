@@ -863,3 +863,45 @@ dialog[data-star-drawer][data-dragging="true"] [data-star-drawer-panel] {
   animation: none;
   stroke-dashoffset: 0;
 }
+
+/* 提示条：从上方 4px 轻轻落下，只播一次；重复渲染不重播 */
+@keyframes star-alert-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+[data-star-alert][data-animated="true"] {
+  animation: star-alert-in var(--star-duration) var(--star-ease-out) both;
+}
+
+[data-star-alert][data-animated="false"] {
+  animation: none;
+}
+
+/* 点阵光晕：整层缓慢呼吸，比重画每个点便宜 */
+@keyframes star-dot-breathe {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+[data-star-dot-pattern][data-glow="true"] [data-star-dot-halo] {
+  animation: star-dot-breathe 4.5s var(--star-ease-standard) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-star-dot-pattern] [data-star-dot-halo] {
+    animation: none;
+    opacity: 0.5;
+  }
+}

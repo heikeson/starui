@@ -53,6 +53,22 @@ describe("Card", () => {
     expect(container.firstElementChild).toHaveClass("bg-[var(--star-surface-2)]");
   });
 
+  it("variant=muted 与 ghost 同底，dashed 用虚线与透明底", () => {
+    const { container, rerender } = render(<Card variant="muted">x</Card>);
+    expect(container.firstElementChild).toHaveClass("bg-[var(--star-surface-2)]");
+
+    rerender(<Card variant="dashed">x</Card>);
+    expect(container.firstElementChild).toHaveClass("border-dashed");
+    expect(container.firstElementChild).toHaveClass("bg-transparent");
+  });
+
+  it("flush 把内边距变量清零，子元素可自行控制", () => {
+    const { container } = render(<Card flush>x</Card>);
+    expect(
+      (container.firstElementChild as HTMLElement).style.getPropertyValue("--star-card-pad"),
+    ).toBe("0px");
+  });
+
   it("extra 单独存在时靠右", () => {
     render(<Card extra={<span>操作</span>}>正文</Card>);
     expect(screen.getByText("操作").parentElement).toHaveClass("justify-end");
