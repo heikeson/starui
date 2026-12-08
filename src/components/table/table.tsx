@@ -208,6 +208,7 @@ export function Table<T>({
 
   return (
     <div
+      data-star-table=""
       data-size={size}
       data-striped={String(striped)}
       data-bordered={String(bordered)}
@@ -294,7 +295,7 @@ export function Table<T>({
                       <button
                         type="button"
                         onClick={() => toggleSort(column)}
-                        className="inline-flex items-center gap-1 rounded-[4px] hover:text-[var(--star-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
+                        className="inline-flex items-center gap-1 rounded-[var(--star-radius-xs)] hover:text-[var(--star-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
                       >
                         {column.title}
                         <svg
@@ -385,7 +386,7 @@ export function Table<T>({
                               aria-label={expanded ? "收起行" : "展开行"}
                               aria-expanded={expanded}
                               onClick={() => toggleExpand(row, sourceIndex)}
-                              className="inline-flex size-6 items-center justify-center rounded-[4px] text-[var(--star-fg-3)] hover:bg-[var(--star-surface-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
+                              className="inline-flex size-6 items-center justify-center rounded-[var(--star-radius-xs)] text-[var(--star-fg-3)] hover:bg-[var(--star-surface-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
                             >
                               <svg
                                 viewBox="0 0 24 24"

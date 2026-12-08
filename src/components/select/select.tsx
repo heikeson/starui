@@ -331,7 +331,7 @@ export function Select<V extends SelectValue = string>({
             if (event.key === "Enter") commit(activeIndex);
             if (event.key === "Escape") close(true);
           }}
-          className="mb-1 w-full rounded-[4px] border border-[var(--star-border)] bg-[var(--star-surface)] px-2 py-1.5 text-sm outline-none focus:border-[var(--star-primary)]"
+          className="mb-1 w-full rounded-[var(--star-radius-xs)] border border-[var(--star-border)] bg-[var(--star-surface)] px-2 py-1.5 text-sm outline-none focus:border-[var(--star-primary)]"
         />
       ) : null}
       {filtered.length === 0 ? (
@@ -349,7 +349,7 @@ export function Select<V extends SelectValue = string>({
             onMouseEnter={() => setActiveIndex(index)}
             onClick={() => commit(index)}
             className={cn(
-              "flex cursor-pointer items-center justify-between gap-2 rounded-[6px] px-2.5 py-1.5 text-sm",
+              "flex cursor-pointer items-center justify-between gap-2 rounded-[var(--star-radius-sm)] px-2.5 py-1.5 text-sm",
               "text-[var(--star-fg-2)] transition-colors duration-[var(--star-duration-fast)]",
               "hover:bg-[var(--star-surface-2)] data-[active=true]:bg-[var(--star-surface-2)] data-[active=true]:text-[var(--star-fg)]",
               option.disabled && "pointer-events-none opacity-40",
@@ -380,7 +380,11 @@ export function Select<V extends SelectValue = string>({
   );
 
   return (
-    <div data-select-root="" className={cn("relative inline-flex flex-col gap-1", className)}>
+    <div
+      data-star-select=""
+      data-select-root=""
+      className={cn("relative inline-flex flex-col gap-1", className)}
+    >
       <div
         ref={triggerRef}
         role="combobox"
@@ -427,7 +431,7 @@ export function Select<V extends SelectValue = string>({
             selected.map((option) => (
               <span
                 key={option.value}
-                className="inline-flex max-w-32 items-center gap-1 rounded-[4px] bg-[var(--star-primary-soft)] px-1.5 py-0.5 text-xs text-[var(--star-primary)]"
+                className="inline-flex max-w-32 items-center gap-1 rounded-[var(--star-radius-xs)] bg-[var(--star-primary-soft)] px-1.5 py-0.5 text-xs text-[var(--star-primary)]"
               >
                 <span className="truncate">{option.label}</span>
                 <span

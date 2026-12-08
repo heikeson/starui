@@ -43,7 +43,7 @@ function LinkList({ links }: { links: FooterLink[] }) {
           {link.href ? (
             <a
               href={link.href}
-              className="rounded-[4px] transition-colors hover:text-[var(--star-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
+              className="rounded-[var(--star-radius-xs)] transition-colors hover:text-[var(--star-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
             >
               {link.label}
             </a>
@@ -51,7 +51,7 @@ function LinkList({ links }: { links: FooterLink[] }) {
             <button
               type="button"
               onClick={link.onClick}
-              className="rounded-[4px] transition-colors hover:text-[var(--star-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
+              className="rounded-[var(--star-radius-xs)] transition-colors hover:text-[var(--star-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
             >
               {link.label}
             </button>

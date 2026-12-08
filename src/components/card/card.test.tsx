@@ -43,6 +43,14 @@ describe("Card", () => {
     expect((container.firstElementChild as HTMLElement).style.borderRadius).toBe("22px");
   });
 
+  it("surface 写入卡片自身，default 保持继承", () => {
+    const { container, rerender } = render(<Card surface="sketch">手绘</Card>);
+    expect(container.firstElementChild).toHaveAttribute("data-star-surface", "sketch");
+
+    rerender(<Card surface="default">继承</Card>);
+    expect(container.firstElementChild).not.toHaveAttribute("data-star-surface");
+  });
+
   it("variant=outline 使用透明底", () => {
     const { container } = render(<Card variant="outline">x</Card>);
     expect(container.firstElementChild).toHaveClass("bg-transparent");

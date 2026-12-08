@@ -221,7 +221,7 @@ export function CodeBlock({
                 key={lineIndex}
                 data-highlight={highlighted.has(lineIndex + 1) ? "true" : undefined}
                 className={cn(
-                  "grid grid-cols-[auto_1fr] gap-4 rounded-[4px] px-1",
+                  "grid grid-cols-[auto_1fr] gap-4 rounded-[var(--star-radius-xs)] px-1",
                   highlighted.has(lineIndex + 1) &&
                     (theme === "dark"
                       ? "bg-[var(--star-code-highlight)]"

@@ -131,7 +131,7 @@ function DateGrid({
                 disabled={disabledDate?.(date)}
                 onClick={() => onPick(date)}
                 className={cn(
-                  "h-9 rounded-[6px] text-sm transition-colors",
+                  "h-9 rounded-[var(--star-radius-sm)] text-sm transition-colors",
                   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]",
                   active
                     ? "bg-[var(--star-primary)] font-medium text-[var(--star-primary-fg)]"
@@ -170,7 +170,7 @@ function DateGrid({
                 disabled={disabledDate?.(date)}
                 onClick={() => onPick(date)}
                 className={cn(
-                  "h-9 rounded-[6px] text-sm transition-colors",
+                  "h-9 rounded-[var(--star-radius-sm)] text-sm transition-colors",
                   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]",
                   active
                     ? "bg-[var(--star-primary)] font-medium text-[var(--star-primary-fg)]"
@@ -214,7 +214,7 @@ function DateGrid({
               aria-label={dayjs(date).format("YYYY-MM-DD")}
               aria-pressed={active}
               className={cn(
-                "inline-flex h-8 items-center justify-center rounded-[6px] text-xs tabular-nums",
+                "inline-flex h-8 items-center justify-center rounded-[var(--star-radius-sm)] text-xs tabular-nums",
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]",
                 outside && "text-[var(--star-fg-3)]/55",
                 !outside && !active && "text-[var(--star-fg-2)]",
@@ -249,7 +249,7 @@ function GridHeader({
         type="button"
         aria-label="上一页"
         onClick={onPrev}
-        className="inline-flex size-7 items-center justify-center rounded-[6px] text-[var(--star-fg-2)] hover:bg-[var(--star-surface-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
+        className="inline-flex size-7 items-center justify-center rounded-[var(--star-radius-sm)] text-[var(--star-fg-2)] hover:bg-[var(--star-surface-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
       >
         ‹
       </button>
@@ -258,7 +258,7 @@ function GridHeader({
         type="button"
         aria-label="下一页"
         onClick={onNext}
-        className="inline-flex size-7 items-center justify-center rounded-[6px] text-[var(--star-fg-2)] hover:bg-[var(--star-surface-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
+        className="inline-flex size-7 items-center justify-center rounded-[var(--star-radius-sm)] text-[var(--star-fg-2)] hover:bg-[var(--star-surface-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
       >
         ›
       </button>
@@ -545,14 +545,14 @@ export function DatePicker({
                   <button
                     type="button"
                     onClick={today}
-                    className="rounded-[4px] px-2 py-1 text-xs text-[var(--star-fg-2)] hover:bg-[var(--star-surface-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
+                    className="rounded-[var(--star-radius-xs)] px-2 py-1 text-xs text-[var(--star-fg-2)] hover:bg-[var(--star-surface-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
                   >
                     今天
                   </button>
                   <button
                     type="button"
                     onClick={clear}
-                    className="rounded-[4px] px-2 py-1 text-xs text-[var(--star-fg-2)] hover:bg-[var(--star-surface-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
+                    className="rounded-[var(--star-radius-xs)] px-2 py-1 text-xs text-[var(--star-fg-2)] hover:bg-[var(--star-surface-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
                   >
                     清空
                   </button>

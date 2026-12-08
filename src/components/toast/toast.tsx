@@ -242,7 +242,7 @@ export function ToastProvider({
                               type="button"
                               aria-label="关闭提示"
                               onClick={() => remove(item.id)}
-                              className="-mr-1 -mt-1 inline-flex size-6 shrink-0 items-center justify-center rounded-[4px] text-[var(--star-fg-3)] hover:bg-[var(--star-surface-2)] hover:text-[var(--star-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
+                              className="-mr-1 -mt-1 inline-flex size-6 shrink-0 items-center justify-center rounded-[var(--star-radius-xs)] text-[var(--star-fg-3)] hover:bg-[var(--star-surface-2)] hover:text-[var(--star-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
                             >
                               <svg
                                 viewBox="0 0 24 24"

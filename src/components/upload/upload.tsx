@@ -61,9 +61,9 @@ function PicturePreview({ file }: { file: File }) {
   }, [file]);
 
   return url ? (
-    <img src={url} alt="" className="size-9 rounded-[4px] object-cover" />
+    <img src={url} alt="" className="size-9 rounded-[var(--star-radius-xs)] object-cover" />
   ) : (
-    <span className="grid size-9 place-items-center rounded-[4px] bg-[var(--star-surface-2)] text-[10px] text-[var(--star-fg-3)]">
+    <span className="grid size-9 place-items-center rounded-[var(--star-radius-xs)] bg-[var(--star-surface-2)] text-[10px] text-[var(--star-fg-3)]">
       FILE
     </span>
   );

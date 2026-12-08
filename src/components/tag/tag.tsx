@@ -139,6 +139,7 @@ export function Tag({
 
   return (
     <span
+      data-star-tag=""
       data-star-motion=""
       data-shape={shape}
       data-dot={String(dot)}

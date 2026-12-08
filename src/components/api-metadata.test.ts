@@ -42,6 +42,9 @@ describe("组件 API 清单", () => {
     const theme = manifest["theme-provider"]?.sections.find(
       (section) => section.name === "ThemeProviderProps",
     );
+    const stylePackProvider = manifest["theme-provider"]?.sections.find(
+      (section) => section.name === "StylePackProviderProps",
+    );
     const appShell = manifest["app-shell"]?.sections.find(
       (section) => section.name === "AppShellProps",
     );
@@ -106,7 +109,19 @@ describe("组件 API 清单", () => {
     expect(popoverContent?.fields.map((field) => field.name)).toEqual(
       expect.arrayContaining(["side", "align", "offset", "collisionPadding"]),
     );
-    expect(theme?.fields.map((field) => field.name)).toContain("palette");
+    expect(theme?.fields.map((field) => field.name)).toEqual(
+      expect.arrayContaining([
+        "palette",
+        "design",
+        "darkDesign",
+        "shape",
+        "surface",
+        "stylePacks",
+      ]),
+    );
+    expect(stylePackProvider?.fields.map((field) => field.name)).toEqual(
+      expect.arrayContaining(["packs", "registry"]),
+    );
     expect(appShell?.fields.map((field) => field.name)).toEqual(
       expect.arrayContaining([
         "header",

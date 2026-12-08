@@ -47,7 +47,9 @@ describe("Avatar", () => {
   it("方形头像用 8px 圆角", () => {
     render(<Avatar alt="李四" shape="square" />);
 
-    expect(document.querySelector("[data-star-avatar]")).toHaveClass("rounded-[8px]");
+    expect(document.querySelector("[data-star-avatar]")).toHaveClass(
+      "rounded-[var(--star-radius-sm)]",
+    );
   });
 
   it("状态点挂在裁切层之外，不会被头像圆角裁掉", () => {

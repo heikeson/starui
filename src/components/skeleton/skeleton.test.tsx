@@ -10,7 +10,9 @@ describe("Skeleton", () => {
 
   it("text 形态使用小圆角", () => {
     const { container } = render(<Skeleton variant="text" />);
-    expect(container.firstElementChild).toHaveClass("rounded-[4px]");
+    expect(container.firstElementChild).toHaveClass(
+      "rounded-[var(--star-radius-xs)]",
+    );
   });
 
   it("circular 默认正方形", () => {

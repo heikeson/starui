@@ -168,6 +168,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
         ...style,
       }}
       data-type={type ?? variant ?? "primary"}
+      data-star-button=""
       data-size={size}
       data-danger={String(danger)}
       data-block={String(block || fullWidth)}

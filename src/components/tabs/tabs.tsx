@@ -203,8 +203,8 @@ export function TabsTrigger({ className, value, children, ...props }: TabsTrigge
         ctx.orientation === "vertical" && "w-full justify-start",
         sizeClass,
         ctx.variant === "line" && "rounded-none",
-        ctx.variant === "card" && "rounded-[6px]",
-        ctx.variant === "segmented" && "rounded-[6px]",
+        ctx.variant === "card" && "rounded-[var(--star-radius-sm)]",
+        ctx.variant === "segmented" && "rounded-[var(--star-radius-sm)]",
         "transition-colors duration-[var(--star-duration)] ease-[var(--star-ease-standard)]",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]",
         selected
@@ -225,7 +225,7 @@ export function TabsTrigger({ className, value, children, ...props }: TabsTrigge
           layoutId={`${ctx.baseId}-tab-indicator`}
           data-star-tabs-indicator=""
           data-star-motion=""
-          className="absolute inset-0 rounded-[6px] bg-[var(--star-surface)] shadow-sm"
+          className="absolute inset-0 rounded-[var(--star-radius-sm)] bg-[var(--star-surface)] shadow-sm"
           transition={reduce ? { duration: 0 } : SPRING_SOFT}
         />
       ) : null}

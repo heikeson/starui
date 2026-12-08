@@ -91,7 +91,7 @@ export function BreadcrumbLink({ className, ...props }: BreadcrumbLinkProps) {
     <a
       className={cn(
         "transition-colors duration-[var(--star-duration)] hover:text-[var(--star-fg)]",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)] rounded-[4px]",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)] rounded-[var(--star-radius-xs)]",
         className,
       )}
       {...props}

@@ -9,6 +9,7 @@ import {
 import { cn } from "../../lib/cn";
 import { SPRING_SOFT } from "../../lib/motion";
 import { Spinner } from "../spinner";
+import type { StarSurface } from "../theme-provider/style-tokens";
 
 /** 卡片外观 */
 export type CardVariant = "default" | "outline" | "ghost" | "muted" | "dashed";
@@ -39,6 +40,8 @@ export interface CardProps extends Omit<HTMLMotionProps<"div">, "children"> {
   tone?: CardTone;
   /** 圆角：sm / md / lg / full，或任意 CSS 值；默认跟随令牌 lg */
   radius?: CardRadius;
+  /** 表面皮肤：覆盖全局 surface，只作用于这张卡片及其内容；default 表示继承 */
+  surface?: StarSurface;
   /** 去掉内边距，交给子元素自己控制；适合通栏封面或整块图片 */
   flush?: boolean;
   /** 可点击态：悬停上浮并加深阴影，键盘聚焦时带焦点环 */
@@ -92,6 +95,7 @@ export function Card({
   size = "md",
   tone = "default",
   radius,
+  surface = "default",
   flush = false,
   interactive = false,
   header,
@@ -121,6 +125,9 @@ export function Card({
       whileTap={reactive ? { scale: 0.985 } : undefined}
       transition={SPRING_SOFT}
       data-star-motion={interactive ? "" : undefined}
+      data-star-card=""
+      data-variant={variant}
+      data-star-surface={surface === "default" || !surface ? undefined : surface}
       data-size={size}
       data-tone={tone}
       data-loading={String(loading)}
@@ -178,6 +185,7 @@ export function CardHeader({ className, ...props }: HTMLAttributes<HTMLDivElemen
 export function CardTitle({ className, ...props }: HTMLAttributes<HTMLHeadingElement>) {
   return (
     <h3
+      data-star-card-title=""
       className={cn("text-base font-semibold leading-snug text-[var(--star-fg)]", className)}
       {...props}
     />

@@ -78,7 +78,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
         disabled={disabled}
         aria-invalid={invalid || undefined}
         className={cn(
-          "peer appearance-none rounded-[4px] border border-[var(--star-border-strong)] bg-[var(--star-surface)]",
+          "peer appearance-none rounded-[var(--star-radius-xs)] border border-[var(--star-border-strong)] bg-[var(--star-surface)]",
           size === "sm" ? "size-3.5" : "size-4",
           /* 勾选（出现）用常规时长，取消（消失）用更短的 fast，避免取消时拖 */
           "transition-[background-color,border-color] duration-[var(--star-duration-fast)] ease-[var(--star-ease-standard)] peer-checked:duration-[var(--star-duration)]",

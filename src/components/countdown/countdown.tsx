@@ -117,7 +117,7 @@ export function Countdown({
             <span className="flex flex-col items-center gap-0.5">
               <span
                 className={cn(
-                  "rounded-[6px] border border-[var(--star-border)] bg-[var(--star-surface-2)] px-2 py-1 font-semibold text-[var(--star-fg)]",
+                  "rounded-[var(--star-radius-sm)] border border-[var(--star-border)] bg-[var(--star-surface-2)] px-2 py-1 font-semibold text-[var(--star-fg)]",
                   sizeClass,
                 )}
               >

@@ -137,7 +137,7 @@ function AvatarBase({
       className={cn(
         "relative inline-grid shrink-0 place-items-center",
         "bg-[var(--star-surface-2)] text-[var(--star-fg-2)] font-medium",
-        shape === "circle" ? "rounded-[var(--star-radius-full)]" : "rounded-[8px]",
+        shape === "circle" ? "rounded-[var(--star-radius-full)]" : "rounded-[var(--star-radius-sm)]",
         className,
       )}
       {...props}

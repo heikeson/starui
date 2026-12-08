@@ -108,7 +108,7 @@ export function TimeColumn({
               onClick={() => onChange(item)}
               style={{ height: itemHeight }}
               className={cn(
-                "flex w-full items-center justify-center rounded-[6px] text-sm tabular-nums",
+                "flex w-full items-center justify-center rounded-[var(--star-radius-sm)] text-sm tabular-nums",
                 "transition-[background-color,color,transform] duration-[var(--star-duration-fast)] ease-[var(--star-ease-standard)]",
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]",
                 value === item

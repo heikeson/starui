@@ -21,7 +21,7 @@ export interface SkeletonProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 const VARIANT_CLASS: Record<SkeletonVariant, string> = {
-  text: "h-3 rounded-[4px]",
+  text: "h-3 rounded-[var(--star-radius-xs)]",
   circular: "rounded-[var(--star-radius-full)]",
   rectangular: "rounded-none",
   rounded: "rounded-[var(--star-radius-sm)]",

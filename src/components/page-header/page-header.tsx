@@ -86,7 +86,9 @@ export function PageHeader({
         data-star-page-header-row=""
         className={cn(
           "flex w-full flex-col gap-3",
-          align === "center" ? "items-center" : "sm:flex-row sm:items-start sm:justify-between",
+          align === "center"
+            ? "items-center"
+            : "items-stretch sm:flex-row sm:items-start sm:justify-between",
         )}
       >
         <div className={cn("min-w-0", align === "center" && "max-w-3xl text-center")}>
@@ -97,14 +99,14 @@ export function PageHeader({
           ) : null}
           <Heading
             className={cn(
-              "font-semibold leading-tight tracking-[-0.02em] text-[var(--star-fg)]",
+              "break-words font-semibold leading-tight tracking-[-0.02em] text-[var(--star-fg)]",
               TITLE_CLASS[size],
             )}
           >
             {title}
           </Heading>
           {description ? (
-            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--star-fg-2)]">
+            <p className="mt-2 max-w-2xl break-words text-sm leading-relaxed text-[var(--star-fg-2)]">
               {description}
             </p>
           ) : null}

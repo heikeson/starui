@@ -146,7 +146,7 @@ export function Tooltip({
         <span
           data-star-motion=""
           className={cn(
-            "relative block rounded-[6px] px-2 py-1 text-xs shadow-sm",
+            "relative block rounded-[var(--star-radius-sm)] px-2 py-1 text-xs shadow-sm",
             "transition-[opacity,transform] duration-[var(--star-duration-instant)] ease-[var(--star-ease-out)]",
             open ? "translate-x-0 translate-y-0" : SIDE_OFFSET[side],
             variant === "dark"

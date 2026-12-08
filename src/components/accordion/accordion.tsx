@@ -109,6 +109,7 @@ export function Accordion({
   return (
     <AccordionContext.Provider value={{ openValues, type, toggle, variant, expandIconPosition, size }}>
       <div
+        data-star-accordion=""
         data-variant={variant}
         data-size={size}
         data-icon-position={expandIconPosition}

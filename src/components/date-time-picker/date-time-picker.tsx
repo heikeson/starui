@@ -394,7 +394,7 @@ export function DateTimePicker({
             <button
               type="button"
               onClick={now}
-              className="rounded-[6px] px-2 py-1 text-xs text-[var(--star-fg-2)] transition-colors hover:bg-[var(--star-surface-2)] hover:text-[var(--star-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
+              className="rounded-[var(--star-radius-sm)] px-2 py-1 text-xs text-[var(--star-fg-2)] transition-colors hover:bg-[var(--star-surface-2)] hover:text-[var(--star-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
             >
               现在
             </button>
@@ -402,14 +402,14 @@ export function DateTimePicker({
               <button
                 type="button"
                 onClick={cancel}
-                className="rounded-[6px] px-2.5 py-1 text-xs text-[var(--star-fg-2)] transition-colors hover:bg-[var(--star-surface-2)] hover:text-[var(--star-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
+                className="rounded-[var(--star-radius-sm)] px-2.5 py-1 text-xs text-[var(--star-fg-2)] transition-colors hover:bg-[var(--star-surface-2)] hover:text-[var(--star-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
               >
                 取消
               </button>
               <button
                 type="button"
                 onClick={confirm}
-                className="rounded-[6px] bg-[var(--star-primary)] px-3 py-1 text-xs font-medium text-[var(--star-primary-fg)] transition-[background-color,transform] hover:bg-[var(--star-primary-hover)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
+                className="rounded-[var(--star-radius-sm)] bg-[var(--star-primary)] px-3 py-1 text-xs font-medium text-[var(--star-primary-fg)] transition-[background-color,transform] hover:bg-[var(--star-primary-hover)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
               >
                 确定
               </button>
