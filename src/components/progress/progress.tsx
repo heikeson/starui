@@ -90,6 +90,7 @@ export function Progress({
         aria-valuemin={0}
         aria-valuemax={safeMax}
         aria-valuenow={value}
+        data-star-progress=""
         data-variant="circle"
         data-tone={tone}
         data-size={size}
@@ -125,6 +126,7 @@ export function Progress({
         aria-valuemin={0}
         aria-valuemax={safeMax}
         aria-valuenow={value}
+        data-star-progress=""
         data-variant="line"
         data-tone={tone}
         data-size={size}

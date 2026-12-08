@@ -107,6 +107,7 @@ export function NumberTicker({
         size === "sm" ? "text-sm" : size === "lg" ? "text-2xl" : "text-base",
         className,
       )}
+      data-star-number-ticker=""
       data-star-motion=""
       data-format={format}
       data-size={size}

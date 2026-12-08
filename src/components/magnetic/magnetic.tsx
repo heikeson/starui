@@ -71,6 +71,7 @@ export function Magnetic({
   return (
     <div
       ref={ref}
+      data-star-magnetic=""
       data-star-motion=""
       data-strength={String(strength)}
       onPointerMove={handlePointerMove}

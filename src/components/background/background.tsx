@@ -89,6 +89,7 @@ export function Background({
   return (
     <div
       aria-hidden="true"
+      data-star-background=""
       data-pattern={pattern}
       data-density={density}
       data-fade={fade}

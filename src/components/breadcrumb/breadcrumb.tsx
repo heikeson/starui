@@ -31,7 +31,13 @@ export interface BreadcrumbProps extends HTMLAttributes<HTMLElement> {
 export function Breadcrumb({ className, maxItems, size = "md", ...props }: BreadcrumbProps) {
   return (
     <BreadcrumbContext.Provider value={{ maxItems, size }}>
-      <nav aria-label="面包屑" data-size={size} className={cn(className)} {...props} />
+      <nav
+        aria-label="面包屑"
+        data-star-breadcrumb=""
+        data-size={size}
+        className={cn(className)}
+        {...props}
+      />
     </BreadcrumbContext.Provider>
   );
 }

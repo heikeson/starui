@@ -12,7 +12,7 @@ export function TabsDemo() {
         </TabsList>
 
         <TabsContent value="overview" className="rounded-[var(--star-radius-sm)] bg-[var(--star-surface-2)] p-3">
-          <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">
+          <dl className="pg-demo-grid-sm text-sm">
             <div>
               <dt className="text-xs text-[var(--star-fg-3)]">组件</dt>
               <dd className="font-medium tabular-nums">14</dd>

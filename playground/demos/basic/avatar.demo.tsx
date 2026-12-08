@@ -67,12 +67,12 @@ export function AvatarDemo() {
         <h3 className="mt-1 text-sm font-semibold text-[var(--star-fg)]">状态与槽位</h3>
         <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-5">
           {(["online", "away", "busy", "offline"] as const).map((status, index) => (
-            <div key={status} className="flex flex-col items-center gap-2">
+            <div key={status} className="flex flex-col items-center gap-2 p-1.5">
               <Avatar size="large" src={PEOPLE[index + 1]} status={status} alt={`${status} 状态`} />
               <span className="text-[10px] text-[var(--star-fg-3)]">{status}</span>
             </div>
           ))}
-          <div className="flex flex-col items-center gap-2">
+          <div className="flex flex-col items-center gap-2 p-1.5">
             <Avatar
               size="large"
               src={PEOPLE[5]}
@@ -85,7 +85,7 @@ export function AvatarDemo() {
             />
             <span className="text-[10px] text-[var(--star-fg-3)]">badge</span>
           </div>
-          <div className="flex flex-col items-center gap-2">
+          <div className="flex flex-col items-center gap-2 p-1.5">
             <Avatar size="large" alt="张" />
             <span className="text-[10px] text-[var(--star-fg-3)]">fallback</span>
           </div>

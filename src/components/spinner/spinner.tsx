@@ -47,6 +47,7 @@ export function Spinner({
       role={ariaLabel ? "status" : undefined}
       aria-label={ariaLabel || undefined}
       aria-hidden={ariaLabel ? undefined : true}
+      data-star-spinner=""
       data-star-motion=""
       {...props}
     >
@@ -61,7 +62,10 @@ export function Spinner({
   );
   if (!showLabel || !label) return icon;
   return (
-    <span className={cn("inline-flex items-center gap-2 text-sm text-[var(--star-fg-2)]", className)}>
+    <span
+      data-star-spinner=""
+      className={cn("inline-flex items-center gap-2 text-sm text-[var(--star-fg-2)]", className)}
+    >
       {icon}
       <span>{label}</span>
     </span>

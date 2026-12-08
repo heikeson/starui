@@ -110,7 +110,10 @@ export function Typewriter({
   }, [segmentsKey, segment, speed, startDelay, hold, loop, reduce, variant]);
 
   return (
-    <span className={cn("inline-flex items-baseline text-[var(--star-fg)]", className)}>
+    <span
+      data-star-typewriter=""
+      className={cn("inline-flex items-baseline text-[var(--star-fg)]", className)}
+    >
       <span aria-live="polite">{typed}</span>
       {cursor && !reduce ? (
         <span

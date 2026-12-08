@@ -87,6 +87,7 @@ export function TiltCard({
   return (
     <div
       ref={ref}
+      data-star-tilt-card=""
       data-star-motion=""
       data-glare={String(glare)}
       data-glare-intensity={glareIntensity}

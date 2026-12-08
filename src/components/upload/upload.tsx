@@ -130,7 +130,11 @@ export function Upload({
   }
 
   return (
-    <div data-status={resolvedStatus} className={cn("flex flex-col gap-2", className)}>
+    <div
+      data-star-upload=""
+      data-status={resolvedStatus}
+      className={cn("flex flex-col gap-2", className)}
+    >
       <div
         role="button"
         tabIndex={disabled ? -1 : 0}

@@ -91,6 +91,7 @@ export function Cursor({
     <div
       ref={rootRef}
       aria-hidden="true"
+      data-star-cursor=""
       data-variant={variant}
       className={cn(
         "pointer-events-none fixed inset-0 z-[100]",

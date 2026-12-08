@@ -621,6 +621,7 @@ export function Image({
           onClick={() => setOpen(true)}
           aria-label={`放大查看：${alt}`}
           aria-haspopup="dialog"
+          data-star-image=""
           data-preview="true"
           data-variant={variant}
           style={frameStyle}
@@ -632,6 +633,7 @@ export function Image({
         // 加载失败时没有 <img> 兜底语义，这里补一个可读的 img 角色
         <span
           style={frameStyle}
+          data-star-image=""
           data-variant={variant}
           className={cn(frameClass, "block")}
           role="img"
@@ -640,7 +642,7 @@ export function Image({
           {media}
         </span>
       ) : (
-        <span style={frameStyle} className={cn(frameClass, "block")}>
+        <span style={frameStyle} data-star-image="" className={cn(frameClass, "block")}>
           {media}
         </span>
       )}

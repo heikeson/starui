@@ -39,6 +39,7 @@ export function EmptyState({
 }: EmptyStateProps) {
   return (
     <div
+      data-star-empty-state=""
       data-star-motion=""
       data-variant={variant}
       data-size={size}

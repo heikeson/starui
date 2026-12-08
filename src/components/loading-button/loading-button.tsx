@@ -51,6 +51,7 @@ export function LoadingButton({
   return (
     <Button
       {...props}
+      data-star-loading-button=""
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       className={cn("relative", className)}

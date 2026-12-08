@@ -429,7 +429,11 @@ export function DatePicker({
   const text = displayValue(current, format);
 
   return (
-    <div ref={rootRef} className={cn("relative inline-flex flex-col", className)}>
+    <div
+      ref={rootRef}
+      data-star-date-picker=""
+      className={cn("relative inline-flex flex-col", className)}
+    >
       <button
         ref={triggerRef}
         type="button"

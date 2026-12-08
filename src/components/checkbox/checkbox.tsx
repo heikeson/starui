@@ -64,6 +64,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
 
   const control = (
     <span
+      data-star-checkbox={description ? undefined : ""}
       className={cn(
         "group relative inline-flex shrink-0 items-center justify-center",
         size === "sm" ? "size-3.5" : "size-4",
@@ -107,7 +108,10 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
 
   if (!description) return control;
   return (
-    <label className={cn("inline-flex items-start gap-2", disabled && "cursor-not-allowed", className)}>
+    <label
+      data-star-checkbox=""
+      className={cn("inline-flex items-start gap-2", disabled && "cursor-not-allowed", className)}
+    >
       {control}
       <span className="text-xs leading-4 text-[var(--star-fg-2)]">{description}</span>
     </label>

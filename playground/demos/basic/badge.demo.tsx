@@ -63,7 +63,7 @@ export function BadgeDemo() {
           <h3 className="mt-1 text-sm font-semibold text-[var(--star-fg)]">四角挂载</h3>
           <div className="pg-demo-position-grid mt-5">
             {POSITIONS.map((position) => (
-              <div key={position} className="flex flex-col items-center gap-2">
+              <div key={position} className="flex flex-col items-center gap-2 p-1.5">
                 <span
                   style={{ "--star-badge-ring": "var(--star-surface-2)" } as CSSProperties}
                   className="relative grid size-12 place-items-center rounded-[var(--star-radius-sm)] bg-[var(--star-surface-2)] text-[var(--star-fg-3)]"

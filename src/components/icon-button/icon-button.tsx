@@ -66,6 +66,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
       <Button
         ref={ref}
         type={type}
+        data-star-icon-button=""
         size="icon"
         aria-label={label}
         disabled={disabled}

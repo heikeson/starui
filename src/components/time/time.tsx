@@ -74,6 +74,7 @@ export function Time({
     <time
       dateTime={date.isValid() ? date.toISOString() : undefined}
       title={title && date.isValid() ? date.format("YYYY-MM-DD HH:mm:ss") : undefined}
+      data-star-time=""
       data-format={format}
       className={cn("inline tabular-nums text-[var(--star-fg-2)]", className)}
       {...props}

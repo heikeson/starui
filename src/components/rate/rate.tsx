@@ -85,6 +85,7 @@ export function Rate({
     <div
       role="radiogroup"
       aria-label={label}
+      data-star-rate=""
       data-size={size}
       data-allow-half={String(allowHalf)}
       className={cn("inline-flex items-center gap-1", className)}

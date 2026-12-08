@@ -97,6 +97,7 @@ export function Carousel({
       role="region"
       aria-roledescription="carousel"
       aria-label={label}
+      data-star-carousel=""
       data-star-motion=""
       data-effect={effect}
       data-orientation={orientation}

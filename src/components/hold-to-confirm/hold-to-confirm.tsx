@@ -150,6 +150,7 @@ export function HoldToConfirm({
           stop();
         }}
         onBlur={stop}
+        data-star-hold-to-confirm=""
         className={cn(
           "relative inline-flex select-none items-center justify-center gap-2 overflow-hidden rounded-[var(--star-radius-sm)]",
           "text-sm font-medium transition-[background-color,transform] duration-[var(--star-duration)] ease-[var(--star-ease)]",

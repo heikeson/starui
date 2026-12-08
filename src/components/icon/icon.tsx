@@ -52,6 +52,7 @@ export function Icon({
       role={label ? "img" : undefined}
       aria-label={label}
       aria-hidden={label ? undefined : true}
+      data-star-icon=""
       data-star-motion=""
       className={cn(
         "inline-flex shrink-0 items-center justify-center",

@@ -254,6 +254,7 @@ export function Form({
     >
       <form
         noValidate
+        data-star-form=""
         data-layout={layout}
         data-status={status}
         onSubmit={handleSubmit}
@@ -410,6 +411,7 @@ export function FormItem({
 
   return (
     <div
+      data-star-form-item=""
       data-status={fieldStatus}
       data-required={required || undefined}
       className={cn(

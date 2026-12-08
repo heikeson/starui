@@ -78,6 +78,7 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(function Switch
       onClick={() => setOn(!on)}
       whileTap={disabled || reduce ? undefined : { scale: 0.97 }}
       transition={SPRING_SNAPPY}
+      data-star-switch=""
       data-star-motion=""
       data-size={size}
       data-loading={String(loading)}

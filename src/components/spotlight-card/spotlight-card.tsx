@@ -50,6 +50,7 @@ export function SpotlightCard({
   return (
     <div
       ref={ref}
+      data-star-spotlight-card=""
       data-star-motion=""
       data-intensity={intensity}
       onPointerMove={handlePointerMove}

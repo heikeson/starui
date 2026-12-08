@@ -9,7 +9,7 @@ const FAQ = [
   {
     value: "install",
     title: "怎么装到现有项目？",
-    body: "npm install starui，然后在全局 CSS 里 @import 令牌与 styles.css，再用 @source 指向产物目录即可。",
+    body: "npm install @heikeson/starui。已有 Tailwind v4 时引 styles.css 并用 @source 指向 dist；没有 Tailwind 时直接引 styles.standalone.css。",
   },
   {
     value: "theme",

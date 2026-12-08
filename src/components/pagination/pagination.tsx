@@ -139,6 +139,7 @@ export function Pagination({
   return (
     <nav
       aria-label="分页"
+      data-star-pagination=""
       data-simple={String(simple)}
       className={cn(
         "flex flex-wrap items-center gap-1",

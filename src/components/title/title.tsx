@@ -55,6 +55,7 @@ export function Title({
 }: TitleProps) {
   return (
     <div
+      data-star-title=""
       data-align={align}
       className={cn(
         "flex flex-col gap-1",

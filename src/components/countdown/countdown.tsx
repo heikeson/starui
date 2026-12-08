@@ -83,7 +83,12 @@ export function Countdown({
 
   if (typeof format === "function") {
     return (
-      <span role="timer" aria-live="off" className={cn("tabular-nums", className)}>
+      <span
+        role="timer"
+        aria-live="off"
+        data-star-countdown=""
+        className={cn("tabular-nums", className)}
+      >
         {format(remaining)}
       </span>
     );
@@ -96,7 +101,12 @@ export function Countdown({
       .replace("mm", pad(remaining.minutes))
       .replace("ss", pad(remaining.seconds));
     return (
-      <span role="timer" aria-live="off" className={cn("tabular-nums text-[var(--star-fg)]", className)}>
+      <span
+        role="timer"
+        aria-live="off"
+        data-star-countdown=""
+        className={cn("tabular-nums text-[var(--star-fg)]", className)}
+      >
         {text}
       </span>
     );
@@ -111,7 +121,12 @@ export function Countdown({
       { value: remaining.seconds, label: "秒" },
     ];
     return (
-      <span role="timer" aria-live="off" className={cn("inline-flex items-end gap-1 tabular-nums", className)}>
+      <span
+        role="timer"
+        aria-live="off"
+        data-star-countdown=""
+        className={cn("inline-flex items-end gap-1 tabular-nums", className)}
+      >
         {units.map((unit, index) => (
           <span key={unit.label} className="inline-flex items-end gap-1">
             <span className="flex flex-col items-center gap-0.5">
@@ -138,6 +153,7 @@ export function Countdown({
     <span
       role="timer"
       aria-live="off"
+      data-star-countdown=""
       className={cn("inline-flex items-baseline gap-1 tabular-nums text-[var(--star-fg)]", sizeClass, className)}
     >
       {showDays && remaining.days > 0 ? (

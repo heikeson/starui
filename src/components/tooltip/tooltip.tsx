@@ -110,6 +110,7 @@ export function Tooltip({
 
   return (
     <span
+      data-star-tooltip=""
       className={cn("group relative inline-flex", className)}
       onClick={(event) => {
         onClick?.(event);

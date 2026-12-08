@@ -126,6 +126,7 @@ export function CopyButton({
   return (
     <Button
       {...props}
+      data-star-copy-button=""
       variant={variant}
       size={size}
       aria-live="polite"

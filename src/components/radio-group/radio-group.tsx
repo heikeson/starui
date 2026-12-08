@@ -79,6 +79,7 @@ export function RadioGroup({
     >
       <div
         role="radiogroup"
+        data-star-radio-group=""
         aria-orientation={orientation}
         className={cn(
           "flex",
@@ -118,6 +119,7 @@ export function Radio({ className, value, label, description, disabled, ...props
   return (
     <label
       htmlFor={inputId}
+      data-star-radio=""
       className={cn(
         "group inline-flex touch-manipulation items-center gap-2 text-[var(--star-fg)]",
         ctx.size === "sm" ? "text-xs" : "text-sm",

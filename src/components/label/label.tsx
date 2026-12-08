@@ -27,6 +27,7 @@ export function Label({
 }: LabelProps) {
   return (
     <label
+      data-star-label=""
       data-size={size}
       data-tone={tone}
       className={cn(

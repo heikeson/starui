@@ -39,6 +39,7 @@ export function Separator({
       <div
         role="separator"
         aria-orientation="horizontal"
+        data-star-separator=""
         data-variant={variant}
         data-size={size}
         className={cn("flex w-full items-center gap-3 text-xs text-[var(--star-fg-3)]", className)}
@@ -55,6 +56,7 @@ export function Separator({
     <div
       role="separator"
       aria-orientation={orientation}
+      data-star-separator=""
       data-variant={variant}
       data-size={size}
       className={cn(

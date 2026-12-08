@@ -192,7 +192,11 @@ export function TimePicker({
   }
 
   return (
-    <div ref={rootRef} className={cn("relative inline-flex flex-col", className)}>
+    <div
+      ref={rootRef}
+      data-star-time-picker=""
+      className={cn("relative inline-flex flex-col", className)}
+    >
       <button
         ref={triggerRef}
         type="button"

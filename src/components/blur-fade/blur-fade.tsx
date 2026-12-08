@@ -50,6 +50,7 @@ export function BlurFade({
   return (
     <div
       ref={ref}
+      data-star-blur-fade=""
       data-star-motion=""
       data-direction={direction}
       className={cn(

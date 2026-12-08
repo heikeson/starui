@@ -79,7 +79,7 @@ export function NotificationBadgeDemo() {
           <h3 className="mt-1 text-sm font-semibold text-[var(--star-fg)]">四角挂载</h3>
           <div className="pg-demo-position-grid mt-6 gap-x-6 gap-y-9">
             {POSITIONS.map((position, index) => (
-              <div key={position} className="flex flex-col items-center gap-2">
+              <div key={position} className="flex flex-col items-center gap-2 p-1.5">
                 <span
                   style={{ "--star-badge-ring": "var(--star-surface-2)" } as CSSProperties}
                   className="relative inline-flex h-12 min-w-24 items-center justify-center whitespace-nowrap rounded-[10px] bg-[var(--star-surface-2)] px-3 text-[11px] text-[var(--star-fg-2)]"
