@@ -7,8 +7,8 @@ const POSITIONS = ["top-left", "top-right", "bottom-left", "bottom-right"] as co
 /** 徽标：语义、数值与四角挂载三种典型用法。 */
 export function BadgeDemo() {
   return (
-    <div className="grid w-full max-w-4xl gap-4 md:grid-cols-2">
-      <section className="rounded-[var(--star-radius-lg)] border border-[var(--star-border)] bg-[var(--star-surface)] p-5 shadow-[var(--star-shadow-card)] md:col-span-2">
+    <div className="flex w-full max-w-4xl flex-col gap-4">
+      <section className="rounded-[var(--star-radius-lg)] border border-[var(--star-border)] bg-[var(--star-surface)] p-5 shadow-[var(--star-shadow-card)]">
         <div className="mb-4 flex items-end justify-between gap-3">
           <div>
             <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-[var(--star-fg-3)]">
@@ -34,50 +34,52 @@ export function BadgeDemo() {
         </div>
       </section>
 
-      <section className="rounded-[var(--star-radius-lg)] border border-[var(--star-border)] bg-[var(--star-surface)] p-5 shadow-[var(--star-shadow-card)]">
-        <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-[var(--star-fg-3)]">
-          Counter
-        </p>
-        <h3 className="mt-1 text-sm font-semibold text-[var(--star-fg)]">数值与圆点</h3>
-        <div className="mt-5 space-y-4">
-          <div className="flex items-center justify-between gap-4">
-            <span className="text-xs text-[var(--star-fg-2)]">单数未读</span>
-            <Badge count={8} variant="danger" className="h-6 min-w-6 px-2" />
-          </div>
-          <div className="flex items-center justify-between gap-4">
-            <span className="text-xs text-[var(--star-fg-2)]">超过上限</span>
-            <Badge count={128} max={99} variant="primary" className="h-6 min-w-6 px-2" />
-          </div>
-          <div className="flex items-center justify-between gap-4">
-            <span className="text-xs text-[var(--star-fg-2)]">仅有更新</span>
-            <Badge dot variant="success" />
-          </div>
-        </div>
-      </section>
-
-      <section className="rounded-[var(--star-radius-lg)] border border-[var(--star-border)] bg-[var(--star-surface)] p-5 shadow-[var(--star-shadow-card)]">
-        <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-[var(--star-fg-3)]">
-          Anchored
-        </p>
-        <h3 className="mt-1 text-sm font-semibold text-[var(--star-fg)]">四角挂载</h3>
-        <div className="mt-5 grid grid-cols-4 gap-3">
-          {POSITIONS.map((position) => (
-            <div key={position} className="flex flex-col items-center gap-2">
-              <span
-                style={{ "--star-badge-ring": "var(--star-surface-2)" } as CSSProperties}
-                className="relative grid size-12 place-items-center rounded-[var(--star-radius-sm)] bg-[var(--star-surface-2)] text-[var(--star-fg-3)]"
-              >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true" className="size-5">
-                  <path d="M6.5 9.5a5.5 5.5 0 0 1 11 0v3.2l1.3 2.3H5.2l1.3-2.3V9.5Z" />
-                  <path d="M10 18h4" strokeLinecap="round" />
-                </svg>
-                <Badge count={3} position={position} variant="danger" />
-              </span>
-              <span className="text-[10px] tabular-nums text-[var(--star-fg-3)]">{position}</span>
+      <div className="pg-demo-grid">
+        <section className="rounded-[var(--star-radius-lg)] border border-[var(--star-border)] bg-[var(--star-surface)] p-5 shadow-[var(--star-shadow-card)]">
+          <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-[var(--star-fg-3)]">
+            Counter
+          </p>
+          <h3 className="mt-1 text-sm font-semibold text-[var(--star-fg)]">数值与圆点</h3>
+          <div className="mt-5 space-y-4">
+            <div className="flex items-center justify-between gap-4">
+              <span className="text-xs text-[var(--star-fg-2)]">单数未读</span>
+              <Badge count={8} variant="danger" className="h-6 min-w-6 px-2" />
             </div>
-          ))}
-        </div>
-      </section>
+            <div className="flex items-center justify-between gap-4">
+              <span className="text-xs text-[var(--star-fg-2)]">超过上限</span>
+              <Badge count={128} max={99} variant="primary" className="h-6 min-w-6 px-2" />
+            </div>
+            <div className="flex items-center justify-between gap-4">
+              <span className="text-xs text-[var(--star-fg-2)]">仅有更新</span>
+              <Badge dot variant="success" />
+            </div>
+          </div>
+        </section>
+
+        <section className="rounded-[var(--star-radius-lg)] border border-[var(--star-border)] bg-[var(--star-surface)] p-5 shadow-[var(--star-shadow-card)]">
+          <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-[var(--star-fg-3)]">
+            Anchored
+          </p>
+          <h3 className="mt-1 text-sm font-semibold text-[var(--star-fg)]">四角挂载</h3>
+          <div className="pg-demo-position-grid mt-5">
+            {POSITIONS.map((position) => (
+              <div key={position} className="flex flex-col items-center gap-2">
+                <span
+                  style={{ "--star-badge-ring": "var(--star-surface-2)" } as CSSProperties}
+                  className="relative grid size-12 place-items-center rounded-[var(--star-radius-sm)] bg-[var(--star-surface-2)] text-[var(--star-fg-3)]"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true" className="size-5">
+                    <path d="M6.5 9.5a5.5 5.5 0 0 1 11 0v3.2l1.3 2.3H5.2l1.3-2.3V9.5Z" />
+                    <path d="M10 18h4" strokeLinecap="round" />
+                  </svg>
+                  <Badge count={3} position={position} variant="danger" />
+                </span>
+                <span className="text-[10px] tabular-nums text-[var(--star-fg-3)]">{position}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+      </div>
     </div>
   );
 }

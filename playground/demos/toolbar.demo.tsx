@@ -34,7 +34,7 @@ export function ToolbarDemo() {
         </Toolbar>
       </section>
 
-      <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_auto]">
+      <div className="pg-demo-grid">
         <section className="rounded-[var(--star-radius-lg)] border border-[var(--star-border)] bg-[var(--star-surface)] p-5">
           <div className="mb-3 flex items-center justify-between gap-2">
             <h3 className="text-sm font-semibold">窄容器滚动</h3>

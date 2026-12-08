@@ -33,7 +33,7 @@ const RELEASE_ITEMS = [
 /** 时间轴：时间列在左 / 在右、语气节点与进行中状态。 */
 export function TimelineDemo() {
   return (
-    <div className="grid w-full max-w-4xl gap-4 md:grid-cols-2">
+    <div className="pg-demo-grid w-full max-w-4xl">
       <section className="rounded-[var(--star-radius-lg)] border border-[var(--star-border)] bg-[var(--star-surface)] p-5 shadow-[var(--star-shadow-card)]">
         <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-[var(--star-fg-3)]">
           Time start

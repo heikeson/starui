@@ -53,7 +53,7 @@ export function NotificationBadgeDemo() {
         </p>
       </section>
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="pg-demo-grid">
         <section className="rounded-[var(--star-radius-lg)] border border-[var(--star-border)] bg-[var(--star-surface)] p-5 shadow-[var(--star-shadow-card)]">
           <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-[var(--star-fg-3)]">
             Forms
@@ -77,7 +77,7 @@ export function NotificationBadgeDemo() {
             Anchored
           </p>
           <h3 className="mt-1 text-sm font-semibold text-[var(--star-fg)]">四角挂载</h3>
-          <div className="mt-6 grid grid-cols-2 gap-x-10 gap-y-9">
+          <div className="pg-demo-position-grid mt-6 gap-x-6 gap-y-9">
             {POSITIONS.map((position, index) => (
               <div key={position} className="flex flex-col items-center gap-2">
                 <span

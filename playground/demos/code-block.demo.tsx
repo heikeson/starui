@@ -27,7 +27,7 @@ export function CodeBlockDemo() {
   return (
     <div className="flex flex-col gap-4">
       <CodeBlock title="save.tsx" code={TSX} highlight={[3]} />
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="pg-demo-grid">
         <CodeBlock title="terminal" code={BASH} language="bash" theme="light" lineNumbers={false} />
         <CodeBlock title="package.json" code={JSON_CODE} language="json" copyable={false} />
       </div>

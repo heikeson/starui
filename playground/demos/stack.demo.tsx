@@ -11,7 +11,7 @@ function Token({ children }: { children: React.ReactNode }) {
 /** 堆叠布局：方向、间距、对齐、分布与语义元素。 */
 export function StackDemo() {
   return (
-    <div className="grid w-full gap-4 lg:grid-cols-2">
+    <div className="pg-demo-grid w-full">
       <section className="rounded-[var(--star-radius-lg)] border border-[var(--star-border)] bg-[var(--star-surface)] p-5">
         <div className="mb-4 flex items-center justify-between gap-2">
           <h3 className="text-sm font-semibold">纵向堆叠</h3>
@@ -67,7 +67,7 @@ export function StackDemo() {
         </div>
       </section>
 
-      <section className="rounded-[var(--star-radius-lg)] border border-[var(--star-border)] bg-[var(--star-surface)] p-5 lg:col-span-2">
+      <section className="rounded-[var(--star-radius-lg)] border border-[var(--star-border)] bg-[var(--star-surface)] p-5 [grid-column:1/-1]">
         <div className="mb-4 flex items-center justify-between gap-2">
           <h3 className="text-sm font-semibold">自定义间距与语义容器</h3>
           <Token>as=&quot;nav&quot; · gap=&quot;13px&quot;</Token>

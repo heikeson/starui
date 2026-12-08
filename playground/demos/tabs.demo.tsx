@@ -88,7 +88,7 @@ export function TabsDemo() {
         </Tabs>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="pg-demo-grid">
         <Tabs defaultValue="a" variant="line" size="sm">
           <TabsList>
             <TabsTrigger value="a">line</TabsTrigger>

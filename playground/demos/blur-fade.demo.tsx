@@ -22,7 +22,7 @@ export function BlurFadeDemo() {
         </BlurFade>
       ))}
 
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="pg-demo-grid-sm">
         {(["down", "left", "right"] as const).map((direction, index) => (
           <BlurFade key={direction} direction={direction} delay={index * 100} className="rounded-[var(--star-radius-md)] border border-[var(--star-border)] p-4 text-sm">
             direction={direction}

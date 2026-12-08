@@ -3,7 +3,7 @@ import { Avatar, Badge, Button, CardContent, TiltCard } from "@heikeson/starui";
 /** 3D 倾斜：指针在卡片上移动时按偏移量倾斜并叠高光。 */
 export function TiltCardDemo() {
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
+    <div className="pg-demo-grid">
       <TiltCard>
         <CardContent className="flex flex-col gap-3 p-5">
           <div className="flex items-center gap-3">

@@ -3,7 +3,7 @@ import { Input, Label, Switch } from "@heikeson/starui";
 /** 表单标签：与控件通过 htmlFor 关联，点击标签即聚焦控件。 */
 export function LabelDemo() {
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
+    <div className="pg-demo-grid">
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="label-email">邮箱</Label>
         <Input id="label-email" type="email" placeholder="you@example.com" />
@@ -14,7 +14,7 @@ export function LabelDemo() {
         <Input id="label-password" type="password" placeholder="至少 8 位" />
       </div>
 
-      <div className="flex items-center justify-between gap-3 sm:col-span-2">
+      <div className="col-span-full flex items-center justify-between gap-3">
         <Label htmlFor="label-switch" className="text-sm">
           接收新文章通知
         </Label>
@@ -36,7 +36,7 @@ export function LabelDemo() {
         <Input id="label-danger" invalid placeholder="tone=danger" />
       </div>
 
-      <p className="text-xs text-[var(--star-fg-3)] sm:col-span-2">
+      <p className="col-span-full text-xs text-[var(--star-fg-3)]">
         Label 只负责字重与颜色，关联靠 htmlFor + 控件 id；size / optional / tone 三档可组合。
       </p>
     </div>

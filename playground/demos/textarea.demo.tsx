@@ -32,7 +32,7 @@ export function TextareaDemo() {
         />
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="pg-demo-grid-sm">
         <div className="flex flex-col gap-1.5">
           <Label size="sm" htmlFor="textarea-sm">小号</Label>
           <Textarea id="textarea-sm" size="sm" resize="none" placeholder="size=sm" />

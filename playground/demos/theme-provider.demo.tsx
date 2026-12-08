@@ -15,7 +15,7 @@ export function ThemeProviderDemo() {
   const [activeScope, setActiveScope] = useState("violet");
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
+    <div className="pg-demo-grid">
       <ThemeProvider
         palette="indigo"
         tokens={{
@@ -45,7 +45,7 @@ export function ThemeProviderDemo() {
         </Card>
       </ThemeProvider>
 
-      <div className="sm:col-span-2">
+      <div className="[grid-column:1/-1]">
         <div className="mb-3 flex flex-wrap gap-2">
           {["violet", "amber", "teal"].map((scope) => (
             <Button
@@ -108,7 +108,7 @@ export function ThemeProviderDemo() {
         </Card>
       </ThemeProvider>
 
-      <div className="sm:col-span-2">
+      <div className="[grid-column:1/-1]">
         <div className="mb-3 flex items-end justify-between gap-3">
           <div>
             <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-[var(--star-fg-3)]">
@@ -120,7 +120,7 @@ export function ThemeProviderDemo() {
             {STAR_PALETTES.length} 套
           </span>
         </div>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
+        <div className="grid gap-2 [grid-template-columns:repeat(auto-fit,minmax(5.5rem,1fr))]">
           {STAR_PALETTES.map((palette) => (
             <ThemeProvider key={palette} palette={palette} className="contents">
               <div className="rounded-[var(--star-radius-md)] border border-[var(--star-border)] bg-[var(--star-surface)] p-2.5">

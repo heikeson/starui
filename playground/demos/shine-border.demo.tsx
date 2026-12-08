@@ -4,7 +4,7 @@ import { Button, ShineBorder } from "@heikeson/starui";
 /** 流光边框：沿边缘旋转的窄高光，边框常驻底色；可换色、改宽度与圆角、给内层换底。 */
 export function ShineBorderDemo() {
   return (
-    <div className="grid items-start gap-4 sm:grid-cols-2">
+    <div className="pg-demo-grid items-start">
       <ShineBorder>
         <div className="flex flex-col gap-2 p-5">
           <span className="text-sm font-semibold text-[var(--star-fg)]">默认流光</span>

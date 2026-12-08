@@ -30,7 +30,7 @@ export function GridDemo() {
         </Grid>
       </section>
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="pg-demo-grid">
         <section className="rounded-[var(--star-radius-lg)] border border-[var(--star-border)] bg-[var(--star-surface)] p-5">
           <div className="mb-4 flex items-center justify-between gap-2">
             <h3 className="text-sm font-semibold">固定三列</h3>

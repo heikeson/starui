@@ -40,7 +40,7 @@ const SIZES = [
 /** 头像：尺寸、形状、状态 / 徽标与组折叠。 */
 export function AvatarDemo() {
   return (
-    <div className="grid w-full max-w-4xl gap-4 lg:grid-cols-[1.15fr_0.85fr]">
+    <div className="pg-demo-grid w-full max-w-4xl">
       <section className="rounded-[var(--star-radius-lg)] border border-[var(--star-border)] bg-[var(--star-surface)] p-5 shadow-[var(--star-shadow-card)]">
         <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-[var(--star-fg-3)]">
           Size &amp; shape
@@ -92,7 +92,7 @@ export function AvatarDemo() {
         </div>
       </section>
 
-      <section className="rounded-[var(--star-radius-lg)] border border-[var(--star-border)] bg-[var(--star-surface)] p-5 shadow-[var(--star-shadow-card)] lg:col-span-2">
+      <section className="rounded-[var(--star-radius-lg)] border border-[var(--star-border)] bg-[var(--star-surface)] p-5 shadow-[var(--star-shadow-card)] [grid-column:1/-1]">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-[var(--star-fg-3)]">

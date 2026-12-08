@@ -35,7 +35,7 @@ export function ProgressDemo() {
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="pg-demo-grid-sm">
         <div className="flex flex-col gap-3">
           <Progress value={36} size="sm" tone="success" showInfo label="小号成功" />
           <Progress value={58} size="md" tone="warning" wave showInfo label="中号警告" />

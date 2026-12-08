@@ -11,7 +11,7 @@ const stroke = {
 /** 图标按钮：尺寸、外形、语义与提示的常见组合。 */
 export function IconButtonDemo() {
   return (
-    <div className="grid w-full max-w-4xl gap-4 md:grid-cols-2">
+    <div className="pg-demo-grid w-full max-w-4xl">
       <section className="rounded-[var(--star-radius-lg)] border border-[var(--star-border)] bg-[var(--star-surface)] p-5 shadow-[var(--star-shadow-card)]">
         <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-[var(--star-fg-3)]">
           Size
@@ -82,7 +82,7 @@ export function IconButtonDemo() {
         </div>
       </section>
 
-      <section className="rounded-[var(--star-radius-lg)] border border-[var(--star-border)] bg-[var(--star-surface)] p-5 shadow-[var(--star-shadow-card)] md:col-span-2">
+      <section className="rounded-[var(--star-radius-lg)] border border-[var(--star-border)] bg-[var(--star-surface)] p-5 shadow-[var(--star-shadow-card)] [grid-column:1/-1]">
         <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-[var(--star-fg-3)]">
           States
         </p>

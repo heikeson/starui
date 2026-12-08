@@ -31,7 +31,7 @@ export function SegmentedDemo() {
         </p>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="pg-demo-grid">
         <section className="rounded-[var(--star-radius-lg)] border border-[var(--star-border)] bg-[var(--star-surface)] p-5 shadow-[var(--star-shadow-card)]">
           <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-[var(--star-fg-3)]">
             Icons

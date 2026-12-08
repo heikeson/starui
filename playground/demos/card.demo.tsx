@@ -14,7 +14,7 @@ import {
 export function CardDemo() {
   return (
     <div className="flex flex-col gap-4">
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="pg-demo-grid">
         <Card>
           <CardHeader>
             <CardTitle>默认</CardTitle>
@@ -46,7 +46,7 @@ export function CardDemo() {
         </Card>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="pg-demo-grid">
         <Card radius="sm">
           <CardHeader>
             <CardTitle>小圆角</CardTitle>
@@ -61,7 +61,7 @@ export function CardDemo() {
         </Card>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="pg-demo-grid">
         <Card variant="dashed">
           <CardContent className="py-8 text-center text-sm text-[var(--star-fg-3)]">
             variant=&quot;dashed&quot; · 空态占位
@@ -75,7 +75,7 @@ export function CardDemo() {
         </Card>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="pg-demo-grid">
         <Card interactive tabIndex={0}>
           <CardHeader>
             <div className="flex items-center justify-between gap-2">
@@ -110,7 +110,7 @@ export function CardDemo() {
         </Card>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="pg-demo-grid">
         <Card
           size="sm"
           tone="primary"

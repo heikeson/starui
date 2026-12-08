@@ -48,7 +48,7 @@ const PRESETS = [
 export function ImageDemo() {
   return (
     <div className="flex w-full max-w-4xl flex-col gap-4">
-      <section className="grid gap-4 md:grid-cols-[1.35fr_0.65fr]">
+      <section className="pg-demo-grid">
         <figure className="rounded-[var(--star-radius-lg)] border border-[var(--star-border)] bg-[var(--star-surface)] p-3 shadow-[var(--star-shadow-card)]">
           <Image
             src={IMAGES[0]}
@@ -66,7 +66,7 @@ export function ImageDemo() {
           </figcaption>
         </figure>
 
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-1">
+        <div className="pg-demo-grid-sm">
           <figure className="rounded-[var(--star-radius-lg)] border border-[var(--star-border)] bg-[var(--star-surface)] p-3 shadow-[var(--star-shadow-card)]">
             <Image
               src={IMAGES[1]}
@@ -103,7 +103,7 @@ export function ImageDemo() {
           </div>
           <span className="text-[11px] text-[var(--star-fg-3)]">点击任意一张，灯箱内 ← → 或按钮循环切换</span>
         </div>
-        <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="pg-demo-grid-xs mt-5">
           {GALLERY.map((item, index) => (
             <Image
               key={item.src}

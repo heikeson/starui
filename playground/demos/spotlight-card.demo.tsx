@@ -9,7 +9,7 @@ const ITEMS = [
 /** 聚光卡片：指针经过处亮起径向光斑。 */
 export function SpotlightCardDemo() {
   return (
-    <div className="grid gap-4 sm:grid-cols-3">
+    <div className="pg-demo-grid-sm">
       {ITEMS.map((item) => (
         <SpotlightCard
           key={item.title}

@@ -25,6 +25,7 @@ export function AppShellDemo() {
       sidebarWidth="11rem"
       contentWidth="full"
       contentPadding="md"
+      mobileSidebar="row"
       header={
         <div className="flex h-full items-center gap-3 px-3">
           <span className="grid size-7 place-items-center rounded-[8px] bg-[var(--star-fg)] text-[11px] font-semibold text-[var(--star-bg)]">
@@ -55,7 +56,7 @@ export function AppShellDemo() {
               {item.label}
             </a>
           ))}
-          <div className="mt-auto rounded-[var(--star-radius-md)] border border-[var(--star-border)] bg-[var(--star-surface-2)] p-3">
+          <div className="pg-app-shell-usage mt-auto rounded-[var(--star-radius-md)] border border-[var(--star-border)] bg-[var(--star-surface-2)] p-3">
             <p className="text-[10px] font-medium uppercase tracking-[0.12em] text-[var(--star-fg-3)]">
               本月用量
             </p>
@@ -65,7 +66,7 @@ export function AppShellDemo() {
         </nav>
       }
       footer={
-        <div className="flex items-center justify-between gap-2 px-4 py-2 text-[10px] text-[var(--star-fg-3)]">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 text-[10px] text-[var(--star-fg-3)]">
           <span>StarUI AppShell</span>
           <span>侧栏可左右切换 · header / content / footer 均可替换</span>
         </div>

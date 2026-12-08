@@ -36,7 +36,7 @@ export function PageHeaderDemo() {
         />
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="pg-demo-grid">
         <div className="overflow-hidden rounded-[var(--star-radius-lg)] border border-[var(--star-border)] bg-[var(--star-surface)]">
           <div className="max-h-56 overflow-y-auto p-5">
             <PageHeader

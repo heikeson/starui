@@ -30,7 +30,7 @@ export function ScrollAreaDemo() {
         </div>
       </ScrollArea>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="pg-demo-grid">
         <ScrollArea size="thin" maxHeight="7rem" fade className="rounded-[var(--star-radius-md)] border border-[var(--star-border)] p-3">
           <div className="flex flex-col gap-2 text-xs text-[var(--star-fg-2)]">
             {Array.from({ length: 12 }, (_, index) => (

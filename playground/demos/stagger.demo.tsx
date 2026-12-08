@@ -28,7 +28,7 @@ export function StaggerDemo() {
         重播
       </Button>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="pg-demo-grid">
         <Stagger key={`scale-${round}`} variant="scale" step={80} className="flex flex-col gap-2">
           {NOTES.map((note) => (
             <div key={note.title} className="rounded-[var(--star-radius-sm)] border border-[var(--star-border)] px-3 py-2 text-sm">

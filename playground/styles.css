@@ -170,6 +170,8 @@
     outline: 1px dashed color-mix(in oklab, var(--star-border-strong) 90%, transparent);
     outline-offset: 1rem;
     border-radius: var(--star-radius-md);
+    /* 预览画布本身就是容器：demo 的自动栅格按画布宽度而不是浏览器视口重排 */
+    container-type: inline-size;
   }
 
   /* 组件切换：只动 opacity + 4px 位移，保持页面稳定 */
@@ -335,5 +337,85 @@
     ::view-transition-new(root) {
       animation: none;
     }
+  }
+}
+
+/* demo 的自适应栅格：按可用宽度自动落 1 / 2 / 3 列，320 画布不会把卡片压成竖排文字 */
+.pg-demo-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+}
+
+.pg-demo-grid-sm {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+}
+
+.pg-demo-grid-xs {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+}
+
+/* 四角挂载示例：窄卡片使用 2×2，宽卡片再回到一行四列 */
+.pg-demo-position-grid {
+  display: grid;
+  gap: 0.75rem;
+  padding-inline: 0.25rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@container (min-width: 24rem) {
+  .pg-demo-position-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Tooltip 左右方向需要额外空间，窄画布改为居中单列，避免气泡把画布撑宽 */
+.pg-demo-tooltip-grid {
+  display: grid;
+  gap: 1rem;
+  padding-block: 2.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  justify-items: center;
+}
+
+/* AppShell 在窄画布里把侧栏折到顶部；示例里的用量卡是次要信息，折行时隐藏，避免被裁切 */
+@container (max-width: 30rem) {
+  .pg-app-shell-usage {
+    display: none;
+  }
+}
+
+/* 大月历在 320 里 7 列只有 ~40px，事件标题会被截成两三个字；窄容器改用同目录的议程组件 */
+.pg-calendar-agenda {
+  display: none;
+}
+
+@container (max-width: 34rem) {
+  .pg-calendar-large {
+    display: none;
+  }
+
+  .pg-calendar-agenda {
+    display: flex;
+  }
+}
+
+/* 分栏在 320 里两侧各只剩 ~150px，代码会逐字折行；窄容器改用同目录的切换式替代组件 */
+.pg-split-pane-mobile {
+  display: none;
+}
+
+@container (max-width: 34rem) {
+  .pg-split-pane-wide,
+  .pg-split-pane-controls {
+    display: none;
+  }
+
+  .pg-split-pane-mobile {
+    display: flex;
   }
 }

@@ -27,17 +27,17 @@ function Swatch({
 export function BackgroundDemo() {
   return (
     <div className="flex flex-col gap-5">
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="pg-demo-grid-xs">
         {PATTERNS.map((pattern) => (
           <Swatch key={pattern} pattern={pattern} density="medium" fade="none" />
         ))}
       </div>
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="pg-demo-grid-xs">
         {DENSITIES.map((density) => (
           <Swatch key={density} pattern="grid" density={density} fade="none" />
         ))}
       </div>
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="pg-demo-grid-xs">
         {FADES.map((fade) => (
           <Swatch key={fade} pattern="dot" density="medium" fade={fade} />
         ))}

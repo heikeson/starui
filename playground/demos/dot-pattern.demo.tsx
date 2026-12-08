@@ -6,8 +6,8 @@ export function DotPatternDemo() {
   const [glow, setGlow] = useState(true);
 
   return (
-    <div className="grid w-full max-w-4xl gap-4 md:grid-cols-2">
-      <section className="relative overflow-hidden rounded-[var(--star-radius-lg)] border border-[var(--star-border)] bg-[var(--star-surface)] p-6 shadow-[var(--star-shadow-card)] md:col-span-2">
+    <div className="pg-demo-grid w-full max-w-4xl">
+      <section className="relative overflow-hidden rounded-[var(--star-radius-lg)] border border-[var(--star-border)] bg-[var(--star-surface)] p-6 shadow-[var(--star-shadow-card)] [grid-column:1/-1]">
         <DotPattern glow={glow} tone="primary" />
         <div className="relative flex flex-wrap items-center justify-between gap-4">
           <div className="max-w-sm">
