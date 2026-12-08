@@ -419,3 +419,135 @@
     display: flex;
   }
 }
+
+/* 表面风格选择器里的缩略图：刻意不受当前皮肤影响，方便对比四种材质 */
+.pg-surface-swatch {
+  display: inline-block;
+  border: 1px solid var(--pg-swatch-border, var(--star-border-strong));
+  border-radius: 6px;
+  background-color: var(--pg-swatch-bg, var(--star-surface));
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.12), 0 6px 14px -10px rgb(0 0 0 / 0.35);
+}
+
+.pg-surface-swatch[data-surface="plain"] {
+  box-shadow: none;
+}
+
+.pg-surface-swatch[data-surface="sketch"] {
+  border-width: 1.5px;
+  border-radius: 7px 5px 8px 4px / 5px 8px 4px 7px;
+  background-image:
+    repeating-linear-gradient(
+      2deg,
+      transparent 0 2px,
+      color-mix(in srgb, var(--pg-swatch-text, var(--star-fg)) 6%, transparent) 2px 3px
+    ),
+    radial-gradient(
+      circle at 1px 1px,
+      color-mix(in srgb, var(--pg-swatch-text, var(--star-fg)) 12%, transparent) 1px,
+      transparent 0
+    );
+  background-size: 100% 4px, 5px 5px;
+  box-shadow: 2px 2px 0 -1px
+    color-mix(in srgb, var(--pg-swatch-text, var(--star-fg)) 18%, transparent);
+}
+
+.pg-surface-swatch[data-surface="tech"] {
+  border-radius: 3px;
+  border-color: color-mix(
+    in srgb,
+    var(--pg-swatch-primary, var(--star-primary)) 54%,
+    var(--pg-swatch-bg, var(--star-surface))
+  );
+  background-image:
+    linear-gradient(
+      color-mix(in srgb, var(--pg-swatch-primary, var(--star-primary)) 22%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--pg-swatch-primary, var(--star-primary)) 22%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 6px 6px;
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--pg-swatch-primary, var(--star-primary)) 26%, transparent);
+}
+
+.pg-surface-swatch[data-surface="pixel"] {
+  border: 2px solid var(--pg-swatch-border, var(--star-border-strong));
+  border-radius: 0;
+  background-image:
+    linear-gradient(
+      45deg,
+      color-mix(in srgb, var(--pg-swatch-text, var(--star-fg)) 8%, transparent) 25%,
+      transparent 25% 75%,
+      color-mix(in srgb, var(--pg-swatch-text, var(--star-fg)) 8%, transparent) 75%
+    ),
+    linear-gradient(
+      45deg,
+      color-mix(in srgb, var(--pg-swatch-text, var(--star-fg)) 8%, transparent) 25%,
+      transparent 25% 75%,
+      color-mix(in srgb, var(--pg-swatch-text, var(--star-fg)) 8%, transparent) 75%
+    );
+  background-size: 8px 8px;
+  background-position: 0 0, 4px 4px;
+  box-shadow: 2px 2px 0 var(--pg-swatch-border, var(--star-border-strong));
+}
+
+.pg-surface-swatch[data-surface="brutal"] {
+  border: 2px solid var(--pg-swatch-border, var(--star-border-strong));
+  border-radius: 0;
+  background-image: linear-gradient(
+    135deg,
+    transparent 0 64%,
+    color-mix(in srgb, var(--pg-swatch-accent, var(--star-warning)) 70%, transparent) 64%
+  );
+  box-shadow: 3px 3px 0 var(--pg-swatch-border, var(--star-border-strong));
+}
+
+.pg-surface-swatch[data-surface="neumorphic"] {
+  border: 0;
+  border-radius: 8px;
+  background-color: var(--pg-swatch-bg, var(--star-surface));
+  box-shadow:
+    2px 2px 5px var(--pg-swatch-dark, #b8bcc2),
+    -2px -2px 5px var(--pg-swatch-light, #ffffff);
+}
+
+.pg-surface-swatch[data-surface="organic"] {
+  border: 0;
+  border-radius: 8px 10px 7px 11px / 10px 7px 11px 8px;
+  background-image:
+    repeating-linear-gradient(
+      12deg,
+      transparent 0 3px,
+      color-mix(in srgb, var(--pg-swatch-text, var(--star-fg)) 5%, transparent) 3px 4px
+    ),
+    radial-gradient(
+      circle at 1px 1px,
+      color-mix(in srgb, var(--pg-swatch-text, var(--star-fg)) 6%, transparent) 1px,
+      transparent 0
+    );
+  background-size: 100% 4px, 5px 5px;
+  box-shadow: 0 2px 5px
+    color-mix(in srgb, var(--pg-swatch-text, var(--star-fg)) 18%, transparent);
+}
+
+.pg-surface-swatch[data-surface="blueprint"] {
+  border: 1px dashed color-mix(in srgb, var(--star-info) 55%, var(--star-border));
+  border-radius: 2px;
+  background-color: color-mix(in srgb, var(--star-surface) 88%, var(--star-info-soft));
+  background-image:
+    linear-gradient(
+      color-mix(in srgb, var(--star-info) 16%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--star-info) 16%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 6px 6px;
+  box-shadow: 2px 2px 0 -1px color-mix(in srgb, var(--star-info) 30%, transparent);
+}

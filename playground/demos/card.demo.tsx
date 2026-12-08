@@ -62,6 +62,37 @@ export function CardDemo() {
       </div>
 
       <div className="pg-demo-grid">
+        <Card surface="sketch">
+          <CardHeader>
+            <CardTitle>手绘卡片</CardTitle>
+            <CardDescription>surface=&quot;sketch&quot; · 只作用于这张卡</CardDescription>
+          </CardHeader>
+          <CardContent className="text-sm text-[var(--star-fg-2)]">
+            纸面点阵、墨线描边与偏移投影，内部控件一起继承。
+          </CardContent>
+          <CardFooter>
+            <Button size="sm" type="default">
+              墨线按钮
+            </Button>
+          </CardFooter>
+        </Card>
+        <Card surface="tech">
+          <CardHeader>
+            <CardTitle>科技卡片</CardTitle>
+            <CardDescription>surface=&quot;tech&quot; · 单卡覆盖</CardDescription>
+          </CardHeader>
+          <CardContent className="text-sm text-[var(--star-fg-2)]">
+            细网格、四角标记与缓慢扫描线，适合面板型信息块。
+          </CardContent>
+          <CardFooter>
+            <Button size="sm" type="default">
+              角标按钮
+            </Button>
+          </CardFooter>
+        </Card>
+      </div>
+
+      <div className="pg-demo-grid">
         <Card variant="dashed">
           <CardContent className="py-8 text-center text-sm text-[var(--star-fg-3)]">
             variant=&quot;dashed&quot; · 空态占位

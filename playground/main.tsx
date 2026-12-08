@@ -1,5 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { StylePackProvider } from "@heikeson/starui";
 import { App } from "./app";
 import "./styles.css";
 
@@ -11,6 +12,8 @@ if (!container) {
 
 createRoot(container).render(
   <StrictMode>
-    <App />
+    <StylePackProvider>
+      <App />
+    </StylePackProvider>
   </StrictMode>,
 );

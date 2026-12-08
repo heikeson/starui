@@ -1,11 +1,17 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
+  BUILTIN_STYLE_PACKS,
   STAR_PALETTES,
+  STAR_SHAPES,
   ThemeProvider,
+  useStylePacks,
   type StarPaletteName,
+  type StarShape,
+  type StarSurface,
   cn,
 } from "@heikeson/starui";
+import { blueprintStylePack } from "../style-packs/blueprint";
 
 /** 预览页支持的配色选择 */
 export type PaletteSelection = StarPaletteName | "custom";
@@ -23,12 +29,26 @@ interface ThemeStudioProps {
   palette: PaletteSelection;
   /** 自定义主色 */
   customAccent: string;
+  /** 当前圆角形状预设 */
+  shape: StarShape;
+  /** 当前表面风格 */
+  surface: StarSurface;
   /** 选择预设或自定义 */
   onPaletteChange: (palette: PaletteSelection, origin: PaletteOrigin) => void;
   /** 修改自定义主色 */
   onCustomAccentChange: (color: string, origin: PaletteOrigin) => void;
+  /** 切换圆角形状 */
+  onShapeChange: (shape: StarShape) => void;
+  /** 切换表面风格 */
+  onSurfaceChange: (surface: StarSurface) => void;
   className?: string;
 }
+
+const SHAPE_META: Record<StarShape, { label: string; hint: string; preview: string }> = {
+  default: { label: "默认", hint: "7 / 10 / 14", preview: "10px" },
+  sharp: { label: "硬朗", hint: "3 / 5 / 7", preview: "5px" },
+  soft: { label: "柔和", hint: "10 / 14 / 20", preview: "14px" },
+};
 
 const PALETTE_META: Record<
   StarPaletteName,
@@ -112,10 +132,15 @@ export function ThemeStudio({
   theme,
   palette,
   customAccent,
+  shape,
+  surface,
   onPaletteChange,
   onCustomAccentChange,
+  onShapeChange,
+  onSurfaceChange,
   className,
 }: ThemeStudioProps) {
+  const { packs, register, unregister } = useStylePacks();
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -123,6 +148,30 @@ export function ThemeStudio({
   const panelId = useId();
   const [anchor, setAnchor] = useState({ top: 64, right: 16 });
   const active = palette === "custom" ? undefined : PALETTE_META[palette];
+  const surfaceOptions = [
+    { id: "default", label: "默认", hint: "描边 + 轻投影", pack: undefined },
+    ...packs.map((pack) => ({
+      id: pack.id,
+      label: pack.label,
+      hint: pack.description ?? pack.id,
+      pack,
+    })),
+  ];
+  const hasBlueprint = packs.some((pack) => pack.id === blueprintStylePack.id);
+
+  function removePack(id: string) {
+    unregister(id);
+    if (surface === id) onSurfaceChange("default");
+  }
+
+  function restoreBuiltins() {
+    for (const pack of BUILTIN_STYLE_PACKS) register(pack);
+  }
+
+  function toggleBlueprint() {
+    if (hasBlueprint) removePack(blueprintStylePack.id);
+    else register(blueprintStylePack);
+  }
 
   // 打开后聚焦面板，关闭后归还触发器；Esc 在捕获阶段截断，避免同时清空页面搜索。
   useEffect(() => {
@@ -260,7 +309,7 @@ export function ThemeStudio({
               } as React.CSSProperties
             }
             className={cn(
-              "pg-theme-studio fixed inset-x-0 bottom-0 z-50 max-h-[min(82dvh,34rem)] overflow-y-auto",
+              "pg-theme-studio fixed inset-x-0 bottom-0 z-50 max-h-[min(88dvh,40rem)] overflow-y-auto",
               "rounded-t-[var(--star-radius-lg)] border-t border-[var(--star-border)]",
               "bg-[var(--star-surface)] p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]",
               "text-[var(--star-fg)] shadow-[var(--star-shadow-float)]",
@@ -366,6 +415,184 @@ export function ThemeStudio({
               </div>
             </div>
 
+            <div className="mt-3 border-t border-[var(--star-border)] pt-3">
+              <div className="px-1">
+                <p className="text-xs font-medium">圆角风格</p>
+                <p className="mt-0.5 text-[9px] text-[var(--star-fg-3)]">
+                  预设值由样式包维护，也可以用 ThemeProvider 的 design.radius 覆盖
+                </p>
+              </div>
+              <div
+                role="radiogroup"
+                aria-label="圆角风格"
+                className="mt-2 grid grid-cols-3 gap-1.5"
+              >
+                {STAR_SHAPES.map((id) => {
+                  const meta = SHAPE_META[id];
+                  const selected = shape === id;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      role="radio"
+                      aria-checked={selected}
+                      onClick={() => onShapeChange(id)}
+                      className={cn(
+                        "flex flex-col items-start gap-1.5 rounded-[var(--star-radius-sm)] border px-2 py-2 text-left",
+                        "transition-[border-color,background-color] duration-[var(--star-duration)]",
+                        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]",
+                        selected
+                          ? "border-[var(--star-primary)] bg-[var(--star-primary-soft)]"
+                          : "border-[var(--star-border)] bg-[var(--star-surface)] hover:border-[var(--star-border-strong)] hover:bg-[var(--star-surface-2)]",
+                      )}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="size-6 border border-[var(--star-border-strong)] bg-[var(--star-surface)]"
+                        style={{ borderRadius: meta.preview }}
+                      />
+                      <span className="text-[11px] font-medium">{meta.label}</span>
+                      <span className="text-[9px] tabular-nums text-[var(--star-fg-3)]">
+                        {meta.hint}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="mt-3 border-t border-[var(--star-border)] pt-3">
+              <div className="px-1">
+                <p className="text-xs font-medium">表面风格</p>
+                <p className="mt-0.5 text-[9px] text-[var(--star-fg-3)]">
+                  样式包绘制纸纹、墨线、网格与角标，并接管对应组件的描边与圆角
+                </p>
+              </div>
+              <div
+                role="radiogroup"
+                aria-label="表面风格"
+                className="mt-2 grid grid-cols-2 gap-1.5"
+              >
+                {surfaceOptions.map((option) => {
+                  const selected = surface === option.id;
+                  const swatchStyle = option.pack
+                    ? ({
+                        "--pg-swatch-bg":
+                          option.pack.design?.colors?.surface ??
+                          option.pack.design?.colors?.bg,
+                        "--pg-swatch-border":
+                          option.pack.design?.colors?.["border-strong"] ??
+                          option.pack.design?.colors?.border,
+                        "--pg-swatch-primary": option.pack.design?.colors?.primary,
+                        "--pg-swatch-accent": option.pack.design?.colors?.warning,
+                        "--pg-swatch-text": option.pack.design?.colors?.fg,
+                        "--pg-swatch-light": option.pack.design?.vars?.["neu-light"],
+                        "--pg-swatch-dark": option.pack.design?.vars?.["neu-dark"],
+                      } as React.CSSProperties)
+                    : undefined;
+                  return (
+                    <button
+                      key={option.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={selected}
+                      onClick={() => onSurfaceChange(option.id)}
+                      className={cn(
+                        "flex items-center gap-2 rounded-[var(--star-radius-sm)] border px-2 py-2 text-left",
+                        "transition-[border-color,background-color] duration-[var(--star-duration)]",
+                        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]",
+                        selected
+                          ? "border-[var(--star-primary)] bg-[var(--star-primary-soft)]"
+                          : "border-[var(--star-border)] bg-[var(--star-surface)] hover:border-[var(--star-border-strong)] hover:bg-[var(--star-surface-2)]",
+                      )}
+                    >
+                      <span
+                        aria-hidden="true"
+                        data-surface={option.id}
+                        style={swatchStyle}
+                        className="pg-surface-swatch size-7 shrink-0"
+                      />
+                      <span className="min-w-0">
+                        <span className="block truncate text-[11px] font-medium">
+                          {option.label}
+                        </span>
+                        <span className="block truncate text-[9px] text-[var(--star-fg-3)]">
+                          {option.hint}
+                        </span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="mt-3 border-t border-[var(--star-border)] pt-3">
+              <details className="group">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-2 rounded-[var(--star-radius-sm)] px-1 py-1 text-xs font-medium text-[var(--star-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)] [&::-webkit-details-marker]:hidden">
+                  <span>样式包管理 · {packs.length} 个</span>
+                  <span
+                    aria-hidden="true"
+                    className="text-[9px] font-normal text-[var(--star-fg-3)] group-open:hidden"
+                  >
+                    展开
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className="hidden text-[9px] font-normal text-[var(--star-fg-3)] group-open:inline"
+                  >
+                    收起
+                  </span>
+                </summary>
+                <div className="mt-2 space-y-1.5">
+                  {packs.length ? (
+                    packs.map((pack) => (
+                      <div
+                        key={pack.id}
+                        className="flex items-center gap-2 rounded-[var(--star-radius-sm)] border border-[var(--star-border)] bg-[var(--star-surface)] px-2 py-1.5"
+                      >
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-[11px] font-medium">
+                            {pack.label}
+                          </span>
+                          <span className="block truncate font-mono text-[9px] text-[var(--star-fg-3)]">
+                            {pack.id} · {pack.builtin ? "内置" : "自定义"}
+                          </span>
+                        </span>
+                        <button
+                          type="button"
+                          aria-label={`移除 ${pack.label} 样式包`}
+                          onClick={() => removePack(pack.id)}
+                          className="inline-flex size-6 shrink-0 items-center justify-center rounded-full text-[var(--star-fg-3)] transition-colors hover:bg-[var(--star-danger-soft)] hover:text-[var(--star-danger)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
+                        >
+                          ×
+                        </button>
+                      </div>
+                    ))
+                  ) : (
+                    <p className="px-1 py-2 text-[10px] text-[var(--star-fg-3)]">
+                      当前没有可用样式包，恢复内置后即可继续切换。
+                    </p>
+                  )}
+                </div>
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  <button
+                    type="button"
+                    onClick={restoreBuiltins}
+                    className="rounded-[var(--star-radius-sm)] border border-[var(--star-border)] px-2 py-1 text-[10px] text-[var(--star-fg-2)] transition-colors hover:border-[var(--star-border-strong)] hover:bg-[var(--star-surface-2)] hover:text-[var(--star-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
+                  >
+                    恢复内置
+                  </button>
+                  <button
+                    type="button"
+                    onClick={toggleBlueprint}
+                    className="rounded-[var(--star-radius-sm)] border border-dashed border-[var(--star-border-strong)] px-2 py-1 text-[10px] text-[var(--star-fg-2)] transition-colors hover:border-[var(--star-info)] hover:bg-[var(--star-info-soft)] hover:text-[var(--star-info)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
+                  >
+                    {hasBlueprint ? "移除蓝图包" : "添加蓝图包"}
+                  </button>
+                </div>
+              </details>
+            </div>
+
             <div className="mt-3 flex items-center justify-between gap-2">
               <span className="text-[9px] text-[var(--star-fg-3)]">
                 {active ? `当前 · ${active.label}` : "当前 · 自定义"}
@@ -375,7 +602,7 @@ export function ThemeStudio({
                 onClick={(event) => select("teal", event)}
                 className="rounded-[var(--star-radius-sm)] px-2 py-1 text-[10px] text-[var(--star-fg-2)] transition-colors hover:bg-[var(--star-surface-2)] hover:text-[var(--star-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
               >
-                恢复默认
+                恢复默认配色
               </button>
             </div>
           </div>

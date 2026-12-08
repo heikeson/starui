@@ -1,6 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { Button, STAR_PALETTES, ToastProvider } from "@heikeson/starui";
+import {
+  Button,
+  STAR_PALETTES,
+  STAR_SHAPES,
+  STAR_SURFACES,
+  ToastProvider,
+  useStylePacks,
+  type StarShape,
+  type StarSurface,
+} from "@heikeson/starui";
 import { DemoDetail } from "./components/demo-detail";
 import { Sidebar } from "./components/sidebar";
 import {
@@ -20,6 +29,8 @@ import { demos } from "./registry";
 const THEME_KEY = "starui-playground-theme";
 const PALETTE_KEY = "starui-playground-palette";
 const ACCENT_KEY = "starui-playground-accent";
+const SHAPE_KEY = "starui-playground-shape";
+const SURFACE_KEY = "starui-playground-surface";
 
 /** 读取初始主题：本地记忆优先，否则跟随系统 */
 function readTheme(): Theme {
@@ -41,6 +52,24 @@ function readPalette(): PaletteSelection {
 /** 读取自定义主色；非法值回落到默认靛蓝 */
 function readAccent(): string {
   return normalizeAccent(window.localStorage.getItem(ACCENT_KEY) ?? "") ?? "#4f46e5";
+}
+
+/** 读取圆角形状；只接受样式包注册的预设 */
+function readShape(): StarShape {
+  const stored = window.localStorage.getItem(SHAPE_KEY);
+  if (stored && STAR_SHAPES.some((name) => name === stored)) {
+    return stored as StarShape;
+  }
+  return "default";
+}
+
+/** 读取表面风格；只接受样式包注册的预设 */
+function readSurface(): StarSurface {
+  const stored = window.localStorage.getItem(SURFACE_KEY);
+  if (stored && STAR_SURFACES.some((name) => name === stored)) {
+    return stored as StarSurface;
+  }
+  return "default";
 }
 
 /** 读取地址栏锚点，兼容 `#dialog` 与 `#/dialog`；非法百分号编码时退回原文，不能让整页白屏 */
@@ -75,9 +104,12 @@ function MenuIcon() {
  * @returns 页面元素
  */
 export function App() {
+  const { packs } = useStylePacks();
   const [theme, setTheme] = useState<Theme>(readTheme);
   const [palette, setPalette] = useState<PaletteSelection>(readPalette);
   const [customAccent, setCustomAccent] = useState(readAccent);
+  const [shape, setShape] = useState<StarShape>(readShape);
+  const [surface, setSurface] = useState<StarSurface>(readSurface);
   const themeTransition = useRef<ViewTransition | null>(null);
   const [viewport, setViewport] = useState<ViewportId>("full");
   const [query, setQuery] = useState("");
@@ -102,6 +134,28 @@ export function App() {
   useEffect(() => {
     window.localStorage.setItem(ACCENT_KEY, customAccent);
   }, [customAccent]);
+
+  // 形状预设写到 html 上，所有组件共享同一套圆角令牌
+  useEffect(() => {
+    const root = document.documentElement;
+    if (shape === "default") delete root.dataset.starShape;
+    else root.dataset.starShape = shape;
+    window.localStorage.setItem(SHAPE_KEY, shape);
+  }, [shape]);
+
+  // 表面风格写到 html 上，portal 弹层也能共享同一套皮肤
+  useEffect(() => {
+    const root = document.documentElement;
+    if (surface === "default") delete root.dataset.starSurface;
+    else root.dataset.starSurface = surface;
+    window.localStorage.setItem(SURFACE_KEY, surface);
+  }, [surface]);
+
+  // 样式包被移除后，当前选择回落到默认，避免留下一个没有 CSS 的 data 属性
+  useEffect(() => {
+    if (surface === "default") return;
+    if (!packs.some((pack) => pack.id === surface)) setSurface("default");
+  }, [packs, surface]);
 
   /**
    * 统一执行径向揭幕：先算出圆的半径与原点，再在浏览器快照之间同步写入新主题。
@@ -310,8 +364,12 @@ export function App() {
                 theme={theme}
                 palette={palette}
                 customAccent={customAccent}
+                shape={shape}
+                surface={surface}
                 onPaletteChange={changePalette}
                 onCustomAccentChange={(color, origin) => changePalette("custom", origin, color)}
+                onShapeChange={setShape}
+                onSurfaceChange={setSurface}
               />
               <ThemeToggle theme={theme} onChange={changeTheme} />
             </div>
