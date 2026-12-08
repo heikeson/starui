@@ -24,7 +24,7 @@ const TOOLBAR_ITEMS: ContextMenuEntry[] = [
   { id: "archive", label: "归档", danger: true, icon: "□" },
 ];
 
-/** 上下文菜单：右键 / 键盘触发、portal 视口夹取、方向键循环与危险项。 */
+/** 上下文菜单：右键 / 长按 / 键盘触发、portal 视口夹取、方向键循环与危险项。 */
 export function ContextMenuDemo() {
   const [lastAction, setLastAction] = useState("等待选择");
 
@@ -34,8 +34,8 @@ export function ContextMenuDemo() {
         <div>
           <h3 className="text-sm font-semibold">项目操作</h3>
           <p className="mt-1 text-[11px] leading-relaxed text-[var(--star-fg-3)]">
-            在卡片任意位置右键；也可按 Shift+F10。菜单支持 Home / End、方向键、Esc
-            与禁用项跳过。
+            桌面在卡片任意位置右键或按 Shift+F10；移动端长按卡片打开。菜单支持
+            Home / End、方向键、Esc 与禁用项跳过。
           </p>
         </div>
         <Tag size="small" color="primary">
@@ -43,7 +43,7 @@ export function ContextMenuDemo() {
         </Tag>
       </div>
 
-      <div className="grid gap-3 md:grid-cols-2">
+      <div className="pg-demo-grid">
         {[
           {
             id: "design-system",

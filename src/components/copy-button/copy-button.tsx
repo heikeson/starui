@@ -139,7 +139,9 @@ export function CopyButton({
         className,
       )}
     >
-      {state === "copied" ? <CheckIcon /> : state === "failed" ? <CrossIcon /> : <CopyIcon />}
+      <span key={state} data-star-copy-icon="" data-star-motion="" className="inline-flex">
+        {state === "copied" ? <CheckIcon /> : state === "failed" ? <CrossIcon /> : <CopyIcon />}
+      </span>
       {currentLabel}
     </Button>
   );

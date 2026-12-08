@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ContextMenu, type ContextMenuEntry } from "./context-menu";
 
@@ -80,6 +80,48 @@ describe("ContextMenu", () => {
 
     expect(remove).toHaveAttribute("data-danger", "true");
     expect(remove).toHaveClass("text-[var(--star-danger)]");
+  });
+
+  it("移动端长按打开菜单，位移超过阈值则取消", () => {
+    vi.useFakeTimers();
+    try {
+      render(
+        <ContextMenu items={ITEMS}>
+          <div>触摸卡片</div>
+        </ContextMenu>,
+      );
+      const trigger = screen.getByText("触摸卡片").parentElement as HTMLElement;
+
+      fireEvent.touchStart(trigger, { touches: [{ clientX: 40, clientY: 60 }] });
+      act(() => vi.advanceTimersByTime(500));
+      expect(screen.getByRole("menu")).toBeInTheDocument();
+
+      fireEvent.touchStart(trigger, { touches: [{ clientX: 40, clientY: 60 }] });
+      fireEvent.touchMove(trigger, { touches: [{ clientX: 80, clientY: 60 }] });
+      act(() => vi.advanceTimersByTime(500));
+      expect(screen.getAllByRole("menu")).toHaveLength(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("longPress=false 时长按不打开", () => {
+    vi.useFakeTimers();
+    try {
+      render(
+        <ContextMenu items={ITEMS} longPress={false}>
+          <div>仅右键</div>
+        </ContextMenu>,
+      );
+      fireEvent.touchStart(screen.getByText("仅右键").parentElement as HTMLElement, {
+        touches: [{ clientX: 20, clientY: 20 }],
+      });
+      act(() => vi.advanceTimersByTime(600));
+
+      expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("closeOnEscape=false 时保留菜单，并支持自定义条目渲染", async () => {

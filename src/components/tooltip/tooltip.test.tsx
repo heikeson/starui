@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { Tooltip } from "./tooltip";
 
 describe("Tooltip", () => {
@@ -34,6 +34,28 @@ describe("Tooltip", () => {
     render(<Tooltip trigger="focus" content="说明"><button type="button">触发</button></Tooltip>);
     fireEvent.focus(screen.getByRole("button", { name: "触发" }));
     expect(screen.getByRole("tooltip")).toHaveClass("opacity-100");
+  });
+
+  it("触摸按下显示，松手后保留再淡出", () => {
+    vi.useFakeTimers();
+    try {
+      render(
+        <Tooltip content="说明" touchHold={800}>
+          <button type="button">触发</button>
+        </Tooltip>,
+      );
+      const trigger = screen.getByRole("button", { name: "触发" });
+      fireEvent.touchStart(trigger, { touches: [{ clientX: 4, clientY: 6 }] });
+      expect(screen.getByRole("tooltip")).toHaveClass("opacity-100");
+
+      fireEvent.touchEnd(trigger);
+      expect(screen.getByRole("tooltip")).toHaveClass("opacity-100");
+
+      act(() => vi.advanceTimersByTime(900));
+      expect(screen.getByRole("tooltip")).toHaveClass("opacity-0");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("light 变体输出标记", () => {

@@ -1,6 +1,13 @@
 "use client";
 
-import { useState, type HTMLAttributes, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type HTMLAttributes,
+  type ReactNode,
+  type TouchEvent as ReactTouchEvent,
+} from "react";
 import { cn } from "../../lib/cn";
 
 const SIDE_CLASS = {
@@ -31,11 +38,14 @@ export interface TooltipProps extends Omit<HTMLAttributes<HTMLSpanElement>, "con
   maxWidth?: string;
   /** 触发方式，默认 hover */
   trigger?: "hover" | "focus" | "click";
+  /** 触摸后提示保留时长（ms），默认 1400；仅 trigger="hover" 时生效 */
+  touchHold?: number;
 }
 
 /**
  * 轻量提示
  * hover / focus 由指针与焦点驱动，click 额外维护一个开关；内容只作补充说明。
+ * 触摸设备没有 hover：按下即显示，松手后按 `touchHold` 保留再淡出。
  * @param props 提示内容、方向、外观与触发方式
  * @returns 包裹元素
  */
@@ -47,14 +57,56 @@ export function Tooltip({
   arrow = true,
   maxWidth = "14rem",
   trigger = "hover",
+  touchHold = 1400,
   children,
   onClick,
   onMouseEnter,
   onMouseLeave,
+  onTouchStart,
+  onTouchEnd,
+  onTouchCancel,
   ...props
 }: TooltipProps) {
   const [open, setOpen] = useState(false);
   const interactive = trigger === "click";
+  const touchTimerRef = useRef<number | null>(null);
+
+  function clearTouchTimer() {
+    if (touchTimerRef.current !== null) {
+      window.clearTimeout(touchTimerRef.current);
+      touchTimerRef.current = null;
+    }
+  }
+
+  useEffect(() => {
+    return () => {
+      if (touchTimerRef.current !== null) window.clearTimeout(touchTimerRef.current);
+    };
+  }, []);
+
+  function handleTouchStart(event: ReactTouchEvent<HTMLSpanElement>) {
+    onTouchStart?.(event);
+    if (trigger !== "hover") return;
+    clearTouchTimer();
+    setOpen(true);
+  }
+
+  function handleTouchEnd(event: ReactTouchEvent<HTMLSpanElement>) {
+    onTouchEnd?.(event);
+    if (trigger !== "hover") return;
+    clearTouchTimer();
+    touchTimerRef.current = window.setTimeout(() => {
+      touchTimerRef.current = null;
+      setOpen(false);
+    }, Math.max(0, touchHold));
+  }
+
+  function handleTouchCancel(event: ReactTouchEvent<HTMLSpanElement>) {
+    onTouchCancel?.(event);
+    if (trigger !== "hover") return;
+    clearTouchTimer();
+    setOpen(false);
+  }
 
   return (
     <span
@@ -65,6 +117,7 @@ export function Tooltip({
       }}
       onMouseEnter={(event) => {
         onMouseEnter?.(event);
+        clearTouchTimer();
         if (trigger === "hover") setOpen(true);
       }}
       onMouseLeave={(event) => {
@@ -73,6 +126,9 @@ export function Tooltip({
       }}
       onFocus={() => trigger === "focus" && setOpen(true)}
       onBlur={() => trigger === "focus" && setOpen(false)}
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
+      onTouchCancel={handleTouchCancel}
       {...props}
     >
       {children}

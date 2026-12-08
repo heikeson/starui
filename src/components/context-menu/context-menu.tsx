@@ -12,6 +12,7 @@ import {
   type KeyboardEvent,
   type MouseEvent as ReactMouseEvent,
   type ReactNode,
+  type TouchEvent as ReactTouchEvent,
 } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
@@ -101,6 +102,10 @@ export interface ContextMenuProps
   boundaryPadding?: number;
   /** 触发区域是否可通过 Tab 聚焦，默认 true */
   focusable?: boolean;
+  /** 触摸长按是否打开菜单，默认 true；移动端没有右键时用它替代 */
+  longPress?: boolean;
+  /** 长按触发时长（ms），默认 450 */
+  longPressDelay?: number;
   /** 菜单无障碍名称，默认「上下文菜单」 */
   menuLabel?: string;
   /** 菜单面板额外类名 */
@@ -121,6 +126,7 @@ function isMenuItem(entry: ContextMenuEntry): entry is ContextMenuItem {
 /**
  * 上下文菜单
  * 在触发区域右键、按 ContextMenu / Shift+F10，或配置 `trigger="click"` 后点击打开。
+ * 触摸设备默认支持长按打开，位移超过 10px 自动取消，避免与页面滚动抢手势。
  * 面板 portal 到 body，自动夹在视口内；方向键循环、Home / End 跳转、Esc 关闭，
  * 关闭后焦点回到打开前的元素。危险项、禁用项与分隔线可用于组织完整操作链。
  * @param props 菜单条目、触发方式、展开状态与选择回调
@@ -144,6 +150,8 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(function
     offset = 6,
     boundaryPadding = 8,
     focusable = true,
+    longPress = true,
+    longPressDelay = 450,
     menuLabel = "上下文菜单",
     menuClassName,
     renderItem,
@@ -160,6 +168,10 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(function
   const triggerRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
+  const longPressTimerRef = useRef<number | null>(null);
+  const longPressOriginRef = useRef<Position | null>(null);
+  const longPressMovedRef = useRef(false);
+  const suppressClickRef = useRef(false);
   const baseId = useId();
   const menuId = `${baseId}-menu`;
   const reduce = useReducedMotion();
@@ -203,12 +215,70 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(function
     openFromTrigger();
   }
 
+  function handleClickCapture(event: ReactMouseEvent<HTMLDivElement>) {
+    if (!suppressClickRef.current) return;
+    suppressClickRef.current = false;
+    event.preventDefault();
+    event.stopPropagation();
+  }
+
   function handleTriggerKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     if (event.key === "ContextMenu" || (event.shiftKey && event.key === "F10")) {
       event.preventDefault();
       openFromTrigger();
     }
   }
+
+  function clearLongPress() {
+    if (longPressTimerRef.current !== null) {
+      window.clearTimeout(longPressTimerRef.current);
+      longPressTimerRef.current = null;
+    }
+  }
+
+  function handleTouchStart(event: ReactTouchEvent<HTMLDivElement>) {
+    if (!longPress || disabled || event.touches.length !== 1) return;
+    clearLongPress();
+    const touch = event.touches[0];
+    longPressOriginRef.current = { x: touch.clientX, y: touch.clientY };
+    longPressMovedRef.current = false;
+    longPressTimerRef.current = window.setTimeout(
+      () => {
+        longPressTimerRef.current = null;
+        const origin = longPressOriginRef.current;
+        if (!origin || longPressMovedRef.current) return;
+        suppressClickRef.current = true;
+        openAt(origin);
+        window.setTimeout(() => {
+          suppressClickRef.current = false;
+        }, 700);
+      },
+      Math.max(0, longPressDelay),
+    );
+  }
+
+  function handleTouchMove(event: ReactTouchEvent<HTMLDivElement>) {
+    const origin = longPressOriginRef.current;
+    if (!origin || event.touches.length !== 1) return;
+    const touch = event.touches[0];
+    if (Math.hypot(touch.clientX - origin.x, touch.clientY - origin.y) > 10) {
+      longPressMovedRef.current = true;
+      clearLongPress();
+    }
+  }
+
+  function handleTouchEnd() {
+    longPressOriginRef.current = null;
+    clearLongPress();
+  }
+
+  useEffect(() => {
+    return () => {
+      if (longPressTimerRef.current !== null) {
+        window.clearTimeout(longPressTimerRef.current);
+      }
+    };
+  }, []);
 
   useLayoutEffect(() => {
     if (!isOpen) return;
@@ -397,7 +467,12 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(function
         data-star-context-menu-trigger=""
         data-state={isOpen ? "open" : "closed"}
         onContextMenu={handleContextMenu}
+        onClickCapture={handleClickCapture}
         onClick={handleClick}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+        onTouchCancel={handleTouchEnd}
         onKeyDown={handleTriggerKeyDown}
         className={cn(
           "relative min-w-0 outline-none",
