@@ -316,3 +316,103 @@ export type {
   StatTrend,
   StatTrendTone,
 } from "./stat";
+
+export {
+  AreaChart,
+  BarChart,
+  Chart,
+  LineChart,
+  PieChart,
+  RadarChart,
+} from "./chart";
+export type {
+  AreaChartProps,
+  BarChartProps,
+  ChartCurve,
+  ChartDatum,
+  ChartLegendPosition,
+  ChartProps,
+  ChartSeries,
+  ChartTickFormatter,
+  ChartValue,
+  ChartValueFormatter,
+  ChartVariant,
+  LineChartProps,
+  PieChartProps,
+  RadarChartProps,
+} from "./chart";
+
+export { moveSortableId, reconcileOrder, Sortable } from "./sortable";
+export type {
+  SortableItem,
+  SortableOrientation,
+  SortableProps,
+  SortableRenderState,
+} from "./sortable";
+
+export {
+  moveBoardItem,
+  normalizeBoardValue,
+  SortableBoard,
+} from "./sortable-board";
+export type {
+  SortableBoardColumn,
+  SortableBoardItem,
+  SortableBoardProps,
+  SortableBoardRenderState,
+  SortableBoardValue,
+} from "./sortable-board";
+
+export {
+  collectParentIds,
+  findTreeNode,
+  flattenTree,
+  moveTreeNode,
+  SortableTree,
+  treeContains,
+} from "./sortable-tree";
+export type {
+  SortableTreeDropEvent,
+  SortableTreeDropPosition,
+  SortableTreeNode,
+  SortableTreeProps,
+  SortableTreeRenderState,
+  SortableTreeRow,
+} from "./sortable-tree";
+
+export { SplitPane } from "./split-pane";
+export type { SplitPaneOrientation, SplitPaneProps } from "./split-pane";
+
+export { ContextMenu, isMenuItem } from "./context-menu";
+export type {
+  ContextMenuEntry,
+  ContextMenuItem,
+  ContextMenuLabel,
+  ContextMenuProps,
+  ContextMenuRenderState,
+  ContextMenuSeparator,
+} from "./context-menu";
+
+export { IconButton } from "./icon-button";
+export type { IconButtonProps, IconButtonShape, IconButtonSize } from "./icon-button";
+
+export { Alert } from "./alert";
+export type { AlertProps, AlertTone } from "./alert";
+
+export { Segmented } from "./segmented";
+export type { SegmentedOption, SegmentedProps } from "./segmented";
+
+export { Steps } from "./steps";
+export type { StepItem, StepsDirection, StepsProps, StepsStatus } from "./steps";
+
+export { DotPattern } from "./dot-pattern";
+export type { DotPatternProps, DotPatternTone } from "./dot-pattern";
+
+export { Lens } from "./lens";
+export type { LensPosition, LensProps } from "./lens";
+
+export { DescriptionList } from "./description-list";
+export type { DescriptionItem, DescriptionListProps } from "./description-list";
+
+export { Timeline } from "./timeline";
+export type { TimelineItem, TimelineProps, TimelineTone } from "./timeline";

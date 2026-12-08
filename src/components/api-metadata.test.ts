@@ -4,8 +4,8 @@ import { buildApiManifest } from "../../scripts/starui-api-plugin";
 describe("组件 API 清单", () => {
   const manifest = buildApiManifest();
 
-  it("覆盖全部 69 个组件目录", () => {
-    expect(Object.keys(manifest)).toHaveLength(69);
+  it("覆盖全部 83 个组件目录", () => {
+    expect(Object.keys(manifest)).toHaveLength(83);
   });
 
   it("每个组件至少导出一组非空 Props", () => {
@@ -29,7 +29,7 @@ describe("组件 API 清单", () => {
     }
   });
 
-  it("Calendar / Select / 主题与新布局组件的 API 已进入清单", () => {
+  it("Calendar / Select / 图表 / 排序与新布局组件的 API 已进入清单", () => {
     const calendar = manifest.calendar?.sections.find(
       (section) => section.name === "CalendarProps",
     );
@@ -47,6 +47,42 @@ describe("组件 API 清单", () => {
     );
     const stat = manifest.stat?.sections.find(
       (section) => section.name === "StatProps",
+    );
+    const chart = manifest.chart?.sections.find(
+      (section) => section.name === "ChartProps",
+    );
+    const sortable = manifest.sortable?.sections.find(
+      (section) => section.name === "SortableProps",
+    );
+    const sortableBoard = manifest["sortable-board"]?.sections.find(
+      (section) => section.name === "SortableBoardProps",
+    );
+    const sortableTree = manifest["sortable-tree"]?.sections.find(
+      (section) => section.name === "SortableTreeProps",
+    );
+    const splitPane = manifest["split-pane"]?.sections.find(
+      (section) => section.name === "SplitPaneProps",
+    );
+    const contextMenu = manifest["context-menu"]?.sections.find(
+      (section) => section.name === "ContextMenuProps",
+    );
+    const iconButton = manifest["icon-button"]?.sections.find(
+      (section) => section.name === "IconButtonProps",
+    );
+    const alert = manifest.alert?.sections.find((section) => section.name === "AlertProps");
+    const segmented = manifest.segmented?.sections.find(
+      (section) => section.name === "SegmentedProps",
+    );
+    const steps = manifest.steps?.sections.find((section) => section.name === "StepsProps");
+    const dotPattern = manifest["dot-pattern"]?.sections.find(
+      (section) => section.name === "DotPatternProps",
+    );
+    const lens = manifest.lens?.sections.find((section) => section.name === "LensProps");
+    const descriptionList = manifest["description-list"]?.sections.find(
+      (section) => section.name === "DescriptionListProps",
+    );
+    const timeline = manifest.timeline?.sections.find(
+      (section) => section.name === "TimelineProps",
     );
 
     expect(calendar?.fields.map((field) => field.name)).toEqual(
@@ -70,6 +106,117 @@ describe("组件 API 清单", () => {
     );
     expect(stat?.fields.map((field) => field.name)).toEqual(
       expect.arrayContaining(["label", "value", "trend", "loading"]),
+    );
+    expect(chart?.fields.map((field) => field.name)).toEqual(
+      expect.arrayContaining([
+        "data",
+        "series",
+        "variant",
+        "legend",
+        "stacked",
+        "horizontal",
+        "donut",
+        "valueFormatter",
+      ]),
+    );
+    expect(sortable?.fields.map((field) => field.name)).toEqual(
+      expect.arrayContaining([
+        "items",
+        "value",
+        "onValueChange",
+        "orientation",
+        "disabled",
+        "renderItem",
+      ]),
+    );
+    expect(sortableBoard?.fields.map((field) => field.name)).toEqual(
+      expect.arrayContaining([
+        "columns",
+        "value",
+        "onValueChange",
+        "canMove",
+        "renderItem",
+        "empty",
+      ]),
+    );
+    expect(sortableTree?.fields.map((field) => field.name)).toEqual(
+      expect.arrayContaining([
+        "items",
+        "value",
+        "draggableLevels",
+        "canDrag",
+        "maxDepth",
+        "canDrop",
+        "expandedIds",
+        "indent",
+        "dragThreshold",
+        "autoScroll",
+        "autoScrollSpeed",
+        "previewWidth",
+        "expandOnDrop",
+        "renderItem",
+        "renderDragPreview",
+        "getNodeLabel",
+        "onDrop",
+      ]),
+    );
+    expect(splitPane?.fields.map((field) => field.name)).toEqual(
+      expect.arrayContaining([
+        "value",
+        "defaultValue",
+        "onResizeStart",
+        "onResizeEnd",
+        "orientation",
+        "min",
+        "max",
+        "resetOnDoubleClick",
+        "keyboardResizable",
+        "dividerSize",
+        "showHandle",
+        "handleContent",
+        "first",
+        "second",
+      ]),
+    );
+    expect(contextMenu?.fields.map((field) => field.name)).toEqual(
+      expect.arrayContaining([
+        "items",
+        "trigger",
+        "disabled",
+        "open",
+        "onSelect",
+        "closeOnOutsideClick",
+        "closeOnEscape",
+        "restoreFocus",
+        "offset",
+        "boundaryPadding",
+        "renderItem",
+        "menuLabel",
+      ]),
+    );
+    expect(iconButton?.fields.map((field) => field.name)).toEqual(
+      expect.arrayContaining(["icon", "label", "size", "shape", "tooltip", "tooltipSide"]),
+    );
+    expect(alert?.fields.map((field) => field.name)).toEqual(
+      expect.arrayContaining(["tone", "title", "description", "action", "closable", "banner"]),
+    );
+    expect(segmented?.fields.map((field) => field.name)).toEqual(
+      expect.arrayContaining(["options", "value", "defaultValue", "onValueChange", "size", "block"]),
+    );
+    expect(steps?.fields.map((field) => field.name)).toEqual(
+      expect.arrayContaining(["items", "current", "status", "direction", "clickable", "onChange"]),
+    );
+    expect(dotPattern?.fields.map((field) => field.name)).toEqual(
+      expect.arrayContaining(["width", "height", "cr", "glow", "fade", "tone"]),
+    );
+    expect(lens?.fields.map((field) => field.name)).toEqual(
+      expect.arrayContaining(["zoomFactor", "lensSize", "isStatic", "position", "disabled"]),
+    );
+    expect(descriptionList?.fields.map((field) => field.name)).toEqual(
+      expect.arrayContaining(["items", "columns", "layout", "bordered", "size", "tabular"]),
+    );
+    expect(timeline?.fields.map((field) => field.name)).toEqual(
+      expect.arrayContaining(["items", "timePosition", "size", "pending", "reverse"]),
     );
   });
 });
