@@ -229,9 +229,36 @@ export function buildApiManifest(): ApiManifest {
     .sort((a, b) => a.name.localeCompare(b.name));
 
   for (const entry of entries) {
-    const fileName = `${entry.name}.tsx`;
-    const api = extractComponent(entry.name, fileName);
-    if (api) manifest[entry.name] = api;
+    const directoryPath = join(COMPONENTS_DIR, entry.name);
+    const files = readdirSync(directoryPath, { withFileTypes: true })
+      .filter(
+        (file) =>
+          file.isFile() &&
+          file.name.endsWith(".tsx") &&
+          !file.name.endsWith(".test.tsx"),
+      )
+      .map((file) => file.name)
+      .sort((a, b) => {
+        const primary = `${entry.name}.tsx`;
+        if (a === primary) return -1;
+        if (b === primary) return 1;
+        return a.localeCompare(b);
+      });
+
+    const merged: ComponentApi = {
+      directory: entry.name,
+      sections: [],
+      nativeProps: false,
+    };
+
+    for (const fileName of files) {
+      const api = extractComponent(entry.name, fileName);
+      if (!api) continue;
+      merged.sections.push(...api.sections);
+      merged.nativeProps = merged.nativeProps || api.nativeProps;
+    }
+
+    if (merged.sections.length) manifest[entry.name] = merged;
   }
 
   return manifest;

@@ -36,6 +36,9 @@ describe("组件 API 清单", () => {
     const select = manifest.select?.sections.find(
       (section) => section.name === "SelectProps",
     );
+    const popoverContent = manifest.popover?.sections.find(
+      (section) => section.name === "PopoverContentProps",
+    );
     const theme = manifest["theme-provider"]?.sections.find(
       (section) => section.name === "ThemeProviderProps",
     );
@@ -84,12 +87,24 @@ describe("组件 API 清单", () => {
     const timeline = manifest.timeline?.sections.find(
       (section) => section.name === "TimelineProps",
     );
+    const calendarAgenda = manifest.calendar?.sections.find(
+      (section) => section.name === "CalendarAgendaProps",
+    );
+    const splitPaneMobile = manifest["split-pane"]?.sections.find(
+      (section) => section.name === "SplitPaneMobileProps",
+    );
+    const tooltip = manifest.tooltip?.sections.find(
+      (section) => section.name === "TooltipProps",
+    );
 
     expect(calendar?.fields.map((field) => field.name)).toEqual(
       expect.arrayContaining(["size", "events", "range", "onEventClick", "maxEventLanes"]),
     );
     expect(select?.fields.map((field) => field.name)).toEqual(
       expect.arrayContaining(["popup", "placement", "matchTriggerWidth"]),
+    );
+    expect(popoverContent?.fields.map((field) => field.name)).toEqual(
+      expect.arrayContaining(["side", "align", "offset", "collisionPadding"]),
     );
     expect(theme?.fields.map((field) => field.name)).toContain("palette");
     expect(appShell?.fields.map((field) => field.name)).toEqual(
@@ -125,6 +140,7 @@ describe("组件 API 清单", () => {
         "value",
         "onValueChange",
         "orientation",
+        "dragBoundary",
         "disabled",
         "renderItem",
       ]),
@@ -135,6 +151,9 @@ describe("组件 API 清单", () => {
         "value",
         "onValueChange",
         "canMove",
+        "columnWidth",
+        "showCount",
+        "highlightDropTarget",
         "renderItem",
         "empty",
       ]),
@@ -188,6 +207,8 @@ describe("组件 API 清单", () => {
         "closeOnOutsideClick",
         "closeOnEscape",
         "restoreFocus",
+        "longPress",
+        "longPressDelay",
         "offset",
         "boundaryPadding",
         "renderItem",
@@ -217,6 +238,32 @@ describe("组件 API 清单", () => {
     );
     expect(timeline?.fields.map((field) => field.name)).toEqual(
       expect.arrayContaining(["items", "timePosition", "size", "pending", "reverse"]),
+    );
+    expect(calendarAgenda?.fields.map((field) => field.name)).toEqual(
+      expect.arrayContaining([
+        "month",
+        "defaultMonth",
+        "onMonthChange",
+        "value",
+        "onSelect",
+        "events",
+        "onEventClick",
+      ]),
+    );
+    expect(splitPaneMobile?.fields.map((field) => field.name)).toEqual(
+      expect.arrayContaining([
+        "first",
+        "second",
+        "firstLabel",
+        "secondLabel",
+        "value",
+        "defaultValue",
+        "onValueChange",
+        "showTabs",
+      ]),
+    );
+    expect(tooltip?.fields.map((field) => field.name)).toEqual(
+      expect.arrayContaining(["content", "side", "trigger", "touchHold"]),
     );
   });
 });
