@@ -418,7 +418,7 @@ export const Sortable = forwardRef<HTMLDivElement, SortableProps>(function Sorta
                       <span className="min-w-0 flex-1 truncate px-1.5">{item.content}</span>
                       <span
                         aria-hidden="true"
-                        className="w-7 shrink-0 text-right font-mono text-[10px] tabular-nums text-[var(--star-fg-3)]"
+                        className="w-7 shrink-0 text-right font-mono text-star-2xs tabular-nums text-[var(--star-fg-3)]"
                       >
                         {index + 1}
                       </span>

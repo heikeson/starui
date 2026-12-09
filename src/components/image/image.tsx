@@ -368,7 +368,7 @@ export function ImageLightbox({
                   >
                     <div className="pointer-events-auto max-w-[min(70vw,36rem)] rounded-[var(--star-radius-lg)] border border-[var(--star-code-border)] bg-[color-mix(in_oklab,var(--star-code-bg)_78%,transparent)] px-3.5 py-2.5 shadow-[var(--star-shadow-float)] backdrop-blur-md">
                       <p className="truncate text-sm font-medium">{active.alt}</p>
-                      <p className="mt-0.5 truncate text-[11px] text-[var(--star-code-muted)]">
+                      <p className="mt-0.5 truncate text-star-xs text-[var(--star-code-muted)]">
                         {active.caption ??
                           caption ??
                           (multiple
@@ -468,7 +468,7 @@ export function ImageLightbox({
                       type="button"
                       aria-label="重置缩放"
                       onClick={() => zoomTo(1)}
-                      className="inline-flex h-8 min-w-14 items-center justify-center gap-1 rounded-full px-2 text-[11px] font-medium tabular-nums text-[var(--star-code-fg)] transition-colors hover:bg-[var(--star-code-highlight)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-code-keyword)]"
+                      className="inline-flex h-8 min-w-14 items-center justify-center gap-1 rounded-full px-2 text-star-xs font-medium tabular-nums text-[var(--star-code-fg)] transition-colors hover:bg-[var(--star-code-highlight)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-code-keyword)]"
                     >
                       <ZoomIcon type="reset" />
                       {Math.round(zoom * 100)}%
@@ -489,7 +489,7 @@ export function ImageLightbox({
                         />
                         <span
                           aria-live="polite"
-                          className="shrink-0 whitespace-nowrap px-1.5 text-[11px] font-medium tabular-nums text-[var(--star-code-muted)]"
+                          className="shrink-0 whitespace-nowrap px-1.5 text-star-xs font-medium tabular-nums text-[var(--star-code-muted)]"
                         >
                           {activeIndex + 1} / {items.length}
                         </span>

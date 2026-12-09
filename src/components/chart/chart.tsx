@@ -195,7 +195,7 @@ function ChartLegend({
       )}
     >
       {items.map((item) => (
-        <li key={item.id} className="flex min-w-0 items-center gap-1.5 text-[11px] text-[var(--star-fg-2)]">
+        <li key={item.id} className="flex min-w-0 items-center gap-1.5 text-star-xs text-[var(--star-fg-2)]">
           <span
             aria-hidden="true"
             className="size-2 shrink-0 rounded-full"
@@ -513,7 +513,7 @@ export const Chart = forwardRef<HTMLDivElement, ChartProps>(function Chart(
         <header className="flex min-w-0 flex-col gap-1">
           {title ? <h3 className="text-sm font-semibold">{title}</h3> : null}
           {description ? (
-            <p className="text-[11px] leading-relaxed text-[var(--star-fg-3)]">{description}</p>
+            <p className="text-star-xs leading-relaxed text-[var(--star-fg-3)]">{description}</p>
           ) : null}
         </header>
       ) : null}

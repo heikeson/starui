@@ -63,7 +63,7 @@ function PicturePreview({ file }: { file: File }) {
   return url ? (
     <img src={url} alt="" className="size-9 rounded-[var(--star-radius-xs)] object-cover" />
   ) : (
-    <span className="grid size-9 place-items-center rounded-[var(--star-radius-xs)] bg-[var(--star-surface-2)] text-[10px] text-[var(--star-fg-3)]">
+    <span className="grid size-9 place-items-center rounded-[var(--star-radius-xs)] bg-[var(--star-surface-2)] text-star-2xs text-[var(--star-fg-3)]">
       FILE
     </span>
   );
@@ -168,8 +168,8 @@ export function Upload({
         </svg>
         <p className="text-sm font-medium text-[var(--star-fg)]">{title}</p>
         {hint ? <p className="text-xs leading-relaxed text-[var(--star-fg-3)]">{hint}</p> : null}
-        {accept ? <p className="text-[11px] text-[var(--star-fg-3)]">支持：{accept}</p> : null}
-        {maxCount ? <p className="text-[11px] text-[var(--star-fg-3)]">最多 {maxCount} 个</p> : null}
+        {accept ? <p className="text-star-xs text-[var(--star-fg-3)]">支持：{accept}</p> : null}
+        {maxCount ? <p className="text-star-xs text-[var(--star-fg-3)]">最多 {maxCount} 个</p> : null}
       </div>
 
       <input
@@ -205,7 +205,7 @@ export function Upload({
                 {listType === "picture" ? <PicturePreview file={file} /> : null}
                 <span className="flex min-w-0 flex-col">
                   <span className="truncate text-[var(--star-fg-2)]">{file.name}</span>
-                  <span className="text-[10px] tabular-nums text-[var(--star-fg-3)]">{formatSize(file.size)}</span>
+                  <span className="text-star-2xs tabular-nums text-[var(--star-fg-3)]">{formatSize(file.size)}</span>
                 </span>
               </span>
               <button

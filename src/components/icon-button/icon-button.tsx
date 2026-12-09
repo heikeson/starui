@@ -33,7 +33,7 @@ export interface IconButtonProps
 
 const BOX: Record<IconButtonSize, number> = { sm: 30, md: 38, lg: 44 };
 const TEXT_SIZE: Record<IconButtonSize, string> = {
-  sm: "text-[13px]",
+  sm: "text-star-base",
   md: "text-sm",
   lg: "text-base",
 };

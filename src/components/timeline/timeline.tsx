@@ -101,7 +101,7 @@ export function Timeline({
               className={cn(
                 "pt-0.5 leading-5 text-[var(--star-fg-3)] tabular-nums",
                 timeFirst ? "order-1 text-right" : "order-3 text-left",
-                size === "sm" ? "text-[10px]" : "text-[11px]",
+                size === "sm" ? "text-star-2xs" : "text-star-xs",
               )}
             >
               {item.time}
@@ -141,7 +141,7 @@ export function Timeline({
                 <p
                   className={cn(
                     "mt-0.5 leading-relaxed text-[var(--star-fg-2)]",
-                    size === "sm" ? "text-[11px]" : "text-xs",
+                    size === "sm" ? "text-star-xs" : "text-xs",
                   )}
                 >
                   {item.description}

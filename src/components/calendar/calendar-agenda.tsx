@@ -110,7 +110,7 @@ export function CalendarAgenda({
     >
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-[var(--star-fg-3)]">
+          <p className="text-star-2xs font-medium uppercase tracking-[0.18em] text-[var(--star-fg-3)]">
             Agenda
           </p>
           <p
@@ -187,7 +187,7 @@ export function CalendarAgenda({
                       {pad(date.getDate())}
                     </span>
                     <span className="min-w-0">
-                      <span className="block text-[10px] text-[var(--star-fg-3)]">
+                      <span className="block text-star-2xs text-[var(--star-fg-3)]">
                         {date.getMonth() + 1} 月 · {WEEKDAY[date.getDay()]}
                       </span>
                       <span className="block truncate text-sm font-medium text-[var(--star-fg)]">
@@ -196,7 +196,7 @@ export function CalendarAgenda({
                     </span>
                   </span>
                   {isToday ? (
-                    <span className="shrink-0 rounded-[var(--star-radius-full)] bg-[var(--star-primary-soft)] px-2 py-0.5 text-[10px] font-medium text-[var(--star-primary)]">
+                    <span className="shrink-0 rounded-[var(--star-radius-full)] bg-[var(--star-primary-soft)] px-2 py-0.5 text-star-2xs font-medium text-[var(--star-primary)]">
                       今天
                     </span>
                   ) : null}

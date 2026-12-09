@@ -137,7 +137,7 @@ export function Countdown({
               >
                 {pad(unit.value)}
               </span>
-              <span className="text-[10px] text-[var(--star-fg-3)]">{unit.label}</span>
+              <span className="text-star-2xs text-[var(--star-fg-3)]">{unit.label}</span>
             </span>
             {index < units.length - 1 ? (
               <span className="pb-4 text-[var(--star-fg-3)]">:</span>

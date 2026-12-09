@@ -399,7 +399,7 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(function
                       <div
                         key={entry.id}
                         role="presentation"
-                        className="px-2.5 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--star-fg-3)]"
+                        className="px-2.5 pb-1 pt-2 text-star-2xs font-semibold uppercase tracking-[0.12em] text-[var(--star-fg-3)]"
                       >
                         {entry.label}
                       </div>
@@ -435,7 +435,7 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(function
                           </span>
                           <span className="min-w-0 flex-1 truncate">{entry.label}</span>
                           {entry.shortcut ? (
-                            <kbd className="shrink-0 font-mono text-[10px] text-[var(--star-fg-3)]">
+                            <kbd className="shrink-0 font-mono text-star-2xs text-[var(--star-fg-3)]">
                               {entry.shortcut}
                             </kbd>
                           ) : null}

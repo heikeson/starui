@@ -15,7 +15,8 @@ describe("Label", () => {
 
   it("size=sm 使用小字号", () => {
     render(<Label size="sm">标签</Label>);
-    expect(screen.getByText("标签")).toHaveClass("text-[11px]");
+    // 11px 走 --star-text-xs，Tailwind 映射成 text-star-xs
+    expect(screen.getByText("标签")).toHaveClass("text-star-xs");
   });
 
   it("optional 显示可选", () => {

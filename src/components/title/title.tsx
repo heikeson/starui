@@ -26,8 +26,8 @@ export interface TitleProps extends Omit<HTMLAttributes<HTMLDivElement>, "title"
 }
 
 const SIZE_CLASS = {
-  sm: { title: "text-base", eyebrow: "text-[10px]" },
-  md: { title: "text-lg", eyebrow: "text-[11px]" },
+  sm: { title: "text-base", eyebrow: "text-star-2xs" },
+  md: { title: "text-lg", eyebrow: "text-star-xs" },
   lg: { title: "text-[26px]", eyebrow: "text-xs" },
 } as const;
 

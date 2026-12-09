@@ -112,6 +112,12 @@
   --star-overlay: rgb(0 0 0 / 0.5);
   --star-selection: color-mix(in oklab, var(--star-primary) 20%, transparent);
 
+  /* 字号阶梯：10 / 11 / 13px 原先只能写 `text-[Npx]`，同一层级在不同组件里还会混用。
+     12 / 14 / 16 继续用 Tailwind 默认的 text-xs / text-sm / text-base，这里只补缺档。 */
+  --star-text-2xs: 10px;
+  --star-text-xs: 11px;
+  --star-text-base: 13px;
+
   /* 层叠阶梯：跨组件的浮层只取这里的值，同级之间必须互斥。
      toast 放在菜单与拖拽影子之上，提示才不会被右键菜单、下拉面板盖住；
      组件内部的 z-10 / z-20 / z-30 属于各自层叠上下文，不进这张表。 */
@@ -461,4 +467,7 @@
   --radius-star-sm: var(--star-radius-sm);
   --radius-star-md: var(--star-radius-md);
   --radius-star-lg: var(--star-radius-lg);
+  --text-star-2xs: var(--star-text-2xs);
+  --text-star-xs: var(--star-text-xs);
+  --text-star-base: var(--star-text-base);
 }

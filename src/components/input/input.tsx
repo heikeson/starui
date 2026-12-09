@@ -157,7 +157,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
 
       {suffix ? <span className="shrink-0 text-xs text-[var(--star-fg-3)]">{suffix}</span> : null}
       {showCount ? (
-        <span className="shrink-0 text-[10px] tabular-nums text-[var(--star-fg-3)]">
+        <span className="shrink-0 text-star-2xs tabular-nums text-[var(--star-fg-3)]">
           {count}
           {maxLength ? ` / ${maxLength}` : ""}
         </span>

@@ -34,6 +34,7 @@
 | `--star-shadow-pop/float` | 浮层 / 浮起面板阴影 | — | — |
 | `--star-duration` | 标准过渡时长 | 180ms | 180ms |
 | `--star-duration-instant/fast/slow` | 退场 / 快速 / 缓慢档位 | 80 / 120 / 320ms | 同左 |
+| `--star-text-2xs/xs/base` | 10 / 11 / 13px 三档字号（`@theme` 映射为 `text-star-2xs` 等工具类；12 / 14 / 16 用 `text-xs` / `text-sm` / `text-base`） | 10 / 11 / 13px | 同左 |
 | `--star-ease` | 标准缓动 | `cubic-bezier(.16,1,.3,1)` | 同左 |
 | `--star-z-sticky ～ --star-z-cursor` | 层叠阶梯：吸顶 / 气泡 / 日历 / 门户 / 菜单 / 拖拽 / 提示 / 光标 | 20 / 40 / 65 / 70 / 75 / 80 / 90 / 100 | 同左 |
 

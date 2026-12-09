@@ -86,9 +86,9 @@ export function NotificationBadge({
       data-dot={String(isDot)}
       data-animated={String(animated)}
       className={cn(
-        "inline-flex shrink-0 items-center justify-center rounded-[var(--star-radius-full)] text-[11px] font-semibold leading-none tabular-nums",
+        "inline-flex shrink-0 items-center justify-center rounded-[var(--star-radius-full)] text-star-xs font-semibold leading-none tabular-nums",
         variant === "solid" ? TONE_CLASS[tone] : OUTLINE_CLASS[tone],
-        isDot ? (size === "sm" ? "size-2" : "size-2.5") : size === "sm" ? "h-4 min-w-4 px-1 text-[10px]" : "h-5 min-w-5 px-1.5",
+        isDot ? (size === "sm" ? "size-2" : "size-2.5") : size === "sm" ? "h-4 min-w-4 px-1 text-star-2xs" : "h-5 min-w-5 px-1.5",
         ring && "ring-2 ring-[var(--star-badge-ring,var(--star-bg))]",
         position && POSITION_CLASS[position],
         className,

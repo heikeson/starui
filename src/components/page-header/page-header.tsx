@@ -103,7 +103,7 @@ export function PageHeader({
           {eyebrow ? (
             <div
               data-star-page-header-eyebrow=""
-              className="mb-1.5 text-[11px] font-medium uppercase tracking-[0.16em] text-[var(--star-fg-3)]"
+              className="mb-1.5 text-star-xs font-medium uppercase tracking-[0.16em] text-[var(--star-fg-3)]"
             >
               {eyebrow}
             </div>

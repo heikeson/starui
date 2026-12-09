@@ -242,7 +242,7 @@ function LargeWeek({
           >
             <span
               className={cn(
-                "relative z-10 inline-flex size-7 items-center justify-center rounded-full text-[13px] tabular-nums",
+                "relative z-10 inline-flex size-7 items-center justify-center rounded-full text-star-base tabular-nums",
                 outside && "text-[var(--star-fg-3)]/55",
                 !outside && !isSelected && !isToday && "text-[var(--star-fg-2)]",
                 isToday && "bg-[var(--star-primary)] font-semibold text-[var(--star-primary-fg)]",
@@ -283,7 +283,7 @@ function LargeWeek({
             aria-label={`事件：${typeof event.title === "string" ? event.title : event.id}`}
             title={typeof event.title === "string" ? event.title : undefined}
             className={cn(
-              "flex h-5 w-full items-center overflow-hidden rounded-full px-2 text-left text-[10px] font-medium leading-none",
+              "flex h-5 w-full items-center overflow-hidden rounded-full px-2 text-left text-star-2xs font-medium leading-none",
               "transition-[opacity,transform] duration-[var(--star-duration-fast)] enabled:hover:opacity-80 enabled:active:scale-[0.99]",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)] disabled:pointer-events-none",
               EVENT_TONE_CLASS[event.tone],
@@ -305,7 +305,7 @@ function LargeWeek({
       {hidden > 0 ? (
         <span
           aria-hidden="true"
-          className="absolute bottom-1.5 right-2 z-20 text-[10px] font-medium tabular-nums text-[var(--star-fg-3)]"
+          className="absolute bottom-1.5 right-2 z-20 text-star-2xs font-medium tabular-nums text-[var(--star-fg-3)]"
         >
           +{hidden}
         </span>
@@ -453,7 +453,7 @@ export function Calendar({
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-[var(--star-fg-3)]">
+          <p className="text-star-2xs font-medium uppercase tracking-[0.18em] text-[var(--star-fg-3)]">
             {mode === "year" ? "Month view" : isLarge ? "Large calendar" : "Calendar"}
           </p>
           <p
@@ -500,7 +500,7 @@ export function Calendar({
             onClick={goToday}
             className={cn(
               "inline-flex h-8 items-center justify-center rounded-[var(--star-radius-sm)] font-medium transition-[background-color,color,transform] duration-[var(--star-duration-fast)] ease-[var(--star-ease-standard)] hover:bg-[var(--star-primary-soft)] hover:text-[var(--star-primary)] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]",
-              isLarge ? "px-2.5 text-xs text-[var(--star-fg-2)]" : "px-2 text-[11px] text-[var(--star-fg-3)]",
+              isLarge ? "px-2.5 text-xs text-[var(--star-fg-2)]" : "px-2 text-star-xs text-[var(--star-fg-3)]",
             )}
           >
             {isLarge ? "今天" : "今"}
@@ -530,7 +530,7 @@ export function Calendar({
       </div>
 
       {mode === "month" && !isLarge ? (
-        <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-medium uppercase tracking-wide text-[var(--star-fg-3)]">
+        <div className="grid grid-cols-7 gap-1 text-center text-star-2xs font-medium uppercase tracking-wide text-[var(--star-fg-3)]">
           {WEEK_LABELS.map((label) => (
             <span key={label} className="py-1">
               {label}
@@ -601,7 +601,7 @@ export function Calendar({
               onKeyDown={moveFocus}
               className="overflow-hidden rounded-[var(--star-radius-md)] border border-[var(--star-border)]"
             >
-              <div className="grid grid-cols-7 border-b border-[var(--star-border)] bg-[var(--star-surface-2)]/55 text-center text-[11px] font-medium tracking-wide text-[var(--star-fg-3)]">
+              <div className="grid grid-cols-7 border-b border-[var(--star-border)] bg-[var(--star-surface-2)]/55 text-center text-star-xs font-medium tracking-wide text-[var(--star-fg-3)]">
                 {WEEK_LABELS.map((label, index) => (
                   <span
                     key={label}
@@ -716,7 +716,7 @@ export function Calendar({
       <div
         className={cn(
           "flex items-center justify-between gap-2 border-t border-[var(--star-border)] text-[var(--star-fg-3)]",
-          isLarge ? "pt-3 text-[11px]" : "pt-2 text-[10px]",
+          isLarge ? "pt-3 text-star-xs" : "pt-2 text-star-2xs",
         )}
       >
         <span className="inline-flex items-center gap-1.5">

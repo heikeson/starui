@@ -78,7 +78,7 @@ export function DescriptionList({
               data-star-description-label=""
               className={cn(
                 "flex items-center gap-1.5 text-[var(--star-fg-3)]",
-                size === "sm" ? "text-[11px]" : "text-xs",
+                size === "sm" ? "text-star-xs" : "text-xs",
               )}
             >
               {item.icon ? (

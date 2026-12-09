@@ -476,7 +476,7 @@ export const SortableBoard = forwardRef<HTMLDivElement, SortableBoardProps>(
                         {column.title}
                       </h3>
                       {column.description ? (
-                        <p className="mt-1 break-words text-[11px] leading-relaxed text-[var(--star-fg-3)]">
+                        <p className="mt-1 break-words text-star-xs leading-relaxed text-[var(--star-fg-3)]">
                           {column.description}
                         </p>
                       ) : null}
@@ -485,7 +485,7 @@ export const SortableBoard = forwardRef<HTMLDivElement, SortableBoardProps>(
                       <span
                         data-star-sortable-board-count=""
                         aria-label={`${items.length} 项`}
-                        className="mt-0.5 shrink-0 rounded-full bg-[var(--star-surface)] px-2 py-0.5 font-mono text-[10px] tabular-nums text-[var(--star-fg-3)]"
+                        className="mt-0.5 shrink-0 rounded-full bg-[var(--star-surface)] px-2 py-0.5 font-mono text-star-2xs tabular-nums text-[var(--star-fg-3)]"
                       >
                         {items.length}
                       </span>
@@ -569,7 +569,7 @@ export const SortableBoard = forwardRef<HTMLDivElement, SortableBoardProps>(
                               </span>
                               <span
                                 aria-hidden="true"
-                                className="w-7 shrink-0 text-right font-mono text-[10px] tabular-nums text-[var(--star-fg-3)]"
+                                className="w-7 shrink-0 text-right font-mono text-star-2xs tabular-nums text-[var(--star-fg-3)]"
                               >
                                 {index + 1}
                               </span>
@@ -585,7 +585,7 @@ export const SortableBoard = forwardRef<HTMLDivElement, SortableBoardProps>(
                         data-drop-active="false"
                         className={cn(
                           "grid min-h-20 place-items-center rounded-[var(--star-radius-md)]",
-                          "border border-dashed px-3 text-center text-[11px]",
+                          "border border-dashed px-3 text-center text-star-xs",
                           "border-[var(--star-border)] text-[var(--star-fg-3)]",
                           "transition-[border-color,background-color,color] duration-[var(--star-duration)]",
                         )}

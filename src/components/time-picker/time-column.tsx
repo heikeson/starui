@@ -82,7 +82,7 @@ export function TimeColumn({
 
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-1" role="group" aria-label={label}>
-      <p className="text-center text-[10px] font-medium uppercase tracking-[0.14em] text-[var(--star-fg-3)]">
+      <p className="text-center text-star-2xs font-medium uppercase tracking-[0.14em] text-[var(--star-fg-3)]">
         {label}
       </p>
       <div

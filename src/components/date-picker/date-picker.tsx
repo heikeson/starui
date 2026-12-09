@@ -197,7 +197,7 @@ function DateGrid({
         onPrev={() => onShift(-1)}
         onNext={() => onShift(1)}
       />
-      <div className="mt-2 grid grid-cols-7 text-center text-[11px] text-[var(--star-fg-3)]">
+      <div className="mt-2 grid grid-cols-7 text-center text-star-xs text-[var(--star-fg-3)]">
         {WEEK.map((label) => (
           <span key={label} className="py-1">{label}</span>
         ))}

@@ -191,7 +191,7 @@ export const Stat = forwardRef<HTMLDivElement, StatProps>(function Stat(
       {description ? (
         <p
           data-star-stat-description=""
-          className="text-[11px] leading-relaxed text-[var(--star-fg-3)]"
+          className="text-star-xs leading-relaxed text-[var(--star-fg-3)]"
         >
           {description}
         </p>

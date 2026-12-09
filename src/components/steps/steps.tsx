@@ -43,9 +43,9 @@ export interface StepsProps extends Omit<HTMLAttributes<HTMLOListElement>, "onCh
 
 type StepState = "wait" | "process" | "finish" | "error";
 
-const MARKER_SIZE = { sm: "size-6 text-[11px]", md: "size-7 text-xs" } as const;
+const MARKER_SIZE = { sm: "size-6 text-star-xs", md: "size-7 text-xs" } as const;
 const TITLE_SIZE = { sm: "text-xs", md: "text-sm" } as const;
-const DESC_SIZE = { sm: "text-[11px]", md: "text-xs" } as const;
+const DESC_SIZE = { sm: "text-star-xs", md: "text-xs" } as const;
 
 function stateOf(index: number, current: number, status: StepsStatus): StepState {
   if (index < current) return "finish";

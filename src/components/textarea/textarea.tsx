@@ -134,7 +134,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
   return (
     <div data-star-textarea="" className={cn("flex w-full flex-col gap-1", className)}>
       {field}
-      <span className="self-end text-[10px] tabular-nums text-[var(--star-fg-3)]">
+      <span className="self-end text-star-2xs tabular-nums text-[var(--star-fg-3)]">
         {String(value ?? "").length}
         {maxLength ? ` / ${maxLength}` : ""}
       </span>

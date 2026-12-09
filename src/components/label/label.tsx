@@ -32,7 +32,7 @@ export function Label({
       data-tone={tone}
       className={cn(
         "inline-flex items-center gap-1 font-medium",
-        size === "sm" ? "text-[11px]" : "text-xs",
+        size === "sm" ? "text-star-xs" : "text-xs",
         tone === "default" && "text-[var(--star-fg-2)]",
         tone === "muted" && "text-[var(--star-fg-3)]",
         tone === "danger" && "text-[var(--star-danger)]",
