@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from "./popover";
 
@@ -92,5 +92,47 @@ describe("Popover", () => {
     );
 
     expect(screen.getByRole("dialog").style.top).toBe("0px");
+  });
+
+  it("trigger=focus 打开后不再自我关闭，焦点仍在内容里", async () => {
+    render(
+      <Popover trigger="focus">
+        <PopoverTrigger>信息</PopoverTrigger>
+        <PopoverContent>
+          <button type="button">内容动作</button>
+        </PopoverContent>
+      </Popover>,
+    );
+
+    await userEvent.tab();
+    const dialog = await screen.findByRole("dialog");
+
+    await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true));
+    expect(screen.getByRole("button", { name: "信息" })).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
+    expect(dialog).toBeInTheDocument();
+  });
+
+  it("trigger=focus 下焦点真正移出内容才关闭", async () => {
+    render(
+      <Popover trigger="focus">
+        <PopoverTrigger>信息</PopoverTrigger>
+        <PopoverContent>
+          <button type="button">内容动作</button>
+        </PopoverContent>
+      </Popover>,
+    );
+
+    await userEvent.tab();
+    const dialog = await screen.findByRole("dialog");
+
+    const outside = document.createElement("button");
+    document.body.appendChild(outside);
+    fireEvent.focusOut(dialog, { relatedTarget: outside });
+    outside.remove();
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 });

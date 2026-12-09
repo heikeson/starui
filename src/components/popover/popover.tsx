@@ -11,6 +11,7 @@ import {
   useState,
   type ButtonHTMLAttributes,
   type CSSProperties,
+  type FocusEvent,
   type HTMLAttributes,
   type ReactNode,
 } from "react";
@@ -147,7 +148,12 @@ export function PopoverTrigger({ className, onClick, onMouseEnter, onMouseLeave,
       }}
       onBlur={(event) => {
         onBlur?.(event);
-        if (trigger === "focus") setOpen(false);
+        if (trigger !== "focus") return;
+        // 面板打开时会把焦点移入内容，这一下 blur 不能当成「用户离开」；
+        // 焦点真正移出内容（且不是回到触发器）时才关闭
+        const next = event.relatedTarget as Node | null;
+        if (next && contentId && document.getElementById(contentId)?.contains(next)) return;
+        setOpen(false);
       }}
       className={cn(
         "inline-flex h-[var(--star-control-h-md)] items-center justify-center gap-2 rounded-[var(--star-radius-sm)] px-3 text-sm font-medium",
@@ -225,9 +231,10 @@ export function PopoverContent({
   offset = 8,
   collisionPadding = 12,
   style,
+  onBlur,
   ...props
 }: PopoverContentProps) {
-  const { open, setOpen, triggerId, contentId, arrow, size } = usePopover();
+  const { open, setOpen, triggerId, contentId, arrow, size, trigger } = usePopover();
   const ref = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
   const [collisionShift, setCollisionShift] = useState({ x: 0, y: 0 });
@@ -407,6 +414,20 @@ export function PopoverContent({
     </div>
   );
 
+  /**
+   * 焦点模式的收尾：焦点移出内容且没回到触发器时才关闭。
+   * 触发器上的「聚焦即开」与内容自动聚焦会连续发生，只靠 trigger 的 blur 判断会把面板立刻关掉。
+   */
+  function handleBlur(event: FocusEvent<HTMLDivElement>) {
+    onBlur?.(event);
+    if (trigger !== "focus") return;
+    const next = event.relatedTarget as Node | null;
+    if (!next) return;
+    if (event.currentTarget.contains(next)) return;
+    if (document.getElementById(triggerId)?.contains(next)) return;
+    setOpen(false);
+  }
+
   // 关动画时直接挂载 / 卸载，不进 AnimatePresence，避免多一帧的残留
   if (!animated) {
     if (!open) return null;
@@ -422,6 +443,7 @@ export function PopoverContent({
         style={{ ...offsetStyle, ...style, ...positionStyle }}
         className={classes}
         {...props}
+        onBlur={handleBlur}
       >
         {body}
       </div>
@@ -453,6 +475,7 @@ export function PopoverContent({
           }
           transition={reduce ? REDUCED_FADE : SPRING_POP}
           {...(props as HTMLMotionProps<"div">)}
+          onBlur={handleBlur}
         >
           {body}
         </motion.div>
