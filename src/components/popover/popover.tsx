@@ -21,6 +21,7 @@ import {
   type HTMLMotionProps,
 } from "motion/react";
 import { cn } from "../../lib/cn";
+import { clamp } from "../../lib/math";
 import { SPRING_POP, EASE_IN_FAST, REDUCED_FADE } from "../../lib/motion";
 
 interface PopoverContextValue {
@@ -191,10 +192,6 @@ function alignmentStyle(
   if (align === "start") return { top: 0, translate: offset };
   if (align === "end") return { bottom: 0, translate: offset };
   return { top: "50%", translate: `${shift.x}px calc(-50% + ${shift.y}px)` };
-}
-
-function clamp(value: number, min: number, max: number) {
-  return Math.min(Math.max(value, min), max);
 }
 
 /** 气泡内容属性 */

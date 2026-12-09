@@ -6,6 +6,7 @@ import dayjs from "dayjs";
 import { cn } from "../../lib/cn";
 import { customSizeStyle } from "../../lib/control-size";
 import { sameDay, startOfDay, startOfMonth } from "../../lib/date";
+import { pad } from "../../lib/pad";
 import { useControllableState } from "../../hooks";
 import { useAnchoredPanel, type PanelViewport } from "../../hooks/use-anchored-panel";
 import { useDismissOnOutside } from "../../hooks/use-dismiss-on-outside";
@@ -192,7 +193,7 @@ function DateGrid({
   return (
     <div className="w-64">
       <GridHeader
-        label={`${view.year()} 年 ${String(view.month() + 1).padStart(2, "0")} 月`}
+        label={`${view.year()} 年 ${pad(view.month() + 1)} 月`}
         onPrev={() => onShift(-1)}
         onNext={() => onShift(1)}
       />

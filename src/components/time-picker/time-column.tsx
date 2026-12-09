@@ -2,6 +2,7 @@
 
 import { useLayoutEffect, useRef } from "react";
 import { cn } from "../../lib/cn";
+import { pad } from "../../lib/pad";
 
 /** 时间列内部属性 */
 export interface TimeColumnProps {
@@ -22,7 +23,6 @@ export interface TimeColumnProps {
 }
 
 const PADDING = 4;
-const pad = (value: number) => String(value).padStart(2, "0");
 
 /**
  * 时间列

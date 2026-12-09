@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { cn } from "../../lib/cn";
+import { pad } from "../../lib/pad";
 
 /** 倒计时属性 */
 export interface CountdownProps {
@@ -46,8 +47,6 @@ export function splitRemaining(ms: number): Remaining {
     done: safe === 0,
   };
 }
-
-const pad = (value: number) => String(value).padStart(2, "0");
 
 /**
  * 倒计时

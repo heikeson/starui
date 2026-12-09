@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 import { useControllableState } from "../../hooks";
 import { cn } from "../../lib/cn";
+import { clamp } from "../../lib/math";
 import { Input } from "../input";
 import { Select } from "../select";
 
@@ -23,7 +24,7 @@ export function buildPaginationItems(
 ): PaginationItem[] {
   if (totalPages <= 0) return [];
   const total = Math.max(1, totalPages);
-  const page = Math.min(Math.max(1, current), total);
+  const page = clamp(current, 1, total);
   const first = 1;
   const last = total;
   const start = Math.max(first + 1, page - siblings);
@@ -112,12 +113,12 @@ export function Pagination({
   const baseId = useId();
   const activePageSize = onPageSizeChange ? pageSize : internalSize;
   const totalPages = Math.max(1, Math.ceil(total / activePageSize));
-  const safePage = Math.min(Math.max(1, current), totalPages);
+  const safePage = clamp(current, 1, totalPages);
   const items = buildPaginationItems(safePage, totalPages, siblings);
   if (hideOnSinglePage && totalPages <= 1) return null;
 
   function go(next: number) {
-    const target = Math.min(Math.max(1, next), totalPages);
+    const target = clamp(next, 1, totalPages);
     if (target !== safePage) setCurrent(target);
   }
 

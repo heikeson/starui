@@ -13,6 +13,7 @@ import {
 import { ScopedPortal } from "../portal";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { cn } from "../../lib/cn";
+import { clamp } from "../../lib/math";
 import { EASE_OUT_FAST, REDUCED_FADE, SPRING_POP, SPRING_SOFT } from "../../lib/motion";
 import { CloseGlyph } from "../icon/glyphs";
 
@@ -103,7 +104,7 @@ const MAX_ZOOM = 4;
 const ZOOM_STEP = 0.25;
 
 function clampZoom(value: number) {
-  return Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Number(value.toFixed(2))));
+  return clamp(Number(value.toFixed(2)), MIN_ZOOM, MAX_ZOOM);
 }
 
 function ZoomIcon({ type }: { type: "in" | "out" | "reset" }) {

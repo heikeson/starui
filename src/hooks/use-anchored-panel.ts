@@ -10,6 +10,7 @@
  * @updated 2026-12-09 19:05
  */
 import { useLayoutEffect, useState, type RefObject } from "react";
+import { clamp } from "../lib/math";
 
 /** 视口尺寸 */
 export interface PanelViewport {
@@ -132,7 +133,7 @@ export function useAnchoredPanel({
       const side = preferAbove ? above : below;
       const available = Math.max(minUsableHeight, side);
       const height = Math.min(contentHeight, available);
-      const left = Math.min(Math.max(edge, trigger.left), viewport.width - panelWidth - edge);
+      const left = clamp(trigger.left, edge, viewport.width - panelWidth - edge);
 
       // cap：下拉面板的选项会随搜索变化，高度上限恒定给出，避免打开时面板跟着跳
       const maxHeight =

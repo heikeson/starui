@@ -4,6 +4,7 @@ import { useState, type KeyboardEvent, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useControllableState } from "../../hooks";
 import { cn } from "../../lib/cn";
+import { pad } from "../../lib/pad";
 import { REDUCED_FADE, SPRING_SOFT } from "../../lib/motion";
 import { dayKey, sameDay, sameMonth, startOfDay as toDay } from "../../lib/date";
 import { ChevronGlyph } from "../icon/glyphs";
@@ -31,8 +32,6 @@ export function buildMonthGrid(year: number, month: number): Date[] {
     return date;
   });
 }
-
-const pad = (value: number) => String(value).padStart(2, "0");
 
 /** 日历尺寸：紧凑 / 默认 / 大日历 */
 export type CalendarSize = "sm" | "md" | "lg";

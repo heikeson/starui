@@ -14,6 +14,7 @@ import {
 } from "react";
 import { useControllableState } from "../../hooks";
 import { cn } from "../../lib/cn";
+import { clamp } from "../../lib/math";
 
 /** 分栏方向：横向为左右，纵向为上下 */
 export type SplitPaneOrientation = "horizontal" | "vertical";
@@ -67,10 +68,6 @@ export interface SplitPaneProps
   secondClassName?: string;
   /** 分隔条额外类名 */
   dividerClassName?: string;
-}
-
-function clamp(value: number, min: number, max: number): number {
-  return Math.min(max, Math.max(min, value));
 }
 
 /**

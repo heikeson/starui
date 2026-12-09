@@ -5,6 +5,7 @@ import { ScopedPortal } from "../portal";
 import dayjs from "dayjs";
 import customParseFormat from "dayjs/plugin/customParseFormat";
 import { cn } from "../../lib/cn";
+import { pad } from "../../lib/pad";
 import { customSizeStyle } from "../../lib/control-size";
 import { useControllableState } from "../../hooks";
 import { useAnchoredPanel } from "../../hooks/use-anchored-panel";
@@ -52,7 +53,6 @@ const SIZE_CLASS: Record<TimePickerSize, string> = {
 
 const COLUMN_HEIGHT = 168;
 const ITEM_HEIGHT = 28;
-const pad = (value: number) => String(value).padStart(2, "0");
 const HOURS = Array.from({ length: 24 }, (_, index) => index);
 const SECONDS = Array.from({ length: 60 }, (_, index) => index);
 

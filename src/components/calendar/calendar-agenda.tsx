@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { useControllableState } from "../../hooks";
 import { cn } from "../../lib/cn";
+import { pad } from "../../lib/pad";
 import { dayKey } from "../../lib/date";
 import { ChevronGlyph } from "../icon/glyphs";
 import type { CalendarEvent, CalendarEventTone } from "./calendar";
@@ -16,8 +17,6 @@ const TONE_CLASS: Record<CalendarEventTone, string> = {
   danger: "bg-[var(--star-danger-soft)] text-[var(--star-danger)]",
   neutral: "bg-[var(--star-surface-2)] text-[var(--star-fg-2)]",
 };
-
-const pad = (value: number) => String(value).padStart(2, "0");
 
 /** 日历议程属性；移动端替代大月历的纵向列表 */
 export interface CalendarAgendaProps {

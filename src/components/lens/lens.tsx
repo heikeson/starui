@@ -11,6 +11,7 @@ import {
 } from "react";
 import { useReducedMotion } from "motion/react";
 import { cn } from "../../lib/cn";
+import { clamp } from "../../lib/math";
 
 /** 镜片位置 */
 export interface LensPosition {
@@ -97,8 +98,8 @@ export function Lens({
     const x = Number.isFinite(clientX) ? clientX : rect.left + rect.width / 2;
     const y = Number.isFinite(clientY) ? clientY : rect.top + rect.height / 2;
     setPoint({
-      x: Math.min(Math.max(x - rect.left, 0), rect.width),
-      y: Math.min(Math.max(y - rect.top, 0), rect.height),
+      x: clamp(x - rect.left, 0, rect.width),
+      y: clamp(y - rect.top, 0, rect.height),
     });
   }, []);
 
