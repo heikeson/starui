@@ -12,7 +12,7 @@ import {
 import { useControllableState, useDragDismiss } from "../../hooks";
 import { cn } from "../../lib/cn";
 import { dragTransform, type DragSide } from "../../lib/drag";
-import { DURATION } from "../../lib/motion";
+import { DURATION, EXIT_MARGIN } from "../../lib/motion";
 import { CloseGlyph } from "../icon/glyphs";
 
 /** 抽屉方向 */
@@ -25,7 +25,7 @@ export type DrawerMode = "overlay" | "push";
 export type DrawerSize = "sm" | "md" | "lg" | "full";
 
 /** 退场时长：与 base/overlays.css 的 star-drawer-*-out（--star-duration-instant）同源 */
-const EXIT_MS = DURATION.instant;
+const EXIT_MS = DURATION.instant + EXIT_MARGIN;
 
 /** 尺寸默认值：左右有宽度上限，上下给一个可预期的默认高度 */
 const DEFAULT_SIZE: Record<DrawerSide, string> = {

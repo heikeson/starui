@@ -284,7 +284,20 @@ export function CodeBlock({
 }: CodeBlockProps) {
   const [copied, setCopied] = useState(false);
   const scopeRef = useRef<HTMLDivElement>(null);
+  const copyTimerRef = useRef<number | null>(null);
   const lines = useMemo(() => code.replace(/\n$/, "").split("\n"), [code]);
+  // 分词结果跟行、语言绑定：每次渲染重新分词会让长代码块的复制态切换也走一遍词法
+  const tokenLines = useMemo(
+    () => lines.map((line) => tokenizeCode(line, language)),
+    [lines, language],
+  );
+
+  useEffect(
+    () => () => {
+      if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
+    },
+    [],
+  );
   const highlighted = new Set(highlight);
   const resolvedTheme = useResolvedCodeTheme(theme, scopeRef);
   const hostSurface = useHostSurface(scopeRef);
@@ -309,7 +322,12 @@ export function CodeBlock({
     try {
       await navigator.clipboard?.writeText(code);
       setCopied(true);
-      window.setTimeout(() => setCopied(false), 1600);
+      // 连点复制时先清掉上一个反馈定时器，避免叠加；卸载时由 effect 清理
+      if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = window.setTimeout(() => {
+        copyTimerRef.current = null;
+        setCopied(false);
+      }, 1600);
     } catch {
       setCopied(false);
     }
@@ -399,7 +417,7 @@ export function CodeBlock({
             )}
           >
             <code data-star-code-content="">
-              {lines.map((line, lineIndex) => (
+              {tokenLines.map((tokens, lineIndex) => (
                 <span
                   key={lineIndex}
                   data-star-code-line=""
@@ -422,7 +440,7 @@ export function CodeBlock({
                       wrap && "min-w-0 break-words [overflow-wrap:anywhere]",
                     )}
                   >
-                    {tokenizeCode(line, language).map((token, tokenIndex) => (
+                    {tokens.map((token, tokenIndex) => (
                       <span key={tokenIndex} className={TOKEN_CLASS[token.type]}>
                         {token.value}
                       </span>

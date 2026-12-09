@@ -25,6 +25,18 @@ export function useControllableState<T>({
   const isControlled = value !== undefined;
   const current = isControlled ? (value as T) : internal;
 
+  // 受控 → 非受控切换时，内部值要接住最后一次受控值，否则 UI 会弹回挂载时的 defaultValue
+  const lastControlledRef = useRef<T | undefined>(undefined);
+  const wasControlledRef = useRef(isControlled);
+  if (isControlled) lastControlledRef.current = value;
+  useEffect(() => {
+    const wasControlled = wasControlledRef.current;
+    wasControlledRef.current = isControlled;
+    if (wasControlled && !isControlled && lastControlledRef.current !== undefined) {
+      setInternal(lastControlledRef.current);
+    }
+  }, [isControlled]);
+
   // 回调放进 ref，避免调用方每次渲染传新函数导致 setValue 引用抖动
   const onChangeRef = useRef(onChange);
   useEffect(() => {

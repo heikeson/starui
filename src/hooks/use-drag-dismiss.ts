@@ -2,6 +2,7 @@
 
 import {
   useCallback,
+  useEffect,
   useRef,
   useState,
   type PointerEvent as ReactPointerEvent,
@@ -57,6 +58,14 @@ export function useDragDismiss({
   const startRef = useRef<DragPoint | null>(null);
   const metricRef = useRef({ delta: 0, time: 0, velocity: 0 });
   const skipExitRef = useRef(false);
+  const timerRef = useRef<number | null>(null);
+
+  useEffect(
+    () => () => {
+      if (timerRef.current) window.clearTimeout(timerRef.current);
+    },
+    [],
+  );
 
   function onPointerDown(event: ReactPointerEvent<HTMLElement>) {
     if (!enabled) return;
@@ -88,7 +97,10 @@ export function useDragDismiss({
 
     if (shouldCloseOnDrag(offset, metricRef.current.velocity, threshold)) {
       setOffset(Math.max(offset, 360));
-      window.setTimeout(() => {
+      // 句柄要留痕：120ms 内宿主被卸载时要能取消，否则回调会落到已卸载的组件上
+      if (timerRef.current) window.clearTimeout(timerRef.current);
+      timerRef.current = window.setTimeout(() => {
+        timerRef.current = null;
         skipExitRef.current = true;
         onDismiss();
         setOffset(0);
@@ -108,6 +120,10 @@ export function useDragDismiss({
   }, []);
 
   const reset = useCallback(() => {
+    if (timerRef.current) {
+      window.clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
     startRef.current = null;
     setDragging(false);
     setOffset(0);
