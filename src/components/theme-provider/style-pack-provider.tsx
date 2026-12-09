@@ -15,6 +15,7 @@ import {
   stylePackCss,
   type StarStylePack,
 } from "./style-pack";
+import { OrnamentDefs } from "../ornament/ornament-defs";
 import type { StarSurface } from "./style-tokens";
 
 interface StylePackContextValue {
@@ -58,6 +59,7 @@ export function StylePackProvider({
   inject,
   children,
 }: StylePackProviderProps) {
+  const parent = useOptionalStylePacks();
   const [registry] = useState(
     () => externalRegistry ?? new StylePackRegistry(packs ?? BUILTIN_STYLE_PACKS),
   );
@@ -104,6 +106,7 @@ export function StylePackProvider({
           }}
         />
       ) : null}
+      {parent ? null : <OrnamentDefs />}
       {children}
     </StylePackContext.Provider>
   );

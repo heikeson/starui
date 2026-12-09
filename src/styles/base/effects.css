@@ -90,3 +90,29 @@
     animation: none;
   }
 }
+/* 装饰层：材质包可复用，默认保持克制；动画在减弱动效下关闭 */
+@keyframes star-ornament-float {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -3px;
+  }
+}
+
+[data-star-ornament] {
+  line-height: 0;
+  filter: drop-shadow(0 1px 0 color-mix(in oklab, var(--star-fg) 10%, transparent));
+}
+
+[data-star-ornament-svg] > svg {
+  display: block;
+  overflow: visible;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-star-ornament][data-animated="true"] {
+    animation: none !important;
+  }
+}

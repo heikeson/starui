@@ -53,6 +53,14 @@ export const STAR_SURFACES = [
   "brutal",
   "neumorphic",
   "organic",
+  "vintage",
+  "geometric",
+  "comic",
+  "cel",
+  "clay",
+  "notion",
+  "liquid-glass",
+  "macos",
 ] as const;
 /** 表面风格名；可传自定义值，配合样式包或业务 CSS 扩展 */
 export type StarSurface = (typeof STAR_SURFACES)[number] | (string & {});

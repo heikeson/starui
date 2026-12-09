@@ -6,6 +6,7 @@ import {
   useStylePacks,
 } from "./style-pack-provider";
 import { defineStylePack } from "./style-pack";
+import { BUILTIN_STYLE_PACKS } from "./style-packs";
 
 const first = defineStylePack({
   id: "first",
@@ -78,6 +79,45 @@ describe("StylePackProvider", () => {
       "data-star-surface",
       "sketch",
     );
+  });
+
+  it("内置包覆盖 15 套材质，并声明各自的明暗支持", () => {
+    expect(BUILTIN_STYLE_PACKS).toHaveLength(15);
+    expect(BUILTIN_STYLE_PACKS.map((pack) => pack.id)).toEqual(
+      expect.arrayContaining([
+        "plain",
+        "sketch",
+        "tech",
+        "pixel",
+        "brutal",
+        "neumorphic",
+        "organic",
+        "vintage",
+        "geometric",
+        "comic",
+        "cel",
+        "clay",
+        "notion",
+        "liquid-glass",
+        "macos",
+      ]),
+    );
+    for (const pack of BUILTIN_STYLE_PACKS) {
+      expect(["light", "dark", "both"], pack.id).toContain(pack.tone);
+      expect(pack.css, pack.id).toBeTruthy();
+    }
+    expect(BUILTIN_STYLE_PACKS.find((pack) => pack.id === "macos")?.tone).toBe("dark");
+    expect(BUILTIN_STYLE_PACKS.find((pack) => pack.id === "notion")?.tone).toBe("both");
+  });
+
+  it("StylePackProvider 自动挂载装饰定义层", () => {
+    const { container } = render(
+      <StylePackProvider packs={[first]}>
+        <span>内容</span>
+      </StylePackProvider>,
+    );
+    expect(container.querySelector("[data-star-ornament-defs]")).not.toBeNull();
+    expect(container.querySelector("filter#star-liquid-refraction")).not.toBeNull();
   });
 
   it("inject 只注入指定包，注册表仍保留全部", () => {

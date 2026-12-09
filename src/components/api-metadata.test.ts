@@ -4,8 +4,8 @@ import { buildApiManifest } from "../../scripts/starui-api-plugin";
 describe("组件 API 清单", () => {
   const manifest = buildApiManifest();
 
-  it("覆盖全部 83 个组件目录", () => {
-    expect(Object.keys(manifest)).toHaveLength(83);
+  it("覆盖全部 84 个组件目录", () => {
+    expect(Object.keys(manifest)).toHaveLength(84);
   });
 
   it("每个组件至少导出一组非空 Props", () => {
@@ -98,6 +98,12 @@ describe("组件 API 清单", () => {
     );
     const tooltip = manifest.tooltip?.sections.find(
       (section) => section.name === "TooltipProps",
+    );
+    const ornament = manifest.ornament?.sections.find(
+      (section) => section.name === "OrnamentProps",
+    );
+    const ornamentDefs = manifest.ornament?.sections.find(
+      (section) => section.name === "OrnamentDefsProps",
     );
 
     expect(calendar?.fields.map((field) => field.name)).toEqual(
@@ -279,6 +285,12 @@ describe("组件 API 清单", () => {
     );
     expect(tooltip?.fields.map((field) => field.name)).toEqual(
       expect.arrayContaining(["content", "side", "trigger", "touchHold"]),
+    );
+    expect(ornament?.fields.map((field) => field.name)).toEqual(
+      expect.arrayContaining(["kind", "placement", "size", "rotate", "color", "animated"]),
+    );
+    expect(ornamentDefs?.fields.map((field) => field.name)).toEqual(
+      expect.arrayContaining(["liquid"]),
     );
   });
 });

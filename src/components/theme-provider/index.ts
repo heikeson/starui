@@ -33,12 +33,20 @@ export type { StarStylePack } from "./style-pack";
 export {
   BUILTIN_STYLE_PACKS,
   brutalStylePack,
+  celStylePack,
+  clayStylePack,
+  comicStylePack,
+  geometricStylePack,
+  liquidGlassStylePack,
+  macosStylePack,
   neumorphicStylePack,
+  notionStylePack,
   organicStylePack,
   pixelStylePack,
   plainStylePack,
   sketchStylePack,
   techStylePack,
+  vintageStylePack,
 } from "./style-packs";
 export type {
   StarDesignTokens,

@@ -226,12 +226,20 @@ export {
   stylePackCss,
   stylePackTokenCss,
   brutalStylePack,
+  celStylePack,
+  clayStylePack,
+  comicStylePack,
+  geometricStylePack,
+  liquidGlassStylePack,
+  macosStylePack,
   neumorphicStylePack,
+  notionStylePack,
   organicStylePack,
   pixelStylePack,
   plainStylePack,
   sketchStylePack,
   techStylePack,
+  vintageStylePack,
   useStylePacks,
   useOptionalStylePacks,
   designTokenCss,
@@ -493,3 +501,12 @@ export type { DescriptionItem, DescriptionListProps } from "./description-list";
 
 export { Timeline } from "./timeline";
 export type { TimelineItem, TimelineProps, TimelineTone } from "./timeline";
+
+export { Ornament, OrnamentDefs, STAR_LIQUID_FILTER_ID } from "./ornament";
+export type {
+  OrnamentDefsProps,
+  OrnamentKind,
+  OrnamentPlacement,
+  OrnamentProps,
+  OrnamentSize,
+} from "./ornament";
