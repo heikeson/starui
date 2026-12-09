@@ -14,17 +14,18 @@ describe("IconButton", () => {
     render(<IconButton label="新增" icon={icon} />);
 
     expect(screen.getByRole("button", { name: "新增" })).toBeInTheDocument();
-    expect(screen.getByRole("tooltip")).toHaveTextContent("新增");
+    // 收起状态的提示被 aria-hidden 移出无障碍树，断言 DOM 需要显式包含隐藏节点
+    expect(screen.getByRole("tooltip", { hidden: true })).toHaveTextContent("新增");
   });
 
   it("tooltip 可自定义或关闭", () => {
     const { rerender } = render(
       <IconButton label="同步" icon={icon} tooltip="立即同步" />,
     );
-    expect(screen.getByRole("tooltip")).toHaveTextContent("立即同步");
+    expect(screen.getByRole("tooltip", { hidden: true })).toHaveTextContent("立即同步");
 
     rerender(<IconButton label="同步" icon={icon} tooltip={false} />);
-    expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+    expect(screen.queryByRole("tooltip", { hidden: true })).not.toBeInTheDocument();
   });
 
   it("三档尺寸写进内联宽高", () => {
