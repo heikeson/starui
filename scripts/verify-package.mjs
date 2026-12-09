@@ -111,6 +111,22 @@ if (!button.Button) {
   process.exit(1);
 }
 
+// Node 原生 ESM 不补扩展名：dayjs 这类没有 exports 映射的依赖，子路径必须写全
+// `dayjs/plugin/xxx.js`，否则 `import "@heikeson/starui"` 会直接 ERR_MODULE_NOT_FOUND。
+// 这里真的用 Node 加载一次带 dayjs 的入口，把该类问题挡在发布前。
+for (const entry of ["index.js", "components/time/index.js", "components/time-picker/index.js"]) {
+  try {
+    await import(pathToFileURL(resolve(root, "dist", entry)).href);
+  } catch (error) {
+    failures.push(`ESM 入口在 Node 下无法加载：dist/${entry} → ${error.code ?? error.message}`);
+  }
+}
+
+if (failures.length) {
+  console.error(failures.join("\n"));
+  process.exit(1);
+}
+
 console.log(
   `包入口校验通过：${componentNames.length} 个组件、${stylePackNames.length} 套样式包。`,
 );

@@ -3,7 +3,8 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { ScopedPortal } from "../portal";
 import dayjs from "dayjs";
-import customParseFormat from "dayjs/plugin/customParseFormat";
+// dayjs 没有 exports 映射，子路径必须带扩展名，否则产物在原生 Node ESM 下 ERR_MODULE_NOT_FOUND
+import customParseFormat from "dayjs/plugin/customParseFormat.js";
 import { cn } from "../../lib/cn";
 import { pad } from "../../lib/pad";
 import { customSizeStyle } from "../../lib/control-size";
@@ -97,7 +98,7 @@ export function TimePicker({
   const panelId = `${baseId}-time-panel`;
   const rootRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
+  const triggerRef = useRef<HTMLDivElement>(null);
   const showSeconds = format === "HH:mm:ss";
   const minutes = useMemo(
     () => Array.from({ length: Math.ceil(60 / step) }, (_, index) => index * step),
@@ -151,16 +152,17 @@ export function TimePicker({
       data-star-time-picker=""
       className={cn("relative inline-flex flex-col", className)}
     >
-      <button
+      <div
         ref={triggerRef}
-        type="button"
         role="combobox"
+        tabIndex={disabled ? -1 : 0}
         aria-label={label}
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
-        disabled={disabled}
-        onClick={() => setOpen((state) => !state)}
+        aria-disabled={disabled || undefined}
+        onClick={() => !disabled && setOpen((state) => !state)}
         onKeyDown={(event) => {
+          if (disabled) return;
           if (event.key === "Escape") setOpen(false);
           if (event.key === "ArrowDown") {
             event.preventDefault();
@@ -168,11 +170,11 @@ export function TimePicker({
           }
         }}
         className={cn(
-          "inline-flex min-w-44 items-center justify-between gap-2 rounded-[var(--star-radius-sm)] border",
+          "inline-flex min-w-44 cursor-pointer items-center justify-between gap-2 rounded-[var(--star-radius-sm)] border",
           "border-[var(--star-border-strong)] bg-[var(--star-surface)] text-[var(--star-fg)]",
           "transition-[border-color,box-shadow] duration-[var(--star-duration)]",
           "hover:border-[var(--star-fg-3)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]",
-          "disabled:cursor-not-allowed disabled:opacity-50",
+          disabled && "cursor-not-allowed opacity-50",
           SIZE_CLASS[presetSize],
         )}
         style={sizeStyle}
@@ -207,7 +209,7 @@ export function TimePicker({
             <path d="M12 7.5V12l3 2" strokeLinecap="round" />
           </svg>
         </span>
-      </button>
+      </div>
 
       {open && mounted
         ? (

@@ -2,8 +2,9 @@
 
 import { useEffect, useState, type HTMLAttributes } from "react";
 import dayjs from "dayjs";
-import relativeTime from "dayjs/plugin/relativeTime";
-import "dayjs/locale/zh-cn";
+// dayjs 没有 exports 映射，子路径必须带扩展名，否则产物在原生 Node ESM 下 ERR_MODULE_NOT_FOUND
+import relativeTime from "dayjs/plugin/relativeTime.js";
+import "dayjs/locale/zh-cn.js";
 import { cn } from "../../lib/cn";
 
 dayjs.extend(relativeTime);
