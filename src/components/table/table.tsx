@@ -230,7 +230,7 @@ export function Table<T>({
         >
           <thead
             data-star-table-head=""
-            className={cn(stickyHeader && "sticky top-0 z-10 bg-[var(--star-surface)]")}
+            className={cn(stickyHeader && "sticky top-0 z-[var(--star-z-sticky)] bg-[var(--star-surface)]")}
           >
             <tr>
               {rowSelection ? (

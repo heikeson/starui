@@ -112,6 +112,18 @@
   --star-overlay: rgb(0 0 0 / 0.5);
   --star-selection: color-mix(in oklab, var(--star-primary) 20%, transparent);
 
+  /* 层叠阶梯：跨组件的浮层只取这里的值，同级之间必须互斥。
+     toast 放在菜单与拖拽影子之上，提示才不会被右键菜单、下拉面板盖住；
+     组件内部的 z-10 / z-20 / z-30 属于各自层叠上下文，不进这张表。 */
+  --star-z-sticky: 20;
+  --star-z-popover: 40;
+  --star-z-picker: 65;
+  --star-z-overlay: 70;
+  --star-z-menu: 75;
+  --star-z-drag: 80;
+  --star-z-toast: 90;
+  --star-z-cursor: 100;
+
   /* 浮起面板：三层阴影（贴边硬影 / 中距扩散 / 远距投影）+ 顶部受光 */
   --star-shadow-float:
     0 1px 2px rgb(0 0 0 / 0.1), 0 8px 24px -8px rgb(0 0 0 / 0.24),

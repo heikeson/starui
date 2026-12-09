@@ -71,7 +71,7 @@ export function PageHeader({
       className={cn(
         "flex w-full flex-col gap-3 text-[var(--star-fg)]",
         sticky &&
-          "sticky top-0 z-20 border-b border-[var(--star-border)] bg-[color-mix(in_oklab,var(--star-bg)_88%,transparent)] px-1 py-3 backdrop-blur-[12px]",
+          "sticky top-0 z-[var(--star-z-sticky)] border-b border-[var(--star-border)] bg-[color-mix(in_oklab,var(--star-bg)_88%,transparent)] px-1 py-3 backdrop-blur-[12px]",
         bordered && "border-b border-[var(--star-border)] pb-4",
         align === "center" && "items-center text-center",
         className,

@@ -471,7 +471,7 @@ export function DatePicker({
               visibility: position ? "visible" : "hidden",
             }}
             className={cn(
-              "fixed z-[65] overflow-y-auto rounded-[var(--star-radius-md)] border",
+              "fixed z-[var(--star-z-picker)] overflow-y-auto rounded-[var(--star-radius-md)] border",
               "border-[var(--star-border)] bg-[var(--star-surface)] p-3 shadow-[var(--star-shadow-pop)]",
             )}
           >

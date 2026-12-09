@@ -358,7 +358,7 @@ export function PopoverContent({
 
   // 窄屏不超出视口：宽度取 18rem 与「屏宽 − 1.5rem」的较小值
   const classes = cn(
-    "absolute z-40 w-max max-w-[min(18rem,calc(100vw-1.5rem))] focus-visible:outline-none",
+    "absolute z-[var(--star-z-popover)] w-max max-w-[min(18rem,calc(100vw-1.5rem))] focus-visible:outline-none",
     SIDE_CLASS[side],
     className,
   );

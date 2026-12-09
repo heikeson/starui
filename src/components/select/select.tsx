@@ -251,8 +251,8 @@ export function Select<V extends SelectValue = string>({
       className={cn(
         "overflow-y-auto [scrollbar-gutter:stable]",
         popup === "portal"
-          ? "z-[70]"
-          : "absolute left-0 top-full z-40 mt-1 max-h-64 w-full min-w-full",
+          ? "z-[var(--star-z-overlay)]"
+          : "absolute left-0 top-full z-[var(--star-z-popover)] mt-1 max-h-64 w-full min-w-full",
         "rounded-[var(--star-radius-md)] border border-[var(--star-border)] bg-[var(--star-surface)] p-1",
         "shadow-[var(--star-shadow-pop)]",
       )}

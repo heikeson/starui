@@ -109,7 +109,7 @@ export function BackTop({
           }
           transition={animated && !reduce ? SPRING_POP : { duration: 0 }}
           className={cn(
-            "fixed z-40",
+            "fixed z-[var(--star-z-popover)]",
             POSITION_CLASS[position],
             "inline-flex size-10 touch-manipulation items-center justify-center rounded-full",
             "border border-[var(--star-border)] bg-[var(--star-surface)] text-[var(--star-fg-2)]",

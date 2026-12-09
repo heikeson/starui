@@ -377,7 +377,7 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(function
                 onKeyDown={handleMenuKeyDown}
                 style={{ left: position.x, top: position.y }}
                 className={cn(
-                  "fixed z-[75] min-w-48 max-w-[min(18rem,calc(100vw-1rem))] rounded-[var(--star-radius-md)]",
+                  "fixed z-[var(--star-z-menu)] min-w-48 max-w-[min(18rem,calc(100vw-1rem))] rounded-[var(--star-radius-md)]",
                   "max-h-[min(22rem,calc(100dvh-1rem))] overflow-y-auto border border-[var(--star-border)] bg-[var(--star-surface)] p-1 text-sm text-[var(--star-fg)]",
                   "[overscroll-behavior:contain] [scrollbar-gutter:stable]",
                   "shadow-[var(--star-shadow-pop)] outline-none",

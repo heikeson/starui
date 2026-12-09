@@ -150,7 +150,7 @@ export function Cursor({
         data-star-cursor=""
         data-variant={variant}
         className={cn(
-          "pointer-events-none fixed inset-0 z-[100]",
+          "pointer-events-none fixed inset-0 z-[var(--star-z-cursor)]",
           blendMode === "difference" && "mix-blend-difference",
           className,
         )}

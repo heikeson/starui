@@ -93,7 +93,7 @@ export const Toolbar = forwardRef<HTMLDivElement, ToolbarProps>(function Toolbar
         wrap && "flex-wrap",
         SIZE_CLASS[size],
         VARIANT_CLASS[variant],
-        sticky && "sticky top-0 z-20 backdrop-blur-[12px]",
+        sticky && "sticky top-0 z-[var(--star-z-sticky)] backdrop-blur-[12px]",
         className,
       )}
       {...props}

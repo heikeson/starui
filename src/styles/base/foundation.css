@@ -23,7 +23,7 @@
   /* 弹层容器：统一层级与指针事件；定位交给具体弹层自己决定，
      避免 inset-0 覆盖 Toast 的右下角定位。 */
   [data-star-portal] {
-    z-index: 60;
+    z-index: var(--star-z-toast);
     pointer-events: none;
   }
 

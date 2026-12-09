@@ -918,7 +918,7 @@ export const SortableTree = forwardRef<HTMLDivElement, SortableTreeProps>(
                 ref={ghostRef}
                 aria-hidden="true"
                 data-star-tree-ghost=""
-                className="pointer-events-none fixed left-0 top-0 z-[80] flex items-center gap-2 rounded-[var(--star-radius-md)] border border-[var(--star-primary)] bg-[var(--star-surface)] px-3 py-2 text-sm shadow-[var(--star-shadow-float)]"
+                className="pointer-events-none fixed left-0 top-0 z-[var(--star-z-drag)] flex items-center gap-2 rounded-[var(--star-radius-md)] border border-[var(--star-primary)] bg-[var(--star-surface)] px-3 py-2 text-sm shadow-[var(--star-shadow-float)]"
                 style={{
                   width: drag.width,
                   maxWidth: "calc(100vw - 1rem)",

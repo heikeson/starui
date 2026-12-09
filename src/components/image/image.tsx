@@ -348,7 +348,7 @@ export function ImageLightbox({
                   transition={reduce ? REDUCED_FADE : SPRING_POP}
                   onClick={close}
                   className={cn(
-                    "fixed inset-0 z-[70] flex items-center justify-center overflow-hidden",
+                    "fixed inset-0 z-[var(--star-z-overlay)] flex items-center justify-center overflow-hidden",
                     "bg-[color-mix(in_oklab,var(--star-code-bg)_94%,transparent)]",
                     "text-[var(--star-code-fg)] backdrop-blur-xl",
                     className,

@@ -192,7 +192,7 @@ export function ToastProvider({
             <div
               // data-star-portal：标记为顶层 portal，宿主需要针对页面做整体处理时可跳过它
               data-star-portal=""
-              className={cn("fixed z-[60] flex w-[min(92vw,22rem)] flex-col gap-2", positionClass)}
+              className={cn("fixed z-[var(--star-z-toast)] flex w-[min(92vw,22rem)] flex-col gap-2", positionClass)}
               role="region"
               aria-label="通知"
               data-position={position}

@@ -164,7 +164,7 @@ export const AppShell = forwardRef<HTMLDivElement, AppShellProps>(function AppSh
           data-star-app-shell-header=""
           className={cn(
             "h-[var(--star-shell-header,4rem)] shrink-0 border-b border-[var(--star-border)]",
-            headerSticky && "sticky top-0 z-20",
+            headerSticky && "sticky top-0 z-[var(--star-z-sticky)]",
             "bg-[color-mix(in_oklab,var(--star-bg)_86%,transparent)] backdrop-blur-[12px]",
           )}
         >
