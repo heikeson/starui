@@ -166,6 +166,8 @@ export function Carousel({
               aria-roledescription="slide"
               aria-label={`${slideIndex + 1} / ${total}`}
               aria-hidden={slideIndex !== index}
+              // 非活动页里的链接 / 按钮不该被 Tab 到，aria-hidden 单独拦不住焦点
+              inert={slideIndex !== index || undefined}
               animate={{ opacity: slideIndex === index ? 1 : 0 }}
               transition={motionOn ? { duration: 0.25 } : { duration: 0 }}
               className={cn(
@@ -191,6 +193,7 @@ export function Carousel({
               aria-roledescription="slide"
               aria-label={`${slideIndex + 1} / ${total}`}
               aria-hidden={slideIndex !== index}
+              inert={slideIndex !== index || undefined}
               className={cn("w-full shrink-0", vertical && "h-full")}
             >
               {slide}

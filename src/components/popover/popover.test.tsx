@@ -135,4 +135,28 @@ describe("Popover", () => {
 
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
+
+  it("没有显式名称时给 dialog 一个默认名称", async () => {
+    render(
+      <Popover>
+        <PopoverTrigger>打开</PopoverTrigger>
+        <PopoverContent>气泡内容</PopoverContent>
+      </Popover>,
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "打开" }));
+    expect(screen.getByRole("dialog")).toHaveAccessibleName("气泡");
+  });
+
+  it("宿主给了 aria-label 时不覆盖", async () => {
+    render(
+      <Popover>
+        <PopoverTrigger>打开</PopoverTrigger>
+        <PopoverContent aria-label="订阅面板">气泡内容</PopoverContent>
+      </Popover>,
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "打开" }));
+    expect(screen.getByRole("dialog")).toHaveAccessibleName("订阅面板");
+  });
 });

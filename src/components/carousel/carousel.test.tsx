@@ -47,4 +47,17 @@ describe("Carousel", () => {
     expect(slides(container)[0]).toHaveClass("h-full");
     expect(slides(container)[1]).toHaveClass("h-full");
   });
+
+  it("非活动页带 inert，里面的链接不会被 Tab 到", () => {
+    const { container } = render(
+      <Carousel>
+        <a href="#a">第一页链接</a>
+        <a href="#b">第二页链接</a>
+      </Carousel>,
+    );
+    const all = slides(container);
+
+    expect(all[0]).not.toHaveAttribute("inert");
+    expect(all[1]).toHaveAttribute("inert");
+  });
 });

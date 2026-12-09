@@ -19,6 +19,16 @@ describe("Drawer", () => {
     expect(screen.getByRole("heading", { name: "筛选" })).toBeVisible();
   });
 
+  it("没有 title 时退回默认名称", () => {
+    render(
+      <Drawer open>
+        <p>正文</p>
+      </Drawer>,
+    );
+
+    expect(screen.getByRole("dialog")).toHaveAccessibleName("抽屉");
+  });
+
   it("默认带遮罩标记，标题与描述建立 aria 关联", () => {
     render(
       <Drawer open title="筛选" description="按状态过滤">

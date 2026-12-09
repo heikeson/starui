@@ -244,7 +244,7 @@ export function DateTimePicker({
                   clear();
                 }
               }}
-              className="inline-flex size-4 items-center justify-center rounded-full text-[var(--star-fg-3)] transition-colors hover:bg-[var(--star-surface-2)] hover:text-[var(--star-fg)]"
+              className="inline-flex size-4 items-center justify-center rounded-full text-[var(--star-fg-3)] transition-colors hover:bg-[var(--star-surface-2)] hover:text-[var(--star-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
             >
               ×
             </span>

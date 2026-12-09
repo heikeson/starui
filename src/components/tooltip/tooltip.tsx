@@ -137,6 +137,8 @@ export function Tooltip({
         role="tooltip"
         data-variant={variant}
         data-trigger={trigger}
+        // opacity-0 不会从无障碍树移除，收起时必须显式隐藏，否则提示文案会被当正文朗读
+        aria-hidden={open ? undefined : true}
         className={cn(
           "pointer-events-none absolute z-20 w-max",
           SIDE_CLASS[side],

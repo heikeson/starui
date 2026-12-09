@@ -360,6 +360,8 @@ export function Drawer({
       ref={ref}
       aria-labelledby={title ? titleId : undefined}
       aria-describedby={description ? descriptionId : undefined}
+      // 没有 title 时也要有名称，否则读屏只播报「对话框」（push 分支已有同样兜底）
+      aria-label={title ? undefined : "抽屉"}
       data-star-drawer=""
       data-star-motion=""
       data-side={side}

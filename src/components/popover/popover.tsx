@@ -235,6 +235,13 @@ export function PopoverContent({
   ...props
 }: PopoverContentProps) {
   const { open, setOpen, triggerId, contentId, arrow, size, trigger } = usePopover();
+  // role="dialog" 属于「名称必需」的角色：宿主没给名称时给一个默认值
+  const {
+    "aria-label": ariaLabel,
+    "aria-labelledby": ariaLabelledBy,
+    ...callerProps
+  } = props;
+  const dialogLabel = ariaLabel ?? (ariaLabelledBy ? undefined : "气泡");
   const ref = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
   const [collisionShift, setCollisionShift] = useState({ x: 0, y: 0 });
@@ -436,13 +443,15 @@ export function PopoverContent({
         ref={ref}
         id={contentId}
         role="dialog"
+        aria-label={dialogLabel}
+        aria-labelledby={ariaLabelledBy}
         tabIndex={-1}
         data-star-popover=""
         data-state="open"
         data-animated="false"
         style={{ ...offsetStyle, ...style, ...positionStyle }}
         className={classes}
-        {...props}
+        {...callerProps}
         onBlur={handleBlur}
       >
         {body}
@@ -458,6 +467,8 @@ export function PopoverContent({
           key="content"
           id={contentId}
           role="dialog"
+          aria-label={dialogLabel}
+          aria-labelledby={ariaLabelledBy}
           tabIndex={-1}
           data-star-popover=""
           data-state={open ? "open" : "closed"}
@@ -474,7 +485,7 @@ export function PopoverContent({
                 { opacity: 0, scale: 0.99, pointerEvents: "none", transition: EASE_IN_FAST }
           }
           transition={reduce ? REDUCED_FADE : SPRING_POP}
-          {...(props as HTMLMotionProps<"div">)}
+          {...(callerProps as HTMLMotionProps<"div">)}
           onBlur={handleBlur}
         >
           {body}
