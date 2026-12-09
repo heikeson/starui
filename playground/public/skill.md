@@ -32,8 +32,11 @@ The library is token-driven, React 18.2+, and Tailwind v4 is optional.
 ```
 
 4. Check whether `ToastProvider` and `ThemeProvider` already exist before adding another.
-5. Look up the component before writing it. Do not guess a prop name.
-6. Look at one working example before composing several components. The preview
+5. Find out which surface (style pack) the host uses. If no `surface`,
+   `data-star-surface`, or `StylePackProvider` is present, ask the user which
+   material to use before adding one. Do not pick silently.
+6. Look up the component before writing it. Do not guess a prop name.
+7. Look at one working example before composing several components. The preview
    site has a runnable demo for every directory, and its source tab is the
    canonical usage, not a marketing snippet.
 
@@ -90,10 +93,13 @@ it, compose the component instead of patching the package.
 When asked to build UI with StarUI, answer in this order:
 
 1. Name the components you will use and why.
-2. State the provider and style entry the host needs.
-3. Write the code using exact exported names and subpaths.
-4. Call out any prop you could not verify, instead of silently guessing.
-5. List the checks that were not run (typecheck, narrow viewport, keyboard).
+2. Ask which material (style pack) the UI should use when the host has not chosen
+   one. Ask once, offer a few fitting options with their light/dark limits, and
+   wait for the answer instead of defaulting.
+3. State the provider, the chosen `surface`, and the style entry the host needs.
+4. Write the code using exact exported names and subpaths.
+5. Call out any prop you could not verify, instead of silently guessing.
+6. List the checks that were not run (typecheck, narrow viewport, keyboard).
 
 Do not paste the whole component index into the answer. Use the task table, then
 open only the directories that are relevant.
@@ -283,6 +289,32 @@ Built-ins: `plain`, `sketch`, `tech`, `pixel`, `brutal`, `neumorphic`, `organic`
 `tech` and `macos` are dark-only; `vintage`, `geometric`, `comic`, `cel`, `clay`
 are light-only; the rest ship both light and dark tokens.
 
+### Ask Which Material First
+
+Never choose a material for the user, and never inject all 15 by default.
+
+- If the host already sets `surface`, `data-star-surface`, or `stylePacks`, follow
+  it and do not ask again.
+- If nothing is set, ask one short question before writing UI code, for example:
+  "Which material should this UI use: `plain` (neutral), `sketch` (paper),
+  `notion` (clean editorial), `tech` (dark HUD), or `liquid-glass` (premium)?"
+- Offer 3-5 packs that fit the product, not the whole list, and state each
+  option's light/dark limit in the same question.
+
+| Product feel | Suggest |
+|---|---|
+| Neutral, must survive both modes | `plain`, `organic` |
+| Editorial, paper, warm | `sketch`, `notion`, `vintage` |
+| Technical, instrument, HUD | `tech`, `macos` |
+| Soft, tactile, low contrast | `neumorphic`, `clay` |
+| Playful, retro, high contrast | `pixel`, `comic`, `cel`, `brutal`, `geometric` |
+| Glassy, premium | `liquid-glass` |
+
+Pair the answer with the matching `colorScheme`: dark-only packs require
+`colorScheme="dark"`, light-only packs require light, and packs with both tones
+accept either. If the user has no preference, use `plain`, say that you did, and
+keep both modes working.
+
 ```tsx
 import { StylePackProvider, sketchStylePack, ThemeProvider } from "@heikeson/starui";
 
@@ -294,7 +326,8 @@ import { StylePackProvider, sketchStylePack, ThemeProvider } from "@heikeson/sta
 ```
 
 Style packs own drawing and tokens. Components must not branch on a pack id.
-Use `inject` on `StylePackProvider` to ship only the active pack CSS.
+Importing one pack from `@heikeson/starui/style-packs/<id>` keeps the other packs
+out of the bundle; `inject` only narrows the CSS that reaches the page.
 
 Custom packs are created in the consumer app and registered at runtime:
 
