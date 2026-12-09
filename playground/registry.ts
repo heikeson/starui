@@ -119,6 +119,10 @@ import { SuccessCheckDemo } from "./demos/feedback/success-check.demo";
 import successCheckCode from "./demos/feedback/success-check.demo.tsx?raw";
 import { ToastDemo } from "./demos/feedback/toast.demo";
 import toastCode from "./demos/feedback/toast.demo.tsx?raw";
+import { LoadingOverlayDemo } from "./demos/feedback/loading-overlay.demo";
+import loadingOverlayCode from "./demos/feedback/loading-overlay.demo.tsx?raw";
+import { PageLoaderDemo } from "./demos/feedback/page-loader.demo";
+import pageLoaderCode from "./demos/feedback/page-loader.demo.tsx?raw";
 
 // motion
 import { AccordionDemo } from "./demos/motion/accordion.demo";
@@ -151,6 +155,10 @@ import { TiltCardDemo } from "./demos/motion/tilt-card.demo";
 import tiltCardCode from "./demos/motion/tilt-card.demo.tsx?raw";
 import { TypewriterDemo } from "./demos/motion/typewriter.demo";
 import typewriterCode from "./demos/motion/typewriter.demo.tsx?raw";
+import { PageTransitionDemo } from "./demos/motion/page-transition.demo";
+import pageTransitionCode from "./demos/motion/page-transition.demo.tsx?raw";
+import { SwapTransitionDemo } from "./demos/motion/swap-transition.demo";
+import swapTransitionCode from "./demos/motion/swap-transition.demo.tsx?raw";
 
 // layout
 import { BackgroundDemo } from "./demos/layout/background.demo";
@@ -193,6 +201,8 @@ import stepsCode from "./demos/navigation/steps.demo.tsx?raw";
 // theme
 import { ThemeProviderDemo } from "./demos/theme/theme-provider.demo";
 import themeProviderCode from "./demos/theme/theme-provider.demo.tsx?raw";
+import { ThemeToggleDemo } from "./demos/theme/theme-toggle.demo";
+import themeToggleCode from "./demos/theme/theme-toggle.demo.tsx?raw";
 
 /** 左侧导航分组，顺序即页面呈现顺序 */
 export const demoGroups = [
@@ -375,6 +385,22 @@ export const demos: DemoEntry[] = [
     summary: "block / text / circle 三种占位形态。",
     Demo: SkeletonDemo,
     code: skeletonCode,
+  },
+  {
+    id: "loading-overlay",
+    name: "LoadingOverlay",
+    group: "feedback",
+    summary: "容器 / 全屏 / 内联三形态遮罩，带延迟显示、最短可见与滚动锁定。",
+    Demo: LoadingOverlayDemo,
+    code: loadingOverlayCode,
+  },
+  {
+    id: "page-loader",
+    name: "PageLoader",
+    group: "feedback",
+    summary: "路由级顶部进度条，假进度停在 90% 等完成，收尾补满后淡出。",
+    Demo: PageLoaderDemo,
+    code: pageLoaderCode,
   },
   {
     id: "accordion",
@@ -665,6 +691,22 @@ export const demos: DemoEntry[] = [
     code: typewriterCode,
   },
   {
+    id: "page-transition",
+    name: "PageTransition",
+    group: "motion",
+    summary: "页面切换：fade / slide / scale / reveal 四种形态，带前进后退方向。",
+    Demo: PageTransitionDemo,
+    code: pageTransitionCode,
+  },
+  {
+    id: "swap-transition",
+    name: "SwapTransition",
+    group: "motion",
+    summary: "组件切换：五种形态，默认做容器高度过渡，避免内容换页时布局跳。",
+    Demo: SwapTransitionDemo,
+    code: swapTransitionCode,
+  },
+  {
     id: "countdown",
     name: "Countdown",
     group: "feedback",
@@ -687,6 +729,14 @@ export const demos: DemoEntry[] = [
     summary: "在子树根节点覆盖 --star-* 令牌，亮暗各一份。",
     Demo: ThemeProviderDemo,
     code: themeProviderCode,
+  },
+  {
+    id: "theme-toggle",
+    name: "Theme Toggle",
+    group: "theme",
+    summary: "六种亮暗切换样式：图标互换、滑块、翻转、日食、圆形揭幕与三态。",
+    Demo: ThemeToggleDemo,
+    code: themeToggleCode,
   },
   {
     id: "date-picker",

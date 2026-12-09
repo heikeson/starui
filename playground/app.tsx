@@ -1,15 +1,18 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { flushSync } from "react-dom";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   Button,
   STAR_PALETTES,
   STAR_SHAPES,
   STAR_SURFACES,
+  ThemeToggle,
   ToastProvider,
+  revealTheme,
   useStylePacks,
+  type RevealOrigin,
   type StarShape,
   type StarSurface,
+  type ThemeToggleTheme,
 } from "@heikeson/starui";
 import { DemoDetail } from "./components/demo-detail";
 import { GuidePage } from "./components/guide-page";
@@ -21,11 +24,6 @@ import {
   normalizeAccent,
   type PaletteSelection,
 } from "./components/theme-studio";
-import {
-  ThemeToggle,
-  type Theme,
-  type ThemeOrigin,
-} from "./components/theme-toggle";
 import { ViewportSwitch, type ViewportId } from "./components/viewport-switch";
 import { demos } from "./registry";
 
@@ -41,7 +39,7 @@ const GUIDE_ID = "guide";
 const PAGE_IDS = [OVERVIEW_ID, GUIDE_ID];
 
 /** 读取初始主题：本地记忆优先，否则跟随系统 */
-function readTheme(): Theme {
+function readTheme(): ThemeToggleTheme {
   const stored = window.localStorage.getItem(THEME_KEY);
   if (stored === "light" || stored === "dark") return stored;
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
@@ -113,12 +111,11 @@ function MenuIcon() {
  */
 export function App() {
   const { packs } = useStylePacks();
-  const [theme, setTheme] = useState<Theme>(readTheme);
+  const [theme, setTheme] = useState<ThemeToggleTheme>(readTheme);
   const [palette, setPalette] = useState<PaletteSelection>(readPalette);
   const [customAccent, setCustomAccent] = useState(readAccent);
   const [shape, setShape] = useState<StarShape>(readShape);
   const [surface, setSurface] = useState<StarSurface>(readSurface);
-  const themeTransition = useRef<ViewTransition | null>(null);
   const [viewport, setViewport] = useState<ViewportId>("full");
   const [query, setQuery] = useState("");
   const [activeId, setActiveId] = useState(() => {
@@ -169,71 +166,38 @@ export function App() {
   }, [packs, surface]);
 
   /**
-   * 统一执行径向揭幕：先算出圆的半径与原点，再在浏览器快照之间同步写入新主题。
-   * @param apply 在同一帧内完成 DOM 与 React 状态切换
-   * @param origin 动画起点
-   */
-  const reveal = useCallback((apply: () => void, origin: ThemeOrigin) => {
-    const root = document.documentElement;
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (typeof document.startViewTransition !== "function" || reduceMotion) {
-      apply();
-      return;
-    }
-
-    const width = window.innerWidth;
-    const height = window.innerHeight;
-    const x = Math.min(Math.max(origin.x, 0), width);
-    const y = Math.min(Math.max(origin.y, 0), height);
-    const radius = Math.hypot(Math.max(x, width - x), Math.max(y, height - y)) + 32;
-
-    root.style.setProperty("--pg-theme-x", `${x}px`);
-    root.style.setProperty("--pg-theme-y", `${y}px`);
-    root.style.setProperty("--pg-theme-radius", `${radius}px`);
-
-    const transition = document.startViewTransition(() => {
-      flushSync(apply);
-    });
-    themeTransition.current = transition;
-
-    void transition.finished
-      .catch(() => {})
-      .finally(() => {
-        if (themeTransition.current !== transition) return;
-        themeTransition.current = null;
-        root.style.removeProperty("--pg-theme-x");
-        root.style.removeProperty("--pg-theme-y");
-        root.style.removeProperty("--pg-theme-radius");
-      });
-  }, []);
-
-  /**
-   * 亮暗切换：优先用 View Transition 从按钮位置做圆形揭幕。
-   * 快照由浏览器合成，避免全页逐元素变色造成掉帧；减弱动效时直接切换。
+   * 亮暗切换：只负责「把新主题写到 DOM 和状态」。
+   * 圆形揭幕由 ThemeToggle 组件自己的 `reveal` 处理（组件内部调库的 revealTheme），
+   * 这里再包一层就变成两层 View Transition，正是要避免的重复。
    */
   const changeTheme = useCallback(
-    (next: Theme, origin: ThemeOrigin) => {
-      if (next === theme) return;
-      const root = document.documentElement;
-      reveal(() => {
-        // 先同步写 class，再 flush 状态，让新快照里的控件也已经是目标主题
-        root.classList.toggle("dark", next === "dark");
-        setTheme(next);
-      }, origin);
+    (next: ThemeToggleTheme | "system", _origin: RevealOrigin) => {
+      // 顶栏用 switch 样式，只有 light / dark 两态，system 不会出现；兜底为 light
+      const resolved: ThemeToggleTheme = next === "system" ? "light" : next;
+      if (resolved === theme) return;
+      document.documentElement.classList.toggle("dark", resolved === "dark");
+      setTheme(resolved);
     },
-    [reveal, theme],
+    [theme],
   );
 
+  /**
+   * 配色切换：配色工作室是 playground 自己的功能，不是库组件，
+   * 所以这里直接调库导出的 `revealTheme`（库里唯一那份揭幕实现）来做圆形展开。
+   */
   const changePalette = useCallback(
-    (next: PaletteSelection, origin: ThemeOrigin, accent?: string) => {
+    (next: PaletteSelection, origin: RevealOrigin, accent?: string) => {
       const root = document.documentElement;
-      reveal(() => {
-        if (accent) setCustomAccent(accent);
-        root.dataset.starPalette = next;
-        setPalette(next);
-      }, origin);
+      revealTheme({
+        apply: () => {
+          if (accent) setCustomAccent(accent);
+          root.dataset.starPalette = next;
+          setPalette(next);
+        },
+        origin,
+      });
     },
-    [reveal],
+    [],
   );
 
   const keyword = query.trim().toLowerCase();
@@ -401,7 +365,18 @@ export function App() {
                 onShapeChange={setShape}
                 onSurfaceChange={setSurface}
               />
-              <ThemeToggle theme={theme} onChange={changeTheme} />
+              {/*
+                直接用库组件：`switch` 样式就是原来的胶囊滑块外观。
+                传 `reveal` 让组件自己跑圆形揭幕——不再在 app.tsx 里另外包一层，
+                同一次切换只能有一次 View Transition。
+              */}
+              <ThemeToggle
+                theme={theme}
+                variant="switch"
+                size="sm"
+                reveal
+                onThemeChange={changeTheme}
+              />
             </div>
           </div>
         </header>

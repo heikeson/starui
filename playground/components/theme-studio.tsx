@@ -5,7 +5,9 @@ import {
   STAR_PALETTES,
   STAR_SHAPES,
   ThemeProvider,
+  revealOriginOf,
   useStylePacks,
+  type RevealOrigin,
   type StarPaletteName,
   type StarShape,
   type StarSurface,
@@ -15,12 +17,6 @@ import { blueprintStylePack } from "../style-packs/blueprint";
 
 /** 预览页支持的配色选择 */
 export type PaletteSelection = StarPaletteName | "custom";
-
-/** 切换动画原点 */
-export interface PaletteOrigin {
-  x: number;
-  y: number;
-}
 
 interface ThemeStudioProps {
   /** 当前明暗主题，用于让色板预览也显示对应亮暗值 */
@@ -34,9 +30,9 @@ interface ThemeStudioProps {
   /** 当前表面风格 */
   surface: StarSurface;
   /** 选择预设或自定义 */
-  onPaletteChange: (palette: PaletteSelection, origin: PaletteOrigin) => void;
+  onPaletteChange: (palette: PaletteSelection, origin: RevealOrigin) => void;
   /** 修改自定义主色 */
-  onCustomAccentChange: (color: string, origin: PaletteOrigin) => void;
+  onCustomAccentChange: (color: string, origin: RevealOrigin) => void;
   /** 切换圆角形状 */
   onShapeChange: (shape: StarShape) => void;
   /** 切换表面风格 */
@@ -109,19 +105,8 @@ export function customAccentCss(value: string): string {
 }`.trim();
 }
 
-/** 把点击或键盘事件换算成径向揭幕的原点 */
-function eventOrigin(event: { currentTarget: HTMLElement; clientX?: number; clientY?: number }) {
-  const rect = event.currentTarget.getBoundingClientRect();
-  const pointer =
-    typeof event.clientX === "number" &&
-    typeof event.clientY === "number" &&
-    event.clientX > 0 &&
-    event.clientY > 0;
-  return {
-    x: pointer ? event.clientX! : rect.left + rect.width / 2,
-    y: pointer ? event.clientY! : rect.top + rect.height / 2,
-  };
-}
+/** 把点击或键盘事件换算成径向揭幕的原点（换算逻辑来自库，不在这里再写一份） */
+const eventOrigin = revealOriginOf;
 
 /**
  * 配色工作室

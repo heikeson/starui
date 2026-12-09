@@ -65,4 +65,10 @@ export const taskEntries: TaskEntry[] = [
     description: "入场、聚光、打字与数字滚动都可以独立使用。",
     components: ["blur-fade", "stagger", "tilt-card", "typewriter", "number-ticker"],
   },
+  {
+    id: "loading",
+    title: "处理加载状态",
+    description: "遮罩、顶部进度条、页面切换与组件切换分别对应不同等待场景。",
+    components: ["loading-overlay", "page-loader", "page-transition", "swap-transition", "skeleton", "spinner"],
+  },
 ];
