@@ -38,4 +38,11 @@ describe("Footer", () => {
     const { container } = render(<Footer divider={false} />);
     expect(container.querySelector("footer")).not.toHaveClass("border-t");
   });
+
+  it("拒绝 javascript: 协议，降级成按钮而不是链接", () => {
+    render(<Footer links={[{ label: "恶意", href: "javascript:alert(1)" }]} />);
+
+    expect(screen.queryByRole("link", { name: "恶意" })).toBeNull();
+    expect(screen.getByRole("button", { name: "恶意" })).toBeInTheDocument();
+  });
 });

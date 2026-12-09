@@ -46,10 +46,15 @@ export function Typewriter({
 }: TypewriterProps) {
   // 用字符串做 key：调用方传内联数组时也不会每次渲染都重建依赖，导致动画不停重头开始
   const segmentsKey = Array.isArray(text) ? text.join("\u0001") : text;
-  const reduce = prefersReducedMotion();
+  // 渲染期读 matchMedia 会让 reduce 用户在服务端/客户端首帧不一致；挂载后再读
+  const [reduce, setReduce] = useState(false);
   const [segment, setSegment] = useState(0);
   const [typed, setTyped] = useState("");
   const timerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    setReduce(prefersReducedMotion());
+  }, []);
 
   useEffect(() => {
     const segments = segmentsKey.split("\u0001");

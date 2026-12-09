@@ -1,5 +1,6 @@
 import type { HTMLAttributes, ReactNode } from "react";
 import { cn } from "../../lib/cn";
+import { isSafeHref } from "../../lib/url";
 
 /** 页脚变体 */
 export type FooterVariant = "simple" | "columns" | "social";
@@ -40,7 +41,7 @@ function LinkList({ links }: { links: FooterLink[] }) {
     <ul className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-[var(--star-fg-2)]">
       {links.map((link, index) => (
         <li key={`${index}-${String(link.label)}`}>
-          {link.href ? (
+          {link.href && isSafeHref(link.href) ? (
             <a
               href={link.href}
               className="rounded-[var(--star-radius-xs)] transition-colors hover:text-[var(--star-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"

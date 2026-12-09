@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, type HTMLAttributes } from "react";
+import { useEffect, useRef, useState, type HTMLAttributes } from "react";
 import { useInView } from "../../hooks/use-in-view";
 import { cn } from "../../lib/cn";
 import { prefersReducedMotion } from "../../lib/reduced-motion";
@@ -44,7 +44,12 @@ export function BlurFade({
 }: BlurFadeProps) {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once });
-  const show = !animated || inView || prefersReducedMotion();
+  // 「减弱动效」只能在挂载后读：服务端拿不到这个偏好，渲染期读会造成水合不一致
+  const [reduce, setReduce] = useState(false);
+  useEffect(() => {
+    setReduce(prefersReducedMotion());
+  }, []);
+  const show = !animated || inView || reduce;
   const horizontal = direction === "left" || direction === "right";
 
   return (

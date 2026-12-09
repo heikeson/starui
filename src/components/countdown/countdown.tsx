@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "../../lib/cn";
 import { pad } from "../../lib/pad";
 
@@ -65,20 +65,39 @@ export function Countdown({
   className,
 }: CountdownProps) {
   const target = typeof to === "number" ? to : to.getTime();
-  const [remaining, setRemaining] = useState(() => splitRemaining(target - Date.now()));
+  // 初始值必须可预测：读 Date.now() 会让服务端与客户端首帧不一致（水合告警 + 数字跳变）
+  const [remaining, setRemaining] = useState<Remaining>({
+    days: 0,
+    hours: 0,
+    minutes: 0,
+    seconds: 0,
+    done: true,
+  });
+  const endedRef = useRef(false);
+  const onEndRef = useRef(onEnd);
 
   useEffect(() => {
+    onEndRef.current = onEnd;
+  }, [onEnd]);
+
+  useEffect(() => {
+    // 换目标时间要允许重新触发一次
+    endedRef.current = false;
     setRemaining(splitRemaining(target - Date.now()));
     const timer = window.setInterval(() => {
       const next = splitRemaining(target - Date.now());
       setRemaining(next);
       if (next.done) {
         window.clearInterval(timer);
-        onEnd?.();
+        // 父组件重渲染换回调时不要再触发一遍（文档承诺「只触发一次」）
+        if (!endedRef.current) {
+          endedRef.current = true;
+          onEndRef.current?.();
+        }
       }
     }, 1000);
     return () => window.clearInterval(timer);
-  }, [target, onEnd]);
+  }, [target]);
 
   if (typeof format === "function") {
     return (
