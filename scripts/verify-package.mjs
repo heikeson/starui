@@ -43,6 +43,18 @@ for (const name of componentNames) {
   ]) {
     if (!existsSync(resolve(root, file))) failures.push(`缺少组件产物：${file}`);
   }
+
+  // RSC 契约：组件子路径入口必须是客户端边界，否则 useState/useContext 在服务端直接报错
+  const entry = resolve(root, `dist/components/${name}/index.js`);
+  if (existsSync(entry) && !readFileSync(entry, "utf8").startsWith('"use client"')) {
+    failures.push(`组件入口缺少 "use client"：${name}`);
+  }
+}
+
+// 根入口保持服务端可用（cn 等工具函数能在 RSC 里调用），不应被标成客户端模块
+const rootEntry = readFileSync(resolve(root, "dist/index.js"), "utf8");
+if (rootEntry.startsWith('"use client"')) {
+  failures.push('dist/index.js 不应带 "use client"：根入口需要保留服务端可用的工具函数');
 }
 
 for (const name of stylePackNames) {

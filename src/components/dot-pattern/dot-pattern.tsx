@@ -1,3 +1,5 @@
+"use client";
+
 import { useId, type CSSProperties, type SVGProps } from "react";
 import { cn } from "../../lib/cn";
 
