@@ -16,6 +16,7 @@ import {
   type ReactElement,
 } from "react";
 import type { PackLike, PackRegistryApi } from "./pack-registry";
+import { escapeStyleContent } from "./css-text";
 
 /**
  * 订阅注册表，并在 `packs` 变化时同步进注册表
@@ -86,7 +87,7 @@ export function PackStyleTag({ attribute, css }: PackStyleTagProps): ReactElemen
   return (
     <style
       {...({ [attribute]: "" } as HTMLAttributes<HTMLStyleElement>)}
-      dangerouslySetInnerHTML={{ __html: css.replace(/<\/style/gi, "<\\/style") }}
+      dangerouslySetInnerHTML={{ __html: escapeStyleContent(css) }}
     />
   );
 }

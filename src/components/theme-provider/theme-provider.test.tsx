@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { Button } from "../button";
 import { STAR_PALETTES, ThemeProvider } from "./theme-provider";
+import { StylePackProvider } from "./style-pack-provider";
 
 describe("ThemeProvider", () => {
   it("按作用域写入亮色令牌覆盖", () => {
@@ -164,5 +165,43 @@ describe("ThemeProvider", () => {
     expect(container.querySelector("style")?.textContent).toContain(
       '--star-radius-lg:2px;',
     );
+  });
+
+  it("令牌值想跳出声明会被拒绝，不会拼进样式表", () => {
+    // 包一层空 StylePackProvider：避免内置样式包的 <style> 混进断言
+    const { container } = render(
+      <StylePackProvider packs={[]}>
+        <ThemeProvider tokens={{ primary: "red;background:url(//evil.example)" }}>
+          <span>内容</span>
+        </ThemeProvider>
+      </StylePackProvider>,
+    );
+
+    expect(container.querySelector("style")).toBeNull();
+  });
+
+  it("令牌值里的 </style> 不会逃出样式标签", () => {
+    const { container } = render(
+      <StylePackProvider packs={[]}>
+        <ThemeProvider tokens={{ primary: '#fff</style><img src="x" onerror="alert(1)">' }}>
+          <span>内容</span>
+        </ThemeProvider>
+      </StylePackProvider>,
+    );
+
+    expect(container.querySelector("img")).toBeNull();
+    expect(container.querySelector("style")?.textContent ?? "").not.toContain("</style>");
+  });
+
+  it("设计令牌的 vars 逃生口同样拒绝跳出规则的值", () => {
+    const { container } = render(
+      <StylePackProvider packs={[]}>
+        <ThemeProvider design={{ vars: { "card-pad": "1rem}body{background:url(//evil)" } }}>
+          <span>内容</span>
+        </ThemeProvider>
+      </StylePackProvider>,
+    );
+
+    expect(container.querySelector("style")).toBeNull();
   });
 });

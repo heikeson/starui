@@ -143,4 +143,23 @@ describe("StylePackProvider", () => {
     expect(container.querySelector("[data-star-style-packs]")).toBeNull();
     expect(screen.getByTestId("ids")).toHaveTextContent("first,second");
   });
+
+  it("包内 CSS 里的 </style> 被转义，不会逃出样式标签", () => {
+    const tricky = defineStylePack({
+      id: "tricky",
+      label: "Tricky",
+      css: '</style><img src="x" onerror="alert(1)">',
+    });
+
+    const { container } = render(
+      <StylePackProvider packs={[tricky]}>
+        <span>内容</span>
+      </StylePackProvider>,
+    );
+
+    expect(container.querySelector("img")).toBeNull();
+    const css = container.querySelector("[data-star-style-packs]")?.textContent ?? "";
+    expect(css).not.toContain("</style>");
+    expect(css).toContain("<\\/style");
+  });
 });

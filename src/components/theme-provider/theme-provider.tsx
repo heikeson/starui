@@ -3,6 +3,11 @@
 import { useId, type HTMLAttributes, type ReactNode } from "react";
 import { cn } from "../../lib/cn";
 import {
+  escapeStyleContent,
+  isSafeCssKey,
+  isSafeCssValue,
+} from "../../lib/css-text";
+import {
   designTokenCss,
   type StarDesignTokens,
   type StarShape,
@@ -119,13 +124,21 @@ export interface ThemeProviderProps extends HTMLAttributes<HTMLDivElement> {
 
 /**
  * 把令牌表转成 CSS 变量声明
+ * 只接受「键名合法 + 值里没有 `;` `}` `<>`」的组合：这两个字符能跳出当前声明或规则，
+ * 值一旦由宿主输入拼进来就能注入任意声明；不安全的那条直接跳过，不静默拼进样式表。
  * @param tokens 令牌覆盖
  * @returns 形如 `--star-primary:#123;` 的字符串
  */
 function toCssVars(tokens?: StarColorTokens): string {
   if (!tokens) return "";
   return Object.entries(tokens)
-    .filter(([, value]) => typeof value === "string" && value.length > 0)
+    .filter(
+      ([key, value]) =>
+        typeof value === "string" &&
+        value.length > 0 &&
+        isSafeCssKey(key) &&
+        isSafeCssValue(value),
+    )
     .map(([key, value]) => `--star-${key}:${value};`)
     .join("");
 }
@@ -206,7 +219,7 @@ export function ThemeProvider({
 
   return (
     <>
-      {css ? <style dangerouslySetInnerHTML={{ __html: css }} /> : null}
+      {css ? <style dangerouslySetInnerHTML={{ __html: escapeStyleContent(css) }} /> : null}
       {stylePackContext ? (
         content
       ) : (

@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import { toVarName } from "../../lib/css-var";
+import { isSafeCssKey, isSafeCssValue } from "../../lib/css-text";
 import type { StarColorTokens } from "./theme-provider";
 
 /** 可覆盖的圆角令牌 */
@@ -97,6 +98,8 @@ function toCssValue(value: string | number, unit: "px" | "ms" | ""): string {
 
 /**
  * 把设计令牌展开成 CSS 变量声明列表
+ * 只写入「名字合法 + 值里没有 `;` `}` `<>`」的条目：这些字符能跳出当前声明或规则，
+ * 而 `design.vars` 是宿主可写的逃生口，不安全的一条直接跳过。
  * @param design 设计令牌
  * @returns 变量名与值的有序列表
  */
@@ -106,30 +109,35 @@ export function designTokenEntries(
   if (!design) return [];
   const entries: Array<[string, string]> = [];
 
+  function push(name: string, value: string): void {
+    if (!isSafeCssKey(name.replace(/^--/, "")) || !isSafeCssValue(value)) return;
+    entries.push([name, value]);
+  }
+
   for (const [key, value] of Object.entries(design.colors ?? {})) {
     if (typeof value !== "string" || !value) continue;
-    entries.push([`--star-${key}`, value]);
+    push(`--star-${key}`, value);
   }
   for (const [key, value] of Object.entries(design.radius ?? {})) {
     if (value === undefined || value === "") continue;
-    entries.push([`--star-radius-${key}`, toCssValue(value, "px")]);
+    push(`--star-radius-${key}`, toCssValue(value, "px"));
   }
   for (const [key, value] of Object.entries(design.fonts ?? {})) {
     if (typeof value !== "string" || !value) continue;
-    entries.push([`--star-font-${key}`, value]);
+    push(`--star-font-${key}`, value);
   }
   for (const [key, value] of Object.entries(design.shadows ?? {})) {
     if (typeof value !== "string" || !value) continue;
-    entries.push([`--star-shadow-${key}`, value]);
+    push(`--star-shadow-${key}`, value);
   }
   for (const [key, value] of Object.entries(design.motion ?? {})) {
     if (value === undefined || value === "") continue;
     const unit: "ms" | "" = key.startsWith("duration") ? "ms" : "";
-    entries.push([`--star-${key}`, toCssValue(value, unit)]);
+    push(`--star-${key}`, toCssValue(value, unit));
   }
   for (const [key, value] of Object.entries(design.vars ?? {})) {
     if (value === undefined || value === "") continue;
-    entries.push([toVarName(key), String(value)]);
+    push(toVarName(key), String(value));
   }
 
   return entries;

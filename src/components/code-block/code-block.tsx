@@ -10,6 +10,7 @@ import {
   type RefObject,
 } from "react";
 import { cn } from "../../lib/cn";
+import { escapeStyleContent } from "../../lib/css-text";
 import { ScrollArea } from "../scroll-area";
 import { CheckGlyph } from "../icon/glyphs";
 import { codeStylePackCss, type CodeStylePack } from "./code-style-pack";
@@ -437,7 +438,7 @@ export function CodeBlock({
         <style
           data-star-code-style-pack={styleId}
           dangerouslySetInnerHTML={{
-            __html: injectedCss.replace(/<\/style/gi, "<\\/style"),
+            __html: escapeStyleContent(injectedCss),
           }}
         />
       ) : null}
