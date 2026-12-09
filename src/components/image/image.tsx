@@ -14,6 +14,7 @@ import { ScopedPortal } from "../portal";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { cn } from "../../lib/cn";
 import { clamp } from "../../lib/math";
+import { useBodyScrollLock } from "../../hooks/use-body-scroll-lock";
 import { EASE_OUT_FAST, REDUCED_FADE, SPRING_POP, SPRING_SOFT } from "../../lib/motion";
 import { CloseGlyph } from "../icon/glyphs";
 
@@ -206,11 +207,12 @@ export function ImageLightbox({
     setMounted(true);
   }, []);
 
+  // 灯箱打开时锁页面滚动：走共用的引用计数，和全屏遮罩同时打开也不会把页面锁死
+  useBodyScrollLock(open);
+
   useEffect(() => {
     if (!open) return;
     const previousFocus = document.activeElement as HTMLElement | null;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
     closeRef.current?.focus();
 
     function handleKeyDown(event: KeyboardEvent) {
@@ -251,7 +253,6 @@ export function ImageLightbox({
     document.addEventListener("keydown", handleKeyDown);
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = previousOverflow;
       previousFocus?.focus();
     };
   }, [open]);

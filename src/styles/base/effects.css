@@ -116,3 +116,62 @@
     animation: none !important;
   }
 }
+
+/*
+ * 亮暗切换的圆形揭幕（库组件 `ThemeToggle` 的 `reveal` 样式）。
+ *
+ * 组件只做三件事：算出半径、把 `--star-theme-x/y/radius` 写到根节点、
+ * 用 `document.startViewTransition` 包住调用方的主题写入。
+ * 真正「从点击处画一个圆把新主题铺开」是这里的 CSS。
+ *
+ * **必须用 `html[data-star-theme-reveal]` 限定**，不能无条件写 `::view-transition-*`：
+ * 这些是全局伪元素，宿主可能自己也在用 View Transitions 做页面过渡（本仓库的预览站就是），
+ * 无条件的 animation 会覆盖掉宿主的规则，两边抢同一个伪元素——
+ * 表现为圆心跑到别处、动画突然消失，以及多一份无谓的层叠计算。
+ * 组件在跑揭幕前挂上这个属性，结束后摘掉，宿主自己的 View Transition 完全不受影响。
+ */
+html[data-star-theme-reveal]::view-transition-group(root),
+html[data-star-theme-reveal]::view-transition-image-pair(root),
+html[data-star-theme-reveal]::view-transition-old(root),
+html[data-star-theme-reveal]::view-transition-new(root) {
+  /* 伪元素盖在页面最上层，别让它接住指针事件 */
+  pointer-events: none;
+  /* 关掉默认的淡入淡出，只保留我们自己的圆形裁剪 */
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* 旧快照留在原地不动：新主题从圆里长出来，旧主题被逐渐盖住 */
+html[data-star-theme-reveal]::view-transition-old(root) {
+  z-index: 1;
+}
+
+html[data-star-theme-reveal]::view-transition-new(root) {
+  z-index: 2;
+  animation: star-theme-reveal var(--star-theme-duration, 520ms)
+    var(--star-ease-standard, cubic-bezier(0.2, 0, 0, 1)) both;
+}
+
+@keyframes star-theme-reveal {
+  from {
+    /* 起点半径归零，圆心就是点击位置；两个兜底值让变量缺失时仍能播完 */
+    clip-path: circle(
+      0 at var(--star-theme-x, 50vw) var(--star-theme-y, 50vh)
+    );
+  }
+  to {
+    clip-path: circle(
+      var(--star-theme-radius, 150vmax) at var(--star-theme-x, 50vw)
+        var(--star-theme-y, 50vh)
+    );
+  }
+}
+
+/* 系统要求减弱动效时不播揭幕：组件侧已经跳过 startViewTransition，
+   这里再兜一层，防止宿主自己调用了 View Transition */
+@media (prefers-reduced-motion: reduce) {
+  html[data-star-theme-reveal]::view-transition-old(root),
+  html[data-star-theme-reveal]::view-transition-new(root) {
+    animation: none !important;
+  }
+}

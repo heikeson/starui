@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { DURATION, EASE_IN_FAST, EXIT_MARGIN } from "./motion";
+import { DURATION, EASE_IN_FAST, EXIT_MARGIN, timed } from "./motion";
 
 const tokens = readFileSync(resolve("src/styles/tokens.css"), "utf8");
 const overlays = readFileSync(resolve("src/styles/base/overlays.css"), "utf8");
@@ -35,5 +35,28 @@ describe("动效时长", () => {
       expect(source, file).toContain("DURATION.");
     }
     expect(EXIT_MARGIN).toBeGreaterThan(0);
+  });
+});
+
+describe("timed", () => {
+  it("把毫秒换算成 motion 需要的秒", () => {
+    expect(timed(500).duration).toBe(0.5);
+    expect(timed(180).duration).toBe(0.18);
+  });
+
+  it("不产生弹簧参数：弹簧会静默忽略 duration", () => {
+    const transition = timed(320);
+    expect(transition).not.toHaveProperty("type");
+    expect(transition).not.toHaveProperty("stiffness");
+    expect(transition).not.toHaveProperty("damping");
+    expect(typeof transition.duration).toBe("number");
+  });
+
+  it("退场用加速曲线，进场用减速曲线", () => {
+    expect(timed(200, true).ease).not.toEqual(timed(200, false).ease);
+  });
+
+  it("负数时长被夹到 0", () => {
+    expect(timed(-50).duration).toBe(0);
   });
 });

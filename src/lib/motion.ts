@@ -69,6 +69,23 @@ export const EXIT_MARGIN = 40;
 export const EASE_OUT_FAST: Transition = { duration: 0.2, ease: EASE_OUT_BEZIER };
 export const EASE_IN_FAST: Transition = { duration: DURATION.instant / 1000, ease: EASE_IN_BEZIER };
 
+/**
+ * 按毫秒数生成一条时长曲线。
+ *
+ * 组件把 `duration` 暴露给使用方时不能用弹簧：弹簧的 `stiffness/damping` 不接受「毫秒」，
+ * 传 `{ ...SPRING_SOFT, duration }` 里的 `duration` 会被直接忽略，prop 就成了摆设。
+ * 需要「按毫秒精确控制」的地方一律走这个函数。
+ * @param ms 时长（毫秒）
+ * @param leaving 是否为退场：退场用加速曲线，避免元素「弹回去」
+ * @returns motion 可用的 Transition
+ */
+export function timed(ms: number, leaving = false): Transition {
+  return {
+    duration: Math.max(0, ms) / 1000,
+    ease: leaving ? EASE_IN_BEZIER : EASE_OUT_BEZIER,
+  };
+}
+
 /** 减弱动效时的替代：只保留不透明度与颜色，位移归零 */
 export const REDUCED_FADE: Transition = { duration: 0.08, ease: EASE_IN_BEZIER };
 

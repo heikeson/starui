@@ -152,6 +152,8 @@
   --star-ease-in: cubic-bezier(0.7, 0, 0.84, 0);
   /* 弹性曲线已移除：过冲交给弹簧或关键帧，CSS 用弹性缓动会显得发飘 */
   --star-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  /* 亮暗切换的圆形揭幕：比 --star-duration-slow 长一点，整页换色太快会看不清 */
+  --star-theme-duration: 520ms;
 }
 
 /* 形状预设：只调整圆角，pill 的 full 保持胶囊；可通过 data-star-shape 局部或全局切换 */
