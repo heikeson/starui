@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { toVarName } from "../../lib/css-var";
 import type { StarColorTokens } from "./theme-provider";
 
 /** 可覆盖的圆角令牌 */
@@ -86,14 +87,6 @@ export interface StarDesignTokens {
    * 统一规范化为 `--star-*`。
    */
   vars?: Record<string, string | number>;
-}
-
-function toVarName(key: string): string {
-  const trimmed = key.trim();
-  if (trimmed.startsWith("--star-")) return trimmed;
-  if (trimmed.startsWith("star-")) return `--${trimmed}`;
-  if (trimmed.startsWith("--")) return trimmed;
-  return `--star-${trimmed}`;
 }
 
 function toCssValue(value: string | number, unit: "px" | "ms" | ""): string {

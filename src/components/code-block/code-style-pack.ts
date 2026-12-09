@@ -4,6 +4,10 @@
  * `--star-code-*` 令牌与可选 CSS，CodeBlock 不感知具体风格。
  */
 import { createPackRegistry } from "../../lib/pack-registry";
+import { toVarName } from "../../lib/css-var";
+
+/** 代码样式包的令牌前缀与短写前缀 */
+const CODE_VAR_OPTIONS = { prefix: "star-code", alias: "code" } as const;
 
 /** 代码样式包 */
 export interface CodeStylePack {
@@ -55,19 +59,10 @@ export function defineCodeStylePack(pack: CodeStylePack): CodeStylePack {
   };
 }
 
-function toVarName(key: string): string {
-  const trimmed = key.trim();
-  if (trimmed.startsWith("--star-")) return trimmed;
-  if (trimmed.startsWith("star-")) return `--${trimmed}`;
-  if (trimmed.startsWith("--")) return trimmed;
-  if (trimmed.startsWith("code-")) return `--star-${trimmed}`;
-  return `--star-code-${trimmed}`;
-}
-
 function tokenEntries(pack: CodeStylePack): Array<[string, string]> {
   return Object.entries(pack.vars ?? {})
     .filter(([, value]) => value !== undefined && value !== "")
-    .map(([key, value]) => [toVarName(key), String(value)]);
+    .map(([key, value]) => [toVarName(key, CODE_VAR_OPTIONS), String(value)]);
 }
 
 /**
