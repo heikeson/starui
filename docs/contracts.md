@@ -54,7 +54,7 @@ import { Button, Card } from "@heikeson/starui";
    不要依赖具体样式包 id 或组件内部类名做分支。
 7. **外部链接来自数据时先过滤**：`Footer` 这类吃配置的组件只接受 `http(s)` / `mailto` / `tel` /
    绝对路径 / 锚点 / 相对路径，`javascript:`、`data:` 会被降级成按钮；自定义链接组件请复用
-   `lib/url` 的 `isSafeHref`。
+   根入口导出的 `isSafeHref`。
 
 完整主题、样式包与令牌说明见 [`theming.md`](./theming.md)；组件根节点与部件钩子见
 [`hooks.md`](./hooks.md)。

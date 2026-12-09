@@ -93,6 +93,7 @@ import { Calendar } from "@heikeson/starui/calendar";
 - 组件子路径只提供 **ESM**；需要 `require()` 时继续用根入口。
 - 只引 `Button` 时不会带入 `Chart`、日期组件、`dayjs`、`recharts` 或 15 套样式包代码。
 - 组件子路径入口都带 `"use client"`，RSC 里可以直接导入；根入口不带指令，`cn` 等工具函数仍可在服务端调用。
+- 根入口还导出 `isSafeHref`，用于过滤来自 CMS 或用户配置的 `href`（拒绝 `javascript:`、`data:`）。
 - `recharts`（约 8.5 MB）与 `motion`（约 1 MB）是安装依赖：不用 `Chart` 或动效组件时打包器会摇掉，但 `npm install` 仍会装下来。
 - 样式包也可按需引入：`import { plainStylePack } from "@heikeson/starui/style-packs/plain";`
 - 完整入口与组件作者边界见 [公开契约](docs/contracts.md)。

@@ -129,6 +129,9 @@ import { Card, CardContent, ToastProvider } from "@heikeson/starui";
 ```
 
 Subpaths are ESM only. Use the root entry when the host needs `require()`.
+Every component subpath entry is marked `"use client"`, so it can be imported
+directly from a React Server Component; the root entry is not marked, so
+`cn` and the other helpers still work on the server.
 Several directories export more than one component; import every part from the
 same directory:
 
@@ -282,6 +285,16 @@ screens with labelled tabs.
 When changing a primary color, also provide hover / soft / ring variants,
 otherwise derived states keep the old hue.
 
+Token values reach the page through a scoped `<style>` tag, so `ThemeProvider`
+validates them before writing: names accept letters, digits, underscores and
+hyphens only, and any value containing `;`, `}`, `<` or `>` is skipped instead
+of injected. Use `var(--star-sheen-rgb)` / `var(--star-shade-rgb)` for neutral
+highlights and shadows instead of literal `255 255 255` / `0 0 0`.
+
+**Links from data** — `Footer` and any link you build from CMS or user input
+must pass `isSafeHref` from `@heikeson/starui`; `javascript:` and `data:` are
+rejected, and `Footer` degrades such a link to a button.
+
 ## Style Packs
 
 Built-ins: `plain`, `sketch`, `tech`, `pixel`, `brutal`, `neumorphic`, `organic`,
@@ -404,6 +417,8 @@ once, which provides `filter: url(#star-liquid-refraction)` for glass packs.
 - Tabs, menus, and trees support arrow keys where the component advertises it.
 - Disabled and loading states are visible, not only non-interactive.
 - Status is not conveyed by color alone; add text or an icon.
+- A collapsed tooltip is `aria-hidden`; assert it with `{ hidden: true }` in RTL
+  queries instead of expecting it in the accessibility tree.
 
 ## Verification
 
