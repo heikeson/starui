@@ -17,10 +17,9 @@
   ],
   "files": [
     "dist",
-    "docs",
-    "README.md",
-    "LICENSE",
-    "CHANGELOG.md"
+    "!dist/**/*.test.*",
+    "!dist/**/*.spec.*",
+    "!dist/**/__tests__/**"
   ],
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",

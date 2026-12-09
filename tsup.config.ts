@@ -11,7 +11,7 @@ import { createLibraryEntries } from "./scripts/library-entries";
  */
 const shared: Options = {
   clean: false,
-  sourcemap: true,
+  sourcemap: false,
   minify: false,
   treeshake: true,
   target: "es2022",
