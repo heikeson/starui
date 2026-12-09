@@ -2,6 +2,56 @@
 
 > 本文件只在发布版本（`chore(release)` 提交）时更新，非发版一律禁止修改；不设 `## [Unreleased]` 区块。版本号按语义化版本编号，格式遵循 Keep a Changelog 1.1.0。
 
+## [0.6.0] - 2026-12-09
+
+组件从 69 个扩到 84 个：补图表、拖动排序、层级树、分栏与博客原子层；样式系统升级为可插拔材质包（15 套），新增控件尺寸令牌与 12 套代码样式包；构建改为按需子路径，未装 Tailwind 也能直接接入。新增运行时依赖 `recharts`，升级需重新安装依赖。
+
+### 新增 Added
+
+- **15 个组件**：
+  - **图表**：`Chart` 统一 `data` / `series` API，覆盖折线、面积、柱状、饼环与雷达，图例、tooltip、空态、加载态与数值格式化共用一套实现（`recharts` 走外部依赖，不进产物）。
+  - **拖动排序**：`Sortable`（受控顺序、横纵布局、禁用项、拖动句柄与键盘移动）、`SortableBoard`（列内重排与跨列投放）、`SortableTree`（跨层级投放、`draggableLevels`、`maxDepth`、自动滚动）。
+  - **交互容器**：`SplitPane`（横纵分栏、指针 / 键盘调整、双击复位）、`ContextMenu`（右键 / 键盘 / 点击触发，默认长按打开）。
+  - **博客原子层**：`IconButton`、`Alert`、`Segmented`、`Steps`、`DotPattern`、`Lens`、`DescriptionList`、`Timeline`。
+  - **装饰**：`Ornament`（15 种形态、9 个落点、3 档尺寸）。
+- **材质包系统**：新增 `StarStylePack` 契约、`StylePackRegistry` 与 `StylePackProvider`，支持运行期 `register` / `unregister` / `replace`；内置包从 7 套扩到 15 套（新增 `cel`、`clay`、`comic`、`geometric`、`liquid-glass`、`macos`、`notion`、`vintage`），`tone` 标注明暗支持范围，`inject` 可按 surface 只注入指定包的 CSS。
+- **控件尺寸**：`SizeProvider` 与 `--star-control-h-sm|md|lg|xl` 令牌，`Button` / `Input` / `Select` / `Textarea` / `Tag` / `Spinner` / `Tabs` / `Rate` / `Segmented` / `DatePicker` / `TimePicker` / `DateTimePicker` / `HoldToConfirm` / `IconButton` / `SuccessCheck` 统一按变量取高，数字按 px 写入。
+- **代码样式包**：新增 `CodeStyleProvider` / `defineCodeStylePack` 与注册表，内置代码样式从 4 套扩到 12 套；`CodeBlock` 支持 `theme="auto"`、`codeStyle` 映射、`wrap` 与 `maxHeight={false}`。
+- **按需子路径**：84 个组件与 15 套材质包各有 ESM 子路径（如 `@heikeson/starui/button`），根入口与子路径都可 tree-shake；`exports` 与构建表由同一份入口清单生成。
+- **免 Tailwind 入口**：新增 `styles.standalone.css`，构建时预编译工具类，宿主未装 Tailwind 也可直接接入。
+- **稳定钩子**：全部公开组件根节点输出 `data-star-<component>`，`ThemeProvider` 输出 `data-star-theme-provider`，材质包只依赖稳定标记而不写内部类名。
+- **预览站**：新增组件概览页、安装 / 使用指南与任务入口，API 清单改为实时读取源码 Props，提供 `/skill.md` 消费者技能，demo 按分组归档，并支持静态构建。
+
+### 变更 Changed
+
+- **基础样式**：`base.css` 拆为 foundation / scrollbars / layout / effects / overlays / animations 六个模块，`base.css` 只保留聚合顺序。
+- **滚动与浮层**：`ScrollArea` 新增 `height`，不传时保持自动高度、`maxHeight` 只封顶；`BackTop` 默认挂到 `body` 并新增 `container`，不再被带 `container-type` 的祖先困住。
+- **Card**：新增 `surface` 单卡覆盖、`muted` / `dashed` 外观与 `flush` 去内边距；`CardContent` 在存在 `CardHeader` 时不再重复顶部内边距。
+- **圆角**：散落的 4px / 6px / 8px 统一到 `--star-radius-xs` / `sm`，`shape` 与材质包可整体换肤。
+- **窄屏**：`Timeline` / `Steps` / `Tabs` / `PageHeader` / `AppShell` 改用容器查询按自身宽度重排；大月历与分栏在窄屏提供 `CalendarAgenda`、`SplitPaneMobile` 同目录替代组件。
+- **demo 目录**：83 个 demo 从平铺改为 `demos/<group>/<component>.demo.tsx`，目录与分组一一对应。
+
+### 修复 Fixed
+
+- `Cursor` 定位偏移，绘制合并到每帧一次，减少不必要的重绘。
+- `Popover` 气泡对齐与回推修正，`Drawer` 补齐进出场动画。
+- `Sortable` 指针拖动被 `drag={undefined}` 覆盖、拖动越界与看板细节。
+- 预览站虚拟模块缓存导致新增组件不显示 API，改为实时读取；非法 hash 不再白屏。
+- 旧 `variant` 的材质语义与紧凑复制按钮尺寸。
+
+### 升级与使用 Upgrading & Usage
+
+- **数据库**：无。
+- **配置**：新增运行时依赖 `recharts`（`^3.11.3`），升级需重新安装；无新增环境变量，`tailwindcss` 仍为可选 peer。
+- **镜像**：无容器镜像，产物是 npm 包。安装：`npm i @heikeson/starui@0.6.0`。
+- **回滚**：把版本锁回 `0.5.0`；`ScrollArea` / `BackTop` / `CardContent` 的默认行为在本版有调整，回滚后恢复旧行为。
+
+### 完整变更 Full Changelog
+
+**Full Changelog**: [v0.5.0...v0.6.0](../../compare/v0.5.0...v0.6.0)
+
+---
+
 ## [0.5.0] - 2026-12-07
 
 组件库从 30 个扩到 69 个：补齐表单、数据展示、浮层导航与框架容器，新增 7 套内置配色，预览页重做为单组件详情工作台。动效运行时改由 `motion` 承担，并引入 `dayjs` 处理日期；升级需重新安装依赖，无数据库与配置变更。
