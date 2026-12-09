@@ -30,7 +30,8 @@ jobs:
         run: npm run verify
 
       - name: 发布到 npm
-        run: npm publish --access public
+        # --provenance 生成 npm 构建签名（attestation），需要上方 id-token: write
+        run: npm publish --access public --provenance
 
   # Release 正文来自 CHANGELOG，与 npm 发布互相独立
   release:
