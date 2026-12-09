@@ -9,8 +9,13 @@ React 19 的组件库。令牌驱动、默认样式不含 Preflight、不绑定�
 
 ## 安装
 
+任选一种包管理器，装到宿主项目里：
+
 ```bash
 npm install @heikeson/starui
+pnpm add @heikeson/starui
+yarn add @heikeson/starui
+bun add @heikeson/starui
 ```
 
 安装后有两种接入方式，按宿主项目是否已有 Tailwind v4 选择：
@@ -32,6 +37,8 @@ npm install @heikeson/starui
 | Next.js / PostCSS | `npm i -D tailwindcss @tailwindcss/postcss` | 在 `postcss.config.mjs` 注册插件 |
 | 已配置 Tailwind v4 | 不需要额外安装 | 只补 `@import` 与 `@source` |
 
+同样的 `-D` 换成对应前缀即可：`pnpm add -D …`、`yarn add -D …`、`bun add -d …`。
+
 `@tailwindcss/postcss` 只用于 Next.js / PostCSS；Vite 项目应使用 `@tailwindcss/vite`。
 
 ```ts
@@ -42,6 +49,38 @@ export default defineConfig({ plugins: [tailwindcss()] });
 // Next.js / PostCSS：postcss.config.mjs
 export default { plugins: { "@tailwindcss/postcss": {} } };
 ```
+
+### 用 pnpm 时的 `@source` 注意点
+
+用 `styles.css` 时那一行 `@source` 指向 `node_modules`，而 **pnpm 的 `node_modules` 是符号链接**。
+Tailwind v4 扫描符号链接目录曾有已知问题（社区多次报告，后续版本陆续修过），
+表现是「结构在、样式全丢」，而且**不报错**。新版本多数已正常，但值得先验证一次。
+
+| 情况 | 处理 |
+|---|---|
+| npm / yarn（node_modules 是实体目录） | `@source "../node_modules/@heikeson/starui/dist"` 直接可用 |
+| pnpm 下确认扫到了 | 不用改，继续用 `styles.css` |
+| pnpm 下扫不到 | 改用 `styles.standalone.css`，它不依赖扫描，装完即用 |
+| 想继续用 `styles.css` | 在 `.npmrc` 加 `node-linker=hoisted`，让 pnpm 生成扁平实体 `node_modules` |
+
+**先验证，再决定要不要改。** 构建后搜一下产物 CSS：
+
+```bash
+grep -c '\.items-center' dist/**/*.css   # 大于 0 说明扫到了
+```
+
+`@source` 的路径是**相对当前 CSS 文件**解析的，写错同样不报错，只会静默失效。
+层级对不上时优先怀疑这里：
+
+```css
+/* app/globals.css → 宿主根 node_modules */
+@source "../node_modules/@heikeson/starui/dist";
+
+/* src/app/globals.css → 上两级才到宿主根 */
+@source "../../node_modules/@heikeson/starui/dist";
+```
+
+改完 `@source` 要重启 dev server，Tailwind 不会热更新扫描范围。
 
 ## 接入
 
@@ -311,6 +350,7 @@ blog 是 Next 16 + React 19 + Tailwind v4，已经在用 `@heikeson/md-engine/st
 
 ```bash
 npm i @heikeson/starui
+# 或 pnpm add / yarn add / bun add @heikeson/starui
 ```
 
 `app/globals.css` 里紧跟 `@import "tailwindcss"` 之后加两行：

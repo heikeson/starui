@@ -4,8 +4,13 @@
 
 ## 1. 安装
 
+任选一种包管理器：
+
 ```bash
 npm install @heikeson/starui
+pnpm add @heikeson/starui
+yarn add @heikeson/starui
+bun add @heikeson/starui
 ```
 
 `react` / `react-dom` 是 peer 依赖，不会重复安装。样式有两种入口：
@@ -25,6 +30,8 @@ npm i -D tailwindcss @tailwindcss/vite
 npm i -D tailwindcss @tailwindcss/postcss
 ```
 
+换包管理器时前缀随之改变：`pnpm add -D …`、`yarn add -D …`、`bun add -d …`。
+
 ```ts
 // Vite：vite.config.ts
 import tailwindcss from "@tailwindcss/vite";
@@ -33,6 +40,27 @@ export default defineConfig({ plugins: [tailwindcss()] });
 // Next.js：postcss.config.mjs
 export default { plugins: { "@tailwindcss/postcss": {} } };
 ```
+
+### 用 pnpm 时留意 `@source`
+
+`styles.css` 需要 `@source` 指向 `node_modules`，而 pnpm 的 `node_modules` 由符号链接构成。
+Tailwind v4 扫描符号链接目录曾有已知问题（社区多次报告，后续版本陆续修过），
+可能出现「类名没生成、但构建不报错」，症状是组件有结构、没有样式。
+
+**先确认是不是真的扫不到**，再决定改不改：
+
+```bash
+grep -c '\.items-center' dist/**/*.css   # 大于 0 说明扫到了
+```
+
+扫不到时按顺序尝试：
+
+1. 换 `styles.standalone.css`。它不依赖扫描，装完即用，最省事。
+2. 在 `.npmrc` 加 `node-linker=hoisted`，让 pnpm 生成扁平实体 `node_modules`。
+3. 核对 `@source` 的相对层级（相对于当前 CSS 文件），并重启 dev server。
+
+路径写错不会报错，只会静默失效。`src/app/globals.css` 要上两级才到宿主根：
+`@source "../../node_modules/@heikeson/starui/dist"`。
 
 ## 2. 引入样式
 

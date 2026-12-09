@@ -31,12 +31,36 @@ The library is token-driven, React 18.2+, and Tailwind v4 is optional.
 @import "@heikeson/starui/styles.standalone.css";
 ```
 
-4. Check whether `ToastProvider` and `ThemeProvider` already exist before adding another.
-5. Find out which surface (style pack) the host uses. If no `surface`,
+4. Match the host's package manager instead of assuming npm:
+
+```bash
+npm install @heikeson/starui
+pnpm add @heikeson/starui
+yarn add @heikeson/starui
+bun add @heikeson/starui
+```
+
+   Dev dependencies follow the same prefix: `pnpm add -D …`, `yarn add -D …`,
+   `bun add -d …`. Read the existing lock file (`pnpm-lock.yaml`, `yarn.lock`,
+   `bun.lockb`, `package-lock.json`) and use that manager.
+
+   **pnpm and `@source`**: pnpm links `node_modules` with symlinks, and Tailwind
+   v4's glob scan of a symlinked directory has had reported gaps (fixed in
+   various releases). The failure is silent — the component renders without
+   utilities and the build still succeeds. Verify before changing anything:
+   `grep -c '\.items-center' dist/**/*.css` above 0 means it scanned. If it did
+   not, either switch to `styles.standalone.css` (no scanning needed), or add
+   `node-linker=hoisted` to `.npmrc`. Also recheck the `@source` depth: the path
+   is resolved relative to the CSS file, so `src/app/globals.css` needs
+   `../../node_modules/...`. Restart the dev server after editing `@source`;
+   scanning is not hot-reloaded.
+
+5. Check whether `ToastProvider` and `ThemeProvider` already exist before adding another.
+6. Find out which surface (style pack) the host uses. If no `surface`,
    `data-star-surface`, or `StylePackProvider` is present, ask the user which
    material to use before adding one. Do not pick silently.
-6. Look up the component before writing it. Do not guess a prop name.
-7. Look at one working example before composing several components. The preview
+7. Look up the component before writing it. Do not guess a prop name.
+8. Look at one working example before composing several components. The preview
    site has a runnable demo for every directory, and its source tab is the
    canonical usage, not a marketing snippet.
 

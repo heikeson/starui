@@ -163,6 +163,7 @@ import { StylePackProvider, ThemeProvider } from "@heikeson/starui";
 
 ```bash
 npm i @heikeson/starui
+# 或 pnpm add / yarn add / bun add @heikeson/starui
 ```
 
 ```tsx
