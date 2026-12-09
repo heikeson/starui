@@ -10,6 +10,7 @@ import { pad } from "../../lib/pad";
 import { useControllableState } from "../../hooks";
 import { useAnchoredPanel, type PanelViewport } from "../../hooks/use-anchored-panel";
 import { useDismissOnOutside } from "../../hooks/use-dismiss-on-outside";
+import { useFocusOnOpen } from "../../hooks/use-focus-on-open";
 import { buildMonthGrid } from "../calendar";
 
 /** 日期选择模式 */
@@ -334,6 +335,9 @@ export function DatePicker({
     keepRefs: [rootRef, panelRef],
     onDismiss: () => setOpen(false),
   });
+
+  // 面板 portal 到 body 末尾：不主动移焦，键盘 Tab 会跳过整个日历
+  useFocusOnOpen({ open, panelRef, selector: "[data-date-cell]:not(:disabled)" });
 
   useEffect(() => {
     if (!open) {

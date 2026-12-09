@@ -1,9 +1,19 @@
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { DateTimePicker } from "./date-time-picker";
 
 describe("DateTimePicker", () => {
+  it("打开后把焦点移入日历格", async () => {
+    render(<DateTimePicker label="选择日期时间" />);
+
+    await userEvent.click(screen.getByRole("combobox", { name: "选择日期时间" }));
+
+    const dialog = screen.getByRole("dialog", { name: "选择日期时间" });
+    await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true));
+    expect(document.activeElement).toHaveAttribute("data-calendar-day");
+  });
+
   it("点击触发器展开日期与时间面板", async () => {
     render(<DateTimePicker label="选择日期时间" />);
 

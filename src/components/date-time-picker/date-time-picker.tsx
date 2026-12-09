@@ -8,6 +8,7 @@ import { TimeColumn } from "../time-picker/time-column";
 import { useControllableState } from "../../hooks";
 import { useAnchoredPanel } from "../../hooks/use-anchored-panel";
 import { useDismissOnOutside } from "../../hooks/use-dismiss-on-outside";
+import { useFocusOnOpen } from "../../hooks/use-focus-on-open";
 import { startOfMonth, truncateSeconds as normalize } from "../../lib/date";
 import { cn } from "../../lib/cn";
 import { customSizeStyle } from "../../lib/control-size";
@@ -124,6 +125,9 @@ export function DateTimePicker({
     keepRefs: [rootRef, panelRef],
     onDismiss: () => setOpen(false),
   });
+
+  // 面板在 body 末尾：打开后把焦点交给日历，键盘才能继续用方向键选日
+  useFocusOnOpen({ open, panelRef, selector: "[data-calendar-day]:not(:disabled)" });
 
   function updateDate(date: Date) {
     setDraft((previous) => {

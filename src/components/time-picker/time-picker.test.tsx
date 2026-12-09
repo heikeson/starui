@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { TimePicker } from "./time-picker";
 
@@ -8,6 +8,15 @@ describe("TimePicker", () => {
     render(<TimePicker />);
     await userEvent.click(screen.getByRole("combobox", { name: "选择时间" }));
     expect(screen.getByRole("dialog", { name: "选择时间" })).toBeVisible();
+  });
+
+  it("打开后聚焦当前选中的时间项", async () => {
+    render(<TimePicker defaultValue="10:30" />);
+    await userEvent.click(screen.getByRole("combobox"));
+
+    const panel = screen.getByRole("dialog");
+    await waitFor(() => expect(panel.contains(document.activeElement)).toBe(true));
+    expect(document.activeElement).toHaveAttribute("data-time-value");
   });
 
   it("面板 portal 到 body，不被预览舞台裁剪", async () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import dayjs from "dayjs";
 import { DatePicker } from "./date-picker";
@@ -9,6 +9,19 @@ describe("DatePicker", () => {
     render(<DatePicker />);
     await userEvent.click(screen.getByRole("combobox", { name: "选择日期" }));
     expect(screen.getByRole("dialog", { name: "选择日期" })).toBeVisible();
+  });
+
+  it("打开后把焦点移入日历格，Esc 回焦到触发器", async () => {
+    render(<DatePicker />);
+    const trigger = screen.getByRole("combobox");
+    await userEvent.click(trigger);
+
+    const panel = screen.getByRole("dialog");
+    await waitFor(() => expect(panel.contains(document.activeElement)).toBe(true));
+    expect(document.activeElement).toHaveAttribute("data-date-cell");
+
+    await userEvent.keyboard("{Escape}");
+    expect(trigger).toHaveFocus();
   });
 
   it("面板 portal 到 body，不被预览舞台裁剪", async () => {

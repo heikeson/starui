@@ -10,6 +10,7 @@ import { customSizeStyle } from "../../lib/control-size";
 import { useControllableState } from "../../hooks";
 import { useAnchoredPanel } from "../../hooks/use-anchored-panel";
 import { useDismissOnOutside } from "../../hooks/use-dismiss-on-outside";
+import { useFocusOnOpen } from "../../hooks/use-focus-on-open";
 import { TimeColumn } from "./time-column";
 
 dayjs.extend(customParseFormat);
@@ -126,6 +127,9 @@ export function TimePicker({
     keepRefs: [rootRef, panelRef],
     onDismiss: () => setOpen(false),
   });
+
+  // 面板在 body 末尾：打开后聚焦当前选中的时间项，键盘才能继续上下选值
+  useFocusOnOpen({ open, panelRef, selector: '[data-time-value][aria-pressed="true"]' });
 
   function commit() {
     const next = showSeconds
