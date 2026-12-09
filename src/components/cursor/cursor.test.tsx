@@ -4,29 +4,33 @@ import { Cursor } from "./cursor";
 
 describe("Cursor", () => {
   it("启用后写入形态与混合模式", async () => {
-    const { container } = render(<Cursor variant="crosshair" blendMode="difference" />);
-    await waitFor(() => expect(container.querySelector("[data-variant]")).not.toBeNull());
-    const node = container.firstElementChild as HTMLElement;
+    render(<Cursor variant="crosshair" blendMode="difference" />);
+    await waitFor(() => expect(document.querySelector("[data-variant]")).not.toBeNull());
+    const node = document.querySelector("[data-variant]") as HTMLElement;
     expect(node).toHaveAttribute("data-variant", "crosshair");
     expect(node).toHaveClass("mix-blend-difference");
   });
 
   it("trail=on 渲染五个拖尾点", async () => {
-    const { container } = render(<Cursor trail="on" />);
-    await waitFor(() => expect(container.querySelectorAll("[data-star-cursor-dot]")).toHaveLength(5));
+    render(<Cursor trail="on" />);
+    await waitFor(() =>
+      expect(document.querySelectorAll("[data-star-cursor-dot]")).toHaveLength(5),
+    );
   });
 
   it("trail=off 只渲染一个点", async () => {
-    const { container } = render(<Cursor />);
-    await waitFor(() => expect(container.querySelectorAll("[data-star-cursor-dot]")).toHaveLength(1));
+    render(<Cursor />);
+    await waitFor(() =>
+      expect(document.querySelectorAll("[data-star-cursor-dot]")).toHaveLength(1),
+    );
   });
 
   it("指针移动写入 transform", async () => {
-    const { container } = render(<Cursor size="lg" />);
-    await waitFor(() => expect(container.querySelector("[data-star-cursor-dot]")).not.toBeNull());
+    render(<Cursor size="lg" />);
+    await waitFor(() => expect(document.querySelector("[data-star-cursor-dot]")).not.toBeNull());
     fireEvent(window, new MouseEvent("pointermove", { bubbles: true, clientX: 32, clientY: 48 }));
-    const dot = container.querySelector("[data-star-cursor-dot]") as HTMLElement;
-    await waitFor(() => expect(dot.style.transform).toContain("translate3d(32px, 48px, 0)"));
+    const dot = document.querySelector("[data-star-cursor-dot]") as HTMLElement;
+    await waitFor(() => expect(dot.style.transform).toContain("translate3d(32.00px, 48.00px, 0)"));
     expect(dot.style.width).toBe("28px");
   });
 
@@ -42,8 +46,8 @@ describe("Cursor", () => {
       removeEventListener: () => {},
       dispatchEvent: () => false,
     })) as typeof window.matchMedia;
-    const { container } = render(<Cursor />);
-    await waitFor(() => expect(container.firstElementChild).toBeNull());
+    render(<Cursor />);
+    await waitFor(() => expect(document.querySelector("[data-star-cursor]")).toBeNull());
     window.matchMedia = original;
   });
 });
