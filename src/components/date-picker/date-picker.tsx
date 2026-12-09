@@ -5,6 +5,7 @@ import { ScopedPortal } from "../portal";
 import dayjs from "dayjs";
 import { cn } from "../../lib/cn";
 import { customSizeStyle } from "../../lib/control-size";
+import { sameDay, startOfDay, startOfMonth } from "../../lib/date";
 import { useControllableState } from "../../hooks";
 import { useAnchoredPanel, type PanelViewport } from "../../hooks/use-anchored-panel";
 import { useDismissOnOutside } from "../../hooks/use-dismiss-on-outside";
@@ -56,8 +57,6 @@ const SIZE_CLASS: Record<DatePickerSize, string> = {
 };
 
 const WEEK = ["一", "二", "三", "四", "五", "六", "日"];
-const sameDay = (a: Date, b: Date) => dayjs(a).isSame(dayjs(b), "day");
-const startOfDay = (date: Date) => dayjs(date).startOf("day").toDate();
 
 function displayValue(value: DatePickerValue | undefined, format: string) {
   if (!value) return "";
@@ -301,7 +300,7 @@ export function DatePicker({
   const [open, setOpen] = useState(false);
   const [view, setView] = useState(() => {
     const seed = current ? (Array.isArray(current) ? current[0] : current) : new Date();
-    return dayjs(seed).startOf("month").toDate();
+    return startOfMonth(seed);
   });
   const [pendingStart, setPendingStart] = useState<Date | undefined>();
   const baseId = useId();
@@ -341,7 +340,7 @@ export function DatePicker({
       return;
     }
     const seed = current ? (Array.isArray(current) ? current[0] : current) : new Date();
-    setView(dayjs(seed).startOf("month").toDate());
+    setView(startOfMonth(seed));
   }, [open, current]);
 
   function pick(date: Date) {
@@ -371,7 +370,7 @@ export function DatePicker({
   function today() {
     const date = new Date();
     pick(date);
-    if (mode !== "date") setView(dayjs(date).startOf("month").toDate());
+    if (mode !== "date") setView(startOfMonth(date));
   }
 
   function clear() {

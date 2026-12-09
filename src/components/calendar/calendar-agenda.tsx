@@ -3,8 +3,10 @@
 import { useState, type ReactNode } from "react";
 import { useControllableState } from "../../hooks";
 import { cn } from "../../lib/cn";
+import { dayKey } from "../../lib/date";
 import { ChevronGlyph } from "../icon/glyphs";
 import type { CalendarEvent, CalendarEventTone } from "./calendar";
+import { normalizeCalendarEvents } from "./normalize-events";
 
 const WEEKDAY = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
 const TONE_CLASS: Record<CalendarEventTone, string> = {
@@ -16,60 +18,6 @@ const TONE_CLASS: Record<CalendarEventTone, string> = {
 };
 
 const pad = (value: number) => String(value).padStart(2, "0");
-
-function toDay(value: Date | string): Date {
-  if (value instanceof Date) {
-    return new Date(value.getFullYear(), value.getMonth(), value.getDate());
-  }
-  const matched = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
-  if (matched) {
-    return new Date(Number(matched[1]), Number(matched[2]) - 1, Number(matched[3]));
-  }
-  const parsed = new Date(value);
-  return new Date(parsed.getFullYear(), parsed.getMonth(), parsed.getDate());
-}
-
-interface AgendaEvent {
-  id: string;
-  start: Date;
-  end: Date;
-  title: ReactNode;
-  tone: CalendarEventTone;
-  color?: string;
-  source: CalendarEvent;
-}
-
-function normalizeEvents(events: CalendarAgendaProps["events"]): AgendaEvent[] {
-  if (!events) return [];
-  if (Array.isArray(events)) {
-    return events.map((event, index) => {
-      const start = toDay(event.date);
-      const end = event.end ? toDay(event.end) : start;
-      return {
-        id: event.id ?? `agenda-${index}`,
-        start: end < start ? end : start,
-        end: end < start ? start : end,
-        title: event.title,
-        tone: event.tone ?? "primary",
-        color: event.color,
-        source: event,
-      };
-    });
-  }
-  return Object.entries(events).flatMap(([date, titles]) =>
-    titles.map((title, index) => {
-      const day = toDay(date);
-      return {
-        id: `${date}-${index}`,
-        start: day,
-        end: day,
-        title,
-        tone: "primary" as const,
-        source: { date, title, tone: "primary" },
-      };
-    }),
-  );
-}
 
 /** 日历议程属性；移动端替代大月历的纵向列表 */
 export interface CalendarAgendaProps {
@@ -117,7 +65,7 @@ export function CalendarAgenda({
   className,
 }: CalendarAgendaProps) {
   const today = new Date();
-  const todayKey = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`;
+  const todayKey = dayKey(today);
   const [internalMonth, setInternalMonth] = useState(() => defaultMonth ?? today);
   const view = month ?? internalMonth;
   const year = view.getFullYear();
@@ -130,7 +78,7 @@ export function CalendarAgenda({
       if (next) onSelect?.(next);
     },
   });
-  const normalized = normalizeEvents(events);
+  const normalized = normalizeCalendarEvents(events, { idPrefix: "agenda" });
 
   function commitMonth(next: Date) {
     onMonthChange?.(next);
@@ -208,7 +156,7 @@ export function CalendarAgenda({
       {groups.length ? (
         <ol className="flex list-none flex-col gap-2">
           {groups.map(({ date, events: dayEvents }) => {
-            const key = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+            const key = dayKey(date);
             const selectedDay = selected ? sameDate(selected, date) : false;
             const isToday = key === todayKey;
             return (

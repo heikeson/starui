@@ -5,7 +5,12 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useControllableState } from "../../hooks";
 import { cn } from "../../lib/cn";
 import { REDUCED_FADE, SPRING_SOFT } from "../../lib/motion";
+import { dayKey, sameDay, sameMonth, startOfDay as toDay } from "../../lib/date";
 import { ChevronGlyph } from "../icon/glyphs";
+import {
+  normalizeCalendarEvents as normalizeEvents,
+  type NormalizedCalendarEvent as NormalizedEvent,
+} from "./normalize-events";
 
 const WEEK_LABELS = ["一", "二", "三", "四", "五", "六", "日"];
 
@@ -26,12 +31,6 @@ export function buildMonthGrid(year: number, month: number): Date[] {
     return date;
   });
 }
-
-const sameDay = (a: Date, b: Date) =>
-  a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
-
-const sameMonth = (a: Date, b: Date) =>
-  a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth();
 
 const pad = (value: number) => String(value).padStart(2, "0");
 
@@ -61,60 +60,6 @@ export interface CalendarEvent {
 export interface CalendarRange {
   start?: Date;
   end?: Date;
-}
-
-interface NormalizedEvent {
-  id: string;
-  start: Date;
-  end: Date;
-  title: ReactNode;
-  tone: CalendarEventTone;
-  color?: string;
-}
-
-const dayKey = (date: Date) =>
-  `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-
-function toDay(value: Date | string): Date {
-  if (value instanceof Date) {
-    return new Date(value.getFullYear(), value.getMonth(), value.getDate());
-  }
-  const matched = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
-  if (matched) {
-    return new Date(Number(matched[1]), Number(matched[2]) - 1, Number(matched[3]));
-  }
-  const parsed = new Date(value);
-  return new Date(parsed.getFullYear(), parsed.getMonth(), parsed.getDate());
-}
-
-function normalizeEvents(events: CalendarProps["events"]): NormalizedEvent[] {
-  if (!events) return [];
-  if (Array.isArray(events)) {
-    return events.map((event, index) => {
-      const start = toDay(event.date);
-      const end = event.end ? toDay(event.end) : start;
-      return {
-        id: event.id ?? `event-${index}`,
-        start: end < start ? end : start,
-        end: end < start ? start : end,
-        title: event.title,
-        tone: event.tone ?? "primary",
-        color: event.color,
-      };
-    });
-  }
-  return Object.entries(events).flatMap(([date, titles]) =>
-    titles.map((title, index) => {
-      const start = toDay(date);
-      return {
-        id: `${date}-${index}`,
-        start,
-        end: start,
-        title,
-        tone: "primary" as const,
-      };
-    }),
-  );
 }
 
 const EVENT_TONE_CLASS: Record<CalendarEventTone, string> = {
@@ -705,7 +650,7 @@ export function Calendar({
                 const outside = date.getMonth() !== monthIndex;
                 const isSelected = selected ? sameDay(date, selected) : false;
                 const isToday = sameDay(date, today);
-                const key = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+                const key = dayKey(date);
                 const dayEvents = normalizedEvents.filter(
                   (event) => key >= dayKey(event.start) && key <= dayKey(event.end),
                 );
@@ -783,7 +728,7 @@ export function Calendar({
         </span>
         <span className="tabular-nums">
           {selected
-            ? `${selected.getFullYear()}-${pad(selected.getMonth() + 1)}-${pad(selected.getDate())}`
+            ? dayKey(selected)
             : "未选择"}
         </span>
       </div>

@@ -8,6 +8,7 @@ import { TimeColumn } from "../time-picker/time-column";
 import { useControllableState } from "../../hooks";
 import { useAnchoredPanel } from "../../hooks/use-anchored-panel";
 import { useDismissOnOutside } from "../../hooks/use-dismiss-on-outside";
+import { startOfMonth, truncateSeconds as normalize } from "../../lib/date";
 import { cn } from "../../lib/cn";
 import { customSizeStyle } from "../../lib/control-size";
 
@@ -54,14 +55,6 @@ const COLUMN_HEIGHT = 300;
 const ITEM_HEIGHT = 30;
 const HOURS = Array.from({ length: 24 }, (_, index) => index);
 const SECONDS = Array.from({ length: 60 }, (_, index) => index);
-const startOfMonth = (date: Date) => new Date(date.getFullYear(), date.getMonth(), 1);
-
-function normalize(date: Date, showSeconds: boolean) {
-  const next = new Date(date);
-  next.setMilliseconds(0);
-  if (!showSeconds) next.setSeconds(0);
-  return next;
-}
 
 /**
  * 日期时间选择器
