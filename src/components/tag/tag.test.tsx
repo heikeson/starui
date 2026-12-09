@@ -20,13 +20,20 @@ describe("Tag", () => {
     expect(screen.getByText("自定义").parentElement).toHaveStyle({ height: "30px" });
   });
 
-  it("颜色写进 CSS 变量：命名色与自定义 hex 都支持", () => {
+  it("颜色写进 CSS 变量：命名色取主题令牌，浅底与文字由基色推导", () => {
     const { container, rerender } = render(<Tag color="success">命名色</Tag>);
     const root = () => container.querySelector<HTMLElement>("[data-star-motion]");
-    expect(root()?.style.getPropertyValue("--tag-color")).toBe("#2fa36b");
+    expect(root()?.style.getPropertyValue("--tag-color")).toBe("var(--star-success)");
+    expect(root()?.style.getPropertyValue("--tag-bg")).toBe(
+      "color-mix(in oklab, var(--star-success) 14%, var(--star-surface))",
+    );
+    expect(root()?.style.getPropertyValue("--tag-fg")).toBe(
+      "color-mix(in oklab, var(--star-success) 72%, var(--star-fg))",
+    );
 
     rerender(<Tag color="#7c3aed">自定义</Tag>);
     expect(root()?.style.getPropertyValue("--tag-color")).toBe("#7c3aed");
+    expect(root()?.style.getPropertyValue("--tag-border")).toBe("#7c3aed");
   });
 
   it("可关闭时点 × 触发回调且不冒泡到整枚点击", async () => {

@@ -58,23 +58,24 @@ const SIZE_CLASS: Record<TagSize, string> = {
   large: "h-10 gap-1.5 px-4 text-base",
 };
 
-/** 命名色板：base 用于 solid 底 / outlined 描边，softBg + softFg 用于 soft 外观 */
-const PALETTE: Record<
-  Exclude<TagColor, "default">,
-  { base: string; softBg: string; softFg: string }
-> = {
-  primary: { base: "#4f7cff", softBg: "#e8eeff", softFg: "#1e40af" },
-  success: { base: "#2fa36b", softBg: "#e6f6ee", softFg: "#16653f" },
-  warning: { base: "#d9a521", softBg: "#fdf5df", softFg: "#7a5a06" },
-  danger: { base: "#e05a58", softBg: "#fde9e8", softFg: "#8f2422" },
-  info: { base: "#4aa3c7", softBg: "#e6f4f9", softFg: "#155e75" },
-  violet: { base: "#a06ee0", softBg: "#f3e9fc", softFg: "#5b21b6" },
-  pink: { base: "#ee7fa2", softBg: "#fdebf1", softFg: "#9d174d" },
-  teal: { base: "#3fb39b", softBg: "#e4f7f3", softFg: "#115e56" },
-  orange: { base: "#e8945f", softBg: "#fdf0e5", softFg: "#9a3d0b" },
-  lime: { base: "#9dba3c", softBg: "#f4f9e2", softFg: "#4d6b0c" },
-  amber: { base: "#e2b93b", softBg: "#fdf7e0", softFg: "#78580a" },
-  slate: { base: "#7c8a9c", softBg: "#eef1f5", softFg: "#3b4758" },
+/**
+ * 命名色板：只声明「基色」
+ * 语义色直接取主题令牌，额外色留出覆写口（`--star-tag-violet` 等）。
+ * 浅底与深字不再写死 24 个 hex，而是从基色现算，换主题 / 切暗色时标签跟着走。
+ */
+const PALETTE: Record<Exclude<TagColor, "default">, string> = {
+  primary: "var(--star-primary)",
+  success: "var(--star-success)",
+  warning: "var(--star-warning)",
+  danger: "var(--star-danger)",
+  info: "var(--star-info)",
+  violet: "var(--star-tag-violet, #a06ee0)",
+  pink: "var(--star-tag-pink, #ee7fa2)",
+  teal: "var(--star-tag-teal, #3fb39b)",
+  orange: "var(--star-tag-orange, #e8945f)",
+  lime: "var(--star-tag-lime, #9dba3c)",
+  amber: "var(--star-tag-amber, #e2b93b)",
+  slate: "var(--star-tag-slate, #7c8a9c)",
 };
 
 /**
@@ -102,20 +103,19 @@ export function Tag({
   ...props
 }: TagProps) {
   const named = color !== "default" ? PALETTE[color as Exclude<TagColor, "default">] : undefined;
-  const isCustomHex = !named && color !== "default";
+  const base = named ?? (color === "default" ? undefined : color);
   const presetSize = typeof size === "number" ? "medium" : size;
 
   const vars = {
-    "--tag-color": isCustomHex ? color : (named?.base ?? "var(--star-fg-2)"),
-    "--tag-bg": isCustomHex
-      ? `color-mix(in oklab, ${color} 14%, transparent)`
-      : (named?.softBg ?? "var(--star-surface-2)"),
-    "--tag-fg": isCustomHex
-      ? `color-mix(in oklab, ${color} 70%, black)`
-      : (named?.softFg ?? "var(--star-fg-2)"),
-    "--tag-border": isCustomHex
-      ? `color-mix(in oklab, ${color} 45%, transparent)`
-      : (named?.base ?? "var(--star-border)"),
+    /** 基色：描边色，也是 outlined / dashed 的文字色 */
+    "--tag-color": base ?? "var(--star-fg-2)",
+    /** 浅底：基色与面板色混 14%，亮暗主题各自成立 */
+    "--tag-bg": base
+      ? `color-mix(in oklab, ${base} 14%, var(--star-surface))`
+      : "var(--star-surface-2)",
+    /** 文字：基色与前景色混 72%，浅底上可读，深色主题也不会糊成一片 */
+    "--tag-fg": base ? `color-mix(in oklab, ${base} 72%, var(--star-fg))` : "var(--star-fg-2)",
+    "--tag-border": base ?? "var(--star-border)",
     ...style,
   } as CSSProperties;
 
@@ -190,8 +190,8 @@ export function Tag({
           onClick={handleClose}
           className={cn(
             "-mr-1 ml-0.5 inline-flex size-4 shrink-0 items-center justify-center rounded-full",
-            "bg-black/[0.06] text-inherit transition-colors duration-[var(--star-duration-fast)]",
-            "hover:bg-black/[0.18] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]",
+            "bg-[color-mix(in_oklab,var(--star-fg)_8%,transparent)] text-inherit transition-colors duration-[var(--star-duration-fast)]",
+            "hover:bg-[color-mix(in_oklab,var(--star-fg)_16%,transparent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]",
             "disabled:cursor-not-allowed disabled:opacity-50",
           )}
         >
