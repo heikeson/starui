@@ -142,7 +142,7 @@ export function Progress({
             "transition-[width] duration-[var(--star-progress-duration)] ease-[var(--star-ease-out)]",
             TONE_CLASS[tone],
             wave &&
-              "after:absolute after:inset-0 after:animate-[star-shimmer_1.4s_linear_infinite] after:bg-[linear-gradient(90deg,transparent,rgb(255_255_255/0.45),transparent)] after:bg-[length:200%_100%]",
+              "after:absolute after:inset-0 after:animate-[star-shimmer_1.4s_linear_infinite] after:bg-[linear-gradient(90deg,transparent,rgb(var(--star-sheen-rgb)/0.45),transparent)] after:bg-[length:200%_100%]",
           )}
           style={{ width: `${percent}%` }}
           data-star-motion=""

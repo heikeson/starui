@@ -219,7 +219,7 @@ export function Lens({
         className={cn(
           "pointer-events-none absolute z-30 rounded-[var(--star-radius-full)]",
           "border border-[var(--star-primary)]/55 ring-1 ring-[var(--star-surface)]/70",
-          "shadow-[0_8px_24px_-12px_rgb(0_0_0_/_0.45)]",
+          "shadow-[0_8px_24px_-12px_rgb(var(--star-shade-rgb)/0.45)]",
           !reduce && "transition-[opacity,transform] ease-[var(--star-ease-out)]",
         )}
         style={{

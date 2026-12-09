@@ -6,13 +6,21 @@ const tokens = readFileSync(resolve("src/styles/tokens.css"), "utf8");
 
 /** 字号阶梯：值必须与迁移前写死在组件里的任意值一致 */
 const TEXT_SCALE = [
+  ["--star-text-3xs", "9px"],
   ["--star-text-2xs", "10px"],
   ["--star-text-xs", "11px"],
   ["--star-text-base", "13px"],
+  ["--star-text-2xl", "26px"],
 ] as const;
 
 /** 已迁到令牌、不允许再以任意值出现的字号 */
-const RETIRED_ARBITRARY = ["text-[10px]", "text-[11px]", "text-[13px]"];
+const RETIRED_ARBITRARY = [
+  "text-[9px]",
+  "text-[10px]",
+  "text-[11px]",
+  "text-[13px]",
+  "text-[26px]",
+];
 
 function componentSources(): Array<{ file: string; source: string }> {
   const root = resolve("src/components");

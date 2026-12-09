@@ -114,9 +114,11 @@
 
   /* 字号阶梯：10 / 11 / 13px 原先只能写 `text-[Npx]`，同一层级在不同组件里还会混用。
      12 / 14 / 16 继续用 Tailwind 默认的 text-xs / text-sm / text-base，这里只补缺档。 */
+  --star-text-3xs: 9px;
   --star-text-2xs: 10px;
   --star-text-xs: 11px;
   --star-text-base: 13px;
+  --star-text-2xl: 26px;
 
   /* 层叠阶梯：跨组件的浮层只取这里的值，同级之间必须互斥。
      toast 放在菜单与拖拽影子之上，提示才不会被右键菜单、下拉面板盖住；
@@ -134,6 +136,10 @@
   --star-shadow-float:
     0 1px 2px rgb(0 0 0 / 0.1), 0 8px 24px -8px rgb(0 0 0 / 0.24),
     0 32px 56px -32px rgb(0 0 0 / 0.42), inset 0 1px 0 rgb(255 255 255 / 0.06);
+
+  /* 中性高光与投影：白高光 / 黑投影在亮暗主题下都成立，单独成组方便宿主整体替换 */
+  --star-sheen-rgb: 255 255 255;
+  --star-shade-rgb: 0 0 0;
 
   /* 动效 */
   --star-duration-instant: 80ms;
@@ -467,7 +473,9 @@
   --radius-star-sm: var(--star-radius-sm);
   --radius-star-md: var(--star-radius-md);
   --radius-star-lg: var(--star-radius-lg);
+  --text-star-3xs: var(--star-text-3xs);
   --text-star-2xs: var(--star-text-2xs);
   --text-star-xs: var(--star-text-xs);
   --text-star-base: var(--star-text-base);
+  --text-star-2xl: var(--star-text-2xl);
 }

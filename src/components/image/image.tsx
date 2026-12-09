@@ -448,7 +448,7 @@ export function ImageLightbox({
                       }
                       transition={imageTransition}
                       style={{ touchAction: "none" }}
-                      className="max-h-[calc(100dvh-11rem)] max-w-[calc(100vw-2rem)] select-none object-contain drop-shadow-[0_28px_48px_rgb(0_0_0_/_0.45)] sm:max-w-[min(88vw,72rem)]"
+                      className="max-h-[calc(100dvh-11rem)] max-w-[calc(100vw-2rem)] select-none object-contain drop-shadow-[0_28px_48px_rgb(var(--star-shade-rgb)/0.45)] sm:max-w-[min(88vw,72rem)]"
                     />
                   </div>
 

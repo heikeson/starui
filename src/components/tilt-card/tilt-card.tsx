@@ -109,7 +109,7 @@ export function TiltCard({
           className="pointer-events-none absolute inset-0 rounded-[inherit] opacity-[var(--star-tilt-glare,0)] transition-opacity duration-[var(--star-duration)]"
           style={{
             background:
-              "radial-gradient(18rem circle at var(--star-tilt-x, 50%) var(--star-tilt-y, 50%), rgb(255 255 255 / var(--star-tilt-glare-alpha, 0.3)), transparent 70%)",
+              "radial-gradient(18rem circle at var(--star-tilt-x, 50%) var(--star-tilt-y, 50%), rgb(var(--star-sheen-rgb) / var(--star-tilt-glare-alpha, 0.3)), transparent 70%)",
           }}
         />
       ) : null}

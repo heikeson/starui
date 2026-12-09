@@ -98,7 +98,7 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(function Switch
       <span
         aria-hidden="true"
         className={cn(
-          "pointer-events-none absolute inset-y-0 flex items-center text-[9px] font-medium",
+          "pointer-events-none absolute inset-y-0 flex items-center text-star-3xs font-medium",
           on ? "left-1.5 text-[var(--star-primary-fg)]" : "right-1.5 text-[var(--star-fg-3)]",
         )}
       >
