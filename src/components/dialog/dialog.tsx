@@ -14,7 +14,7 @@ import { cn } from "../../lib/cn";
 import { dragTransform } from "../../lib/drag";
 
 /** 退场动画时长（毫秒），需与 base/overlays.css 里的 star-dialog-out / sheet-out 对齐 */
-const EXIT_MS = 90;
+const EXIT_MS = 120;
 
 /** 弹层属性 */
 export interface DialogProps {
@@ -295,7 +295,7 @@ export function DialogClose({
     <button
       type={type}
       className={cn(
-        "inline-flex h-10 items-center justify-center rounded-[var(--star-radius-sm)]",
+        "inline-flex h-[var(--star-control-h-md)] items-center justify-center rounded-[var(--star-radius-sm)]",
         "bg-[var(--star-surface-2)] px-4 text-sm font-medium text-[var(--star-fg)]",
         "transition-colors duration-[var(--star-duration)] ease-[var(--star-ease-standard)]",
         "hover:bg-[var(--star-surface-3)]",

@@ -2,6 +2,7 @@
 
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useId,
@@ -9,6 +10,7 @@ import {
   useRef,
   useState,
   type ButtonHTMLAttributes,
+  type CSSProperties,
   type HTMLAttributes,
   type ReactNode,
 } from "react";
@@ -63,7 +65,7 @@ export interface PopoverProps extends Omit<HTMLAttributes<HTMLDivElement>, "onCh
 
 /**
  * 气泡
- * 内容用绝对定位锚在触发器旁，不做碰撞计算；Esc 与点击外部关闭。
+ * 内容用绝对定位锚在触发器旁，贴边时自动回推；Esc 与点击外部关闭。
  * @param props 受控值、默认值与回调
  * @returns 容器元素
  */
@@ -147,7 +149,7 @@ export function PopoverTrigger({ className, onClick, onMouseEnter, onMouseLeave,
         if (trigger === "focus") setOpen(false);
       }}
       className={cn(
-        "inline-flex h-9 items-center justify-center gap-2 rounded-[var(--star-radius-sm)] px-3 text-sm font-medium",
+        "inline-flex h-[var(--star-control-h-md)] items-center justify-center gap-2 rounded-[var(--star-radius-sm)] px-3 text-sm font-medium",
         "border border-[var(--star-border-strong)] text-[var(--star-fg)]",
         "transition-colors duration-[var(--star-duration)] ease-[var(--star-ease-standard)] hover:bg-[var(--star-surface-2)]",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]",
@@ -159,35 +161,48 @@ export function PopoverTrigger({ className, onClick, onMouseEnter, onMouseLeave,
 }
 
 const SIDE_CLASS = {
-  top: "bottom-full mb-2",
-  bottom: "top-full mt-2",
-  left: "right-full mr-2",
-  right: "left-full ml-2",
+  top: "bottom-full",
+  bottom: "top-full",
+  left: "right-full",
+  right: "left-full",
 } as const;
 
-const ALIGN_CLASS = {
-  // 上下方向用水平对齐
-  "top:start": "left-0",
-  "top:center": "left-1/2 -translate-x-1/2",
-  "top:end": "right-0",
-  "bottom:start": "left-0",
-  "bottom:center": "left-1/2 -translate-x-1/2",
-  "bottom:end": "right-0",
-  // 左右方向用垂直对齐
-  "left:start": "top-0",
-  "left:center": "top-1/2 -translate-y-1/2",
-  "left:end": "bottom-0",
-  "right:start": "top-0",
-  "right:center": "top-1/2 -translate-y-1/2",
-  "right:end": "bottom-0",
-} as const;
+type PopoverSide = keyof typeof SIDE_CLASS;
+type PopoverAlign = "start" | "center" | "end";
+
+/**
+ * 对齐用 CSS `translate` 属性而不是 Tailwind 的 transform：
+ * motion 只写 `transform`，两者互不覆盖，居中与碰撞回推可以叠加。
+ */
+function alignmentStyle(
+  side: PopoverSide,
+  align: PopoverAlign,
+  shift: { x: number; y: number },
+): CSSProperties {
+  const offset = `${shift.x}px ${shift.y}px`;
+  const vertical = side === "top" || side === "bottom";
+
+  if (vertical) {
+    if (align === "start") return { left: 0, translate: offset };
+    if (align === "end") return { right: 0, translate: offset };
+    return { left: "50%", translate: `calc(-50% + ${shift.x}px) ${shift.y}px` };
+  }
+
+  if (align === "start") return { top: 0, translate: offset };
+  if (align === "end") return { bottom: 0, translate: offset };
+  return { top: "50%", translate: `${shift.x}px calc(-50% + ${shift.y}px)` };
+}
+
+function clamp(value: number, min: number, max: number) {
+  return Math.min(Math.max(value, min), max);
+}
 
 /** 气泡内容属性 */
 export interface PopoverContentProps extends HTMLAttributes<HTMLDivElement> {
   /** 出现方向，默认 bottom */
-  side?: keyof typeof SIDE_CLASS;
+  side?: PopoverSide;
   /** 对齐方式，默认 center */
-  align?: "start" | "center" | "end";
+  align?: PopoverAlign;
   /** 是否播放入场 / 退场动画，默认 true */
   animated?: boolean;
   /** 与触发器的距离（px），默认 8 */
@@ -219,13 +234,13 @@ export function PopoverContent({
   const ref = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
   const [collisionShift, setCollisionShift] = useState({ x: 0, y: 0 });
+  const [arrowShift, setArrowShift] = useState<number | null>(null);
   const collisionShiftRef = useRef(collisionShift);
   collisionShiftRef.current = collisionShift;
 
-  useLayoutEffect(() => {
-    if (!open) return;
+  const measure = useCallback(() => {
     const node = ref.current;
-    if (!node) return;
+    if (!node || !open) return;
     const rect = node.getBoundingClientRect();
     if (!rect.width && !rect.height) return;
 
@@ -235,12 +250,13 @@ export function PopoverContent({
     const currentShift = collisionShiftRef.current;
     const layoutWidth = node.offsetWidth || rect.width;
     const layoutHeight = node.offsetHeight || rect.height;
-    const centerX = rect.left + rect.width / 2 - currentShift.x;
-    const centerY = rect.top + rect.height / 2 - currentShift.y;
-    const baseLeft = centerX - layoutWidth / 2;
-    const baseRight = centerX + layoutWidth / 2;
-    const baseTop = centerY - layoutHeight / 2;
-    const baseBottom = centerY + layoutHeight / 2;
+    // rect 已包含当前 translate；减回去得到未回推时的基准框，
+    // 这样 start / center / end 三种对齐都能用同一套溢出计算。
+    const baseLeft = rect.left - currentShift.x;
+    const baseTop = rect.top - currentShift.y;
+    const baseRight = baseLeft + layoutWidth;
+    const baseBottom = baseTop + layoutHeight;
+
     let x = 0;
     let y = 0;
     if (baseLeft < padding) x = padding - baseLeft;
@@ -254,7 +270,61 @@ export function PopoverContent({
     setCollisionShift((current) =>
       current.x === x && current.y === y ? current : { x, y },
     );
-  }, [align, collisionPadding, offset, open, side, size]);
+
+    // 箭头对准触发器中心，而不是永远钉在面板正中
+    const trigger = document.getElementById(triggerId);
+    let nextArrow: number | null = null;
+    if (trigger) {
+      const triggerRect = trigger.getBoundingClientRect();
+      const vertical = side === "top" || side === "bottom";
+      const center = vertical
+        ? triggerRect.left + triggerRect.width / 2 - baseLeft
+        : triggerRect.top + triggerRect.height / 2 - baseTop;
+      const limit = vertical ? layoutWidth : layoutHeight;
+      nextArrow = clamp(center, 14, Math.max(14, limit - 14));
+    }
+    setArrowShift((current) =>
+      current !== null && nextArrow !== null && Math.abs(current - nextArrow) < 0.5
+        ? current
+        : nextArrow,
+    );
+  }, [collisionPadding, open, side, triggerId]);
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    measure();
+  }, [align, measure, offset, open, size]);
+
+  // 面板尺寸随内容变化、视口滚动或缩放时重新回推
+  useEffect(() => {
+    if (!open) return;
+    const node = ref.current;
+    if (!node) return;
+
+    let frame: number | null = null;
+    function schedule() {
+      if (frame !== null) return;
+      frame = window.requestAnimationFrame(() => {
+        frame = null;
+        measure();
+      });
+    }
+
+    const observer =
+      typeof ResizeObserver === "undefined" ? null : new ResizeObserver(schedule);
+    observer?.observe(node);
+    window.addEventListener("resize", schedule);
+    window.addEventListener("scroll", schedule, true);
+    // 入场弹簧结束后再量一次：缩放入场期间 rect 会偏小，箭头与回推需要按最终尺寸校正
+    const settle = window.setTimeout(measure, 340);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener("resize", schedule);
+      window.removeEventListener("scroll", schedule, true);
+      window.clearTimeout(settle);
+      if (frame !== null) window.cancelAnimationFrame(frame);
+    };
+  }, [measure, open]);
 
   useEffect(() => {
     if (!open) return;
@@ -286,11 +356,10 @@ export function PopoverContent({
   // 从触发器那一侧推出来：bottom 面板先在下方 4px，再升到原位
   const lift = side === "bottom" ? -4 : side === "top" ? 4 : 0;
 
+  // 窄屏不超出视口：宽度取 18rem 与「屏宽 − 1.5rem」的较小值
   const classes = cn(
-    // 窄屏不超出视口：宽度取 18rem 与「屏宽 − 1.5rem」的较小值
     "absolute z-40 w-max max-w-[min(18rem,calc(100vw-1.5rem))] focus-visible:outline-none",
     SIDE_CLASS[side],
-    ALIGN_CLASS[`${side}:${align}`],
     className,
   );
   const offsetStyle =
@@ -301,9 +370,13 @@ export function PopoverContent({
         : side === "left"
           ? { marginRight: offset }
           : { marginLeft: offset };
-  const collisionStyle = {
-    translate: `${collisionShift.x}px ${collisionShift.y}px`,
-  };
+  const positionStyle = alignmentStyle(side, align, collisionShift);
+  const arrowStyle: CSSProperties | undefined =
+    arrowShift === null || !arrow
+      ? undefined
+      : side === "top" || side === "bottom"
+        ? { left: arrowShift }
+        : { top: arrowShift };
   const body = (
     <div
       data-star-motion=""
@@ -324,6 +397,7 @@ export function PopoverContent({
         <span
           aria-hidden="true"
           data-star-popover-arrow=""
+          style={arrowStyle}
           className={cn(
             "absolute size-2 rotate-45 border-[var(--star-border)] bg-[var(--star-surface)]",
             side === "top" && "bottom-[-5px] left-1/2 -translate-x-1/2 border-b border-r",
@@ -348,7 +422,7 @@ export function PopoverContent({
         data-star-popover=""
         data-state="open"
         data-animated="false"
-        style={{ ...offsetStyle, ...style, ...collisionStyle }}
+        style={{ ...offsetStyle, ...style, ...positionStyle }}
         className={classes}
         {...props}
       >
@@ -369,7 +443,7 @@ export function PopoverContent({
           data-star-popover=""
           data-state={open ? "open" : "closed"}
           data-animated="true"
-          style={{ ...offsetStyle, ...style, ...collisionStyle }}
+          style={{ ...offsetStyle, ...style, ...positionStyle }}
           className={classes}
           /* 减弱动效时只留淡入淡出：状态变化仍然可读，但不做位移与缩放 */
           initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: lift }}
@@ -413,7 +487,7 @@ export function PopoverClose({ className, onClick, ...props }: PopoverCloseProps
         }
       }}
       className={cn(
-        "inline-flex h-8 items-center justify-center rounded-[var(--star-radius-sm)] px-2.5 text-sm",
+        "inline-flex h-[var(--star-control-h-sm)] items-center justify-center rounded-[var(--star-radius-sm)] px-2.5 text-sm",
         "text-[var(--star-fg-2)] transition-colors duration-[var(--star-duration)] ease-[var(--star-ease-standard)] hover:bg-[var(--star-surface-2)] hover:text-[var(--star-fg)]",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]",
         className,

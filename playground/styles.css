@@ -181,7 +181,9 @@
 
   /* 组件切换：只动 opacity + 4px 位移，保持页面稳定 */
   .pg-page {
-    animation: pg-page-in var(--star-duration) var(--star-ease-out) both;
+    /* 用 backwards 而不是 both：结束后不能残留 transform，
+       否则页面内 `position: fixed` 元素（光标、浮层）会以它为包含块而偏移 */
+    animation: pg-page-in var(--star-duration) var(--star-ease-out) backwards;
   }
 
   @keyframes pg-page-in {

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   Button,
   STAR_PALETTES,
@@ -127,6 +128,7 @@ export function App() {
       : OVERVIEW_ID;
   });
   const [navOpen, setNavOpen] = useState(false);
+  const reduceMotion = useReducedMotion();
 
   // 主题写到 html.dark，令牌与 color-scheme 一起生效
   useEffect(() => {
@@ -438,30 +440,53 @@ export function App() {
           </main>
         </div>
 
-        {navOpen ? (
-          <div className="fixed inset-0 z-50 lg:hidden">
-            <button
-              type="button"
-              aria-label="关闭组件导航"
-              onClick={() => setNavOpen(false)}
-              className="absolute inset-0 bg-black/40 backdrop-blur-[2px]"
-            />
-            <div className="pg-drawer absolute inset-y-0 left-0 flex flex-col border-r border-[var(--star-border)] bg-[var(--star-bg)] shadow-[var(--star-shadow-pop)]">
-              <div className="flex h-[var(--pg-header-h)] shrink-0 items-center justify-between border-b border-[var(--star-border)] px-4">
-                <span className="text-sm font-semibold text-[var(--star-fg)]">组件导航</span>
-                <button
-                  type="button"
-                  onClick={() => setNavOpen(false)}
-                  aria-label="关闭"
-                  className="inline-flex size-7 items-center justify-center rounded-[8px] text-[var(--star-fg-3)] transition-colors hover:bg-[var(--star-surface-2)] hover:text-[var(--star-fg)]"
-                >
-                  ×
-                </button>
-              </div>
-              <Sidebar {...sidebarProps} className="min-h-0 flex-1" />
-            </div>
-          </div>
-        ) : null}
+        <AnimatePresence>
+          {navOpen ? (
+            <motion.div
+              key="mobile-nav"
+              className="fixed inset-0 z-50 lg:hidden"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: reduceMotion ? 0.08 : 0.18, ease: [0.16, 1, 0.3, 1] }}
+            >
+              <motion.button
+                type="button"
+                aria-label="关闭组件导航"
+                onClick={() => setNavOpen(false)}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: reduceMotion ? 0.08 : 0.18 }}
+                className="absolute inset-0 bg-black/40 backdrop-blur-[2px]"
+              />
+              <motion.div
+                initial={reduceMotion ? { opacity: 0 } : { x: "-100%" }}
+                animate={reduceMotion ? { opacity: 1 } : { x: 0 }}
+                exit={reduceMotion ? { opacity: 0 } : { x: "-100%" }}
+                transition={
+                  reduceMotion
+                    ? { duration: 0.1 }
+                    : { type: "spring", stiffness: 380, damping: 36, mass: 0.9 }
+                }
+                className="pg-drawer absolute inset-y-0 left-0 flex flex-col border-r border-[var(--star-border)] bg-[var(--star-bg)] shadow-[var(--star-shadow-float)]"
+              >
+                <div className="flex h-[var(--pg-header-h)] shrink-0 items-center justify-between border-b border-[var(--star-border)] px-4">
+                  <span className="text-sm font-semibold text-[var(--star-fg)]">组件导航</span>
+                  <button
+                    type="button"
+                    onClick={() => setNavOpen(false)}
+                    aria-label="关闭"
+                    className="inline-flex size-7 items-center justify-center rounded-[8px] text-[var(--star-fg-3)] transition-colors hover:bg-[var(--star-surface-2)] hover:text-[var(--star-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
+                  >
+                    ×
+                  </button>
+                </div>
+                <Sidebar {...sidebarProps} className="min-h-0 flex-1" />
+              </motion.div>
+            </motion.div>
+          ) : null}
+        </AnimatePresence>
       </div>
     </ToastProvider>
   );

@@ -22,7 +22,7 @@ export function PopoverDemo() {
         <PopoverTrigger>右侧 · 起始对齐</PopoverTrigger>
         <PopoverContent side="right" align="start">
           <p className="text-xs leading-relaxed text-[var(--star-fg-2)]">
-            side=right、align=start；内容绝对定位锚在触发器旁，不做碰撞计算。
+            side=right、align=start；内容绝对定位锚在触发器旁，贴边自动回推，箭头始终对准触发器中心。
           </p>
         </PopoverContent>
       </Popover>

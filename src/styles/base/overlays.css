@@ -1,8 +1,9 @@
-/* 只做位移 + 淡入：缩放会造成文字重采样抖动，关键帧过冲会「抖一下」，都去掉 */
+/* 位移 + 轻微缩放：起点比终点小 3.5%，配合短距离上浮，
+   既有「浮起来」的体积感，又不会因为过大的缩放造成文字重采样抖动 */
 @keyframes star-dialog-in {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(16px) scale(0.965);
   }
   to {
     opacity: 1;
@@ -10,13 +11,15 @@
   }
 }
 
-/* 退场只淡出：不位移、不缩放，避免「先缩/先滑一下再消失」的黏滞感 */
+/* 退场走短距离回收：位移与缩放都只有入场的一半，收得干净但不突兀 */
 @keyframes star-dialog-out {
   from {
     opacity: 1;
+    transform: none;
   }
   to {
     opacity: 0;
+    transform: translateY(6px) scale(0.985);
   }
 }
 
@@ -75,7 +78,7 @@ dialog[data-star-dialog] [data-star-mask] {
 }
 
 dialog[data-star-dialog][data-state="open"] [data-star-dialog-panel] {
-  animation: star-dialog-in calc(var(--star-duration-slow) * 0.75) var(--star-ease-out) 40ms both;
+  animation: star-dialog-in calc(var(--star-duration-slow) * 0.8) var(--star-ease-out) 24ms both;
 }
 
 dialog[data-star-dialog][data-state="closed"] [data-star-mask] {
@@ -83,14 +86,14 @@ dialog[data-star-dialog][data-state="closed"] [data-star-mask] {
 }
 
 dialog[data-star-dialog][data-state="closed"] [data-star-dialog-panel] {
-  animation: star-dialog-out var(--star-duration-instant) var(--star-ease-in) forwards;
+  animation: star-dialog-out var(--star-duration-fast) var(--star-ease-in) forwards;
 }
 
 /* 窄屏：面板贴底，等同于抽屉，从下方滑上来 */
 @keyframes star-dialog-sheet-in {
   from {
     opacity: 0;
-    transform: translateY(28px);
+    transform: translateY(36px) scale(0.985);
   }
   to {
     opacity: 1;
@@ -105,18 +108,57 @@ dialog[data-star-dialog][data-state="closed"] [data-star-dialog-panel] {
   }
   to {
     opacity: 0;
-    transform: translateY(20px);
+    transform: translateY(24px) scale(0.99);
   }
 }
 
 @media (max-width: 640px) {
   dialog[data-star-dialog][data-state="open"] [data-star-dialog-panel] {
-    animation: star-dialog-sheet-in calc(var(--star-duration-slow) * 0.95) var(--star-ease-out) 32ms
+    animation: star-dialog-sheet-in calc(var(--star-duration-slow) * 0.9) var(--star-ease-out) 24ms
       both;
   }
 
   dialog[data-star-dialog][data-state="closed"] [data-star-dialog-panel] {
-    animation: star-dialog-sheet-out var(--star-duration-instant) var(--star-ease-in) forwards;
+    animation: star-dialog-sheet-out var(--star-duration-fast) var(--star-ease-in) forwards;
+  }
+}
+
+/* 减弱动效：保留淡入淡出，位移与缩放对齐到零 */
+@media (prefers-reduced-motion: reduce) {
+  @keyframes star-dialog-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes star-dialog-sheet-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes star-dialog-out {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes star-dialog-sheet-out {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
   }
 }
 

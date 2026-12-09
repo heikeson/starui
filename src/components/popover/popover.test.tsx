@@ -65,4 +65,32 @@ describe("Popover", () => {
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
+
+  it("居中对齐走独立 translate 属性，不占用 motion 的 transform", () => {
+    render(
+      <Popover defaultOpen>
+        <PopoverTrigger>打开</PopoverTrigger>
+        <PopoverContent>气泡内容</PopoverContent>
+      </Popover>,
+    );
+
+    const panel = screen.getByRole("dialog");
+    expect(panel.style.left).toBe("50%");
+    expect(panel.style.translate).toContain("-50%");
+    // Tailwind 的 -translate-x-1/2 会写 transform，和 motion 抢同一条属性
+    expect(panel.className).not.toContain("-translate-x-1/2");
+  });
+
+  it("side=right align=start 贴触发器上沿", () => {
+    render(
+      <Popover defaultOpen>
+        <PopoverTrigger>打开</PopoverTrigger>
+        <PopoverContent side="right" align="start">
+          气泡内容
+        </PopoverContent>
+      </Popover>,
+    );
+
+    expect(screen.getByRole("dialog").style.top).toBe("0px");
+  });
 });
