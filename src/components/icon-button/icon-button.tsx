@@ -21,8 +21,8 @@ export interface IconButtonProps
   icon: ReactNode;
   /** 无障碍名称；同时作为默认提示文案 */
   label: string;
-  /** 尺寸，默认 md */
-  size?: IconButtonSize;
+  /** 尺寸，默认 md；传数字按 px 宽高自定义 */
+  size?: IconButtonSize | number;
   /** 外形：圆角方形 / 正圆，默认 square */
   shape?: IconButtonShape;
   /** 悬停提示；传 false 关闭，传内容替换默认的 label */
@@ -62,6 +62,8 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
     },
     ref,
   ) {
+    const presetSize = typeof size === "number" ? "md" : size;
+    const box = typeof size === "number" ? size : BOX[presetSize];
     const button = (
       <Button
         ref={ref}
@@ -70,10 +72,10 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
         size="icon"
         aria-label={label}
         disabled={disabled}
-        className={cn("shrink-0 p-0", TEXT_SIZE[size], className)}
+        className={cn("shrink-0 p-0", TEXT_SIZE[presetSize], className)}
         style={{
-          width: BOX[size],
-          height: BOX[size],
+          width: box,
+          height: box,
           borderRadius:
             shape === "circle" ? "var(--star-radius-full)" : "var(--star-radius-sm)",
           ...style,

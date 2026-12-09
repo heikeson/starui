@@ -1,6 +1,6 @@
-import { Button } from "@heikeson/starui";
+import { Button, SizeProvider } from "@heikeson/starui";
 
-/** 按钮：5 种变体 × 4 种尺寸，含加载与禁用态。 */
+/** 按钮：5 种变体 × 5 档尺寸，含 px 自定义、加载与禁用态。 */
 export function ButtonDemo() {
   return (
     <div className="flex flex-col gap-5">
@@ -38,6 +38,17 @@ export function ButtonDemo() {
         <Button radius="lg">大圆角</Button>
         <Button radius="full">胶囊</Button>
         <Button radius="12px">自定义 12px</Button>
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <SizeProvider sm={26} md={34} lg={42}>
+          <Button size="sm">26px</Button>
+          <Button size="md">34px</Button>
+          <Button size="lg">42px</Button>
+        </SizeProvider>
+        <Button size={44}>单实例 44px</Button>
+        <Button size={52} radius="full">
+          胶囊 52px
+        </Button>
       </div>
     </div>
   );

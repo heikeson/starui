@@ -7,6 +7,7 @@ import { Calendar } from "../calendar";
 import { TimeColumn } from "../time-picker/time-column";
 import { useControllableState } from "../../hooks";
 import { cn } from "../../lib/cn";
+import { customSizeStyle } from "../../lib/control-size";
 
 /** 日期时间选择器尺寸 */
 export type DateTimePickerSize = "small" | "medium" | "large";
@@ -23,8 +24,8 @@ export interface DateTimePickerProps {
   format?: string;
   /** 分钟步长 */
   minuteStep?: 1 | 5 | 15 | 30;
-  /** 尺寸，默认 medium */
-  size?: DateTimePickerSize;
+  /** 尺寸，默认 medium；传数字按 px 高度自定义 */
+  size?: DateTimePickerSize | number;
   /** 可清空，默认 true */
   allowClear?: boolean;
   /** 禁用 */
@@ -42,9 +43,9 @@ export interface DateTimePickerProps {
 }
 
 const SIZE_CLASS: Record<DateTimePickerSize, string> = {
-  small: "h-8 px-2.5 text-xs",
-  medium: "h-10 px-3 text-sm",
-  large: "h-12 px-4 text-base",
+  small: "h-[var(--star-control-h-sm)] px-2.5 text-xs",
+  medium: "h-[var(--star-control-h-md)] px-3 text-sm",
+  large: "h-[var(--star-control-h-lg)] px-4 text-base",
 };
 
 const COLUMN_HEIGHT = 300;
@@ -83,6 +84,8 @@ export function DateTimePicker({
   label = "选择日期时间",
   className,
 }: DateTimePickerProps) {
+  const presetSize = typeof size === "number" ? "medium" : size;
+  const sizeStyle = customSizeStyle(size);
   const [current, setCurrent] = useControllableState<Date | undefined>({
     value,
     defaultValue,
@@ -279,8 +282,9 @@ export function DateTimePicker({
           "transition-[border-color,box-shadow] duration-[var(--star-duration)]",
           "hover:border-[var(--star-fg-3)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]",
           "disabled:cursor-not-allowed disabled:opacity-50",
-          SIZE_CLASS[size],
+          SIZE_CLASS[presetSize],
         )}
+        style={sizeStyle}
       >
         <span className={cn("truncate tabular-nums", !text && "text-[var(--star-fg-3)]")}>
           {text || placeholder}

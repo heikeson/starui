@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useId, useRef, useState, type PointerEvent } from "react";
 import { cn } from "../../lib/cn";
+import { customSizeStyle } from "../../lib/control-size";
 
 const RADIUS = 9;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
@@ -25,7 +26,7 @@ export interface HoldToConfirmProps {
   /** 语气 */
   tone?: "primary" | "danger";
   /** 尺寸 */
-  size?: "sm" | "md" | "lg";
+  size?: "sm" | "md" | "lg" | number;
   /** 额外类名 */
   className?: string;
 }
@@ -120,7 +121,13 @@ export function HoldToConfirm({
   const text = done ? doneLabel : progress > 0 ? holdingLabel : label;
   const appearance = variant === "ring" ? "ring" : "fill";
   const resolvedTone = tone ?? (variant === "danger" ? "danger" : "primary");
-  const sizeClass = size === "sm" ? "h-8 min-w-32 px-3 text-xs" : size === "lg" ? "h-12 min-w-44 px-5 text-base" : "h-10 min-w-36 px-4 text-sm";
+  const presetSize = typeof size === "number" ? "md" : size;
+  const sizeClass =
+    presetSize === "sm"
+      ? "h-[var(--star-control-h-sm)] min-w-32 px-3 text-xs"
+      : presetSize === "lg"
+        ? "h-[var(--star-control-h-lg)] min-w-44 px-5 text-base"
+        : "h-[var(--star-control-h-md)] min-w-36 px-4 text-sm";
 
   return (
     <>
@@ -132,7 +139,7 @@ export function HoldToConfirm({
         data-state={done ? "done" : progress > 0 ? "holding" : "idle"}
         data-variant={appearance}
         data-tone={resolvedTone}
-        data-size={size}
+        data-size={String(size)}
         onPointerDown={handlePointerDown}
         onPointerUp={stop}
         onPointerCancel={stop}
@@ -167,6 +174,7 @@ export function HoldToConfirm({
                 : "border border-[var(--star-primary)] bg-transparent text-[var(--star-primary)] hover:bg-[var(--star-primary-soft)]",
           className,
         )}
+        style={customSizeStyle(size)}
       >
         {appearance === "fill" ? (
           <span

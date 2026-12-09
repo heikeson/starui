@@ -4,6 +4,13 @@ import userEvent from "@testing-library/user-event";
 import { Button } from "./button";
 
 describe("Button", () => {
+  it("size 传数字时按 px 写行内高度", () => {
+    render(<Button size={44}>保存</Button>);
+    const button = screen.getByRole("button", { name: "保存" });
+    expect(button).toHaveStyle({ height: "44px" });
+    expect(button).toHaveAttribute("data-size", "44");
+  });
+
   it("渲染子节点并响应点击", async () => {
     const onClick = vi.fn();
     render(<Button onClick={onClick}>保存</Button>);

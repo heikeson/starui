@@ -9,6 +9,7 @@ import {
   type TextareaHTMLAttributes,
 } from "react";
 import { cn } from "../../lib/cn";
+import { customSizeStyle } from "../../lib/control-size";
 
 /** 多行输入尺寸 */
 export type TextareaSize = "sm" | "md" | "lg";
@@ -25,8 +26,8 @@ export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElemen
   invalid?: boolean;
   /** 状态 */
   status?: TextareaStatus;
-  /** 尺寸，默认 md */
-  size?: TextareaSize;
+  /** 尺寸，默认 md；传数字按 px 最小高度自定义 */
+  size?: TextareaSize | number;
   /** 缩放方式，默认 vertical */
   resize?: TextareaResize;
   /** 显示字数 */
@@ -73,12 +74,14 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
     rows = 3,
     value,
     maxLength,
+    style,
     ...props
   },
   ref,
 ) {
   const innerRef = useRef<HTMLTextAreaElement | null>(null);
   const resolvedStatus: TextareaStatus = invalid ? "error" : (status ?? "default");
+  const presetSize = typeof size === "number" ? "md" : size;
 
   function setRef(node: HTMLTextAreaElement | null) {
     innerRef.current = node;
@@ -116,12 +119,13 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
         "transition-[border-color,box-shadow] duration-[var(--star-duration)] ease-[var(--star-ease)]",
         "focus-visible:outline-none focus-visible:ring-2",
         "disabled:cursor-not-allowed disabled:opacity-60",
-        SIZE_CLASS[size],
+        SIZE_CLASS[presetSize],
         autoResize ? "resize-none overflow-hidden" : RESIZE_CLASS[resize],
         STATUS_BORDER[resolvedStatus],
         !showCount && className,
       )}
       {...props}
+      style={{ ...customSizeStyle(size, "minHeight"), ...style }}
     />
   );
 

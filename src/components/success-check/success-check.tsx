@@ -1,10 +1,11 @@
 import type { HTMLAttributes, ReactNode } from "react";
 import { cn } from "../../lib/cn";
+import { customBoxStyle } from "../../lib/control-size";
 
 /** 状态对勾属性 */
 export interface SuccessCheckProps extends HTMLAttributes<HTMLSpanElement> {
-  /** 尺寸，默认 md */
-  size?: "sm" | "md" | "lg";
+  /** 尺寸，默认 md；传数字按 px 宽高自定义 */
+  size?: "sm" | "md" | "lg" | number;
   /** 语气色，默认 success */
   tone?: "success" | "danger";
   /** 形态 */
@@ -38,10 +39,12 @@ export function SuccessCheck({
   label = "操作成功",
   showLabel = false,
   animated = true,
+  style,
   ...props
 }: SuccessCheckProps) {
   const resolvedTone = variant === "check" ? tone : variant === "warning" ? "warning" : "danger";
   const ariaLabel = typeof label === "string" ? label : "状态";
+  const presetSize = typeof size === "number" ? "md" : size;
   const icon = (
     <span
       role="img"
@@ -58,10 +61,11 @@ export function SuccessCheck({
           : resolvedTone === "warning"
             ? "bg-[var(--star-warning-soft)] text-[var(--star-warning)]"
           : "bg-[var(--star-danger-soft)] text-[var(--star-danger)]",
-        SIZE_CLASS[size],
+        SIZE_CLASS[presetSize],
         className,
       )}
       {...props}
+      style={{ ...customBoxStyle(size), ...style }}
     >
       <svg
         viewBox="0 0 24 24"

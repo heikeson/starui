@@ -12,6 +12,7 @@ import {
 import { motion, useReducedMotion } from "motion/react";
 import { useControllableState } from "../../hooks";
 import { cn } from "../../lib/cn";
+import { customSizeStyle } from "../../lib/control-size";
 import { SPRING_SOFT } from "../../lib/motion";
 
 interface TabsContextValue {
@@ -20,7 +21,7 @@ interface TabsContextValue {
   baseId: string;
   animated: boolean;
   variant: "line" | "segmented" | "card";
-  size: "sm" | "md" | "lg";
+  size: "sm" | "md" | "lg" | number;
   orientation: "horizontal" | "vertical";
 }
 
@@ -48,8 +49,8 @@ export interface TabsProps extends HTMLAttributes<HTMLDivElement> {
   animated?: boolean;
   /** 外观，默认 segmented */
   variant?: "line" | "segmented" | "card";
-  /** 尺寸，默认 md */
-  size?: "sm" | "md" | "lg";
+  /** 尺寸，默认 md；传数字按 px 高度自定义 */
+  size?: "sm" | "md" | "lg" | number;
   /** 方向，默认 horizontal */
   orientation?: "horizontal" | "vertical";
 }
@@ -84,7 +85,7 @@ export function Tabs({
       <div
         data-star-tabs=""
         data-variant={variant}
-        data-size={size}
+        data-size={String(size)}
         data-orientation={orientation}
         className={cn(
           "flex min-h-0 gap-3",
@@ -178,13 +179,18 @@ export interface TabsTriggerProps extends HTMLAttributes<HTMLButtonElement> {
  * @param props 标识与原生按钮属性
  * @returns 选项按钮
  */
-export function TabsTrigger({ className, value, children, ...props }: TabsTriggerProps) {
+export function TabsTrigger({ className, value, children, style, ...props }: TabsTriggerProps) {
   const ctx = useTabsContext();
   const reduce = useReducedMotion();
   const selected = ctx.value === value;
   const sliding = selected && ctx.animated && ctx.variant === "segmented";
+  const presetSize = typeof ctx.size === "number" ? "md" : ctx.size;
   const sizeClass =
-    ctx.size === "sm" ? "h-7 px-2.5 text-xs" : ctx.size === "lg" ? "h-10 px-4 text-base" : "h-8 px-3 text-sm";
+    presetSize === "sm"
+      ? "h-7 px-2.5 text-xs"
+      : presetSize === "lg"
+        ? "h-10 px-4 text-base"
+        : "h-8 px-3 text-sm";
 
   return (
     <button
@@ -198,6 +204,7 @@ export function TabsTrigger({ className, value, children, ...props }: TabsTrigge
       data-state={selected ? "active" : "inactive"}
       data-star-motion=""
       data-star-tabs-trigger=""
+      style={{ ...customSizeStyle(ctx.size), ...style }}
       onClick={() => ctx.setValue(value)}
       className={cn(
         "relative inline-flex shrink-0 touch-manipulation items-center justify-center whitespace-nowrap font-medium max-sm:min-h-10",

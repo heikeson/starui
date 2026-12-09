@@ -1,5 +1,6 @@
 import type { ReactNode, SVGProps } from "react";
 import { cn } from "../../lib/cn";
+import { customBoxStyle } from "../../lib/control-size";
 
 const SIZE_CLASS = {
   sm: "size-3.5",
@@ -9,8 +10,8 @@ const SIZE_CLASS = {
 
 /** 转圈属性 */
 export interface SpinnerProps extends Omit<SVGProps<SVGSVGElement>, "children"> {
-  /** 尺寸 */
-  size?: keyof typeof SIZE_CLASS;
+  /** 尺寸；传数字按 px 宽高自定义 */
+  size?: keyof typeof SIZE_CLASS | number;
   /** 语气 */
   tone?: "current" | "primary" | "muted";
   /** 无障碍文案 / 可选可见标签；传空字符串则视为纯装饰 */
@@ -30,14 +31,17 @@ export function Spinner({
   label = "加载中",
   showLabel = false,
   className,
+  style,
   ...props
 }: SpinnerProps) {
   const ariaLabel = typeof label === "string" ? label : "加载中";
+  const presetSize = typeof size === "number" ? "md" : size;
+  const sizeStyle = customBoxStyle(size);
   const icon = (
     <svg
       className={cn(
         "animate-spin shrink-0",
-        SIZE_CLASS[size],
+        SIZE_CLASS[presetSize],
         tone === "primary" && "text-[var(--star-primary)]",
         tone === "muted" && "text-[var(--star-fg-3)]",
         !showLabel && className,
@@ -50,6 +54,7 @@ export function Spinner({
       data-star-spinner=""
       data-star-motion=""
       {...props}
+      style={{ ...sizeStyle, ...style }}
     >
       <circle cx="12" cy="12" r="9" stroke="currentColor" strokeOpacity="0.25" strokeWidth="2.5" />
       <path

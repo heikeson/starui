@@ -19,6 +19,18 @@ function renderTabs() {
 }
 
 describe("Tabs", () => {
+  it("size 传数字时按 px 写触发器高度", () => {
+    render(
+      <Tabs defaultValue="one" size={36}>
+        <TabsList aria-label="尺寸">
+          <TabsTrigger value="one">第一</TabsTrigger>
+        </TabsList>
+      </Tabs>,
+    );
+
+    expect(screen.getByRole("tab", { name: "第一" })).toHaveStyle({ height: "36px" });
+  });
+
   it("默认展示第一个面板", () => {
     renderTabs();
 

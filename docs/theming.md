@@ -388,6 +388,68 @@ const design: StarDesignTokens = {
 </div>
 ```
 
+### 控件尺寸
+
+控件高度走 8pt 阶梯，四个令牌同时供 Button / Input / Select / Segmented /
+DatePicker / TimePicker / DateTimePicker / HoldToConfirm 使用：
+
+| 令牌 | 默认 | 对应档位 |
+| --- | --- | --- |
+| `--star-control-h-sm` | `2rem` (32px) | `sm` / `small` |
+| `--star-control-h-md` | `2.5rem` (40px) | `md` / `medium`（默认） |
+| `--star-control-h-lg` | `3rem` (48px) | `lg` / `large` |
+| `--star-control-h-xl` | `3.5rem` (56px) | `xl` |
+
+想整体改一套密度，用 `SizeProvider` 包住子树；数字按 px，也可以传任意 CSS 长度：
+
+```tsx
+import { Button, SizeProvider } from "@heikeson/starui";
+
+<SizeProvider sm={28} md={36} lg={44} xl={52}>
+  <Button size="md">36px 高</Button>
+  <Button size={44}>单实例 44px</Button>
+</SizeProvider>;
+```
+
+`SizeProvider` 只写 `--star-control-*` 变量、不产生布局盒（`display: contents`），
+所以不会打断 flex / grid。也可以挂在 `ThemeProvider` 上：
+
+```tsx
+<ThemeProvider design={{ vars: { "control-h-md": 36, "control-h-lg": "2.75rem" } }}>
+  <App />
+</ThemeProvider>;
+```
+
+单实例自定义：带尺寸档位的组件都可以直接把 `size` 传成数字，只影响这一枚，
+其余字号与内边距沿用默认档位。
+
+| 组件 | 单实例写法 | 作用 |
+| --- | --- | --- |
+| `Button` / `IconButton` | `<Button size={44}>` / `<IconButton size={44} />` | 高度 / 宽高 |
+| `Input` | `<Input size={36} />` | 高度 |
+| `Select` | `<Select size={36} />` | 最小高度 |
+| `Segmented` | `<Segmented size={36} />` | 选项高度 |
+| `Tag` | `<Tag size={30}>` | 高度 |
+| `Textarea` | `<Textarea size={120} />` | 最小高度 |
+| `Tabs` | `<Tabs size={36}>` | 触发器高度 |
+| `Rate` | `<Rate size={22} />` | 图标尺寸 |
+| `Spinner` / `SuccessCheck` | `<Spinner size={18} />` | 图标宽高 |
+| `DatePicker` / `TimePicker` / `DateTimePicker` | `<DatePicker size={44} />` | 触发器高度 |
+| `HoldToConfirm` | `<HoldToConfirm size={44} />` | 高度 |
+| `Avatar` / `Cursor` | `<Avatar size={48} />` / `<Cursor size={24} />` | 宽高 |
+
+```tsx
+<div className="flex items-center gap-3">
+  <Button size={44}>44px 按钮</Button>
+  <Input size={36} placeholder="36px 输入框" />
+  <Tag size={30}>30px 标签</Tag>
+</div>
+```
+
+`Card` / `Title` / `Stat` 等排版型组件的 `size` 控制的是字号与密度，不接受 px
+高度；需要改这类外观请用 `className` 或对应的设计令牌。触控场景建议不低于
+44px；Input 在窄屏已自动抬到 44px。
+
 ## 暗色策略
 
 库不监听 `prefers-color-scheme`，避免和宿主的主题系统打架。二选一：

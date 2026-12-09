@@ -4,6 +4,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } f
 import { ScopedPortal } from "../portal";
 import dayjs from "dayjs";
 import { cn } from "../../lib/cn";
+import { customSizeStyle } from "../../lib/control-size";
 import { useControllableState } from "../../hooks";
 import { buildMonthGrid } from "../calendar";
 
@@ -20,8 +21,8 @@ export type DatePickerValue = Date | [Date, Date];
 export interface DatePickerProps {
   /** 模式，默认 date */
   mode?: DatePickerMode;
-  /** 尺寸，默认 medium */
-  size?: DatePickerSize;
+  /** 尺寸，默认 medium；传数字按 px 高度自定义 */
+  size?: DatePickerSize | number;
   /** 受控值 */
   value?: DatePickerValue;
   /** 非受控初始值 */
@@ -47,9 +48,9 @@ export interface DatePickerProps {
 }
 
 const SIZE_CLASS: Record<DatePickerSize, string> = {
-  small: "h-8 px-2.5 text-xs",
-  medium: "h-10 px-3 text-sm",
-  large: "h-12 px-4 text-base",
+  small: "h-[var(--star-control-h-sm)] px-2.5 text-xs",
+  medium: "h-[var(--star-control-h-md)] px-3 text-sm",
+  large: "h-[var(--star-control-h-lg)] px-4 text-base",
 };
 
 const WEEK = ["一", "二", "三", "四", "五", "六", "日"];
@@ -287,6 +288,8 @@ export function DatePicker({
   label = "选择日期",
   className,
 }: DatePickerProps) {
+  const presetSize = typeof size === "number" ? "medium" : size;
+  const sizeStyle = customSizeStyle(size);
   const [current, setCurrent] = useControllableState<DatePickerValue | undefined>({
     value,
     defaultValue,
@@ -456,8 +459,9 @@ export function DatePicker({
           "transition-[border-color,box-shadow] duration-[var(--star-duration)]",
           "hover:border-[var(--star-fg-3)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]",
           "disabled:cursor-not-allowed disabled:opacity-50",
-          SIZE_CLASS[size],
+          SIZE_CLASS[presetSize],
         )}
+        style={sizeStyle}
       >
         <span className={cn("truncate tabular-nums", !text && "text-[var(--star-fg-3)]")}>
           {text || placeholder}

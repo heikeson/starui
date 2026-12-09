@@ -23,6 +23,12 @@ export {
   useOptionalStylePacks,
 } from "./style-pack-provider";
 export type { StylePackProviderProps } from "./style-pack-provider";
+export { CONTROL_SIZE_KEYS, SizeProvider } from "./size-provider";
+export type {
+  ControlSizeKey,
+  ControlSizeValue,
+  SizeProviderProps,
+} from "./size-provider";
 export {
   StylePackRegistry,
   defineStylePack,

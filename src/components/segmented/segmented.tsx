@@ -11,6 +11,7 @@ import {
 } from "react";
 import { useControllableState } from "../../hooks";
 import { cn } from "../../lib/cn";
+import { customSizeStyle } from "../../lib/control-size";
 
 /** 分段选项 */
 export interface SegmentedOption {
@@ -37,8 +38,8 @@ export interface SegmentedProps
   defaultValue?: string;
   /** 选中值变化回调 */
   onValueChange?: (value: string) => void;
-  /** 尺寸，默认 md */
-  size?: "sm" | "md" | "lg";
+  /** 尺寸，默认 md；传数字按 px 高度自定义 */
+  size?: "sm" | "md" | "lg" | number;
   /** 撑满容器，各选项等分 */
   block?: boolean;
   /** 整体禁用 */
@@ -48,9 +49,9 @@ export interface SegmentedProps
 }
 
 const SIZE_CLASS = {
-  sm: "h-8 px-2.5 text-xs",
-  md: "h-10 px-3 text-sm",
-  lg: "h-11 px-4 text-base",
+  sm: "h-[var(--star-control-h-sm)] px-2.5 text-xs",
+  md: "h-[var(--star-control-h-md)] px-3 text-sm",
+  lg: "h-[var(--star-control-h-lg)] px-4 text-base",
 } as const;
 
 /**
@@ -73,6 +74,8 @@ export function Segmented({
   onKeyDown,
   ...props
 }: SegmentedProps) {
+  const presetSize = typeof size === "number" ? "md" : size;
+  const sizeStyle = customSizeStyle(size);
   const firstEnabled = options.find((option) => !option.disabled)?.value ?? "";
   const [current, setCurrent] = useControllableState({
     value,
@@ -193,13 +196,14 @@ export function Segmented({
               "transition-colors duration-[var(--star-duration-fast)]",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]",
               "disabled:cursor-not-allowed disabled:text-[var(--star-fg-3)]",
-              SIZE_CLASS[size],
+              SIZE_CLASS[presetSize],
               block && "flex-1",
               selected
                 ? "text-[var(--star-fg)]"
                 : "text-[var(--star-fg-2)] hover:text-[var(--star-fg)]",
               !animated && selected && "bg-[var(--star-surface)] shadow-[var(--star-shadow-card)]",
             )}
+            style={sizeStyle}
           >
             {option.icon ? (
               <span aria-hidden="true" className="grid shrink-0 place-items-center [&>svg]:size-4">

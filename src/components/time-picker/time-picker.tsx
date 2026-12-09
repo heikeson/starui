@@ -5,6 +5,7 @@ import { ScopedPortal } from "../portal";
 import dayjs from "dayjs";
 import customParseFormat from "dayjs/plugin/customParseFormat";
 import { cn } from "../../lib/cn";
+import { customSizeStyle } from "../../lib/control-size";
 import { useControllableState } from "../../hooks";
 import { TimeColumn } from "./time-column";
 
@@ -19,8 +20,8 @@ export interface TimePickerProps {
   format?: "HH:mm" | "HH:mm:ss";
   /** 分钟步长 */
   step?: 1 | 5 | 15 | 30;
-  /** 尺寸 */
-  size?: TimePickerSize;
+  /** 尺寸；传数字按 px 高度自定义 */
+  size?: TimePickerSize | number;
   /** 受控值 */
   value?: string;
   /** 非受控初始值 */
@@ -42,9 +43,9 @@ export interface TimePickerProps {
 }
 
 const SIZE_CLASS: Record<TimePickerSize, string> = {
-  small: "h-8 px-2.5 text-xs",
-  medium: "h-10 px-3 text-sm",
-  large: "h-12 px-4 text-base",
+  small: "h-[var(--star-control-h-sm)] px-2.5 text-xs",
+  medium: "h-[var(--star-control-h-md)] px-3 text-sm",
+  large: "h-[var(--star-control-h-lg)] px-4 text-base",
 };
 
 const COLUMN_HEIGHT = 168;
@@ -79,6 +80,8 @@ export function TimePicker({
   label = "选择时间",
   className,
 }: TimePickerProps) {
+  const presetSize = typeof size === "number" ? "medium" : size;
+  const sizeStyle = customSizeStyle(size);
   const [current, setCurrent] = useControllableState({
     value,
     defaultValue,
@@ -219,8 +222,9 @@ export function TimePicker({
           "transition-[border-color,box-shadow] duration-[var(--star-duration)]",
           "hover:border-[var(--star-fg-3)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]",
           "disabled:cursor-not-allowed disabled:opacity-50",
-          SIZE_CLASS[size],
+          SIZE_CLASS[presetSize],
         )}
+        style={sizeStyle}
       >
         <span className={cn("truncate tabular-nums", !current && "text-[var(--star-fg-3)]")}>
           {current || placeholder}

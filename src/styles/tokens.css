@@ -27,6 +27,13 @@
   --star-radius-lg: 14px;
   --star-radius-full: 999px;
 
+  /* 控件尺寸阶梯：8pt 网格（sm 32 / md 40 / lg 48 / xl 56）。
+     组件用 h-[var(--star-control-h-md)] 引用，可用 SizeProvider 或令牌整体改 px。 */
+  --star-control-h-sm: 2rem;
+  --star-control-h-md: 2.5rem;
+  --star-control-h-lg: 3rem;
+  --star-control-h-xl: 3.5rem;
+
   /* 版式容器 */
   --star-content-prose: 42rem;
   --star-content-width: 68rem;

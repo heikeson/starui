@@ -1,5 +1,6 @@
 import type { CSSProperties, HTMLAttributes, KeyboardEvent, MouseEvent, ReactNode } from "react";
 import { cn } from "../../lib/cn";
+import { customSizeStyle } from "../../lib/control-size";
 
 /** 尺寸：24 / 32 / 40 高，字号 12 / 14 / 16 */
 export type TagSize = "small" | "medium" | "large";
@@ -28,8 +29,8 @@ export type TagColor =
 
 /** 标签属性 */
 export interface TagProps extends Omit<HTMLAttributes<HTMLSpanElement>, "onClick"> {
-  /** 尺寸，默认 medium */
-  size?: TagSize;
+  /** 尺寸，默认 medium；传数字按 px 高度自定义 */
+  size?: TagSize | number;
   /** 外观，默认 soft */
   variant?: TagVariant;
   /** 形状，默认 pill */
@@ -101,6 +102,7 @@ export function Tag({
 }: TagProps) {
   const named = color !== "default" ? PALETTE[color as Exclude<TagColor, "default">] : undefined;
   const isCustomHex = !named && color !== "default";
+  const presetSize = typeof size === "number" ? "medium" : size;
 
   const vars = {
     "--tag-color": isCustomHex ? color : (named?.base ?? "var(--star-fg-2)"),
@@ -144,19 +146,19 @@ export function Tag({
       data-shape={shape}
       data-dot={String(dot)}
       data-variant={variant}
-      data-size={size}
+      data-size={String(size)}
       data-color={color}
       role={interactive ? "button" : undefined}
       tabIndex={interactive ? 0 : undefined}
       aria-disabled={disabled || undefined}
       onClick={interactive ? handleClick : undefined}
       onKeyDown={handleKeyDown}
-      style={vars}
+      style={{ ...vars, ...customSizeStyle(size), ...style }}
       className={cn(
         "inline-flex select-none items-center whitespace-nowrap border-[1.5px] font-semibold leading-none",
         shape === "pill" ? "rounded-[var(--star-radius-full)]" : "rounded-[var(--star-radius-sm)]",
         "transition-[background-color,border-color,color,transform,box-shadow] duration-[var(--star-duration)] ease-[var(--star-ease-standard)]",
-        SIZE_CLASS[size],
+        SIZE_CLASS[presetSize],
         variant === "solid" &&
           "border-[var(--tag-border)] bg-[var(--tag-bg)] text-[var(--tag-fg)]",
         variant === "soft" && "border-transparent bg-[var(--tag-bg)] text-[var(--tag-fg)]",

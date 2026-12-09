@@ -10,6 +10,7 @@ export function InputDemo() {
       <Input size="sm" placeholder="小号 · 32" />
       <Input placeholder="中号 · 40" />
       <Input size="lg" placeholder="大号 · 48" />
+      <Input size={36} placeholder="单实例 · size=36" />
 
       <Input
         value={keyword}

@@ -5,6 +5,7 @@ import { ScopedPortal } from "../portal";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useControllableState } from "../../hooks";
 import { cn } from "../../lib/cn";
+import { customSizeStyle } from "../../lib/control-size";
 import { EASE_IN_FAST, REDUCED_FADE, SPRING_POP } from "../../lib/motion";
 
 /** 选项 */
@@ -41,8 +42,8 @@ export interface SelectProps<V extends SelectValue = string> {
   onValueChange?: (value: V) => void;
   /** 未选中时的占位文本 */
   placeholder?: string;
-  /** 尺寸，默认 md */
-  size?: SelectSize;
+  /** 尺寸，默认 md；传数字按 px 最小高度自定义 */
+  size?: SelectSize | number;
   /** 状态 */
   status?: SelectStatus;
   /** 多选 */
@@ -66,9 +67,9 @@ export interface SelectProps<V extends SelectValue = string> {
 }
 
 const SIZE_CLASS: Record<SelectSize, string> = {
-  sm: "min-h-8 min-w-40 px-2.5 text-xs",
-  md: "min-h-10 min-w-48 px-3 text-sm",
-  lg: "min-h-12 min-w-56 px-4 text-base",
+  sm: "min-h-[var(--star-control-h-sm)] min-w-40 px-2.5 text-xs",
+  md: "min-h-[var(--star-control-h-md)] min-w-48 px-3 text-sm",
+  lg: "min-h-[var(--star-control-h-lg)] min-w-56 px-4 text-base",
 };
 
 const STATUS_BORDER: Record<SelectStatus, string> = {
@@ -111,6 +112,8 @@ export function Select<V extends SelectValue = string>({
   matchTriggerWidth = true,
   className,
 }: SelectProps<V>) {
+  const presetSize = typeof size === "number" ? "md" : size;
+  const sizeStyle = customSizeStyle(size, "minHeight");
   const [current, setCurrent] = useControllableState<SelectValue>({
     value: value as SelectValue | undefined,
     defaultValue: (defaultValue ?? (multiple ? [] : "")) as SelectValue,
@@ -400,7 +403,7 @@ export function Select<V extends SelectValue = string>({
         aria-disabled={disabled || undefined}
         aria-invalid={status === "error" || undefined}
         data-status={status}
-        data-size={size}
+        data-size={String(size)}
         data-star-motion=""
         onClick={() => !disabled && setOpen((state) => !state)}
         onKeyDown={(event) => {
@@ -426,9 +429,10 @@ export function Select<V extends SelectValue = string>({
           "transition-[border-color,box-shadow] duration-[var(--star-duration)] ease-[var(--star-ease-standard)]",
           "hover:border-[var(--star-fg-3)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]",
           disabled && "cursor-not-allowed opacity-50",
-          SIZE_CLASS[size],
+          SIZE_CLASS[presetSize],
           STATUS_BORDER[status],
         )}
+        style={sizeStyle}
       >
         <span className="flex min-w-0 flex-1 flex-wrap items-center gap-1">
           {multiple && selected.length ? (

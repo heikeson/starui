@@ -3,6 +3,7 @@
 import { forwardRef, type ReactNode } from "react";
 import { motion, useReducedMotion, type HTMLMotionProps } from "motion/react";
 import { cn } from "../../lib/cn";
+import { customSizeStyle } from "../../lib/control-size";
 import { SPRING_SNAPPY } from "../../lib/motion";
 import { Spinner } from "../spinner";
 
@@ -35,11 +36,11 @@ interface ButtonVariantOptions {
 }
 
 const SIZE_CLASS: Record<ButtonSize, string> = {
-  sm: "h-8 px-3 text-sm",
-  md: "h-10 px-4 text-sm",
-  lg: "h-11 px-5 text-base",
-  xl: "h-13 px-6 text-lg",
-  icon: "size-10 p-0",
+  sm: "h-[var(--star-control-h-sm)] px-3 text-sm",
+  md: "h-[var(--star-control-h-md)] px-4 text-sm",
+  lg: "h-[var(--star-control-h-lg)] px-5 text-base",
+  xl: "h-[var(--star-control-h-xl)] px-6 text-lg",
+  icon: "size-[var(--star-control-h-md)] p-0",
 };
 
 const TYPE_CLASS: Record<ButtonType, string> = {
@@ -109,8 +110,8 @@ export interface ButtonProps extends Omit<HTMLMotionProps<"button">, "children" 
   type?: ButtonType;
   /** 旧版外观命名，保留兼容 */
   variant?: ButtonVariant;
-  /** 尺寸，默认 md */
-  size?: ButtonSize;
+  /** 尺寸，默认 md；传数字按 px 高度自定义 */
+  size?: ButtonSize | number;
   /** 圆角：sm / md / lg / full，或任意 CSS 值；默认跟随令牌 sm */
   radius?: ButtonRadius;
   /** 危险操作 */
@@ -159,19 +160,21 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   const reduce = useReducedMotion();
   const pressable = !disabled && !loading && !reduce;
   const dataType = type ?? (variant ? LEGACY_DATA_TYPE[variant] : "primary");
+  const presetSize = typeof size === "number" ? "md" : size;
 
   return (
     <motion.button
       ref={ref}
       type={htmlType}
       className={cn(
-        buttonVariants({ type, variant, size, block, fullWidth, danger }),
+        buttonVariants({ type, variant, size: presetSize, block, fullWidth, danger }),
         reduce && "active:brightness-[0.97]",
         className,
       )}
       disabled={Boolean(disabled) || loading}
       aria-busy={loading || undefined}
       style={{
+        ...customSizeStyle(size),
         ...(radius
           ? { borderRadius: RADIUS_VALUE[radius as keyof typeof RADIUS_VALUE] ?? radius }
           : null),
@@ -179,7 +182,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       }}
       data-type={dataType}
       data-star-button=""
-      data-size={size}
+      data-size={String(size)}
       data-danger={String(danger)}
       data-block={String(block || fullWidth)}
       whileTap={pressable ? { scale: 0.95 } : undefined}

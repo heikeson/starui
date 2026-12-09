@@ -15,6 +15,11 @@ describe("Tag", () => {
     expect(screen.getByText("大").parentElement).toHaveClass("h-10");
   });
 
+  it("size 传数字时只改这一枚的高度", () => {
+    render(<Tag size={30}>自定义</Tag>);
+    expect(screen.getByText("自定义").parentElement).toHaveStyle({ height: "30px" });
+  });
+
   it("颜色写进 CSS 变量：命名色与自定义 hex 都支持", () => {
     const { container, rerender } = render(<Tag color="success">命名色</Tag>);
     const root = () => container.querySelector<HTMLElement>("[data-star-motion]");

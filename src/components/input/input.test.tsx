@@ -31,6 +31,14 @@ describe("Input", () => {
   it("尺寸切到 sm 时高度变 32", () => {
     render(<Input size="sm" placeholder="小号" />);
 
-    expect(screen.getByPlaceholderText("小号")).toHaveClass("h-8");
+    expect(screen.getByPlaceholderText("小号")).toHaveClass(
+      "h-[var(--star-control-h-sm)]",
+    );
+  });
+
+  it("size 传数字时按 px 写行内高度", () => {
+    render(<Input size={36} placeholder="自定义" />);
+
+    expect(screen.getByPlaceholderText("自定义")).toHaveStyle({ height: "36px" });
   });
 });

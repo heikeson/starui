@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, type MouseEvent, type ReactNode } from "react";
+import { useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { cn } from "../../lib/cn";
+import { customBoxStyle } from "../../lib/control-size";
 
 /** 评分属性 */
 export interface RateProps {
@@ -21,8 +22,8 @@ export interface RateProps {
   clearable?: boolean;
   /** 自定义字符 */
   character?: ReactNode;
-  /** 尺寸，默认 md */
-  size?: "sm" | "md" | "lg";
+  /** 尺寸，默认 md；传数字按 px 图标尺寸自定义 */
+  size?: "sm" | "md" | "lg" | number;
   /** 无障碍名称，默认「评分」 */
   label?: string;
   /** 追加到根节点的类名 */
@@ -35,9 +36,9 @@ const SIZE_CLASS = {
   lg: "size-6",
 } as const;
 
-function DefaultCharacter({ className }: { className?: string }) {
+function DefaultCharacter({ className, style }: { className?: string; style?: CSSProperties }) {
   return (
-    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className} style={style}>
       <path d="M12 3.6l2.5 5.1 5.6.8-4 3.9.9 5.6-5-2.6-5 2.6.9-5.6-4-3.9 5.6-.8z" />
     </svg>
   );
@@ -67,6 +68,8 @@ export function Rate({
   const current = value ?? internal;
   const shown = hovered || current;
   const step = allowHalf ? 0.5 : 1;
+  const presetSize = typeof size === "number" ? "md" : size;
+  const iconStyle = customBoxStyle(size);
 
   function pick(next: number) {
     if (readOnly) return;
@@ -86,7 +89,7 @@ export function Rate({
       role="radiogroup"
       aria-label={label}
       data-star-rate=""
-      data-size={size}
+      data-size={String(size)}
       data-allow-half={String(allowHalf)}
       className={cn("inline-flex items-center gap-1", className)}
       onMouseLeave={() => setHovered(0)}
@@ -104,7 +107,13 @@ export function Rate({
       {Array.from({ length: max }, (_, index) => {
         const score = index + 1;
         const fill = shown >= score ? 100 : shown > score - 1 ? (shown - (score - 1)) * 100 : 0;
-        const char = character ?? <DefaultCharacter className={SIZE_CLASS[size]} />;
+        const char =
+          character ?? (
+            <DefaultCharacter
+              className={typeof size === "number" ? undefined : SIZE_CLASS[presetSize]}
+              style={iconStyle}
+            />
+          );
         return (
           <button
             key={score}
@@ -124,6 +133,7 @@ export function Rate({
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]",
               readOnly ? "cursor-default" : "cursor-pointer hover:scale-110",
             )}
+            style={iconStyle}
           >
             <span className="text-[var(--star-border-strong)]" aria-hidden="true">{char}</span>
             <span

@@ -13,6 +13,11 @@ describe("Spinner", () => {
     expect(container.firstElementChild).toHaveClass("size-3.5");
   });
 
+  it("size 传数字时按 px 写宽高", () => {
+    const { container } = render(<Spinner size={18} />);
+    expect(container.firstElementChild).toHaveStyle({ width: "18px", height: "18px" });
+  });
+
   it("tone=primary 使用主色", () => {
     const { container } = render(<Spinner tone="primary" />);
     expect(container.firstElementChild).toHaveClass("text-[var(--star-primary)]");

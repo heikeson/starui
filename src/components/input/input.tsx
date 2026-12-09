@@ -7,6 +7,7 @@ import {
   type ReactNode,
 } from "react";
 import { cn } from "../../lib/cn";
+import { customSizeStyle } from "../../lib/control-size";
 
 /** 输入框尺寸 */
 export type InputSize = "sm" | "md" | "lg";
@@ -18,8 +19,8 @@ export type InputStatus = "default" | "success" | "warning" | "error";
 export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "size" | "prefix"> {
   /** 校验失败态；等价于 status="error" */
   invalid?: boolean;
-  /** 尺寸，默认 md；sm 32、md 40、lg 48 */
-  size?: InputSize;
+  /** 尺寸，默认 md；sm 32、md 40、lg 48；传数字按 px 高度自定义 */
+  size?: InputSize | number;
   /** 状态 */
   status?: InputStatus;
   /** 前置内容（图标 / 单位） */
@@ -39,9 +40,9 @@ export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 
 }
 
 const SIZE_CLASS: Record<InputSize, string> = {
-  sm: "h-8 text-xs",
-  md: "h-10 text-sm",
-  lg: "h-12 text-sm",
+  sm: "h-[var(--star-control-h-sm)] text-xs",
+  md: "h-[var(--star-control-h-md)] text-sm",
+  lg: "h-[var(--star-control-h-lg)] text-base",
 };
 
 const STATUS_BORDER: Record<InputStatus, string> = {
@@ -71,6 +72,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
     clearable = false,
     onClear,
     onChange,
+    style,
     type = "text",
     value,
     defaultValue,
@@ -92,6 +94,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
     if (value === undefined) setUncontrolledLength(event.target.value.length);
     onChange?.(event);
   };
+  const presetSize = typeof size === "number" ? "md" : size;
+  const sizeStyle = customSizeStyle(size);
   const fieldClass = cn(
     "w-full min-w-0 bg-transparent text-[var(--star-fg)] placeholder:text-[var(--star-fg-3)]",
     "focus-visible:outline-none",
@@ -103,17 +107,18 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
     <div
       data-star-input=""
       data-status={resolvedStatus}
-      data-size={size}
+      data-size={String(size)}
       className={cn(
         "flex w-full items-center gap-2 rounded-[var(--star-radius-sm)] border bg-[var(--star-surface)] px-3",
         "transition-[border-color,box-shadow] duration-[var(--star-duration)] ease-[var(--star-ease-standard)]",
         "focus-within:ring-2",
         "has-[input:disabled]:cursor-not-allowed has-[input:disabled]:opacity-60",
-        SIZE_CLASS[size],
+        SIZE_CLASS[presetSize],
         STATUS_BORDER[resolvedStatus],
         "max-sm:h-11",
         !prefix && !suffix && !showClear && !showCount && className,
       )}
+      style={sizeStyle}
     >
       {prefix ? (
         <span aria-hidden="true" className="shrink-0 text-[var(--star-fg-3)]">
@@ -131,6 +136,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
         className={cn(fieldClass, !prefix && !suffix && !showClear && !showCount && "px-0")}
         onChange={handleChange}
         {...props}
+        style={style}
       />
 
       {showClear ? (
@@ -172,9 +178,9 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
           aria-invalid={resolvedStatus === "error" || undefined}
           data-star-input=""
           data-status={resolvedStatus}
-          data-size={size}
+          data-size={String(size)}
           className={cn(
-            SIZE_CLASS[size],
+            SIZE_CLASS[presetSize],
             "w-full rounded-[var(--star-radius-sm)] border bg-[var(--star-surface)] px-3",
             "transition-[border-color,box-shadow] duration-[var(--star-duration)] ease-[var(--star-ease-standard)]",
             "focus-visible:outline-none focus-visible:ring-2",
@@ -182,6 +188,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
             STATUS_BORDER[resolvedStatus],
             className,
           )}
+          style={{ ...sizeStyle, ...style }}
           onChange={handleChange}
           {...props}
         />

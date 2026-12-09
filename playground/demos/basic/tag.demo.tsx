@@ -31,6 +31,10 @@ export function TagDemo() {
         <Tag size="small">small 24</Tag>
         <Tag size="medium">medium 32</Tag>
         <Tag size="large">large 40</Tag>
+        <Tag size={30}>size=30</Tag>
+        <Tag size={36} variant="outlined" color="primary">
+          size=36
+        </Tag>
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
