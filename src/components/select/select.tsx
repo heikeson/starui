@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { ScopedPortal } from "../portal";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useControllableState } from "../../hooks";
+import { useAnchoredPanel } from "../../hooks/use-anchored-panel";
+import { useDismissOnOutside } from "../../hooks/use-dismiss-on-outside";
 import { cn } from "../../lib/cn";
 import { customSizeStyle } from "../../lib/control-size";
 import { EASE_IN_FAST, REDUCED_FADE, SPRING_POP } from "../../lib/motion";
@@ -79,14 +81,6 @@ const STATUS_BORDER: Record<SelectStatus, string> = {
   error: "border-[var(--star-danger)]",
 };
 
-interface SelectPortalPosition {
-  left: number;
-  width: number;
-  maxHeight: number;
-  top?: number;
-  bottom?: number;
-}
-
 /**
  * 选择器
  * 触发器是 `combobox`，面板是 `listbox`：方向键移动、Enter 选中、Esc 收起；
@@ -122,13 +116,33 @@ export function Select<V extends SelectValue = string>({
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
   const [query, setQuery] = useState("");
-  const [portalPosition, setPortalPosition] = useState<SelectPortalPosition>();
   const reduce = useReducedMotion();
   const baseId = useId();
   const listId = `${baseId}-listbox`;
   const triggerRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
+  // 引用必须稳定：定位 effect 依赖它，换成内联函数会让每次渲染都重新测量
+  const resolveWidth = useCallback(
+    ({ trigger }: { trigger: DOMRect }) =>
+      Math.max(matchTriggerWidth ? trigger.width : 192, 160),
+    [matchTriggerWidth],
+  );
+  const panelPosition = useAnchoredPanel({
+    open: open && popup === "portal",
+    triggerRef,
+    panelRef,
+    width: resolveWidth,
+    gap: 6,
+    naturalHeight: 320,
+    maxHeightCap: 320,
+    // 选项会随搜索变短变长，用内容高度判断翻转、恒定给出高度上限
+    flipThreshold: "content",
+    maxHeightMode: "cap",
+    // 上翻时贴住触发器上边，避免面板高度变化时整体上下跳
+    anchor: "bottom",
+    placement,
+  });
 
   const values = multiple
     ? Array.isArray(current)
@@ -140,85 +154,11 @@ export function Select<V extends SelectValue = string>({
     ? options.filter((option) => option.label.toLowerCase().includes(query.toLowerCase()))
     : options;
 
-  useEffect(() => {
-    if (!open) return;
-    function handlePointerDown(event: PointerEvent) {
-      const target = event.target as Node;
-      if (panelRef.current?.contains(target) || triggerRef.current?.contains(target)) return;
-      setOpen(false);
-    }
-    document.addEventListener("pointerdown", handlePointerDown);
-    return () => document.removeEventListener("pointerdown", handlePointerDown);
-  }, [open]);
-
-  useLayoutEffect(() => {
-    if (!open || popup !== "portal") {
-      setPortalPosition(undefined);
-      return;
-    }
-
-    let frame = 0;
-
-    function place() {
-      const trigger = triggerRef.current?.getBoundingClientRect();
-      if (!trigger) return;
-      const edge = 12;
-      const gap = 6;
-      const maxPanelHeight = 320;
-      const width = Math.min(
-        Math.max(matchTriggerWidth ? trigger.width : 192, 160),
-        window.innerWidth - edge * 2,
-      );
-      const below = window.innerHeight - trigger.bottom - gap - edge;
-      const above = trigger.top - gap - edge;
-      const contentHeight = Math.min(
-        panelRef.current?.scrollHeight ?? maxPanelHeight,
-        maxPanelHeight,
-      );
-      const direction =
-        placement === "top" ||
-        (placement === "auto" && below < contentHeight && above > below)
-          ? "top"
-          : "bottom";
-      const maxHeight = Math.min(
-        direction === "top" ? above : below,
-        maxPanelHeight,
-      );
-
-      setPortalPosition({
-        left: Math.min(Math.max(edge, trigger.left), window.innerWidth - width - edge),
-        width,
-        maxHeight: Math.max(120, maxHeight),
-        ...(direction === "top"
-          ? { bottom: window.innerHeight - trigger.top + gap }
-          : { top: trigger.bottom + gap }),
-      });
-    }
-
-    function queuePlace() {
-      if (frame) return;
-      frame = window.requestAnimationFrame(() => {
-        frame = 0;
-        place();
-      });
-    }
-
-    function handleScroll(event: Event) {
-      if (event.target instanceof Node && panelRef.current?.contains(event.target)) return;
-      queuePlace();
-    }
-
-    place();
-    const initialFrame = window.requestAnimationFrame(place);
-    window.addEventListener("resize", queuePlace);
-    window.addEventListener("scroll", handleScroll, true);
-    return () => {
-      window.cancelAnimationFrame(initialFrame);
-      if (frame) window.cancelAnimationFrame(frame);
-      window.removeEventListener("resize", queuePlace);
-      window.removeEventListener("scroll", handleScroll, true);
-    };
-  }, [matchTriggerWidth, open, placement, popup]);
+  useDismissOnOutside({
+    enabled: open,
+    keepRefs: [triggerRef, panelRef],
+    onDismiss: () => setOpen(false),
+  });
 
   useEffect(() => {
     if (open) {
@@ -298,12 +238,12 @@ export function Select<V extends SelectValue = string>({
         popup === "portal"
           ? {
               position: "fixed",
-              left: portalPosition?.left ?? 0,
-              top: portalPosition?.top,
-              bottom: portalPosition?.bottom,
-              width: portalPosition?.width,
-              maxHeight: portalPosition?.maxHeight,
-              visibility: portalPosition ? "visible" : "hidden",
+              left: panelPosition?.left ?? 0,
+              top: panelPosition?.top,
+              bottom: panelPosition?.bottom,
+              width: panelPosition?.width,
+              maxHeight: panelPosition?.maxHeight,
+              visibility: panelPosition ? "visible" : "hidden",
             }
           : undefined
       }

@@ -1,11 +1,13 @@
 "use client";
 
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { ScopedPortal } from "../portal";
 import dayjs from "dayjs";
 import { Calendar } from "../calendar";
 import { TimeColumn } from "../time-picker/time-column";
 import { useControllableState } from "../../hooks";
+import { useAnchoredPanel } from "../../hooks/use-anchored-panel";
+import { useDismissOnOutside } from "../../hooks/use-dismiss-on-outside";
 import { cn } from "../../lib/cn";
 import { customSizeStyle } from "../../lib/control-size";
 
@@ -95,18 +97,23 @@ export function DateTimePicker({
   const [open, setOpen] = useState(false);
   const [view, setView] = useState(() => startOfMonth(current ?? new Date()));
   const [draft, setDraft] = useState<Date | undefined>(() => current);
-  const [position, setPosition] = useState<{
-    left: number;
-    top: number;
-    width: number;
-    maxHeight?: number;
-  }>();
   const showSeconds = format.includes("ss");
   const baseId = useId();
   const panelId = `${baseId}-datetime-panel`;
   const rootRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  // 日历 + 时间列的单面板：512 宽、440 自然高度，窄屏交给 hook 铺满视口
+  const position = useAnchoredPanel({
+    open,
+    triggerRef,
+    panelRef,
+    width: 512,
+    naturalHeight: 440,
+    flipThreshold: 440,
+    minUsableHeight: 260,
+    narrowBreakpoint: 640,
+  });
 
   useEffect(() => {
     setMounted(true);
@@ -117,79 +124,13 @@ export function DateTimePicker({
     const seed = normalize(current ?? new Date(), showSeconds);
     setDraft(seed);
     setView(startOfMonth(seed));
-    function outside(event: PointerEvent) {
-      const target = event.target as Node;
-      if (!rootRef.current?.contains(target) && !panelRef.current?.contains(target)) {
-        setOpen(false);
-      }
-    }
-    document.addEventListener("pointerdown", outside);
-    return () => document.removeEventListener("pointerdown", outside);
   }, [open, current, showSeconds]);
 
-  useLayoutEffect(() => {
-    if (!open) return;
-    let frame = 0;
-
-    function place() {
-      const trigger = triggerRef.current?.getBoundingClientRect();
-      const panel = panelRef.current;
-      // 窄屏改成接近全屏的面板，日历和时间列不用挤在触发器下方
-      if (window.innerWidth < 640) {
-        setPosition({
-          left: 12,
-          top: 12,
-          width: window.innerWidth - 24,
-          maxHeight: window.innerHeight - 24,
-        });
-        return;
-      }
-      if (!trigger) return;
-      const width = Math.min(512, window.innerWidth - 24);
-      const naturalHeight = panel?.scrollHeight ?? 440;
-      const below = window.innerHeight - trigger.bottom - 12;
-      const above = trigger.top - 12;
-      const preferAbove = below < Math.min(naturalHeight, 440) && above > below;
-      const available = Math.max(260, preferAbove ? above : below);
-      // 放得下就交给内容撑高，避免面板外层出现多余的滚动条
-      const maxHeight = naturalHeight > available ? available : undefined;
-      const height = Math.min(naturalHeight, available);
-      const top = preferAbove
-        ? Math.max(12, trigger.top - 4 - height)
-        : Math.min(trigger.bottom + 4, window.innerHeight - 12 - height);
-      setPosition({
-        left: Math.max(12, Math.min(trigger.left, window.innerWidth - width - 12)),
-        top,
-        width,
-        maxHeight,
-      });
-    }
-
-    function queuePlace() {
-      if (frame) return;
-      frame = window.requestAnimationFrame(() => {
-        frame = 0;
-        place();
-      });
-    }
-
-    function handleScroll(event: Event) {
-      // 时间列 / 面板自己的滚动不改变锚点，直接跳过，避免滚动时反复测量与重渲染
-      if (event.target instanceof Node && panelRef.current?.contains(event.target)) return;
-      queuePlace();
-    }
-
-    place();
-    const initialFrame = window.requestAnimationFrame(place);
-    window.addEventListener("resize", place);
-    window.addEventListener("scroll", handleScroll, true);
-    return () => {
-      window.cancelAnimationFrame(initialFrame);
-      if (frame) window.cancelAnimationFrame(frame);
-      window.removeEventListener("resize", place);
-      window.removeEventListener("scroll", handleScroll, true);
-    };
-  }, [open]);
+  useDismissOnOutside({
+    enabled: open,
+    keepRefs: [rootRef, panelRef],
+    onDismiss: () => setOpen(false),
+  });
 
   function updateDate(date: Date) {
     setDraft((previous) => {

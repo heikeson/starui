@@ -1,11 +1,13 @@
 "use client";
 
-import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { ScopedPortal } from "../portal";
 import dayjs from "dayjs";
 import { cn } from "../../lib/cn";
 import { customSizeStyle } from "../../lib/control-size";
 import { useControllableState } from "../../hooks";
+import { useAnchoredPanel, type PanelViewport } from "../../hooks/use-anchored-panel";
+import { useDismissOnOutside } from "../../hooks/use-dismiss-on-outside";
 import { buildMonthGrid } from "../calendar";
 
 /** 日期选择模式 */
@@ -297,12 +299,6 @@ export function DatePicker({
   });
   const [mounted, setMounted] = useState(false);
   const [open, setOpen] = useState(false);
-  const [position, setPosition] = useState<{
-    left: number;
-    top: number;
-    width: number;
-    maxHeight?: number;
-  }>();
   const [view, setView] = useState(() => {
     const seed = current ? (Array.isArray(current) ? current[0] : current) : new Date();
     return dayjs(seed).startOf("month").toDate();
@@ -313,77 +309,31 @@ export function DatePicker({
   const rootRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  // 区间模式在宽屏要放下两个月：554；单月 282。引用必须稳定，否则定位 effect 每次渲染都重跑。
+  const resolveWidth = useCallback(
+    ({ viewport }: { viewport: PanelViewport }) =>
+      mode === "range" && viewport.width >= 640 ? 554 : 282,
+    [mode],
+  );
+  const position = useAnchoredPanel({
+    open,
+    triggerRef,
+    panelRef,
+    width: resolveWidth,
+    naturalHeight: 360,
+    flipThreshold: 400,
+    minUsableHeight: 140,
+  });
 
   useEffect(() => {
     setMounted(true);
   }, []);
 
-  useEffect(() => {
-    if (!open) return;
-    function outside(event: PointerEvent) {
-      const target = event.target as Node;
-      if (!rootRef.current?.contains(target) && !panelRef.current?.contains(target)) {
-        setOpen(false);
-      }
-    }
-    document.addEventListener("pointerdown", outside);
-    return () => document.removeEventListener("pointerdown", outside);
-  }, [open]);
-
-  useLayoutEffect(() => {
-    if (!open) return;
-    let frame = 0;
-
-    function place() {
-      const trigger = triggerRef.current?.getBoundingClientRect();
-      if (!trigger) return;
-      const wideRange = mode === "range" && window.innerWidth >= 640;
-      const width = Math.min(wideRange ? 554 : 282, window.innerWidth - 24);
-      const naturalHeight = panelRef.current?.scrollHeight ?? 360;
-      const edge = 12;
-      const gap = 4;
-      const below = window.innerHeight - trigger.bottom - gap - edge;
-      const above = trigger.top - gap - edge;
-      const preferAbove = below < Math.min(naturalHeight, 400) && above > below;
-      const available = Math.max(140, preferAbove ? above : below);
-      // 只在空间不足时限制高度，避免面板刚好放下时外层出现细碎滚动条
-      const maxHeight = naturalHeight > available ? available : undefined;
-      const height = Math.min(naturalHeight, available);
-      const top = preferAbove
-        ? trigger.top - gap - height
-        : Math.min(trigger.bottom + gap, window.innerHeight - edge - height);
-      setPosition({
-        left: Math.min(Math.max(edge, trigger.left), window.innerWidth - width - edge),
-        top: Math.max(edge, top),
-        width,
-        maxHeight,
-      });
-    }
-
-    function queuePlace() {
-      if (frame) return;
-      frame = window.requestAnimationFrame(() => {
-        frame = 0;
-        place();
-      });
-    }
-
-    function handleScroll(event: Event) {
-      if (event.target instanceof Node && panelRef.current?.contains(event.target)) return;
-      queuePlace();
-    }
-
-    place();
-    const initialFrame = window.requestAnimationFrame(place);
-    window.addEventListener("resize", place);
-    window.addEventListener("scroll", handleScroll, true);
-    return () => {
-      window.cancelAnimationFrame(initialFrame);
-      if (frame) window.cancelAnimationFrame(frame);
-      window.removeEventListener("resize", place);
-      window.removeEventListener("scroll", handleScroll, true);
-    };
-  }, [open, mode]);
+  useDismissOnOutside({
+    enabled: open,
+    keepRefs: [rootRef, panelRef],
+    onDismiss: () => setOpen(false),
+  });
 
   useEffect(() => {
     if (!open) {
