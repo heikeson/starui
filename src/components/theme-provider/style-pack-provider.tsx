@@ -1,14 +1,12 @@
 "use client";
 
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-  useSyncExternalStore,
-  type ReactNode,
-} from "react";
+/**
+ * @file 表面材质包提供者
+ * @description 统一注入所有已注册样式包的 CSS；注册与注销实时生效。
+ * 订阅、`packs` 同步、`inject` 过滤与样式标签注入复用 `lib/pack-provider`，
+ * 本文件只保留自己的上下文、默认包列表与装饰定义层。
+ */
+import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
 import { BUILTIN_STYLE_PACKS } from "./style-packs";
 import {
   StylePackRegistry,
@@ -17,6 +15,7 @@ import {
 } from "./style-pack";
 import { OrnamentDefs } from "../ornament/ornament-defs";
 import type { StarSurface } from "./style-tokens";
+import { PackStyleTag, usePackCss, usePackItems } from "../../lib/pack-provider";
 
 interface StylePackContextValue {
   /** 当前可用的样式包 */
@@ -63,29 +62,8 @@ export function StylePackProvider({
   const [registry] = useState(
     () => externalRegistry ?? new StylePackRegistry(packs ?? BUILTIN_STYLE_PACKS),
   );
-  const items = useSyncExternalStore(
-    registry.subscribe,
-    registry.getSnapshot,
-    registry.getServerSnapshot,
-  );
-
-  useEffect(() => {
-    if (externalRegistry || !packs) return;
-    registry.replace(packs);
-  }, [externalRegistry, packs, registry]);
-
-  const injectKey =
-    inject == null ? null : Array.isArray(inject) ? inject.join("|") : inject;
-  const injectIds = useMemo(
-    () => (injectKey == null ? null : new Set(injectKey.split("|").filter(Boolean))),
-    [injectKey],
-  );
-  const css = useMemo(() => {
-    const visible = injectIds
-      ? items.filter((pack) => injectIds.has(pack.id))
-      : items;
-    return visible.map(stylePackCss).join("\n");
-  }, [items, injectIds]);
+  const items = usePackItems(registry, packs, Boolean(externalRegistry));
+  const css = usePackCss(items, stylePackCss, inject);
   const value = useMemo<StylePackContextValue>(
     () => ({
       packs: items,
@@ -98,14 +76,7 @@ export function StylePackProvider({
 
   return (
     <StylePackContext.Provider value={value}>
-      {css ? (
-        <style
-          data-star-style-packs=""
-          dangerouslySetInnerHTML={{
-            __html: css.replace(/<\/style/gi, "<\\/style"),
-          }}
-        />
-      ) : null}
+      <PackStyleTag attribute="data-star-style-packs" css={css} />
       {parent ? null : <OrnamentDefs />}
       {children}
     </StylePackContext.Provider>

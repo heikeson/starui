@@ -3,6 +3,7 @@
  * 代码块与页面材质包解耦：一个包只负责 `data-star-code-style` 作用域内的
  * `--star-code-*` 令牌与可选 CSS，CodeBlock 不感知具体风格。
  */
+import { createPackRegistry } from "../../lib/pack-registry";
 
 /** 代码样式包 */
 export interface CodeStylePack {
@@ -90,85 +91,13 @@ export function codeStylePackCss(pack: CodeStylePack): string {
   return [codeStylePackTokenCss(pack), pack.css ?? ""].filter(Boolean).join("\n");
 }
 
-function packsEqual(a: CodeStylePack[], b: CodeStylePack[]): boolean {
-  return (
-    a.length === b.length &&
-    a.every(
-      (pack, index) =>
-        pack.id === b[index].id &&
-        pack.label === b[index].label &&
-        pack.description === b[index].description &&
-        pack.tone === b[index].tone &&
-        JSON.stringify(pack.vars) === JSON.stringify(b[index].vars) &&
-        (pack.css ?? "") === (b[index].css ?? ""),
-    )
-  );
-}
-
 /**
  * 代码样式包注册表
  * 支持独立使用，也可交给 CodeStyleProvider 统一订阅与注入。
+ * 订阅、快照、增删替换与相等判断来自共享的 `createPackRegistry`，
+ * 这里只声明「包怎么校验」和「包怎么展开成 CSS」。
  */
-export class CodeStylePackRegistry {
-  private items: CodeStylePack[];
-  private listeners = new Set<() => void>();
-
-  constructor(initial: CodeStylePack[] = []) {
-    this.items = initial.map(defineCodeStylePack);
-  }
-
-  /** 订阅变化；返回取消订阅函数 */
-  subscribe = (listener: () => void): (() => void) => {
-    this.listeners.add(listener);
-    return () => this.listeners.delete(listener);
-  };
-
-  /** 当前快照 */
-  getSnapshot = (): CodeStylePack[] => this.items;
-
-  /** SSR 快照与客户端一致 */
-  getServerSnapshot = (): CodeStylePack[] => this.items;
-
-  /** 注册或替换同 id 的包 */
-  register = (pack: CodeStylePack): void => {
-    const next = defineCodeStylePack(pack);
-    const index = this.items.findIndex((item) => item.id === next.id);
-    this.items =
-      index === -1
-        ? [...this.items, next]
-        : this.items.map((item, itemIndex) => (itemIndex === index ? next : item));
-    this.emit();
-  };
-
-  /** 移除一个包；不存在时静默返回 */
-  unregister = (id: string): void => {
-    if (!this.items.some((pack) => pack.id === id)) return;
-    this.items = this.items.filter((pack) => pack.id !== id);
-    this.emit();
-  };
-
-  /** 用新列表整体替换；内容相同时不触发订阅 */
-  replace = (packs: CodeStylePack[]): void => {
-    const next = packs.map(defineCodeStylePack);
-    if (packsEqual(this.items, next)) return;
-    this.items = next;
-    this.emit();
-  };
-
-  /** 读取一个包 */
-  get = (id: string): CodeStylePack | undefined =>
-    this.items.find((pack) => pack.id === id);
-
-  /** 判断包是否存在 */
-  has = (id: string): boolean => this.items.some((pack) => pack.id === id);
-
-  /** 当前包列表 */
-  list = (): CodeStylePack[] => this.items;
-
-  /** 拼接所有包 CSS，供 CodeStyleProvider 注入 */
-  toCss = (): string => this.items.map(codeStylePackCss).join("\n");
-
-  private emit(): void {
-    for (const listener of this.listeners) listener();
-  }
-}
+export class CodeStylePackRegistry extends createPackRegistry<CodeStylePack>({
+  define: defineCodeStylePack,
+  toCss: codeStylePackCss,
+}) {}

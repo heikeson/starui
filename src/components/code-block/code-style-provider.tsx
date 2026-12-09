@@ -1,20 +1,19 @@
 "use client";
 
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-  useSyncExternalStore,
-  type ReactNode,
-} from "react";
+/**
+ * @file 代码样式包提供者
+ * @description 统一注入已注册代码样式包的 CSS；运行时 register / unregister 实时生效。
+ * 订阅、`packs` 同步、`inject` 过滤与样式标签注入复用 `lib/pack-provider`，
+ * 本文件只保留自己的上下文与默认包列表。
+ */
+import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
 import { BUILTIN_CODE_STYLE_PACKS } from "./code-style-packs";
 import {
   CodeStylePackRegistry,
   codeStylePackCss,
   type CodeStylePack,
 } from "./code-style-pack";
+import { PackStyleTag, usePackCss, usePackItems } from "../../lib/pack-provider";
 
 interface CodeStyleContextValue {
   /** 当前可用的代码样式包 */
@@ -56,29 +55,8 @@ export function CodeStyleProvider({
   const [registry] = useState(
     () => externalRegistry ?? new CodeStylePackRegistry(packs ?? [...BUILTIN_CODE_STYLE_PACKS]),
   );
-  const items = useSyncExternalStore(
-    registry.subscribe,
-    registry.getSnapshot,
-    registry.getServerSnapshot,
-  );
-
-  useEffect(() => {
-    if (externalRegistry || !packs) return;
-    registry.replace(packs);
-  }, [externalRegistry, packs, registry]);
-
-  const injectKey =
-    inject == null ? null : Array.isArray(inject) ? inject.join("|") : inject;
-  const injectIds = useMemo(
-    () => (injectKey == null ? null : new Set(injectKey.split("|").filter(Boolean))),
-    [injectKey],
-  );
-  const css = useMemo(() => {
-    const visible = injectIds
-      ? items.filter((pack) => injectIds.has(pack.id))
-      : items;
-    return visible.map(codeStylePackCss).join("\n");
-  }, [items, injectIds]);
+  const items = usePackItems(registry, packs, Boolean(externalRegistry));
+  const css = usePackCss(items, codeStylePackCss, inject);
   const value = useMemo<CodeStyleContextValue>(
     () => ({
       packs: items,
@@ -91,14 +69,7 @@ export function CodeStyleProvider({
 
   return (
     <CodeStyleContext.Provider value={value}>
-      {css ? (
-        <style
-          data-star-code-style-packs=""
-          dangerouslySetInnerHTML={{
-            __html: css.replace(/<\/style/gi, "<\\/style"),
-          }}
-        />
-      ) : null}
+      <PackStyleTag attribute="data-star-code-style-packs" css={css} />
       {children}
     </CodeStyleContext.Provider>
   );
