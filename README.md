@@ -254,6 +254,8 @@ import { Calendar } from "@heikeson/starui/calendar";
 6. **设计令牌**：`design` 覆盖 `radius` / `fonts` / `shadows` / `motion`，`vars` 可写任意 `--star-*` 变量；数字在圆角按 px、动效按 ms 处理。
 7. **代码样式包**：`CodeStyleProvider` 管理 `CodeStylePack`，内置 `midnight / paper / terminal / sketch / github-dark / github-light / nord / dracula / solarized-dark / solarized-light / monokai / rose-pine`；用 `defineCodeStylePack` 注册自定义包，再由 `CodeBlock codeStyle="<id>"` 指定。`theme="auto"` 跟随宿主 `.dark` / `data-theme` 与系统偏好。`codeStyle` 也可传映射对象，按材质主题或亮暗自动选包，优先级为 **材质主题 > 当前亮暗 > 主题默认**。代码块默认自动换行，需要横向滚动时传 `wrap={false}`。
 
+自定义材质包的创建、注册、引用与独立发布流程见 [`docs/theming.md` § 自定义材质包](docs/theming.md#自定义材质包)。
+
 ```tsx
 <CodeBlock
   code={source}

@@ -149,6 +149,201 @@ import { StylePackProvider, ThemeProvider } from "@heikeson/starui";
 `tech` / `macos` 为暗色）在另一种模式下会保持自身光照，不会自动反色；需要双模式时
 在包里补 `darkDesign` 并把 `tone` 改为 `both`。
 
+#### 自定义材质包
+
+安装后在自己的项目里建包文件即可，不需要改 StarUI 源码：
+
+```bash
+npm i @heikeson/starui
+```
+
+```tsx
+import "@heikeson/starui/styles.css";
+```
+
+```ts
+// src/style-packs/blueprint.ts
+import { defineStylePack } from "@heikeson/starui/style-pack";
+
+export const blueprint = defineStylePack({
+  id: "blueprint",              // 小写字母 / 数字 / 连字符，不能叫 default
+  label: "蓝图",
+  description: "工程网格",
+  tone: "both",                 // light | dark | both
+  design: {
+    colors: {
+      bg: "#0b1f33",
+      surface: "#102c47",
+      "surface-2": "#16395a",
+      fg: "#d8ecff",
+      "fg-2": "#9fc4e0",
+      primary: "#65c4ff",
+      "primary-fg": "#04121f",
+    },
+    radius: { sm: 2, md: 4, lg: 6 },
+    shadows: {
+      card: "0 0 0 1px rgb(101 196 255 / 0.28)",
+    },
+    fonts: { sans: '"IBM Plex Mono", monospace' },
+    vars: { "card-pad": "1.25rem" },
+  },
+  darkDesign: {
+    colors: {
+      bg: "#06121f",
+      surface: "#0a1d30",
+      fg: "#cfe8ff",
+      primary: "#7fd2ff",
+      "primary-fg": "#03101c",
+    },
+  },
+  css: `
+    [data-star-surface="blueprint"] [data-star-card] {
+      border: 1px dashed var(--star-info);
+    }
+    [data-star-surface="blueprint"] [data-star-button] {
+      letter-spacing: 0.04em;
+    }
+    [data-star-surface="blueprint"] [data-star-dialog-panel],
+    [data-star-surface="blueprint"] [data-star-popover] {
+      border: 1px dashed var(--star-info);
+    }
+  `,
+});
+```
+
+约束：`id` 必须匹配 `^[a-z][a-z0-9-]*$`；`css`、`design`、`darkDesign` 至少有一个；
+自定义包不要写 `builtin`。只写 `design` 而不写 `darkDesign` 时，包会锁定自己的光照；
+需要亮暗双模就补 `darkDesign`。
+
+注册方式三选一：
+
+```tsx
+// 1. ThemeProvider 直接注入；保留内置包用展开
+import { ThemeProvider, BUILTIN_STYLE_PACKS } from "@heikeson/starui";
+import { blueprint } from "./style-packs/blueprint";
+
+<ThemeProvider
+  surface="blueprint"
+  stylePacks={[...BUILTIN_STYLE_PACKS, blueprint]}
+>
+  <App />
+</ThemeProvider>;
+```
+
+```tsx
+// 2. 运行时注册 / 注销，CSS 即时更新
+import { StylePackProvider, useStylePacks } from "@heikeson/starui";
+
+function RegisterPacks() {
+  const { register, unregister } = useStylePacks();
+  useEffect(() => {
+    register(blueprint);
+    return () => unregister(blueprint.id);
+  }, [register, unregister]);
+  return null;
+}
+
+<StylePackProvider>
+  <RegisterPacks />
+  <App />
+</StylePackProvider>;
+```
+
+```tsx
+// 3. 外部注册表：多入口、SSR 或需要在 React 外调用时
+import { StylePackRegistry, BUILTIN_STYLE_PACKS, StylePackProvider } from "@heikeson/starui";
+
+const registry = new StylePackRegistry([...BUILTIN_STYLE_PACKS, blueprint]);
+registry.register(blueprint);
+registry.unregister("blueprint");
+
+<StylePackProvider registry={registry}>
+  <App />
+</StylePackProvider>;
+```
+
+引用：
+
+```tsx
+<ThemeProvider surface="blueprint">…</ThemeProvider>
+<div data-star-surface="blueprint">…</div>
+<Card surface="blueprint">…</Card>
+```
+
+要把材质包发布成独立 npm 包，导出 `defineStylePack()` 的结果即可：
+
+```ts
+// @your-scope/starui-blueprint
+import { defineStylePack } from "@heikeson/starui/style-pack";
+
+export const blueprint = defineStylePack({ … });
+```
+
+消费方安装后，用上面任一方式注册，再用 `surface="blueprint"` 选择。
+材质包 CSS 必须写在 `[data-star-surface="<id>"]` 作用域下；弹层通过 portal 挂到
+`body` 后仍会复制 `data-star-surface`，因此同一套规则能命中。
+
+`StylePackProvider` 默认加载上表全部 15 套内置包。独立使用 `ThemeProvider` 时
+会自动补一个 Provider，也可以用 `stylePacks` 传入自定义包；已经有外层 Provider 时，
+由外层统一管理，避免重复注入。
+
+Provider 还会自动挂载一次 `OrnamentDefs`（零尺寸 SVG 定义层），材质包可直接引用
+`filter: url(#star-liquid-refraction)`，不需要每个页面手写 `<defs>`。装饰组件本身是
+`Ornament`：
+
+```tsx
+import { Card, Ornament } from "@heikeson/starui";
+
+<Card className="relative overflow-visible">
+  <Ornament kind="tape" placement="top" size="lg" className="text-[var(--star-warning)]" />
+  <Ornament kind="sparkle" placement="bottom-right" animated color="var(--star-primary)" />
+  …
+</Card>;
+```
+
+可用形态：`tape` `pin` `staple` `scribble` `circle` `burst` `halftone` `speed` `sparkle`
+`glint` `blob` `grid` `stamp` `torn` `dots`；落点支持九宫格方位。装饰是绝对定位，
+宿主需要 `relative`；`animated` 在 `prefers-reduced-motion` 下自动关闭。
+
+默认会注入**全部已注册包**的 CSS。生产环境如果只需要一套皮肤，用 `inject` 收窄注入，
+注册表仍然保留全部包，之后切换 `surface` 时不需要重新注册：
+
+```tsx
+<StylePackProvider packs={BUILTIN_STYLE_PACKS} inject="sketch">
+  <ThemeProvider surface="sketch">
+    <App />
+  </ThemeProvider>
+</StylePackProvider>;
+```
+
+`inject` 可传单个 id 或 id 数组；传空数组则不注入。15 套内置包全量注入约 180 KB CSS，
+单套 1–25 KB，按需收窄能直接减小 DOM 样式体积。
+
+`surface` 会接管对应组件的描边、阴影与圆角语言；需要保留自己的圆角时，
+继续用 `design.radius` 覆盖。
+
+样式包优先复用这些稳定标记，不必依赖组件内部类名（完整契约与逐组件清单见
+`docs/hooks.md`）：
+
+- 表面：`data-star-card`、`data-star-card-title`、`data-star-table`、`data-star-table-scroll`
+- 控件：`data-star-button`、`data-star-input`、`data-star-tag`、`data-star-select`
+- 面板：`data-star-dialog-panel`、`data-star-popover`、`data-star-picker-panel`、`data-star-toast`、`data-star-context-menu`
+- 圆角 / 皮肤：`data-star-shape`、`data-star-surface`
+
+包自带的 `design` 会以 `[data-star-surface="<id>"][data-star-surface]` 作用域注入，
+优先级高于全局配色；包 CSS 里仍应优先引用 `--star-*`，这样同一套材质可以同时适配
+亮暗两套令牌。需要固定材质光照时，把 `darkDesign` 设成与 `design` 相同即可。
+
+弹层默认通过作用域 portal 挂到 `body`：组件会在原位置留下
+`data-star-portal-anchor` 锚点，宿主 `data-star-portal-scope` 会复制最近的
+`data-star-theme` / `data-star-surface` / `data-star-palette` / `data-star-shape`
+与暗色 class。因此 Select / TimePicker / DatePicker / Toast / ContextMenu 等浮层
+即使脱离原 DOM 层级，仍会命中当前材质包、配色和亮暗令牌。样式包可以直接写
+`[data-star-portal-scope][data-star-surface="<id>"] ...` 定制浮层，不必区分是否 portal。
+
+单张卡片可以用 `<Card surface="sketch">` 覆盖全局皮肤，前提是页面里已经挂载了
+对应的样式包。
+
 ### 代码样式包
 
 代码块有独立的 `CodeStylePack`，与页面材质包解耦，避免浅色纸面材质强行套到代码面板上。
@@ -252,111 +447,6 @@ const blueprintCode = defineCodeStylePack({
 
 `CodeBlock` 默认 `maxHeight="24rem"`，同样是“封顶 + 自动高度”；传 `maxHeight={false}`
 可完全取消封顶，让代码块按行数自然撑开。
-
-自定义包：
-
-```tsx
-import { defineStylePack, StylePackProvider } from "@heikeson/starui";
-
-const blueprint = defineStylePack({
-  id: "blueprint",
-  label: "蓝图",
-  description: "工程网格",
-  design: {
-    colors: {
-      bg: "#0b1f33",
-      surface: "#102c47",
-      fg: "#d8ecff",
-      primary: "#65c4ff",
-      "primary-fg": "#04121f",
-    },
-    radius: { sm: 2, md: 4, lg: 6 },
-    shadows: {
-      card: "0 0 0 1px rgb(101 196 255 / 0.28)",
-    },
-  },
-  css: `
-    :where([data-star-surface="blueprint"]) [data-star-card] {
-      border: 1px dashed var(--star-info);
-    }
-  `,
-});
-
-<StylePackProvider packs={[blueprint]}>
-  <App />
-</StylePackProvider>;
-```
-
-运行时增删由 `useStylePacks()` 完成；Provider 会重新注入 CSS，不需要重新挂载：
-
-```tsx
-const { packs, register, unregister, has } = useStylePacks();
-
-register(blueprint);      // 添加或替换同 id 包
-unregister("tech");       // 移除
-has("sketch");            // 查询
-```
-
-`StylePackProvider` 默认加载上表全部 15 套内置包。独立使用
-`ThemeProvider` 时会自动补一个 Provider，也可以用 `stylePacks` 传入自定义包；
-已经有外层 Provider 时，由外层统一管理，避免重复注入。
-
-Provider 还会自动挂载一次 `OrnamentDefs`（零尺寸 SVG 定义层），材质包可直接引用
-`filter: url(#star-liquid-refraction)`，不需要每个页面手写 `<defs>`。装饰组件本身是
-`Ornament`：
-
-```tsx
-import { Card, Ornament } from "@heikeson/starui";
-
-<Card className="relative overflow-visible">
-  <Ornament kind="tape" placement="top" size="lg" className="text-[var(--star-warning)]" />
-  <Ornament kind="sparkle" placement="bottom-right" animated color="var(--star-primary)" />
-  …
-</Card>;
-```
-
-可用形态：`tape` `pin` `staple` `scribble` `circle` `burst` `halftone` `speed` `sparkle`
-`glint` `blob` `grid` `stamp` `torn` `dots`；落点支持九宫格方位。装饰是绝对定位，
-宿主需要 `relative`；`animated` 在 `prefers-reduced-motion` 下自动关闭。
-
-默认会注入**全部已注册包**的 CSS。生产环境如果只需要一套皮肤，用 `inject` 收窄注入，
-注册表仍然保留全部包，之后切换 `surface` 时不需要重新注册：
-
-```tsx
-<StylePackProvider packs={BUILTIN_STYLE_PACKS} inject="sketch">
-  <ThemeProvider surface="sketch">
-    <App />
-  </ThemeProvider>
-</StylePackProvider>;
-```
-
-`inject` 可传单个 id 或 id 数组；传空数组则不注入。15 套内置包全量注入约 180 KB CSS，
-单套 1–25 KB，按需收窄能直接减小 DOM 样式体积。
-
-`surface` 会接管对应组件的描边、阴影与圆角语言；需要保留自己的圆角时，
-继续用 `design.radius` 覆盖。
-
-样式包优先复用这些稳定标记，不必依赖组件内部类名（完整契约与逐组件清单见
-`docs/hooks.md`）：
-
-- 表面：`data-star-card`、`data-star-card-title`、`data-star-table`、`data-star-table-scroll`
-- 控件：`data-star-button`、`data-star-input`、`data-star-tag`、`data-star-select`
-- 面板：`data-star-dialog-panel`、`data-star-popover`、`data-star-picker-panel`、`data-star-toast`、`data-star-context-menu`
-- 圆角 / 皮肤：`data-star-shape`、`data-star-surface`
-
-包自带的 `design` 会以 `[data-star-surface="<id>"][data-star-surface]` 作用域注入，
-优先级高于全局配色；包 CSS 里仍应优先引用 `--star-*`，这样同一套材质可以同时适配
-亮暗两套令牌。需要固定材质光照时，把 `darkDesign` 设成与 `design` 相同即可。
-
-弹层默认通过作用域 portal 挂到 `body`：组件会在原位置留下
-`data-star-portal-anchor` 锚点，宿主 `data-star-portal-scope` 会复制最近的
-`data-star-theme` / `data-star-surface` / `data-star-palette` / `data-star-shape`
-与暗色 class。因此 Select / TimePicker / DatePicker / Toast / ContextMenu 等浮层
-即使脱离原 DOM 层级，仍会命中当前材质包、配色和亮暗令牌。样式包可以直接写
-`[data-star-portal-scope][data-star-surface="<id>"] ...` 定制浮层，不必区分是否 portal。
-
-单张卡片可以用 `<Card surface="sketch">` 覆盖全局皮肤，前提是页面里已经挂载了
-对应的样式包。
 
 ### 设计令牌覆盖
 

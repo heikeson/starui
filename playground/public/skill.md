@@ -296,6 +296,25 @@ import { StylePackProvider, sketchStylePack, ThemeProvider } from "@heikeson/sta
 Style packs own drawing and tokens. Components must not branch on a pack id.
 Use `inject` on `StylePackProvider` to ship only the active pack CSS.
 
+Custom packs are created in the consumer app and registered at runtime:
+
+```ts
+import { defineStylePack } from "@heikeson/starui/style-pack";
+
+export const oceanInk = defineStylePack({
+  id: "ocean-ink",            // lowercase, digits, hyphens; not "default"
+  label: "Ocean Ink",
+  tone: "both",               // add darkDesign for real dual mode
+  design: { colors: { primary: "#0f6f86" }, radius: { md: 12 } },
+  darkDesign: { colors: { primary: "#5fd0e6" } },
+  css: `[data-star-surface="ocean-ink"] [data-star-card]{border:2px solid currentColor}`,
+});
+```
+
+Register with `<ThemeProvider surface="ocean-ink" stylePacks={[...BUILTIN_STYLE_PACKS, oceanInk]}>`,
+`useStylePacks().register(oceanInk)`, or `new StylePackRegistry([...])`.
+Full flow: `docs/theming.md` → 自定义材质包.
+
 Decoration is `Ornament` (`tape`, `pin`, `staple`, `scribble`, `circle`, `burst`,
 `halftone`, `speed`, `sparkle`, `glint`, `blob`, `grid`, `stamp`, `torn`, `dots`).
 It is absolutely positioned, so give the host `position: relative`. Packs can
