@@ -5,7 +5,7 @@ React 19 的组件库。令牌驱动、默认样式不含 Preflight、不绑定�
 - **定位**：**自用**组件包，只服务作者自有项目（如 `blog-heikeson2026`），不追求替代任何通用组件库；要完整清单、官方文档与长期支持，请直接用[原项目](#实现来源与许可)。
 - **当前版本**：`0.6.0`（发布到 npm：`@heikeson/starui`）
 - **运行要求**：React ≥ 18.2；Tailwind CSS ≥ 4 仅在使用 `styles.css` 时需要
-- **产物体积**：根 ESM + CJS、84 个组件 ESM 子路径、15 套样式包子路径、类型声明、`styles.css` 与预编译的 `styles.standalone.css`
+- **产物体积**：根 ESM + CJS、89 个组件 ESM 子路径、15 套样式包子路径、类型声明、`styles.css` 与预编译的 `styles.standalone.css`
 
 ## 安装
 
@@ -230,7 +230,7 @@ import { Calendar } from "@heikeson/starui/calendar";
 
 ## A5 对齐口径
 
-当前共 **84 个组件**。A5 指 **API、状态、行为、槽位、密度** 五维与参考库齐平，不是视觉复刻；颜色、字体、圆角与阴影继续只走 `--star-*` 令牌。
+当前共 **89 个组件**。A5 指 **API、状态、行为、槽位、密度** 五维与参考库齐平，不是视觉复刻；颜色、字体、圆角与阴影继续只走 `--star-*` 令牌。
 
 | 维度 | 本轮落地 |
 |---|---|
@@ -376,7 +376,7 @@ import { BlurFade, SpotlightCard, TiltCard } from "@heikeson/starui";
 
 ## 本地预览
 
-仓库自带组件预览站：左侧是 84 个组件的分组目录，`#overview` 提供使用方式与契约说明，
+仓库自带组件预览站：左侧是 89 个组件的分组目录，`#overview` 提供使用方式与契约说明，
 组件页同时展示组件介绍、功能概览、真实 demo、自动生成的 API 表与源码。
 
 ```bash

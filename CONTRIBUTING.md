@@ -47,7 +47,7 @@ src/components/<name>/
 ```
 
 新增组件后，必须在 `src/components/index.ts` 里补导出，否则使用方拿不到。
-构建入口与预览 API 都会从这份公开 barrel 自动生成，不需要手工维护 83 条子路径。
+构建入口与预览 API 都会从这份公开 barrel 自动生成，不需要手工维护每个组件的子路径。
 
 涉及包入口时还要跑：
 
@@ -75,6 +75,21 @@ npm run build   # 会额外执行 scripts/verify-package.mjs
 7. **运行时克制**：现有运行时为 `motion` + `recharts` + `dayjs` + `clsx` / `tailwind-merge` / `cva`；再加依赖需要单独说明理由，能用一个 CSS 变量或一个弹簧预设解决的不加包。
 
 完整公开边界见 `docs/contracts.md`，滚动与样式钩子见 `docs/hooks.md`。
+
+## 复用与预览约束
+
+### 先找再建
+
+1. **先检索再动手**：新增组件或功能前，先查 `src/components`、`src/lib`、`src/hooks`、`playground/components` 以及现有测试，确认没有可复用或可扩展的实现。
+2. **禁止改名复制**：不允许把已有方法 / 组件换个名字再套一遍。能从现有 API 扩展的走扩展，能组合现有组件的走组合，能抽共享 primitive 的抽 primitive。
+3. **抽象有门槛**：新抽象至少被两个真实调用点复用，或本身就是对外公开契约；只为「看起来整齐」的包装不算。
+
+### Demo 必须由组件库实现
+
+1. **页面即组件**：`playground/demos/**` 只能用 StarUI 公开导出的组件（`Button`、`Input`、`Card`、`Stack`、`Grid`、`Tag` 等）搭建布局、控件、卡片、表格、浮层和状态展示。
+2. **禁止手写 UI**：demo 内不得用原生 `<button>` / `<input>` / `<select>` / `<textarea>` 或自制 div 结构重新画一套按钮、输入框、卡片等视觉组件。
+3. **原生元素例外**：只有「被演示对象本身」或组件库不拥有的语义容器（如 `<pre>` / `<code>` / `<svg>` / `<canvas>`）可以直接写原生标签，其余一律走组件库入口。
+4. **文案与包裹可以写**：示例文案、外层布局包裹、`className` 微调允许，但不得借此重做一套页面 UI。
 
 ## 测试
 

@@ -16,7 +16,9 @@ metadata:
 
 ## Find Before You Build
 
-- The library currently exposes 83 component directories. Never guess an id from memory; search `src/components/index.ts` or `playground/registry.ts`.
+- Never guess a count or an id from memory; enumerate the real list from `src/components/index.ts` or `playground/registry.ts` instead of trusting a hardcoded number.
+- Search before you build. Before adding a component, prop, or hook, check `src/components`, `src/lib`, `src/hooks`, and `playground/components` for an existing implementation to reuse, extend, or compose.
+- No rename-and-copy. Do not clone an existing method or component under a new name. Extend the existing API, compose existing components, or extract a shared primitive. A new abstraction must be reused by at least two real call sites or be a deliberate public contract.
 - Start from the user's task, not the alphabet. `playground/components/task-entries.ts` maps page, form, date, data, overlay, drag, navigation, and motion requests to a short reading order.
 - `playground/components/component-capabilities.ts` groups props into capability labels for the preview; extend it when a new capability would otherwise be invisible.
 - For consumer-facing answers, the published map is `playground/public/skill.md`. Keep its component index and task table in sync when adding or renaming a component.
@@ -32,6 +34,9 @@ metadata:
 - Clip only the media layer when a root needs visible badges or status dots. Fullscreen overlays must lock page scroll and restore it.
 - Empty, disabled, loading, selected, and reduced-motion states are part of the component, not demo-only styling.
 - Playground demos must use deterministic local assets; do not depend on remote avatars or photos. Show the real states and useful density.
+- Playground demos are built from the library itself: compose public StarUI components (`Button`, `Input`, `Card`, `Stack`, `Grid`, `Tag`, etc.) instead of hand-rolling page chrome, controls, cards, tables, or overlays with raw HTML or ad-hoc Tailwind.
+- Raw native controls (`<button>`, `<input>`, `<select>`, `<textarea>`) are only allowed when the element itself is the subject being demonstrated. Semantic containers the library does not own (`<pre>`, `<code>`, `<svg>`, `<canvas>`) and example copy are fine.
+- If a demo genuinely needs a UI primitive the library lacks, add that primitive to `src/components` first, then use it. Never re-style a one-off page inside the demo.
 - Keep `playground/registry.ts`, `README.md`, `docs/theming.md`, and the requirement/A5 docs synchronized when adding components or capability.
 
 ## Interaction And Scrolling

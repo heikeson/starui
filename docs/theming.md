@@ -556,6 +556,31 @@ import { Button, SizeProvider } from "@heikeson/starui";
 1. 根元素加类：`<html class="dark">`
 2. 任意祖先加属性：`<div data-theme="dark">`
 
+### ThemeToggle 不写主题
+
+`ThemeToggle` 只负责「把用户的选择和点击位置交出去」，**不往 DOM 写任何主题状态**。
+它接受 `theme` 受控值与 `onThemeChange`，回调签名是 `(next, origin)`：
+
+```tsx
+const [theme, setTheme] = useState<"light" | "dark">("light");
+
+<ThemeToggle
+  theme={theme}
+  onThemeChange={(next) => {
+    // 由你决定主题落在哪：html、某个容器，还是 ThemeProvider 的 state
+    document.documentElement.classList.toggle("dark", next === "dark");
+    setTheme(next === "system" ? theme : next);
+  }}
+/>;
+```
+
+这么设计是因为宿主可能用 next-themes、自建 store 或本库的 `ThemeProvider` 管理主题。
+如果组件自己也写 `html.dark`，两边就会互相覆盖，表现为主题跳变。
+
+`reveal` 样式会替调用方跑 `document.startViewTransition`，并在被包裹的那一帧里调用
+`onThemeChange`——所以回调里必须**同步**写主题，异步（例如等一个 fetch）会让新快照仍是旧配色。
+浏览器不支持 View Transitions 或系统要求减弱动效时，自动退化为直接调用回调，不假装有动画。
+
 ## 与 Tailwind v4 的关系
 
 `tokens.css` 末尾有 `@theme inline` 映射，装了 Tailwind v4 的项目会额外得到 `bg-star-surface`、`text-star-fg`、`rounded-star-md` 这类工具类。没装 Tailwind 时该块被忽略，`var(--star-*)` 依然可用。

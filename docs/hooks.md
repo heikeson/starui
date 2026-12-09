@@ -90,11 +90,14 @@
 | `label` | `data-star-label` |
 | `lens` | `data-star-lens`、`data-star-lens-zoom`、`data-star-lens-ring` |
 | `loading-button` | `data-star-loading-button` |
+| `loading-overlay` | `data-star-loading-overlay`、`data-star-loading-overlay-backdrop`、`data-star-loading-overlay-panel`、`data-star-motion`（另带 `data-variant`、`data-visible`、`data-blocking`、`data-blurred`、`data-clickable`） |
 | `magnetic` | `data-star-magnetic`、`data-star-motion` |
 | `marquee` | `data-star-marquee`、`data-star-marquee-copy` |
 | `notification-badge` | `data-star-notification-badge`、`data-star-badge-value` |
 | `number-ticker` | `data-star-number-ticker`、`data-star-motion` |
 | `page-header` | `data-star-page-header`、`data-star-page-header-row`、`data-star-page-header-breadcrumbs`、`data-star-page-header-main`、`data-star-page-header-eyebrow`、`data-star-page-header-title`、`data-star-page-header-description`、`data-star-page-header-actions`、`data-star-page-header-meta` |
+| `page-loader` | `data-star-page-loader`、`data-star-page-loader-bar`、`data-star-motion`（另带 `data-phase`、`data-tone`、`data-fixed`、`data-animated`、`data-controlled`） |
+| `page-transition` | `data-star-page-transition`、`data-star-page-transition-current`、`data-star-page-transition-leaving`、`data-star-motion`（另带 `data-variant`、`data-direction`、`data-switching`、`data-animated`、`data-back`） |
 | `pagination` | `data-star-pagination` |
 | `popover` | `data-star-popover`、`data-star-popover-body`、`data-star-popover-scroll`、`data-star-popover-arrow`、`data-star-scroll` |
 | `progress` | `data-star-progress`、`data-star-motion` |
@@ -121,12 +124,14 @@
 | `style-pack-provider` | `data-star-style-packs` |
 | `success-check` | `data-star-success-check`、`data-star-check-mark` |
 | `switch` | `data-star-switch`、`data-star-switch-thumb`、`data-star-motion` |
+| `swap-transition` | `data-star-swap-transition`、`data-star-swap-transition-current`、`data-star-swap-transition-leaving`、`data-star-motion`（另带 `data-variant`、`data-switching`、`data-locked-height`、`data-animated`） |
 | `table` | `data-star-table`、`data-star-table-scroll`、`data-star-table-element`、`data-star-table-head`、`data-star-table-body`、`data-star-table-row`、`data-star-table-th`、`data-star-table-td`、`data-star-table-check`、`data-star-table-expand`、`data-star-table-expand-row`、`data-star-sort-icon`、`data-star-scroll` |
 | `tabs` | `data-star-tabs`、`data-star-tabs-list`、`data-star-tabs-trigger`、`data-star-tabs-panel`、`data-star-tabs-content`、`data-star-tabs-indicator`、`data-star-scroll` |
 | `tag` | `data-star-tag`、`data-star-tag-dot`（另带 `data-variant` / `data-size` / `data-color`） |
 | `textarea` | `data-star-textarea` |
 | `theme-provider` | `data-star-theme`、`data-star-scope`、`data-star-palette`、`data-star-shape`、`data-star-surface` |
 | `theme-provider`（组件根） | `data-star-theme-provider` |
+| `theme-toggle` | `data-star-theme-toggle`、`data-star-theme-toggle-thumb`、`data-star-motion`（另带 `data-variant`、`data-theme`、`data-dark`、`data-size`、`data-reveal`） |
 | `time-picker`（时间列） | `data-star-scroll`（另带 `data-time-column`） |
 | `time-picker` | `data-star-time-picker`、`data-star-picker-panel`、`data-star-scroll` |
 | `time` | `data-star-time` |
@@ -139,7 +144,30 @@
 | `typewriter` | `data-star-typewriter`、`data-star-caret` |
 | `upload` | `data-star-upload`、`data-star-motion` |
 
-## 四、新增组件检查表
+## 四、共享 JS 钩子
+
+除了 `data-star-*` 属性，`src/hooks` 里还有几个会被多个组件复用的行为钩子。
+它们从包根导出，调用方也可以直接用。
+
+| 钩子 | 作用 | 为什么必须共用 |
+|---|---|---|
+| `useBodyScrollLock(active)` | 锁 `body` 滚动，卸载或 `active` 转假时释放 | 直接写 `body.style.overflow` 在多个浮层叠加时会把页面永久锁死：后开的浮层记下的「原值」是前一个写入的 `hidden`。这里用引用计数，第一个持有者记原值，最后一个释放者才还原 |
+| `acquireBodyScrollLock()` | 上锁并返回释放函数，用于不能在组件里调 hook 的场景 | 同上，与 `useBodyScrollLock` 共用同一份计数 |
+| `useControllableState` | 受控 / 非受控双模式状态 | 避免每个组件各写一套 `value` + `defaultValue` + `onChange` 分支 |
+| `useInView` | 元素进入视口 | 入场动画统一入口，自带 `once` 与清理 |
+| `revealTheme({ apply, origin })` | 以圆形揭幕的方式跑一次主题 / 配色切换 | 揭幕要「在浏览器新旧快照之间同步写 DOM」，还要管 `--star-theme-*` 变量与 `data-star-theme-reveal` 开关属性的收尾。各写一份必然有人漏掉收尾，表现为宿主自己的 View Transition 被残留属性顶掉 |
+| `revealOriginOf(event)` | 把点击 / 键盘事件换算成揭幕原点 | 键盘触发的 `click` 坐标是 0，不换算圆会从视口左上角长出来 |
+
+揭幕在库里**只有一份实现**：`src/lib/reveal.ts` + `base/effects.css` 里
+`html[data-star-theme-reveal]::view-transition-*` 那组规则。`ThemeToggle` 的 `reveal`
+样式与调用方自己的主题 / 配色切换都调 `revealTheme`，不要另写 `startViewTransition`，
+也不要在应用样式里无条件写 `::view-transition-*`——那是全局伪元素，
+会和宿主抢同一个动画，表现为圆心跑偏或动画突然消失。
+
+全屏遮罩、图片灯箱、抽屉这类「打开后不该滚页面」的浮层**一律走 `useBodyScrollLock`**，
+不要各自写 `body.style.overflow`。
+
+## 五、新增组件检查表
 
 1. 根节点输出 `data-star-<component>`。
 2. 每个可被换肤的部位都有 `data-star-<component>-<part>`，不漏内部滚动容器。
@@ -148,3 +176,5 @@
 5. 组件不出现 `surface` / `tone` / `stylePacks` 分支；材质差异全部交给样式包。
 6. 内部滚动区用 `ScrollArea` 或至少输出 `data-star-scroll`，让滚动条契约生效。
 7. 测试断言关键钩子存在，防止后续重构把契约弄丢。
+8. 锁页面滚动用 `useBodyScrollLock`，不要直接写 `body.style.overflow`。
+9. 不写全局滚动位置（`window.scrollTo`）。路由与滚动恢复属于调用方。
