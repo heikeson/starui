@@ -5,7 +5,7 @@ React 19 的组件库。令牌驱动、默认样式不含 Preflight、不绑定�
 - **定位**：**自用**组件包，只服务作者自有项目（如 `blog-heikeson2026`），不追求替代任何通用组件库；要完整清单、官方文档与长期支持，请直接用[原项目](#实现来源与许可)。
 - **当前版本**：`0.5.0`（发布到 npm：`@heikeson/starui`）
 - **运行要求**：React ≥ 18.2；Tailwind CSS ≥ 4 仅在使用 `styles.css` 时需要
-- **产物体积**：根 ESM + CJS、83 个组件 ESM 子路径、7 套样式包子路径、类型声明、`styles.css` 与预编译的 `styles.standalone.css`
+- **产物体积**：根 ESM + CJS、84 个组件 ESM 子路径、15 套样式包子路径、类型声明、`styles.css` 与预编译的 `styles.standalone.css`
 
 ## 安装
 
@@ -91,7 +91,7 @@ import { Calendar } from "@heikeson/starui/calendar";
 ```
 
 - 组件子路径只提供 **ESM**；需要 `require()` 时继续用根入口。
-- 只引 `Button` 时不会带入 `Chart`、日期组件、`dayjs`、`recharts` 或 7 套样式包代码。
+- 只引 `Button` 时不会带入 `Chart`、日期组件、`dayjs`、`recharts` 或 15 套样式包代码。
 - 样式包也可按需引入：`import { plainStylePack } from "@heikeson/starui/style-packs/plain";`
 - 完整入口与组件作者边界见 [公开契约](docs/contracts.md)。
 
@@ -124,7 +124,7 @@ import { Calendar } from "@heikeson/starui/calendar";
 | `Accordion` | 3 外观 × 2 尺寸，图标位置、单开 / 多开 | `type` `variant` `size` `expandIconPosition` `value` |
 | `NumberTicker` | rAF 缓出，decimal / percent / compact × 3 尺寸 | `value` `format` `size` `decimals` `duration` |
 | `HoldToConfirm` | fill / ring × 3 尺寸 × 2 语气 | `onConfirm` `variant` `tone` `size` `duration` |
-| `CopyButton` | 继承 Button 全部档位，三态 + 可调复原时长 | `text` `type` `size` `danger` `duration` `resetAfter` |
+| `CopyButton` | 继承 Button 全部档位，三态 + 可调复原时长，支持紧凑模式 | `text` `type` `size` `danger` `duration` `resetAfter` `compact` |
 | `LoadingButton` | 加载宽度不跳，支持文案槽位与防闪烁延迟 | `loading` `loadingText` `loadingLabel` `delay` |
 | `TiltCard` | 3D 倾斜 + 高光幅度三档 | `maxTilt` `scale` `glare` `glareIntensity` |
 | `SpotlightCard` | 指针聚光，色 / 半径 / 强度三档 | `color` `radius` `intensity` `animated` |
@@ -152,7 +152,7 @@ import { Calendar } from "@heikeson/starui/calendar";
 | `Popover` | 锚定气泡，click / hover / focus、偏移 / 箭头 / 尺寸、窄屏视口回推 | `trigger` `offset` `arrow` `size` `side` `align` `collisionPadding` |
 | `Drawer` | 四向抽屉，overlay / push，4 尺寸预设 | `side` `mode` `size` `mask` `dragToClose` |
 | `ThemeProvider` | 7 套配色、3 档圆角、表面样式包选择、令牌覆盖与多主题并联 | `tokens` `darkTokens` `palette` `design` `darkDesign` `shape` `surface` `stylePacks` `colorScheme` `scopes` `activeScope` |
-| `StylePackProvider` | 统一注册 / 注销 / 注入 `StarStylePack`（含包自带的颜色、圆角、字体、阴影与 CSS），默认加载 7 套内置包；`inject` 可只注入指定包 | `packs` `registry` `inject` |
+| `StylePackProvider` | 统一注册 / 注销 / 注入 `StarStylePack`（含包自带的颜色、圆角、字体、阴影与 CSS），默认加载 15 套内置包并挂载 `OrnamentDefs`；`inject` 可只注入指定包 | `packs` `registry` `inject` |
 | `CodeStyleProvider` | 代码样式包注册表与注入器，默认提供 12 套代码样式；可运行时增删并只注入指定包 | `packs` `registry` `inject` |
 | `DatePicker` | date / month / year / range，键盘、禁用日、footer 槽位 | `mode` `size` `value` `format` `disabledDate` `footer` |
 | `TimePicker` | 时 / 分 / 秒三列，步长、清空与可选无限滚动 | `format` `step` `size` `value` `clearable` `infiniteScroll` |
@@ -188,7 +188,7 @@ import { Calendar } from "@heikeson/starui/calendar";
 
 ## A5 对齐口径
 
-当前共 **83 个组件**。A5 指 **API、状态、行为、槽位、密度** 五维与参考库齐平，不是视觉复刻；颜色、字体、圆角与阴影继续只走 `--star-*` 令牌。
+当前共 **84 个组件**。A5 指 **API、状态、行为、槽位、密度** 五维与参考库齐平，不是视觉复刻；颜色、字体、圆角与阴影继续只走 `--star-*` 令牌。
 
 | 维度 | 本轮落地 |
 |---|---|
@@ -250,7 +250,7 @@ import { Calendar } from "@heikeson/starui/calendar";
 2. **全局覆盖**：直接改 `tokens.css` 或在宿主 CSS 里覆盖同名变量；
 3. **局部覆盖**：用 `ThemeProvider tokens` / `darkTokens` 在子树根节点覆盖，亮暗各一份。
 4. **形状预设**：`shape="default | sharp | soft"` 套用样式包里的圆角梯度；
-5. **表面样式包**：`StylePackProvider` 统一管理 `StarStylePack`，内置 `plain / sketch / tech / pixel / brutal / neumorphic / organic`；每个包可自带 `design` / `darkDesign` 令牌与 CSS，并用 `tone` 声明 `both / light / dark` 明暗支持（`tech` 为暗色专用包）；用 `defineStylePack` 新增、`useStylePacks` 运行时增删，再由 `surface` 选择；
+5. **表面样式包**：`StylePackProvider` 统一管理 `StarStylePack`，内置 `plain / sketch / tech / pixel / brutal / neumorphic / organic / vintage / geometric / comic / cel / clay / notion / liquid-glass / macos` 共 15 套；每个包可自带 `design` / `darkDesign` 令牌与 CSS，并用 `tone` 声明 `both / light / dark` 明暗支持（`tech` / `macos` 为暗色专用，`vintage` / `geometric` / `comic` / `cel` / `clay` 为亮色专用）；用 `defineStylePack` 新增、`useStylePacks` 运行时增删，再由 `surface` 选择；`Ornament` 提供 15 种可换肤 SVG 装饰，`StylePackProvider` 自动挂载液态玻璃滤镜定义层；
 6. **设计令牌**：`design` 覆盖 `radius` / `fonts` / `shadows` / `motion`，`vars` 可写任意 `--star-*` 变量；数字在圆角按 px、动效按 ms 处理。
 7. **代码样式包**：`CodeStyleProvider` 管理 `CodeStylePack`，内置 `midnight / paper / terminal / sketch / github-dark / github-light / nord / dracula / solarized-dark / solarized-light / monokai / rose-pine`；用 `defineCodeStylePack` 注册自定义包，再由 `CodeBlock codeStyle="<id>"` 指定。`theme="auto"` 跟随宿主 `.dark` / `data-theme` 与系统偏好。`codeStyle` 也可传映射对象，按材质主题或亮暗自动选包，优先级为 **材质主题 > 当前亮暗 > 主题默认**。代码块默认自动换行，需要横向滚动时传 `wrap={false}`。
 
@@ -331,7 +331,7 @@ import { BlurFade, SpotlightCard, TiltCard } from "@heikeson/starui";
 
 ## 本地预览
 
-仓库自带组件预览站：左侧是 83 个组件的分组目录，`#overview` 提供使用方式与契约说明，
+仓库自带组件预览站：左侧是 84 个组件的分组目录，`#overview` 提供使用方式与契约说明，
 组件页同时展示组件介绍、功能概览、真实 demo、自动生成的 API 表与源码。
 
 ```bash

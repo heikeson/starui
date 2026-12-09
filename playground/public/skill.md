@@ -39,7 +39,7 @@ The library is token-driven, React 18.2+, and Tailwind v4 is optional.
 
 ## Start By Task, Not By Alphabet
 
-The library has 83 directories. Do not scan the whole index for every request.
+The library has 84 directories. Do not scan the whole index for every request.
 Match the request to a task first, then open only those component pages.
 
 | The user wants | Start with | Then add |
@@ -177,7 +177,7 @@ use PascalCase.
 | Form | `form` → Form, FormItem, useForm · `input` → Input · `textarea` → Textarea · `label` → Label · `select` → Select · `checkbox` → Checkbox · `radio-group` → RadioGroup, Radio · `switch` → Switch · `segmented` → Segmented · `rate` → Rate · `upload` → Upload · `calendar` → Calendar, CalendarAgenda · `date-picker` → DatePicker · `time-picker` → TimePicker · `date-time-picker` → DateTimePicker |
 | Feedback | `toast` → ToastProvider, useToast · `alert` → Alert · `spinner` → Spinner · `progress` → Progress · `skeleton` → Skeleton · `empty-state` → EmptyState · `success-check` → SuccessCheck · `notification-badge` → NotificationBadge · `countdown` → Countdown |
 | Motion | `accordion` → Accordion family · `blur-fade` → BlurFade · `stagger` → Stagger · `tilt-card` → TiltCard · `spotlight-card` → SpotlightCard · `shine-border` → ShineBorder · `magnetic` → Magnetic · `marquee` → Marquee · `shimmer-text` → ShimmerText · `typewriter` → Typewriter · `number-ticker` → NumberTicker · `cursor` → Cursor · `hold-to-confirm` → HoldToConfirm · `copy-button` → CopyButton · `loading-button` → LoadingButton |
-| Layout | `card` → Card family · `scroll-area` → ScrollArea · `table` → Table · `carousel` → Carousel · `code-block` → CodeBlock, CodeStyleProvider · `background` → Background · `dot-pattern` → DotPattern · `footer` → Footer |
+| Layout | `card` → Card family · `scroll-area` → ScrollArea · `table` → Table · `carousel` → Carousel · `code-block` → CodeBlock, CodeStyleProvider · `background` → Background · `dot-pattern` → DotPattern · `ornament` → Ornament, OrnamentDefs · `footer` → Footer |
 | Overlay | `dialog` → Dialog family · `drawer` → Drawer, DrawerClose · `popover` → Popover family · `tooltip` → Tooltip |
 | Navigation | `tabs` → Tabs family · `pagination` → Pagination · `steps` → Steps · `back-top` → BackTop |
 | Theme | `theme-provider` → ThemeProvider, StylePackProvider, useStylePacks, style packs |
@@ -278,7 +278,10 @@ otherwise derived states keep the old hue.
 
 ## Style Packs
 
-Built-ins: `plain`, `sketch`, `tech`, `pixel`, `brutal`, `neumorphic`, `organic`.
+Built-ins: `plain`, `sketch`, `tech`, `pixel`, `brutal`, `neumorphic`, `organic`,
+`vintage`, `geometric`, `comic`, `cel`, `clay`, `notion`, `liquid-glass`, `macos`.
+`tech` and `macos` are dark-only; `vintage`, `geometric`, `comic`, `cel`, `clay`
+are light-only; the rest ship both light and dark tokens.
 
 ```tsx
 import { StylePackProvider, sketchStylePack, ThemeProvider } from "@heikeson/starui";
@@ -292,6 +295,12 @@ import { StylePackProvider, sketchStylePack, ThemeProvider } from "@heikeson/sta
 
 Style packs own drawing and tokens. Components must not branch on a pack id.
 Use `inject` on `StylePackProvider` to ship only the active pack CSS.
+
+Decoration is `Ornament` (`tape`, `pin`, `staple`, `scribble`, `circle`, `burst`,
+`halftone`, `speed`, `sparkle`, `glint`, `blob`, `grid`, `stamp`, `torn`, `dots`).
+It is absolutely positioned, so give the host `position: relative`. Packs can
+recolour, rotate, or hide any kind. `StylePackProvider` mounts `OrnamentDefs`
+once, which provides `filter: url(#star-liquid-refraction)` for glass packs.
 
 ## Interaction And Scrolling Pitfalls
 

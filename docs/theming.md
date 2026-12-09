@@ -129,6 +129,14 @@ import { StylePackProvider, ThemeProvider } from "@heikeson/starui";
 | `brutal` | 亮暗兼得 | 2px 墨框、硬阴影、直角、酸柠绿 hover 与按压归零 |
 | `neumorphic` | 亮暗兼得 | 同色材质、左上高光 / 右下暗影、凸起与凹陷双阴影 |
 | `organic` | 亮暗兼得 | 暖米纸感、亚麻纤维、大圆角、衬线标题与 blob 标签 |
+| `vintage` | **仅亮色** | 奶油纸纹、棕褐油墨、票券虚线、邮戳标签与全大写衬线标题；锁死位移，不做浮起 |
+| `geometric` | **仅亮色** | 纯白 12 栏网格、角落黑圆与红黄块、0 / 全圆角、粗黑字与硬切状态 |
+| `comic` | **仅亮色** | 纸白网点、4px 墨线、硬阴影、气泡对话框与手写体；按压变红并归零阴影 |
+| `cel` | **仅亮色** | 3px 墨线、零圆角平涂、单层硬阴影与 75ms 抽帧；按压挤压下沉 |
+| `clay` | **仅亮色** | 粉彩纸底、超大圆角、四段式内外阴影与 300ms 弹簧；按压拉宽压扁 |
+| `notion` | 亮暗兼得 | 米纸 / 深灰两套独立令牌、发丝线、4px 圆角；只换底色，不做位移缩放 |
+| `liquid-glass` | 亮暗兼得 | 暖纸舞台 + 实色正文卡；玻璃控件用折射滤镜 `url(#star-liquid-refraction)` 与 `backdrop-filter` 双路径 |
+| `macos` | **仅暗色** | 三层灰、系统蓝 / 绿 / 橙 / 红、1px 白色低透明描边、40px vibrancy 与 44px 表格行 |
 
 每个包用 `tone` 声明支持的明暗模式：`both`（默认，有 `darkDesign` 时成立）、
 `light`（只支持亮色）、`dark`（只支持暗色）。暗色专用包不写 `darkDesign`，
@@ -136,6 +144,10 @@ import { StylePackProvider, ThemeProvider } from "@heikeson/starui";
 
 `default` 不是包，表示不注入任何皮肤。内置包位于
 `src/components/theme-provider/style-packs/`，新增风格只需要再建一个包文件。
+
+只支持单一光照的包（`vintage` / `geometric` / `comic` / `cel` / `clay` 为亮色，
+`tech` / `macos` 为暗色）在另一种模式下会保持自身光照，不会自动反色；需要双模式时
+在包里补 `darkDesign` 并把 `tone` 改为 `both`。
 
 ### 代码样式包
 
@@ -285,9 +297,27 @@ unregister("tech");       // 移除
 has("sketch");            // 查询
 ```
 
-`StylePackProvider` 默认加载上表七套内置包。独立使用
+`StylePackProvider` 默认加载上表全部 15 套内置包。独立使用
 `ThemeProvider` 时会自动补一个 Provider，也可以用 `stylePacks` 传入自定义包；
 已经有外层 Provider 时，由外层统一管理，避免重复注入。
+
+Provider 还会自动挂载一次 `OrnamentDefs`（零尺寸 SVG 定义层），材质包可直接引用
+`filter: url(#star-liquid-refraction)`，不需要每个页面手写 `<defs>`。装饰组件本身是
+`Ornament`：
+
+```tsx
+import { Card, Ornament } from "@heikeson/starui";
+
+<Card className="relative overflow-visible">
+  <Ornament kind="tape" placement="top" size="lg" className="text-[var(--star-warning)]" />
+  <Ornament kind="sparkle" placement="bottom-right" animated color="var(--star-primary)" />
+  …
+</Card>;
+```
+
+可用形态：`tape` `pin` `staple` `scribble` `circle` `burst` `halftone` `speed` `sparkle`
+`glint` `blob` `grid` `stamp` `torn` `dots`；落点支持九宫格方位。装饰是绝对定位，
+宿主需要 `relative`；`animated` 在 `prefers-reduced-motion` 下自动关闭。
 
 默认会注入**全部已注册包**的 CSS。生产环境如果只需要一套皮肤，用 `inject` 收窄注入，
 注册表仍然保留全部包，之后切换 `surface` 时不需要重新注册：
@@ -300,8 +330,8 @@ has("sketch");            // 查询
 </StylePackProvider>;
 ```
 
-`inject` 可传单个 id 或 id 数组；传空数组则不注入。七套内置包全量注入约 44 KB CSS，
-单套 0.5–12 KB，按需收窄能直接减小 DOM 样式体积。
+`inject` 可传单个 id 或 id 数组；传空数组则不注入。15 套内置包全量注入约 180 KB CSS，
+单套 1–25 KB，按需收窄能直接减小 DOM 样式体积。
 
 `surface` 会接管对应组件的描边、阴影与圆角语言；需要保留自己的圆角时，
 继续用 `design.radius` 覆盖。
@@ -318,9 +348,15 @@ has("sketch");            // 查询
 优先级高于全局配色；包 CSS 里仍应优先引用 `--star-*`，这样同一套材质可以同时适配
 亮暗两套令牌。需要固定材质光照时，把 `darkDesign` 设成与 `design` 相同即可。
 
-弹层默认 portal 到 `body`。样式包 CSS 由 Provider 注入到文档级，因此
-Dialog / Popover / Picker 会自动共享同一套皮肤；单张卡片可以用
-`<Card surface="sketch">` 覆盖全局皮肤，前提是页面里已经挂载了对应的样式包。
+弹层默认通过作用域 portal 挂到 `body`：组件会在原位置留下
+`data-star-portal-anchor` 锚点，宿主 `data-star-portal-scope` 会复制最近的
+`data-star-theme` / `data-star-surface` / `data-star-palette` / `data-star-shape`
+与暗色 class。因此 Select / TimePicker / DatePicker / Toast / ContextMenu 等浮层
+即使脱离原 DOM 层级，仍会命中当前材质包、配色和亮暗令牌。样式包可以直接写
+`[data-star-portal-scope][data-star-surface="<id>"] ...` 定制浮层，不必区分是否 portal。
+
+单张卡片可以用 `<Card surface="sketch">` 覆盖全局皮肤，前提是页面里已经挂载了
+对应的样式包。
 
 ### 设计令牌覆盖
 

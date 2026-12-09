@@ -575,3 +575,116 @@
   background-size: 6px 6px;
   box-shadow: 2px 2px 0 -1px color-mix(in srgb, var(--star-info) 30%, transparent);
 }
+
+/* 设计 2 新增材质：缩略图只表达“边缘 / 纹理 / 投影”三件事 */
+.pg-surface-swatch[data-surface="vintage"] {
+  border: 2px solid var(--pg-swatch-border, var(--star-border-strong));
+  border-radius: 3px;
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      transparent 0 3px,
+      color-mix(in srgb, var(--pg-swatch-text, var(--star-fg)) 5%, transparent) 3px 4px
+    ),
+    radial-gradient(
+      circle at 1px 1px,
+      color-mix(in srgb, var(--pg-swatch-text, var(--star-fg)) 9%, transparent) 1px,
+      transparent 0
+    );
+  background-size: 100% 4px, 6px 6px;
+  box-shadow: none;
+}
+
+.pg-surface-swatch[data-surface="geometric"] {
+  border: 2px solid var(--pg-swatch-border, var(--star-fg));
+  border-radius: 0;
+  background-image:
+    linear-gradient(
+      135deg,
+      transparent 0 58%,
+      color-mix(in srgb, var(--pg-swatch-primary, var(--star-primary)) 78%, transparent) 58% 74%,
+      transparent 74%
+    ),
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--pg-swatch-text, var(--star-fg)) 14%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 100% 100%, 6px 100%;
+  box-shadow: 2px 2px 0 var(--pg-swatch-border, var(--star-fg));
+}
+
+.pg-surface-swatch[data-surface="comic"] {
+  border: 2px solid var(--pg-swatch-border, var(--star-fg));
+  border-radius: 5px;
+  background-image:
+    radial-gradient(
+      circle at 2px 2px,
+      color-mix(in srgb, var(--pg-swatch-text, var(--star-fg)) 16%, transparent) 1.1px,
+      transparent 0
+    ),
+    linear-gradient(
+      135deg,
+      transparent 0 62%,
+      color-mix(in srgb, var(--pg-swatch-accent, var(--star-warning)) 66%, transparent) 62%
+    );
+  background-size: 5px 5px, 100% 100%;
+  box-shadow: 3px 3px 0 var(--pg-swatch-border, var(--star-fg));
+}
+
+.pg-surface-swatch[data-surface="cel"] {
+  border: 2px solid var(--pg-swatch-border, var(--star-fg));
+  border-radius: 0;
+  background-image: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--pg-swatch-bg, var(--star-surface)) 92%, var(--pg-swatch-primary, var(--star-primary)))
+      0 52%,
+    color-mix(in srgb, var(--pg-swatch-primary, var(--star-primary)) 42%, transparent) 52% 100%
+  );
+  box-shadow: 2px 2px 0 color-mix(in srgb, var(--pg-swatch-text, var(--star-fg)) 82%, transparent);
+}
+
+.pg-surface-swatch[data-surface="clay"] {
+  border: 0;
+  border-radius: 9px;
+  background-color: var(--pg-swatch-bg, var(--star-surface));
+  box-shadow:
+    inset -1px -1px 2px color-mix(in srgb, var(--pg-swatch-text, var(--star-fg)) 12%, transparent),
+    inset 1px 1px 2px #ffffffcc,
+    2px 3px 5px -1px color-mix(in srgb, var(--pg-swatch-text, var(--star-fg)) 24%, transparent);
+}
+
+.pg-surface-swatch[data-surface="notion"] {
+  border: 1px solid color-mix(in srgb, var(--pg-swatch-text, var(--star-fg)) 16%, transparent);
+  border-radius: 3px;
+  background-image: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--pg-swatch-text, var(--star-fg)) 8%, transparent) 0 4px,
+    transparent 4px
+  );
+  box-shadow: none;
+}
+
+.pg-surface-swatch[data-surface="liquid-glass"] {
+  border: 1px solid color-mix(in srgb, #ffffff 62%, var(--pg-swatch-border, var(--star-border-strong)));
+  border-radius: 8px;
+  background-image:
+    linear-gradient(140deg, #ffffffb0 0 34%, transparent 56%),
+    radial-gradient(
+      circle at 72% 26%,
+      color-mix(in srgb, var(--pg-swatch-primary, var(--star-primary)) 32%, transparent) 0 42%,
+      transparent 70%
+    );
+  box-shadow:
+    inset 0 1px 0 #ffffffd0,
+    0 3px 7px -3px color-mix(in srgb, var(--pg-swatch-text, var(--star-fg)) 32%, transparent);
+}
+
+.pg-surface-swatch[data-surface="macos"] {
+  border: 1px solid color-mix(in srgb, #ffffff 20%, transparent);
+  border-radius: 6px;
+  background-image: linear-gradient(160deg, #3a3a3ce8 0 46%, #1c1c1ee8 46%);
+  box-shadow:
+    inset 0 1px 0 #ffffff26,
+    0 2px 6px -2px #000000a0;
+}

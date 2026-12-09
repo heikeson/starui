@@ -174,7 +174,7 @@ export function DemoDetail({
             label="复制源码"
             copiedLabel="已复制"
             failedLabel="复制失败"
-            variant="outline"
+            variant="ghost"
             size="sm"
           />
         }
@@ -238,9 +238,9 @@ export function DemoDetail({
       <section
         id="component-intro"
         aria-labelledby="component-intro-heading"
-        className="grid scroll-mt-24 gap-3 lg:grid-cols-[minmax(0,1.15fr)_minmax(20rem,0.85fr)]"
+        className="grid scroll-mt-24 grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-[minmax(0,1.15fr)_minmax(20rem,0.85fr)]"
       >
-        <div className="rounded-[var(--star-radius-lg)] border border-[var(--star-border)] bg-[var(--star-surface)] px-4 py-4">
+        <div className="min-w-0 rounded-[var(--star-radius-lg)] border border-[var(--star-border)] bg-[var(--star-surface)] px-4 py-4">
           <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--star-fg-3)]">
             Introduction
           </p>
@@ -250,7 +250,7 @@ export function DemoDetail({
           >
             组件介绍
           </h2>
-          <p className="mt-2 text-xs leading-relaxed text-[var(--star-fg-2)]">
+          <p className="mt-2 break-words text-xs leading-relaxed text-[var(--star-fg-2)]">
             {entry.summary}
           </p>
           <p className="mt-2 text-[11px] leading-relaxed text-[var(--star-fg-3)]">
@@ -260,21 +260,22 @@ export function DemoDetail({
               : "预览、API 与源码使用同一份实现，补充 Props 后说明会自动出现。"}
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-2">
-            <code className="min-w-0 break-all rounded-[var(--star-radius-xs)] bg-[var(--star-surface-2)] px-2 py-1 font-mono text-[11px] text-[var(--star-fg-2)]">
+            <code className="min-w-0 flex-1 break-all rounded-[var(--star-radius-xs)] bg-[var(--star-surface-2)] px-2 py-1 font-mono text-[11px] leading-5 text-[var(--star-fg-2)]">
               {importStatement(entry.id)}
             </code>
             <CopyButton
               text={importStatement(entry.id)}
-              label="复制引入"
+              label="复制"
               copiedLabel="已复制"
               failedLabel="失败"
+              compact
               variant="ghost"
               size="sm"
             />
           </div>
         </div>
 
-        <div className="rounded-[var(--star-radius-lg)] border border-[var(--star-border)] bg-[var(--star-surface-2)] px-4 py-4">
+        <div className="min-w-0 rounded-[var(--star-radius-lg)] border border-[var(--star-border)] bg-[var(--star-surface-2)] px-4 py-4">
           <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--star-fg-3)]">
             Feature Map
           </p>

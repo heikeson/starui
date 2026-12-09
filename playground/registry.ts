@@ -165,6 +165,8 @@ import { DotPatternDemo } from "./demos/layout/dot-pattern.demo";
 import dotPatternCode from "./demos/layout/dot-pattern.demo.tsx?raw";
 import { FooterDemo } from "./demos/layout/footer.demo";
 import footerCode from "./demos/layout/footer.demo.tsx?raw";
+import { OrnamentDemo } from "./demos/layout/ornament.demo";
+import ornamentCode from "./demos/layout/ornament.demo.tsx?raw";
 import { ScrollAreaDemo } from "./demos/layout/scroll-area.demo";
 import scrollAreaCode from "./demos/layout/scroll-area.demo.tsx?raw";
 import { TableDemo } from "./demos/layout/table.demo";
@@ -765,6 +767,14 @@ export const demos: DemoEntry[] = [
     summary: "SVG pattern 平铺点阵，间距 / 半径 / 位移可调，支持呼吸光晕与渐隐。",
     Demo: DotPatternDemo,
     code: dotPatternCode,
+  },
+  {
+    id: "ornament",
+    name: "Ornament",
+    group: "layout",
+    summary: "15 种 SVG 装饰形态，绝对定位贴边；材质包可统一改色、旋转与显隐。",
+    Demo: OrnamentDemo,
+    code: ornamentCode,
   },
   {
     id: "footer",

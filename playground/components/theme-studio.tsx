@@ -562,6 +562,13 @@ export function ThemeStudio({
                           <span className="block truncate font-mono text-[9px] text-[var(--star-fg-3)]">
                             {pack.id} · {pack.builtin ? "内置" : "自定义"} ·{" "}
                             <span
+                              title={
+                                pack.tone === "dark"
+                                  ? "只提供暗色令牌，亮色模式下仍按暗色渲染"
+                                  : pack.tone === "light"
+                                    ? "只提供亮色令牌，暗色模式下仍按亮色渲染"
+                                    : "亮色与暗色各有独立令牌"
+                              }
                               className={
                                 pack.tone === "dark"
                                   ? "text-[var(--star-danger)]"
