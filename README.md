@@ -92,6 +92,8 @@ import { Calendar } from "@heikeson/starui/calendar";
 
 - 组件子路径只提供 **ESM**；需要 `require()` 时继续用根入口。
 - 只引 `Button` 时不会带入 `Chart`、日期组件、`dayjs`、`recharts` 或 15 套样式包代码。
+- 组件子路径入口都带 `"use client"`，RSC 里可以直接导入；根入口不带指令，`cn` 等工具函数仍可在服务端调用。
+- `recharts`（约 8.5 MB）与 `motion`（约 1 MB）是安装依赖：不用 `Chart` 或动效组件时打包器会摇掉，但 `npm install` 仍会装下来。
 - 样式包也可按需引入：`import { plainStylePack } from "@heikeson/starui/style-packs/plain";`
 - 完整入口与组件作者边界见 [公开契约](docs/contracts.md)。
 
@@ -163,7 +165,7 @@ import { Calendar } from "@heikeson/starui/calendar";
 | `Icon` | 5 尺寸 × 3 线宽 × 5 语气，可旋转 | `size` `strokeWidth` `tone` `spin` `label` |
 | `Time` | relative / absolute / calendar，live 刷新 | `value` `format` `live` `interval` `title` |
 | `Background` | dot / grid / ray / gradient × 3 密度 × 3 渐隐 | `pattern` `density` `fade` |
-| `Footer` | simple / columns / social，链接 / 列 / 社交槽位 | `variant` `divider` `links` `columns` `social` |
+| `Footer` | simple / columns / social，链接 / 列 / 社交槽位；`href` 只放行安全协议，`javascript:` 会降级成按钮 | `variant` `divider` `links` `columns` `social` |
 | `AppShell` | header / sidebar / content / footer 四槽位应用框架，左右侧栏、吸顶与内容宽度 | `header` `sidebar` `footer` `sidebarPlacement` `sidebarWidth` `headerHeight` `contentWidth` |
 | `PageHeader` | 路径 / 眉题 / 标题 / 说明 / 操作区 / 元信息统一排版，可吸顶或居中 | `title` `headingLevel` `breadcrumbs` `description` `actions` `meta` `size` `sticky` |
 | `Stack` | 一维 flex 堆叠，方向 / 间距 / 对齐 / 分布 / 换行与语义元素 | `direction` `gap` `align` `justify` `wrap` `as` |

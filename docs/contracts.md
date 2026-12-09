@@ -43,14 +43,18 @@ import { Button, Card } from "@heikeson/starui";
    `prefers-color-scheme`、字体族覆盖之外的宿主主题接管。
 2. **受控状态成对使用**：`value` / `defaultValue` / `onValueChange`、`open` / `defaultOpen` /
    `onOpenChange`、`checked` / `defaultChecked` / `onCheckedChange` 不要混用两套来源。
-3. **交互组件放在客户端边界**：带状态的组件文件含 `"use client"`；在 RSC 中由使用方提供
-   客户端边界，纯展示组件可以继续在服务端渲染。
+3. **交互组件放在客户端边界**：发布产物里 84 个组件子路径入口都带 `"use client"`（构建期补齐，
+   源码里带状态的组件同样声明了该指令），RSC 里可以直接导入；根入口刻意不带指令，
+   `cn`、`useControllableState` 这类工具仍能在服务端调用。
 4. **不要给弹层祖先加 `transform` / `filter` / `backdrop-filter`**：这些属性会改变
    `position: fixed` 的包含块。库内弹层已 portal 到 `body`，宿主弹层也应遵循同一规则。
 5. **嵌套滚动只拦截能滚的轴**：横向容器用 `overflow-y: clip`，不要把纵向滚轮锁在内部；
    需要自定义滚动条时使用 `data-star-scroll`，不要复制组件内部类名。
 6. **主题只走公开入口**：优先 `ThemeProvider` / `StylePackProvider` 与 `--star-*` 令牌；
    不要依赖具体样式包 id 或组件内部类名做分支。
+7. **外部链接来自数据时先过滤**：`Footer` 这类吃配置的组件只接受 `http(s)` / `mailto` / `tel` /
+   绝对路径 / 锚点 / 相对路径，`javascript:`、`data:` 会被降级成按钮；自定义链接组件请复用
+   `lib/url` 的 `isSafeHref`。
 
 完整主题、样式包与令牌说明见 [`theming.md`](./theming.md)；组件根节点与部件钩子见
 [`hooks.md`](./hooks.md)。
