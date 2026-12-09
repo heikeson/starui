@@ -32,6 +32,9 @@ npm install
 npm run verify    # typecheck + lint + test + build，提交前必跑
 ```
 
+仓库只维护 `package-lock.json`，日常开发用 npm。仓库自己不用 pnpm / yarn 安装依赖：
+换包管理器会生成第二份锁文件，容易让 `verify` 在不同机器上跑出不同结果。
+
 ## 目录约定
 
 一个组件 = 一个目录，固定三个文件：
