@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { isSafeHref } from "./url";
+import * as lib from "./index";
 
 describe("isSafeHref", () => {
   it("放行常见安全协议与相对路径", () => {
@@ -29,5 +30,10 @@ describe("isSafeHref", () => {
       undefined,
     ];
     for (const href of unsafe) expect(isSafeHref(href), String(href)).toBe(false);
+  });
+
+  it("从公开入口可以拿到同一个实现", () => {
+    // 文档让使用方复用该函数，因此它必须出现在 `@heikeson/starui` 的导出里
+    expect(lib.isSafeHref).toBe(isSafeHref);
   });
 });
