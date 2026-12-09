@@ -381,27 +381,32 @@ export function FormItem({
   let control: ReactNode = children as ReactNode;
   if (typeof children === "function") {
     control = children(field);
-  } else if (isValidElement(children) && name) {
+  } else if (isValidElement(children)) {
     const element = children as ReactElement<Record<string, unknown>>;
     const own = element.props;
-    control = cloneElement(element, {
+    const injected: Record<string, unknown> = {
+      // id 与说明关系与「是不是表单字段」无关：label.htmlFor 永远指向它
       id: own.id ?? id,
-      value: value ?? "",
       "aria-invalid": invalid || undefined,
       "aria-describedby": error ? errorId : help ? helpId : undefined,
-      onChange: (event: unknown) => {
+    };
+    // 只有带 name 的字段才接管值与校验；纯展示控件不应被写成受控
+    if (name) {
+      injected.value = value ?? "";
+      injected.onChange = (event: unknown) => {
         const maybeEvent = event as { target?: { value?: unknown } };
         const next = maybeEvent.target ? maybeEvent.target.value : event;
         onChange(next);
         const handler = own.onChange as ((event: unknown) => void) | undefined;
         handler?.(event);
-      },
-      onBlur: (event: unknown) => {
+      };
+      injected.onBlur = (event: unknown) => {
         onBlur();
         const handler = own.onBlur as ((event: unknown) => void) | undefined;
         handler?.(event);
-      },
-    });
+      };
+    }
+    control = cloneElement(element, injected);
   }
 
   const labelWidthStyle =

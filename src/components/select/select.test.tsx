@@ -62,4 +62,43 @@ describe("Select", () => {
     expect(onValueChange).toHaveBeenCalledWith("b");
     await waitFor(() => expect(screen.queryByRole("listbox")).toBeNull());
   });
+
+  it("展开后 aria-activedescendant 跟随高亮项", async () => {
+    const trigger = render(<Select options={OPTIONS} />).container.querySelector(
+      "[role='combobox']",
+    ) as HTMLElement;
+
+    await userEvent.click(trigger);
+    const listId = trigger.getAttribute("aria-controls") as string;
+    // 没有已选值时打开不预高亮任何选项
+    expect(trigger).not.toHaveAttribute("aria-activedescendant");
+
+    await userEvent.keyboard("{ArrowDown}");
+    expect(trigger).toHaveAttribute("aria-activedescendant", `${listId}-option-0`);
+
+    await userEvent.keyboard("{ArrowDown}");
+    const active = trigger.getAttribute("aria-activedescendant");
+    expect(active).toBe(`${listId}-option-1`);
+    expect(document.getElementById(active as string)).toHaveAttribute("role", "option");
+  });
+
+  it("多选 chip 可用键盘删除", async () => {
+    const onValueChange = vi.fn();
+    render(
+      <Select
+        multiple
+        defaultValue={["a", "b"]}
+        options={OPTIONS}
+        onValueChange={onValueChange}
+      />,
+    );
+
+    const chip = screen.getByRole("button", { name: "移除 选项 A" });
+    expect(chip).toHaveAttribute("tabindex", "0");
+
+    chip.focus();
+    await userEvent.keyboard("{Enter}");
+
+    expect(onValueChange).toHaveBeenCalledWith(["b"]);
+  });
 });

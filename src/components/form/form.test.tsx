@@ -108,4 +108,27 @@ describe("Form", () => {
   it("FormItem 脱离 Form 抛错", () => {
     expect(() => render(<FormItem label="孤立"><Input /></FormItem>)).toThrow("FormItem 必须放在 <Form> 内部使用");
   });
+
+  it("省略 name 时 label 仍指向控件，但不会接管值", () => {
+    function NoNameDemo() {
+      const form = useForm({ x: "" });
+      return (
+        <Form form={form}>
+          <FormItem label="昵称">
+            <Input placeholder="昵称输入" />
+          </FormItem>
+        </Form>
+      );
+    }
+
+    render(<NoNameDemo />);
+    const input = screen.getByPlaceholderText("昵称输入");
+
+    expect(input.id).not.toBe("");
+    // React 把 htmlFor 渲染成 DOM 的 for 属性
+    expect(screen.getByText("昵称")).toHaveAttribute("for", input.id);
+    expect(input).toHaveAccessibleName(/昵称/);
+    // 没有 name 就不该被写成受控输入
+    expect(input).not.toHaveAttribute("value");
+  });
 });

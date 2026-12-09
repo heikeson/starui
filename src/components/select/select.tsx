@@ -287,6 +287,7 @@ export function Select<V extends SelectValue = string>({
         return (
           <div
             key={option.value}
+            id={`${listId}-option-${index}`}
             role="option"
             data-star-select-option=""
             data-selected={String(isSelected)}
@@ -331,6 +332,10 @@ export function Select<V extends SelectValue = string>({
         aria-expanded={open}
         aria-haspopup="listbox"
         aria-controls={open ? listId : undefined}
+        // 焦点留在触发器上，靠 activedescendant 让读屏知道高亮的是哪一项
+        aria-activedescendant={
+          open && activeIndex >= 0 ? `${listId}-option-${activeIndex}` : undefined
+        }
         aria-disabled={disabled || undefined}
         aria-invalid={status === "error" || undefined}
         data-status={status}
@@ -375,8 +380,16 @@ export function Select<V extends SelectValue = string>({
                 <span className="truncate">{option.label}</span>
                 <span
                   role="button"
-                  tabIndex={-1}
+                  tabIndex={disabled ? -1 : 0}
                   aria-label={`移除 ${option.label}`}
+                  className="inline-flex size-4 shrink-0 items-center justify-center rounded-full text-[var(--star-primary)] transition-colors hover:bg-[var(--star-primary)]/12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
+                  onKeyDown={(event) => {
+                    if (event.key !== "Enter" && event.key !== " ") return;
+                    // 触发器把 Enter/空格当作「确认选中」，chip 上要拦下来只删自己
+                    event.preventDefault();
+                    event.stopPropagation();
+                    setCurrent(values.filter((item) => item !== option.value));
+                  }}
                   onClick={(event) => {
                     event.stopPropagation();
                     setCurrent(values.filter((item) => item !== option.value));
