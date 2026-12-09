@@ -4,8 +4,8 @@ import { buildApiManifest } from "../../scripts/starui-api-plugin";
 describe("组件 API 清单", () => {
   const manifest = buildApiManifest();
 
-  it("覆盖全部 84 个组件目录", () => {
-    expect(Object.keys(manifest)).toHaveLength(84);
+  it("覆盖全部 89 个组件目录", () => {
+    expect(Object.keys(manifest)).toHaveLength(89);
   });
 
   it("每个组件至少导出一组非空 Props", () => {

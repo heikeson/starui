@@ -34,6 +34,30 @@ export type { SkeletonProps } from "./skeleton";
 export { Spinner } from "./spinner";
 export type { SpinnerProps } from "./spinner";
 
+export { LoadingOverlay } from "./loading-overlay";
+export type { LoadingOverlayProps, LoadingOverlayVariant } from "./loading-overlay";
+
+export { PageLoader } from "./page-loader";
+export type { PageLoaderProps, PageLoaderTone } from "./page-loader";
+
+export { PageTransition } from "./page-transition";
+export type {
+  PageTransitionProps,
+  PageTransitionVariant,
+  PageTransitionDirection,
+} from "./page-transition";
+
+export { SwapTransition } from "./swap-transition";
+export type { SwapTransitionProps, SwapTransitionVariant } from "./swap-transition";
+
+export { ThemeToggle } from "./theme-toggle";
+export type {
+  ThemeToggleProps,
+  ThemeToggleTheme,
+  ThemeToggleVariant,
+  ThemeToggleOrigin,
+} from "./theme-toggle";
+
 export { Separator } from "./separator";
 export type { SeparatorProps } from "./separator";
 
