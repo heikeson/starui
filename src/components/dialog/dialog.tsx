@@ -12,10 +12,11 @@ import {
 import { useControllableState, useDragDismiss } from "../../hooks";
 import { cn } from "../../lib/cn";
 import { dragTransform } from "../../lib/drag";
+import { DURATION } from "../../lib/motion";
 import { CloseGlyph } from "../icon/glyphs";
 
-/** 退场动画时长（毫秒），需与 base/overlays.css 里的 star-dialog-out / sheet-out 对齐 */
-const EXIT_MS = 120;
+/** 退场动画时长：与 base/overlays.css 的 star-dialog-out（--star-duration-fast）同源，改令牌即改这里 */
+const EXIT_MS = DURATION.fast;
 
 /** 弹层属性 */
 export interface DialogProps {

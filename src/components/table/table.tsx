@@ -4,6 +4,10 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Pagination } from "../pagination";
 import { Checkbox } from "../checkbox";
 import { cn } from "../../lib/cn";
+import { DURATION, EXIT_MARGIN } from "../../lib/motion";
+
+/** 行收起动画走 --star-duration-fast，等待时长在动画之后再加一帧余量 */
+const COLLAPSE_EXIT_MS = DURATION.fast + EXIT_MARGIN;
 
 /** 列定义 */
 export interface TableColumn<T> {
@@ -497,7 +501,7 @@ function TableExpandRow({ open, colSpan, children }: TableExpandRowProps) {
 
     setVisible(false);
     if (!mounted) return;
-    const timer = window.setTimeout(() => setMounted(false), 160);
+    const timer = window.setTimeout(() => setMounted(false), COLLAPSE_EXIT_MS);
     return () => window.clearTimeout(timer);
   }, [mounted, open]);
 

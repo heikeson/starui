@@ -45,10 +45,29 @@ export const SPRING_POP: Transition = {
   mass: 0.8,
 };
 
+/**
+ * 时长表：与 `tokens.css` 的 `--star-duration-*` 同源，单位为毫秒。
+ * 退场定时器（`setTimeout(() => el.close(), …)`）必须从这里取：只改 CSS 令牌的话，
+ * 动画与卸载点会越差越多，最后表现为「动画没播完节点就没了」或「等一段空白」。
+ */
+export const DURATION = {
+  /** 一眨眼就没了：拖拽收起的收尾、抽屉退场 */
+  instant: 80,
+  /** 颜色 / 边框过渡、表格行收起 */
+  fast: 120,
+  /** 默认过渡 */
+  base: 180,
+  /** 展开、卡片进场 */
+  slow: 320,
+} as const;
+
+/** 退场定时器的余量：一帧多一点，避免合成器还没播完尾帧就被抽掉节点 */
+export const EXIT_MARGIN = 40;
+
 /** 退场只走时长曲线，不回弹，避免元素「弹回去」的怪异感；
     80ms 属于「一眨眼就没了」的区间，关闭不再有等待感 */
 export const EASE_OUT_FAST: Transition = { duration: 0.2, ease: EASE_OUT_BEZIER };
-export const EASE_IN_FAST: Transition = { duration: 0.08, ease: EASE_IN_BEZIER };
+export const EASE_IN_FAST: Transition = { duration: DURATION.instant / 1000, ease: EASE_IN_BEZIER };
 
 /** 减弱动效时的替代：只保留不透明度与颜色，位移归零 */
 export const REDUCED_FADE: Transition = { duration: 0.08, ease: EASE_IN_BEZIER };
