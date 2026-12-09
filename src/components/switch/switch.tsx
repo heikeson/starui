@@ -107,6 +107,7 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(function Switch
       <motion.span
         aria-hidden="true"
         data-star-motion=""
+        data-star-switch-thumb=""
         animate={{ x: on ? OFFSET[size] : 2 }}
         transition={reduce ? { duration: 0 } : SPRING_SNAPPY}
         className={cn(

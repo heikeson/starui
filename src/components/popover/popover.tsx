@@ -307,6 +307,7 @@ export function PopoverContent({
   const body = (
     <div
       data-star-motion=""
+      data-star-popover-body=""
       className={cn(
         "relative rounded-[var(--star-radius-md)] border border-[var(--star-border)] bg-[var(--star-surface)] text-[var(--star-fg)] shadow-[var(--star-shadow-pop)]",
         size === "sm" ? "p-2 text-xs" : "p-3 text-sm",
@@ -314,6 +315,7 @@ export function PopoverContent({
     >
       <div
         data-star-scroll=""
+        data-star-popover-scroll=""
         className="max-h-[min(24rem,calc(100dvh-2rem))] overflow-y-auto [scrollbar-gutter:stable]"
       >
         {children}

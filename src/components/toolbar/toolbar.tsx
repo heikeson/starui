@@ -80,6 +80,7 @@ export const Toolbar = forwardRef<HTMLDivElement, ToolbarProps>(function Toolbar
       aria-label={label}
       aria-orientation={orientation}
       data-star-toolbar=""
+      data-star-toolbar-inner=""
       data-orientation={orientation}
       data-size={size}
       data-variant={variant}

@@ -10,7 +10,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { createPortal } from "react-dom";
+import { ScopedPortal } from "../portal";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { cn } from "../../lib/cn";
 import { EASE_IN_FAST, REDUCED_FADE, SPRING_POP } from "../../lib/motion";
@@ -186,7 +186,8 @@ export function ToastProvider({
     <ToastContext.Provider value={value}>
       {children}
       {mounted
-        ? createPortal(
+        ? (
+          <ScopedPortal>
             <div
               // data-star-portal：标记为顶层 portal，宿主需要针对页面做整体处理时可跳过它
               data-star-portal=""
@@ -234,9 +235,11 @@ export function ToastProvider({
                       >
                         <ToastIcon variant={item.variant ?? "info"} />
                       </span>
-                      <div className="min-w-0 flex-1">
+                      <div data-star-toast-content="" className="min-w-0 flex-1">
                         <div className="flex items-start justify-between gap-3">
-                          <p className="text-sm font-medium text-[var(--star-fg)]">{item.title}</p>
+                          <p data-star-toast-title="" className="text-sm font-medium text-[var(--star-fg)]">
+                            {item.title}
+                          </p>
                           {item.closable ?? closable ? (
                             <button
                               type="button"
@@ -258,7 +261,10 @@ export function ToastProvider({
                           ) : null}
                         </div>
                         {item.description ? (
-                          <p className="mt-0.5 text-xs leading-relaxed text-[var(--star-fg-2)]">
+                          <p
+                            data-star-toast-description=""
+                            className="mt-0.5 text-xs leading-relaxed text-[var(--star-fg-2)]"
+                          >
                             {item.description}
                           </p>
                         ) : null}
@@ -267,9 +273,9 @@ export function ToastProvider({
                   </motion.div>
                 ))}
               </AnimatePresence>
-            </div>,
-            document.body,
-          )
+            </div>
+          </ScopedPortal>
+        )
         : null}
     </ToastContext.Provider>
   );

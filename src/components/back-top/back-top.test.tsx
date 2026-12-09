@@ -38,7 +38,7 @@ describe("BackTop", () => {
 
     const button = await screen.findByRole("button", { name: "回到顶部" });
     expect(container.contains(button)).toBe(false);
-    expect(button.parentElement).toBe(document.body);
+    expect(button.closest("[data-star-portal-scope]")?.parentElement).toBe(document.body);
     expect(button).toHaveClass("fixed");
     window.scrollY = 0;
   });
@@ -52,7 +52,7 @@ describe("BackTop", () => {
     window.dispatchEvent(new Event("scroll"));
 
     const button = await screen.findByRole("button", { name: "回到顶部" });
-    expect(button.parentElement).toBe(host);
+    expect(button.closest("[data-star-portal-scope]")?.parentElement).toBe(host);
     window.scrollY = 0;
     host.remove();
   });

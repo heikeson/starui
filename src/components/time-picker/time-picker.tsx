@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { ScopedPortal } from "../portal";
 import dayjs from "dayjs";
 import customParseFormat from "dayjs/plugin/customParseFormat";
 import { cn } from "../../lib/cn";
@@ -255,7 +255,8 @@ export function TimePicker({
       </button>
 
       {open && mounted
-        ? createPortal(
+        ? (
+        <ScopedPortal>
           <div
             ref={panelRef}
             id={panelId}
@@ -330,8 +331,8 @@ export function TimePicker({
                 确定
               </button>
             </div>
-          </div>,
-          document.body,
+          </div>
+        </ScopedPortal>
         )
         : null}
     </div>

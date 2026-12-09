@@ -147,6 +147,7 @@ export function AccordionItem({ value, className, children, ...props }: Accordio
       value={{ value, open, triggerId: `${baseId}-trigger`, contentId: `${baseId}-content` }}
     >
       <div
+        data-star-accordion-item=""
         data-state={open ? "open" : "closed"}
         className={cn(
           variant === "separator" && "border-b border-[var(--star-border)]",
@@ -202,6 +203,7 @@ export function AccordionTrigger({ className, children, ...props }: AccordionTri
       data-state={open ? "open" : "closed"}
       data-icon-position={expandIconPosition}
       data-star-motion=""
+      data-star-accordion-trigger=""
       onClick={() => toggle(value)}
       className={cn(
         "flex w-full items-center gap-3 text-left font-medium text-[var(--star-fg)]",
@@ -243,6 +245,7 @@ export function AccordionContent({ className, children, ...props }: AccordionCon
       inert={!open}
       data-state={open ? "open" : "closed"}
       data-star-motion=""
+      data-star-accordion-content=""
       className={cn(
         "grid transition-[grid-template-rows]",
         // 展开用标准时长，收起再快一档；高度与内容透明度同时过渡，避免文字被「擦」出来
@@ -253,7 +256,7 @@ export function AccordionContent({ className, children, ...props }: AccordionCon
       )}
       {...props}
     >
-      <div className="min-h-0 overflow-hidden">
+      <div data-star-accordion-content-inner="" className="min-h-0 overflow-hidden">
         <div
           data-star-motion=""
           className={cn(

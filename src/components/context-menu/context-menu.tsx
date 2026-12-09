@@ -14,7 +14,7 @@ import {
   type ReactNode,
   type TouchEvent as ReactTouchEvent,
 } from "react";
-import { createPortal } from "react-dom";
+import { ScopedPortal } from "../portal";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useControllableState } from "../../hooks";
 import { cn } from "../../lib/cn";
@@ -358,11 +358,9 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(function
     if (closeOnSelect) close();
   }
 
-  const menu =
-    typeof document === "undefined"
-      ? null
-      : createPortal(
-          <AnimatePresence>
+  const menu = (
+    <ScopedPortal>
+      <AnimatePresence>
             {isOpen ? (
               <motion.div
                 ref={menuRef}
@@ -448,9 +446,9 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(function
                 })}
               </motion.div>
             ) : null}
-          </AnimatePresence>,
-          document.body,
-        );
+      </AnimatePresence>
+    </ScopedPortal>
+  );
 
   return (
     <>

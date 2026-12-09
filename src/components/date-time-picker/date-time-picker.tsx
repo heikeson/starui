@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { ScopedPortal } from "../portal";
 import dayjs from "dayjs";
 import { Calendar } from "../calendar";
 import { TimeColumn } from "../time-picker/time-column";
@@ -324,7 +324,8 @@ export function DateTimePicker({
       </button>
 
       {open && mounted
-        ? createPortal(
+        ? (
+        <ScopedPortal>
         <div
           ref={panelRef}
           id={panelId}
@@ -419,8 +420,8 @@ export function DateTimePicker({
               </button>
             </div>
           </div>
-        </div>,
-        document.body,
+        </div>
+        </ScopedPortal>
         )
         : null}
     </div>

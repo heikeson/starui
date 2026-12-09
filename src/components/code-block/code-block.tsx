@@ -336,13 +336,17 @@ export function CodeBlock({
             data-star-code-toolbar=""
             className="flex items-center justify-between gap-3 border-b border-[var(--star-code-border)] px-4 py-2.5"
           >
-            <span className="min-w-0 flex-1 truncate text-xs font-medium text-[var(--star-code-muted)]">
+            <span
+              data-star-code-title=""
+              className="min-w-0 flex-1 truncate text-xs font-medium text-[var(--star-code-muted)]"
+            >
               {title ?? language}
             </span>
             {copyable ? (
               <button
                 type="button"
                 data-star-code-copy=""
+                data-star-code-copy-button=""
                 onClick={() => void copy()}
                 className={cn(
                   "shrink-0 whitespace-nowrap rounded-[var(--star-radius-sm)] px-2 py-1 text-xs",
@@ -393,6 +397,7 @@ export function CodeBlock({
           className="w-full"
         >
           <pre
+            data-star-code-pre=""
             className={cn(
               "min-w-full p-4 text-xs leading-6 [font-family:var(--star-code-font)]",
               wrap
@@ -400,10 +405,11 @@ export function CodeBlock({
                 : "w-max whitespace-pre",
             )}
           >
-            <code>
+            <code data-star-code-content="">
               {lines.map((line, lineIndex) => (
                 <span
                   key={lineIndex}
+                  data-star-code-line=""
                   data-highlight={highlighted.has(lineIndex + 1) ? "true" : undefined}
                   className={cn(
                     "grid grid-cols-[auto_1fr] gap-4 rounded-[var(--star-radius-xs)] px-1",

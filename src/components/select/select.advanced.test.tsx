@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
+import { ThemeProvider } from "../theme-provider";
 import { Select } from "./select";
 
 const OPTIONS = [
@@ -39,5 +40,37 @@ describe("Select 进阶能力", () => {
   it("status 写入 data-status", () => {
     const { container } = render(<Select options={OPTIONS} status="error" label="分支" />);
     expect(container.querySelector("[data-status='error']")).not.toBeNull();
+  });
+
+  it("portal 面板继承最近的材质与暗色作用域", () => {
+    render(
+      <ThemeProvider surface="sketch" colorScheme="dark">
+        <Select popup="portal" options={OPTIONS} label="分支" />
+      </ThemeProvider>,
+    );
+    fireEvent.click(screen.getByRole("combobox", { name: "分支" }));
+
+    const panel = screen.getByRole("listbox");
+    const host = panel.closest("[data-star-portal-scope]") as HTMLElement;
+    const scope = document.querySelector("[data-star-theme-provider]") as HTMLElement;
+
+    expect(host).toHaveAttribute("data-star-surface", "sketch");
+    expect(host).toHaveAttribute("data-star-theme", scope.getAttribute("data-star-theme")!);
+    expect(host).toHaveClass("dark");
+  });
+
+  it("没有 ThemeProvider 时 portal 宿主回退到 html 作用域", () => {
+    document.documentElement.dataset.starSurface = "tech";
+    try {
+      render(<Select popup="portal" options={OPTIONS} label="分支" />);
+      fireEvent.click(screen.getByRole("combobox", { name: "分支" }));
+
+      const host = screen
+        .getByRole("listbox")
+        .closest("[data-star-portal-scope]") as HTMLElement;
+      expect(host).toHaveAttribute("data-star-surface", "tech");
+    } finally {
+      delete document.documentElement.dataset.starSurface;
+    }
   });
 });

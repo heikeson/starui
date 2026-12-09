@@ -197,6 +197,7 @@ export function TabsTrigger({ className, value, children, ...props }: TabsTrigge
       data-value={value}
       data-state={selected ? "active" : "inactive"}
       data-star-motion=""
+      data-star-tabs-trigger=""
       onClick={() => ctx.setValue(value)}
       className={cn(
         "relative inline-flex shrink-0 touch-manipulation items-center justify-center whitespace-nowrap font-medium max-sm:min-h-10",
@@ -261,6 +262,7 @@ export function TabsContent({ className, value, ...props }: TabsContentProps) {
       data-animated={String(ctx.animated)}
       data-star-motion=""
       data-star-scroll={vertical ? "" : undefined}
+      data-star-tabs-content=""
       className={cn(
         "min-w-0 focus-visible:outline-none",
         vertical && "min-h-0 flex-1 overflow-y-auto",

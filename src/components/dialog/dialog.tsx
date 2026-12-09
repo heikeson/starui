@@ -202,7 +202,10 @@ export function Dialog({
           </div>
         ) : null}
 
-        <header className="relative shrink-0 border-b border-[var(--star-border)] px-5 py-4 pr-14">
+        <header
+          data-star-dialog-header=""
+          className="relative shrink-0 border-b border-[var(--star-border)] px-5 py-4 pr-14"
+        >
           <DialogTitle id={titleId}>{title}</DialogTitle>
           {description ? (
             <DialogDescription id={descriptionId} className="mt-1">
@@ -248,7 +251,10 @@ export function Dialog({
         </div>
 
         {footer ? (
-          <footer className="flex shrink-0 items-center justify-end gap-2 border-t border-[var(--star-border)] px-5 py-3 max-sm:pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+          <footer
+            data-star-dialog-footer=""
+            className="flex shrink-0 items-center justify-end gap-2 border-t border-[var(--star-border)] px-5 py-3 max-sm:pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
+          >
             {footer}
           </footer>
         ) : null}

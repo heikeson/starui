@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { createPortal } from "react-dom";
+import { ScopedPortal } from "../portal";
 import dayjs from "dayjs";
 import { cn } from "../../lib/cn";
 import { useControllableState } from "../../hooks";
@@ -492,7 +492,8 @@ export function DatePicker({
       </button>
 
       {open && mounted
-        ? createPortal(
+        ? (
+        <ScopedPortal>
           <div
             ref={panelRef}
             id={panelId}
@@ -563,8 +564,8 @@ export function DatePicker({
                 </>
               )}
             </div>
-          </div>,
-          document.body,
+          </div>
+        </ScopedPortal>
         )
         : null}
     </div>

@@ -135,21 +135,26 @@ export const Stat = forwardRef<HTMLDivElement, StatProps>(function Stat(
       )}
       {...props}
     >
-      <div className="flex items-start justify-between gap-3">
+      <div data-star-stat-head="" className="flex items-start justify-between gap-3">
         <p
           id={labelId}
+          data-star-stat-label=""
           className="min-w-0 text-xs font-medium leading-relaxed text-[var(--star-fg-2)]"
         >
           {label}
         </p>
         {icon ? (
-          <span className="shrink-0 text-[var(--star-fg-3)]" aria-hidden="true">
+          <span
+            data-star-stat-icon=""
+            className="shrink-0 text-[var(--star-fg-3)]"
+            aria-hidden="true"
+          >
             {icon}
           </span>
         ) : null}
       </div>
 
-      <div className="flex min-w-0 flex-wrap items-baseline gap-x-1.5 gap-y-1">
+      <div data-star-stat-value-row="" className="flex min-w-0 flex-wrap items-baseline gap-x-1.5 gap-y-1">
         {prefix ? (
           <span className="shrink-0 text-sm font-medium text-[var(--star-fg-3)]">{prefix}</span>
         ) : null}
@@ -157,6 +162,7 @@ export const Stat = forwardRef<HTMLDivElement, StatProps>(function Stat(
           <Skeleton className="h-[1.2em] w-24 rounded-[var(--star-radius-xs)]" />
         ) : (
           <span
+            data-star-stat-value=""
             className={cn(
               "min-w-0 break-words font-semibold leading-none tracking-[-0.03em] tabular-nums",
               VALUE_CLASS[size],
@@ -172,14 +178,23 @@ export const Stat = forwardRef<HTMLDivElement, StatProps>(function Stat(
       </div>
 
       {delta || trend ? (
-        <div className={cn("flex flex-wrap items-center gap-1.5 text-xs", resolvedTrend)}>
+        <div
+          data-star-stat-trend=""
+          data-trend={trend}
+          className={cn("flex flex-wrap items-center gap-1.5 text-xs", resolvedTrend)}
+        >
           {trend ? <span aria-hidden="true">{TREND_ARROW[trend]}</span> : null}
           {delta ? <span className="font-medium tabular-nums">{delta}</span> : null}
         </div>
       ) : null}
 
       {description ? (
-        <p className="text-[11px] leading-relaxed text-[var(--star-fg-3)]">{description}</p>
+        <p
+          data-star-stat-description=""
+          className="text-[11px] leading-relaxed text-[var(--star-fg-3)]"
+        >
+          {description}
+        </p>
       ) : null}
       {children}
     </div>

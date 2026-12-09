@@ -145,16 +145,39 @@ export function Card({
       )}
     >
       {header ? (
-        <div className="flex flex-wrap items-start justify-between gap-3 p-[var(--star-card-pad)] pb-0">
-          <div className="min-w-0 flex-1 basis-32">{header}</div>
-          {extra ? <div className="shrink-0">{extra}</div> : null}
+        <div
+          data-star-card-header=""
+          className="flex flex-wrap items-start justify-between gap-3 p-[var(--star-card-pad)] pb-0"
+        >
+          <div data-star-card-header-main="" className="min-w-0 flex-1 basis-32">
+            {header}
+          </div>
+          {extra ? (
+            <div data-star-card-extra="" className="shrink-0">
+              {extra}
+            </div>
+          ) : null}
         </div>
       ) : extra ? (
-        <div className="flex justify-end p-[var(--star-card-pad)] pb-0">{extra}</div>
+        <div
+          data-star-card-header=""
+          data-star-card-extra=""
+          className="flex justify-end p-[var(--star-card-pad)] pb-0"
+        >
+          {extra}
+        </div>
       ) : null}
-      <div className={cn(loading && "pointer-events-none opacity-45")}>{children}</div>
+      <div
+        data-star-card-body=""
+        className={cn(loading && "pointer-events-none opacity-45")}
+      >
+        {children}
+      </div>
       {footer ? (
-        <div className="flex items-center gap-2 px-[var(--star-card-pad)] pb-[var(--star-card-pad)]">
+        <div
+          data-star-card-footer=""
+          className="flex items-center gap-2 px-[var(--star-card-pad)] pb-[var(--star-card-pad)]"
+        >
           {footer}
         </div>
       ) : null}
@@ -203,7 +226,13 @@ export function CardTitle({ className, ...props }: HTMLAttributes<HTMLHeadingEle
  * @returns 描述段落
  */
 export function CardDescription({ className, ...props }: HTMLAttributes<HTMLParagraphElement>) {
-  return <p className={cn("text-sm text-[var(--star-fg-2)]", className)} {...props} />;
+  return (
+    <p
+      data-star-card-description=""
+      className={cn("text-sm text-[var(--star-fg-2)]", className)}
+      {...props}
+    />
+  );
 }
 
 /**
@@ -234,6 +263,7 @@ export function CardContent({ className, ...props }: HTMLAttributes<HTMLDivEleme
 export function CardFooter({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
+      data-star-card-footer=""
       className={cn("flex items-center gap-2 px-[var(--star-card-pad)] pb-[var(--star-card-pad)]", className)}
       {...props}
     />

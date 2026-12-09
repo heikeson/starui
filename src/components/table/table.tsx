@@ -222,15 +222,20 @@ export function Table<T>({
         style={maxHeight ? { maxHeight } : undefined}
       >
         <table
+          data-star-table-element=""
           className={cn(
             "w-full min-w-max border-collapse",
             size === "sm" ? "text-xs" : size === "lg" ? "text-base" : "text-sm",
           )}
         >
-          <thead className={cn(stickyHeader && "sticky top-0 z-10 bg-[var(--star-surface)]")}>
+          <thead
+            data-star-table-head=""
+            className={cn(stickyHeader && "sticky top-0 z-10 bg-[var(--star-surface)]")}
+          >
             <tr>
               {rowSelection ? (
-                <th
+                  <th
+                    data-star-table-check=""
                   scope="col"
                   className={cn(
                     CELL_PAD[size],
@@ -266,6 +271,7 @@ export function Table<T>({
               ) : null}
               {expandable ? (
                 <th
+                  data-star-table-expand=""
                   scope="col"
                   className={cn(
                     CELL_PAD[size],
@@ -280,6 +286,7 @@ export function Table<T>({
                 return (
                   <th
                     key={column.key}
+                    data-star-table-th=""
                     scope="col"
                     style={{ width: column.width }}
                     aria-sort={activeSort === "asc" ? "ascending" : activeSort === "desc" ? "descending" : undefined}
@@ -324,6 +331,7 @@ export function Table<T>({
             </tr>
           </thead>
           <tbody
+            data-star-table-body=""
             className={cn(
               "transition-opacity duration-[var(--star-duration)]",
               loading && "pointer-events-none opacity-50",
@@ -346,6 +354,7 @@ export function Table<T>({
                 return (
                   <TableRowGroup key={key}>
                     <tr
+                      data-star-table-row=""
                       data-state={selected ? "selected" : undefined}
                       className={cn(
                         "border-b border-dashed border-[var(--star-border)]",
@@ -358,6 +367,7 @@ export function Table<T>({
                     >
                       {rowSelection ? (
                         <td
+                          data-star-table-check=""
                           className={cn(
                             CELL_PAD[size],
                             CONTROL_CELL,
@@ -374,6 +384,7 @@ export function Table<T>({
                       ) : null}
                       {expandable ? (
                         <td
+                          data-star-table-expand=""
                           className={cn(
                             CELL_PAD[size],
                             CONTROL_CELL,
@@ -409,6 +420,7 @@ export function Table<T>({
                       {columns.map((column) => (
                         <td
                           key={column.key}
+                          data-star-table-td=""
                           className={cn(
                             CELL_PAD[size],
                             "text-[var(--star-fg-2)]",

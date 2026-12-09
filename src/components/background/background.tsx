@@ -93,6 +93,7 @@ export function Background({
       data-pattern={pattern}
       data-density={density}
       data-fade={fade}
+      data-star-background-layer=""
       className={cn("pointer-events-none absolute inset-0", className)}
       style={{ ...backgroundImage(pattern, density), ...FADE_STYLE[fade], ...style }}
       {...props}

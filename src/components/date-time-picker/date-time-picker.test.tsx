@@ -11,7 +11,7 @@ describe("DateTimePicker", () => {
 
     const dialog = screen.getByRole("dialog", { name: "选择日期时间" });
     expect(dialog).toBeVisible();
-    expect(dialog.parentElement).toBe(document.body);
+    expect(dialog.closest("[data-star-portal-scope]")?.parentElement).toBe(document.body);
     expect(screen.getByRole("group", { name: "时" })).toBeVisible();
     expect(screen.getByRole("group", { name: "分" })).toBeVisible();
   });

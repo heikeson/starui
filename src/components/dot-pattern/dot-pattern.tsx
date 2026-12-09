@@ -73,6 +73,7 @@ export function DotPattern({
       aria-hidden="true"
       focusable="false"
       data-star-dot-pattern=""
+      data-star-dot-pattern-svg=""
       data-glow={String(glow)}
       data-tone={tone}
       className={cn(

@@ -10,7 +10,7 @@ import {
   type ReactNode,
   type WheelEvent as ReactWheelEvent,
 } from "react";
-import { createPortal } from "react-dom";
+import { ScopedPortal } from "../portal";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { cn } from "../../lib/cn";
 import { EASE_OUT_FAST, REDUCED_FADE, SPRING_POP, SPRING_SOFT } from "../../lib/motion";
@@ -327,7 +327,8 @@ export function ImageLightbox({
   return (
     <>
       {mounted
-        ? createPortal(
+        ? (
+          <ScopedPortal>
             <AnimatePresence>
               {open && active ? (
                 <motion.div
@@ -497,9 +498,9 @@ export function ImageLightbox({
                   </div>
                 </motion.div>
               ) : null}
-            </AnimatePresence>,
-            document.body,
-          )
+            </AnimatePresence>
+          </ScopedPortal>
+        )
         : null}
     </>
   );

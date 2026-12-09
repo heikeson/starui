@@ -35,6 +35,8 @@ const EXPORTS_VIRTUAL_ID = "virtual:star-exports";
 const EXPORTS_RESOLVED_ID = `\0${EXPORTS_VIRTUAL_ID}`;
 const API_ENDPOINT = "/__starui/api";
 const COMPONENTS_DIR = resolve(process.cwd(), "src/components");
+/** 只服务内部组合、不进入公开 barrel 的目录，不参与 API / 导出清单 */
+const INTERNAL_DIRECTORIES = new Set(["portal"]);
 
 const compact = (value: string) => value.replace(/\s+/g, " ").trim();
 
@@ -227,7 +229,7 @@ function extractComponent(directory: string, fileName: string): ComponentApi | u
 export function buildApiManifest(): ApiManifest {
   const manifest: ApiManifest = {};
   const entries = readdirSync(COMPONENTS_DIR, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory())
+    .filter((entry) => entry.isDirectory() && !INTERNAL_DIRECTORIES.has(entry.name))
     .sort((a, b) => a.name.localeCompare(b.name));
 
   for (const entry of entries) {
@@ -275,7 +277,7 @@ export function buildApiManifest(): ApiManifest {
 export function buildExportManifest(): Record<string, string[]> {
   const manifest: Record<string, string[]> = {};
   const entries = readdirSync(COMPONENTS_DIR, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory())
+    .filter((entry) => entry.isDirectory() && !INTERNAL_DIRECTORIES.has(entry.name))
     .sort((a, b) => a.name.localeCompare(b.name));
 
   for (const entry of entries) {

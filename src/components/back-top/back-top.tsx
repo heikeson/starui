@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { createPortal } from "react-dom";
+import { ScopedPortal } from "../portal";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { cn } from "../../lib/cn";
 import { EASE_IN_FAST, SPRING_POP } from "../../lib/motion";
@@ -163,6 +163,6 @@ export function BackTop({
     </AnimatePresence>
   );
 
-  if (!mounted || !portalTarget) return null;
-  return createPortal(content, portalTarget);
+  if (!mounted) return null;
+  return <ScopedPortal container={portalTarget}>{content}</ScopedPortal>;
 }

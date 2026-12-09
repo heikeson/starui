@@ -12,7 +12,7 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react";
-import { createPortal } from "react-dom";
+import { ScopedPortal } from "../portal";
 import { useControllableState } from "../../hooks";
 import { cn } from "../../lib/cn";
 
@@ -911,8 +911,9 @@ export const SortableTree = forwardRef<HTMLDivElement, SortableTreeProps>(
           </div>
         )}
 
-        {drag?.active && dragNode && typeof document !== "undefined"
-          ? createPortal(
+        {drag?.active && dragNode
+          ? (
+            <ScopedPortal>
               <div
                 ref={ghostRef}
                 aria-hidden="true"
@@ -942,9 +943,9 @@ export const SortableTree = forwardRef<HTMLDivElement, SortableTreeProps>(
                     </span>
                   </>
                 )}
-              </div>,
-              document.body,
-            )
+              </div>
+            </ScopedPortal>
+          )
           : null}
       </div>
     );

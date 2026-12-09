@@ -143,6 +143,9 @@ export function Tag({
       data-star-motion=""
       data-shape={shape}
       data-dot={String(dot)}
+      data-variant={variant}
+      data-size={size}
+      data-color={color}
       role={interactive ? "button" : undefined}
       tabIndex={interactive ? 0 : undefined}
       aria-disabled={disabled || undefined}

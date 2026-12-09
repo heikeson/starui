@@ -79,7 +79,12 @@ export function PageHeader({
       {...props}
     >
       {breadcrumbs ? (
-        <div className="min-w-0 text-xs text-[var(--star-fg-3)]">{breadcrumbs}</div>
+        <div
+          data-star-page-header-breadcrumbs=""
+          className="min-w-0 text-xs text-[var(--star-fg-3)]"
+        >
+          {breadcrumbs}
+        </div>
       ) : null}
 
       <div
@@ -91,13 +96,20 @@ export function PageHeader({
             : "items-stretch sm:flex-row sm:items-start sm:justify-between",
         )}
       >
-        <div className={cn("min-w-0", align === "center" && "max-w-3xl text-center")}>
+        <div
+          data-star-page-header-main=""
+          className={cn("min-w-0", align === "center" && "max-w-3xl text-center")}
+        >
           {eyebrow ? (
-            <div className="mb-1.5 text-[11px] font-medium uppercase tracking-[0.16em] text-[var(--star-fg-3)]">
+            <div
+              data-star-page-header-eyebrow=""
+              className="mb-1.5 text-[11px] font-medium uppercase tracking-[0.16em] text-[var(--star-fg-3)]"
+            >
               {eyebrow}
             </div>
           ) : null}
           <Heading
+            data-star-page-header-title=""
             className={cn(
               "break-words font-semibold leading-tight tracking-[-0.02em] text-[var(--star-fg)]",
               TITLE_CLASS[size],
@@ -106,16 +118,31 @@ export function PageHeader({
             {title}
           </Heading>
           {description ? (
-            <p className="mt-2 max-w-2xl break-words text-sm leading-relaxed text-[var(--star-fg-2)]">
+            <p
+              data-star-page-header-description=""
+              className="mt-2 max-w-2xl break-words text-sm leading-relaxed text-[var(--star-fg-2)]"
+            >
               {description}
             </p>
           ) : null}
         </div>
-        {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
+        {actions ? (
+          <div
+            data-star-page-header-actions=""
+            className="flex shrink-0 flex-wrap items-center gap-2"
+          >
+            {actions}
+          </div>
+        ) : null}
       </div>
 
       {meta ? (
-        <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--star-fg-3)]">{meta}</div>
+        <div
+          data-star-page-header-meta=""
+          className="flex flex-wrap items-center gap-2 text-xs text-[var(--star-fg-3)]"
+        >
+          {meta}
+        </div>
       ) : null}
       {children}
     </header>

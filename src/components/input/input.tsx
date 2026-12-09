@@ -103,6 +103,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
     <div
       data-star-input=""
       data-status={resolvedStatus}
+      data-size={size}
       className={cn(
         "flex w-full items-center gap-2 rounded-[var(--star-radius-sm)] border bg-[var(--star-surface)] px-3",
         "transition-[border-color,box-shadow] duration-[var(--star-duration)] ease-[var(--star-ease-standard)]",
@@ -171,6 +172,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
           aria-invalid={resolvedStatus === "error" || undefined}
           data-star-input=""
           data-status={resolvedStatus}
+          data-size={size}
           className={cn(
             SIZE_CLASS[size],
             "w-full rounded-[var(--star-radius-sm)] border bg-[var(--star-surface)] px-3",

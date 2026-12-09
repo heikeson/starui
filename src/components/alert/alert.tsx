@@ -146,7 +146,11 @@ export function Alert({
       ) : null}
 
       {icon === false ? null : (
-        <span aria-hidden="true" className={cn("mt-0.5 shrink-0", style.icon)}>
+        <span
+          aria-hidden="true"
+          data-star-alert-icon=""
+          className={cn("mt-0.5 shrink-0", style.icon)}
+        >
           {icon ?? (
             <svg
               viewBox="0 0 24 24"
@@ -161,14 +165,26 @@ export function Alert({
         </span>
       )}
 
-      <div className="min-w-0 flex-1">
-        <p className="text-sm font-medium leading-5 text-[var(--star-fg)]">{title}</p>
+      <div data-star-alert-content="" className="min-w-0 flex-1">
+        <p data-star-alert-title="" className="text-sm font-medium leading-5 text-[var(--star-fg)]">
+          {title}
+        </p>
         {description ? (
-          <div className="mt-1 text-xs leading-relaxed text-[var(--star-fg-2)]">
+          <div
+            data-star-alert-description=""
+            className="mt-1 text-xs leading-relaxed text-[var(--star-fg-2)]"
+          >
             {description}
           </div>
         ) : null}
-        {action ? <div className="mt-2.5 flex flex-wrap items-center gap-2">{action}</div> : null}
+        {action ? (
+          <div
+            data-star-alert-action=""
+            className="mt-2.5 flex flex-wrap items-center gap-2"
+          >
+            {action}
+          </div>
+        ) : null}
       </div>
 
       {closable ? (

@@ -45,8 +45,9 @@ describe("Select", () => {
 
     await userEvent.click(screen.getByRole("combobox"));
     const panel = screen.getByRole("listbox");
+    const host = panel.closest("[data-star-portal-scope]") as HTMLElement;
 
-    expect(panel.parentElement).toBe(document.body);
+    expect(host.parentElement).toBe(document.body);
     expect(panel).toHaveAttribute("data-popup", "portal");
     expect(panel.style.position).toBe("fixed");
   });

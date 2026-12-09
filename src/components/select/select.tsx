@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { ScopedPortal } from "../portal";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useControllableState } from "../../hooks";
 import { cn } from "../../lib/cn";
@@ -314,6 +314,7 @@ export function Select<V extends SelectValue = string>({
       )}
       data-popup={popup}
       data-star-scroll=""
+      data-star-select-panel=""
     >
       {searchable ? (
         <input
@@ -343,6 +344,8 @@ export function Select<V extends SelectValue = string>({
           <div
             key={option.value}
             role="option"
+            data-star-select-option=""
+            data-selected={String(isSelected)}
             aria-selected={isSelected}
             aria-disabled={option.disabled || undefined}
             data-active={index === activeIndex ? "true" : undefined}
@@ -388,6 +391,7 @@ export function Select<V extends SelectValue = string>({
       <div
         ref={triggerRef}
         role="combobox"
+        data-star-select-trigger=""
         tabIndex={disabled ? -1 : 0}
         aria-label={label}
         aria-expanded={open}
@@ -489,11 +493,10 @@ export function Select<V extends SelectValue = string>({
         </span>
       </div>
 
-      {popup === "portal" && typeof document !== "undefined" ? (
-        createPortal(
-          <AnimatePresence>{open ? panel : null}</AnimatePresence>,
-          document.body,
-        )
+      {popup === "portal" ? (
+        <ScopedPortal>
+          <AnimatePresence>{open ? panel : null}</AnimatePresence>
+        </ScopedPortal>
       ) : (
         <AnimatePresence>{open ? panel : null}</AnimatePresence>
       )}

@@ -14,8 +14,9 @@ describe("TimePicker", () => {
     render(<TimePicker />);
     await userEvent.click(screen.getByRole("combobox"));
     const panel = screen.getByRole("dialog");
+    const host = panel.closest("[data-star-portal-scope]") as HTMLElement;
 
-    expect(panel.parentElement).toBe(document.body);
+    expect(host.parentElement).toBe(document.body);
     expect(panel).toHaveAttribute("data-star-picker-panel");
   });
 
