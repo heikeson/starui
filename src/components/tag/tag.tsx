@@ -1,6 +1,7 @@
 import type { CSSProperties, HTMLAttributes, KeyboardEvent, MouseEvent, ReactNode } from "react";
 import { cn } from "../../lib/cn";
 import { customSizeStyle } from "../../lib/control-size";
+import { CloseGlyph } from "../icon/glyphs";
 
 /** 尺寸：24 / 32 / 40 高，字号 12 / 14 / 16 */
 export type TagSize = "small" | "medium" | "large";
@@ -194,9 +195,7 @@ export function Tag({
             "disabled:cursor-not-allowed disabled:opacity-50",
           )}
         >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true" className="size-2.5">
-            <path d="m6 6 12 12M18 6 6 18" strokeLinecap="round" />
-          </svg>
+          <CloseGlyph className="size-2.5" strokeWidth={2.2} />
         </button>
       ) : null}
     </span>

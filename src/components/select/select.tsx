@@ -6,6 +6,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useControllableState } from "../../hooks";
 import { useAnchoredPanel } from "../../hooks/use-anchored-panel";
 import { useDismissOnOutside } from "../../hooks/use-dismiss-on-outside";
+import { CheckGlyph } from "../icon/glyphs";
 import { cn } from "../../lib/cn";
 import { customSizeStyle } from "../../lib/control-size";
 import { EASE_IN_FAST, REDUCED_FADE, SPRING_POP } from "../../lib/motion";
@@ -304,20 +305,10 @@ export function Select<V extends SelectValue = string>({
           >
             <span className="truncate">{option.label}</span>
             {isSelected ? (
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                aria-hidden="true"
+              <CheckGlyph
                 className="size-3.5 shrink-0 text-[var(--star-primary)]"
-              >
-                <path
-                  d="m5 12.5 4.5 4.5L19 7.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
+                strokeWidth={2}
+              />
             ) : null}
           </div>
         );

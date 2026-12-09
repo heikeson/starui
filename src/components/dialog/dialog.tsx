@@ -12,6 +12,7 @@ import {
 import { useControllableState, useDragDismiss } from "../../hooks";
 import { cn } from "../../lib/cn";
 import { dragTransform } from "../../lib/drag";
+import { CloseGlyph } from "../icon/glyphs";
 
 /** 退场动画时长（毫秒），需与 base/overlays.css 里的 star-dialog-out / sheet-out 对齐 */
 const EXIT_MS = 120;
@@ -227,16 +228,7 @@ export function Dialog({
                 "max-sm:right-2 max-sm:top-2 max-sm:size-10",
               )}
             >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                aria-hidden="true"
-                className="size-4"
-              >
-                <path d="m6 6 12 12M18 6 6 18" strokeLinecap="round" />
-              </svg>
+              <CloseGlyph className="size-4" />
             </button>
           ) : null}
         </header>

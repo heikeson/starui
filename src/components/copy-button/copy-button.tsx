@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { Button, type ButtonProps } from "../button";
 import { cn } from "../../lib/cn";
+import { CloseGlyph } from "../icon/glyphs";
 
 /** 复制状态 */
 export type CopyState = "idle" | "copied" | "failed";
@@ -60,18 +61,7 @@ function CheckIcon() {
 
 /** 失败图标 */
 function CrossIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      aria-hidden="true"
-      className="size-3.5"
-    >
-      <path d="m6 6 12 12M18 6 6 18" strokeLinecap="round" />
-    </svg>
-  );
+  return <CloseGlyph className="size-3.5" strokeWidth={2} />;
 }
 
 /**

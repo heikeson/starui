@@ -14,6 +14,7 @@ import { ScopedPortal } from "../portal";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { cn } from "../../lib/cn";
 import { EASE_OUT_FAST, REDUCED_FADE, SPRING_POP, SPRING_SOFT } from "../../lib/motion";
+import { CloseGlyph } from "../icon/glyphs";
 
 /** 图片尺寸预设 */
 export type ImageSize = "xs" | "sm" | "md" | "lg" | "xl" | "full";
@@ -385,9 +386,7 @@ export function ImageLightbox({
                       }}
                       className="pointer-events-auto inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-[var(--star-code-border)] bg-[color-mix(in_oklab,var(--star-code-bg)_78%,transparent)] text-[var(--star-code-fg)] shadow-[var(--star-shadow-float)] backdrop-blur-md transition-[background-color,transform] duration-[var(--star-duration)] ease-[var(--star-ease-standard)] hover:scale-105 hover:bg-[var(--star-code-highlight)] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-code-keyword)]"
                     >
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true" className="size-4">
-                        <path d="m6 6 12 12M18 6 6 18" strokeLinecap="round" />
-                      </svg>
+                      <CloseGlyph className="size-4" strokeWidth={1.9} />
                     </button>
                   </div>
 

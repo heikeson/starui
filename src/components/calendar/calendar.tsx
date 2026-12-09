@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useControllableState } from "../../hooks";
 import { cn } from "../../lib/cn";
 import { REDUCED_FADE, SPRING_SOFT } from "../../lib/motion";
+import { ChevronGlyph } from "../icon/glyphs";
 
 const WEEK_LABELS = ["一", "二", "三", "四", "五", "六", "日"];
 
@@ -536,12 +537,8 @@ export function Calendar({
               className="inline-flex size-8 items-center justify-center rounded-[var(--star-radius-sm)] text-[var(--star-fg-2)] transition-[background-color,color,transform] duration-[var(--star-duration-fast)] ease-[var(--star-ease-standard)] hover:bg-[var(--star-surface)] hover:text-[var(--star-fg)] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
             >
               <span className="flex -space-x-2" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="size-4">
-                  <path d="m14.5 6.5-5.5 5.5 5.5 5.5" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="size-4">
-                  <path d="m14.5 6.5-5.5 5.5 5.5 5.5" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
+                <ChevronGlyph direction="left" className="size-4" />
+                <ChevronGlyph direction="left" className="size-4" />
               </span>
             </button>
           ) : null}
@@ -551,9 +548,7 @@ export function Calendar({
             onClick={() => shift(-1)}
             className="inline-flex size-8 items-center justify-center rounded-[var(--star-radius-sm)] text-[var(--star-fg-2)] transition-[background-color,color,transform] duration-[var(--star-duration-fast)] ease-[var(--star-ease-standard)] hover:bg-[var(--star-surface-2)] hover:text-[var(--star-fg)] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
           >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true" className="size-4">
-              <path d="m14.5 6.5-5.5 5.5 5.5 5.5" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
+            <ChevronGlyph direction="left" className="size-4" />
           </button>
           <button
             type="button"
@@ -572,9 +567,7 @@ export function Calendar({
             onClick={() => shift(1)}
             className="inline-flex size-8 items-center justify-center rounded-[var(--star-radius-sm)] text-[var(--star-fg-2)] transition-[background-color,color,transform] duration-[var(--star-duration-fast)] ease-[var(--star-ease-standard)] hover:bg-[var(--star-surface-2)] hover:text-[var(--star-fg)] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
           >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true" className="size-4">
-              <path d="m9.5 6.5 5.5 5.5-5.5 5.5" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
+            <ChevronGlyph direction="right" className="size-4" />
           </button>
           {isLarge && mode === "month" ? (
             <button
@@ -584,12 +577,8 @@ export function Calendar({
               className="inline-flex size-8 items-center justify-center rounded-[var(--star-radius-sm)] text-[var(--star-fg-2)] transition-[background-color,color,transform] duration-[var(--star-duration-fast)] ease-[var(--star-ease-standard)] hover:bg-[var(--star-surface)] hover:text-[var(--star-fg)] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
             >
               <span className="flex -space-x-2" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="size-4">
-                  <path d="m9.5 6.5 5.5 5.5-5.5 5.5" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="size-4">
-                  <path d="m9.5 6.5 5.5 5.5-5.5 5.5" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
+                <ChevronGlyph direction="right" className="size-4" />
+                <ChevronGlyph direction="right" className="size-4" />
               </span>
             </button>
           ) : null}

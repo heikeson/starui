@@ -12,6 +12,7 @@ import {
 import { useControllableState, useDragDismiss } from "../../hooks";
 import { cn } from "../../lib/cn";
 import { dragTransform, type DragSide } from "../../lib/drag";
+import { CloseGlyph } from "../icon/glyphs";
 
 /** 抽屉方向 */
 export type DrawerSide = DragSide;
@@ -143,16 +144,7 @@ function DrawerSections({
                 "max-sm:right-2 max-sm:top-2 max-sm:size-10",
               )}
             >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                aria-hidden="true"
-                className="size-4"
-              >
-                <path d="m6 6 12 12M18 6 6 18" strokeLinecap="round" />
-              </svg>
+              <CloseGlyph className="size-4" />
             </button>
           ) : null}
         </header>

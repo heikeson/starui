@@ -14,6 +14,7 @@ import { ScopedPortal } from "../portal";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { cn } from "../../lib/cn";
 import { EASE_IN_FAST, REDUCED_FADE, SPRING_POP } from "../../lib/motion";
+import { CloseGlyph } from "../icon/glyphs";
 
 /** 提示语气 */
 export type ToastVariant = "info" | "success" | "warning" | "error";
@@ -247,16 +248,7 @@ export function ToastProvider({
                               onClick={() => remove(item.id)}
                               className="-mr-1 -mt-1 inline-flex size-6 shrink-0 items-center justify-center rounded-[var(--star-radius-xs)] text-[var(--star-fg-3)] hover:bg-[var(--star-surface-2)] hover:text-[var(--star-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
                             >
-                              <svg
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="1.8"
-                                aria-hidden="true"
-                                className="size-3.5"
-                              >
-                                <path d="m6 6 12 12M18 6 6 18" strokeLinecap="round" />
-                              </svg>
+                              <CloseGlyph className="size-3.5" />
                             </button>
                           ) : null}
                         </div>

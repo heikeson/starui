@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { useControllableState } from "../../hooks";
 import { cn } from "../../lib/cn";
+import { ChevronGlyph } from "../icon/glyphs";
 import type { CalendarEvent, CalendarEventTone } from "./calendar";
 
 const WEEKDAY = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
@@ -179,9 +180,7 @@ export function CalendarAgenda({
             onClick={() => shift(-1)}
             className="inline-flex size-8 items-center justify-center rounded-[var(--star-radius-sm)] text-[var(--star-fg-2)] transition-colors hover:bg-[var(--star-surface)] hover:text-[var(--star-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
           >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true" className="size-4">
-              <path d="m14.5 6.5-5.5 5.5 5.5 5.5" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
+            <ChevronGlyph direction="left" className="size-4" />
           </button>
           <button
             type="button"
@@ -201,9 +200,7 @@ export function CalendarAgenda({
             onClick={() => shift(1)}
             className="inline-flex size-8 items-center justify-center rounded-[var(--star-radius-sm)] text-[var(--star-fg-2)] transition-colors hover:bg-[var(--star-surface)] hover:text-[var(--star-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
           >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true" className="size-4">
-              <path d="m9.5 6.5 5.5 5.5-5.5 5.5" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
+            <ChevronGlyph direction="right" className="size-4" />
           </button>
         </div>
       </header>

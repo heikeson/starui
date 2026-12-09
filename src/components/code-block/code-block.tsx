@@ -11,6 +11,7 @@ import {
 } from "react";
 import { cn } from "../../lib/cn";
 import { ScrollArea } from "../scroll-area";
+import { CheckGlyph } from "../icon/glyphs";
 import { codeStylePackCss, type CodeStylePack } from "./code-style-pack";
 import {
   BUILTIN_CODE_STYLE_PACKS,
@@ -358,16 +359,7 @@ export function CodeBlock({
               >
                 <span className="inline-flex items-center gap-1">
                   {copied ? (
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.2"
-                      aria-hidden="true"
-                      className="size-3"
-                    >
-                      <path d="m5 12.5 4.5 4.5L19 7.5" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
+                    <CheckGlyph className="size-3" strokeWidth={2.2} />
                   ) : (
                     <svg
                       viewBox="0 0 24 24"

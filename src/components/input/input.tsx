@@ -8,6 +8,7 @@ import {
 } from "react";
 import { cn } from "../../lib/cn";
 import { customSizeStyle } from "../../lib/control-size";
+import { CloseGlyph } from "../icon/glyphs";
 
 /** 输入框尺寸 */
 export type InputSize = "sm" | "md" | "lg";
@@ -150,9 +151,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]",
           )}
         >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true" className="size-3">
-            <path d="m6 6 12 12M18 6 6 18" strokeLinecap="round" />
-          </svg>
+          <CloseGlyph className="size-3" strokeWidth={2} />
         </button>
       ) : null}
 

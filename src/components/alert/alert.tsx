@@ -2,6 +2,7 @@
 
 import type { HTMLAttributes, ReactNode } from "react";
 import { cn } from "../../lib/cn";
+import { CloseGlyph } from "../icon/glyphs";
 
 /** 提示条语气 */
 export type AlertTone = "info" | "success" | "warning" | "danger" | "neutral";
@@ -198,9 +199,7 @@ export function Alert({
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]",
           )}
         >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="size-3.5" aria-hidden="true">
-            <path d="m6 6 12 12M18 6 6 18" strokeLinecap="round" />
-          </svg>
+          <CloseGlyph className="size-3.5" />
         </button>
       ) : null}
     </div>
