@@ -2,6 +2,50 @@
 
 > 本文件只在发布版本（`chore(release)` 提交）时更新，非发版一律禁止修改；不设 `## [Unreleased]` 区块。版本号按语义化版本编号，格式遵循 Keep a Changelog 1.1.0。
 
+## [0.7.0] - 2026-12-10
+
+补齐「等待与切换」这一层：新增加载遮罩、顶部进度条、页面 / 组件过渡与亮暗切换共 5 个组件（84 → 89），并把圆形揭幕与 body 滚动锁抽成库内共用能力；同时修掉无障碍、主题注入与构建产物的若干问题。本版无破坏性 API 变更，升级后重新安装即可。
+
+### 新增 Added
+
+- **5 个组件**：
+  - `LoadingOverlay`：覆盖父容器 / 覆盖视口 / 内联三种形态，`delay` 与 `minDuration` 避免短任务闪一下遮罩，可选背景模糊与指针拦截，关闭时先播退场再卸载。
+  - `PageLoader`：路由级顶部进度条，不传 `progress` 时按时间曲线推进到 90% 停住，`loading` 转 false 再补满并淡出。
+  - `PageTransition`：页面切换过渡，`fade` / `slide` / `scale` / `reveal` 四种形态，按 `pageKey` 访问历史自动判断前进或后退。
+  - `SwapTransition`：组件内内容切换，`fade` / `blur` / `scale` / `flip` / `slide`，先退场再进场，整段时长恒定。
+  - `ThemeToggle`：亮暗切换按钮，`icon` / `switch` / `flip` / `eclipse` / `reveal` / `three` 六种样式，`reveal` 走圆形揭幕；组件只交出选择与点击原点，写主题仍由调用方决定。
+- **共用能力**：`revealTheme` / `revealOriginOf` 成为库内唯一揭幕实现并从根入口导出；新增 `useBodyScrollLock` / `acquireBodyScrollLock`（引用计数，多个浮层叠加不再把 body 永久锁死）；`isSafeHref` 也可直接从包根引入。
+- **令牌**：字号补 `--star-text-3xs|2xs|xs|base|2xl`（9 / 10 / 11 / 13 / 26px）并映射为 `text-star-*` 工具类；新增中性高光 / 投影 `--star-sheen-rgb` / `--star-shade-rgb`；新增八级层叠 `--star-z-*`（`sticky` 20 → `cursor` 100）。
+- **预览站**：新增 loading / page-transition / swap-transition / theme-toggle 四个 demo 与对应任务入口，顶栏切换器改用库内 `ThemeToggle`，揭幕动画不再由预览站单独维护。
+
+### 变更 Changed
+
+- **Tag 色板**：语义色改为引用 `--star-*`，额外 7 色保留基色并新增 `--star-tag-<name>` 覆写口；浅底与文字改由 `color-mix` 从基色推导，暗色主题下不再出现浅底压浅字。
+- **浮层层级**：16 处写死的 `z-index` 收口到八级令牌，`Toast` 抬到右键菜单与拖拽影子之上，提示不再被盖住。
+- **字号**：组件里写死的任意字号（`text-[10px]` 这类）全部改为字号令牌类名；`cn()` 登记了自定义字号键，与颜色类合并时不再丢字号。
+- **日期时间弹层**：四个弹层共用同一份锚定定位与外部点击收起，resize 合并到每帧一次；`DateTimePicker` 的可用高度补算间隙。
+- **发布产物**：不再生成 JS sourcemap 与声明映射，npm 包只发布 `dist`，安装后体积更小。
+
+### 修复 Fixed
+
+- **无障碍**：`Select` 补 `aria-activedescendant`，多选 chip 可键盘删除；`FormItem` 的 label 始终关联控件；`Carousel` 非活动页补 `inert`；`Tooltip` 收起时 `aria-hidden`；`Popover` / `Drawer` 缺名称时给出兜底；四个清除按钮补焦点环。
+- **`Popover`**：`trigger="focus"` 聚焦打开后不再自己关掉，焦点真正移出内容才收起。
+- **日期时间控件**：触发器改为 `div[role="combobox"]`，清除按钮不再嵌在原生 `button` 内；打开时把焦点移入面板，键盘可达日历格与时间列。
+- **主题注入**：`ThemeProvider` 的作用域样式统一转义，令牌键值里的 `;`、`}`、`</style>` 不再跳出声明或提前闭合标签。
+- **动效与状态**：`Dialog` / `Drawer` 的退场定时器留一帧余量；`Drawer` 退场 90ms 对齐到 80ms；受控转非受控保留最后一次受控值；`Countdown` 首帧全零避免水合告警且 `onEnd` 只触发一次；`CodeBlock` 分词按内容缓存、复制定时器可回收；`Footer` 拒绝 `javascript:` / `data:` 链接。
+- **构建**：组件子路径入口补回 `"use client"`，RSC 里可直接引入；`dayjs` 子路径补扩展名，根入口 ESM 在原生 Node 下可加载。
+
+### 升级与使用 Upgrading & Usage
+
+- **安装**：`npm i @heikeson/starui@0.7.0`，无新增依赖与环境变量。
+- **回滚**：把版本锁回 `0.6.0`；本版无破坏性 API 变更，回滚后仅失去新增组件与令牌。
+
+### 完整变更 Full Changelog
+
+**Full Changelog**: [v0.6.0...v0.7.0](../../compare/v0.6.0...v0.7.0)
+
+---
+
 ## [0.6.0] - 2026-12-09
 
 组件从 69 个扩到 84 个：补图表、拖动排序、层级树、分栏与博客原子层；样式系统升级为可插拔材质包（15 套），新增控件尺寸令牌与 12 套代码样式包；构建改为按需子路径，未装 Tailwind 也能直接接入。新增运行时依赖 `recharts`，升级需重新安装依赖。
@@ -41,9 +85,7 @@
 
 ### 升级与使用 Upgrading & Usage
 
-- **数据库**：无。
-- **配置**：新增运行时依赖 `recharts`（`^3.11.3`），升级需重新安装；无新增环境变量，`tailwindcss` 仍为可选 peer。
-- **镜像**：无容器镜像，产物是 npm 包。安装：`npm i @heikeson/starui@0.6.0`。
+- **安装**：`npm i @heikeson/starui@0.6.0`；新增运行时依赖 `recharts`（`^3.11.3`），升级需重新安装。
 - **回滚**：把版本锁回 `0.5.0`；`ScrollArea` / `BackTop` / `CardContent` 的默认行为在本版有调整，回滚后恢复旧行为。
 
 ### 完整变更 Full Changelog
@@ -85,9 +127,7 @@
 
 ### 升级与使用 Upgrading & Usage
 
-- **数据库**：无。组件库不含数据库与服务端结构。
-- **配置**：无新增环境变量。新增运行时依赖 `motion` 与 `dayjs`（已写入 `dependencies`，安装即带入）；Tailwind `@source` 指向 `dist` 的写法不变。
-- **镜像**：无容器镜像。npm 包公开发布：`npm i @heikeson/starui@0.5.0`。
+- **安装**：`npm i @heikeson/starui@0.5.0`；新增运行时依赖 `motion` 与 `dayjs`（已写入 `dependencies`，安装即带入）。
 - **回滚**：把版本锁回 `0.4.0`；本版无破坏性 API 变更，回滚后仅失去新增组件。
 - 需求文档：`docs/requirements/组件库与开发预览需求.md`。
 
@@ -122,9 +162,8 @@
 
 ### 升级与使用 Upgrading & Usage
 
-- **数据库**：无。组件库不含数据库与服务端结构。
-- **配置**：无新增环境变量。配色用 `ThemeProvider` 或直接覆盖 `--star-*`；想调动画节奏可覆盖 `--star-duration-*` 与 `--star-ease-*`，不覆盖即用默认值。
-- **镜像**：无容器镜像。npm 包公开发布：`npm i @heikeson/starui@0.4.0`。
+- **安装**：`npm i @heikeson/starui@0.4.0`，无新增依赖。
+- **配置**：配色用 `ThemeProvider` 或直接覆盖 `--star-*`；想调动画节奏可覆盖 `--star-duration-*` 与 `--star-ease-*`，不覆盖即用默认值。
 - **回滚**：把版本锁回 `0.3.0` 即可；本版新增属性全部可选、动画默认开启，与旧行为一致，无数据迁移。
 
 ### 完整变更 Full Changelog
@@ -149,9 +188,8 @@
 
 ### 升级与使用 Upgrading & Usage
 
-- **数据库**：无。组件库不含数据库与服务端结构。
-- **配置**：无新增环境变量。使用方需在全局 CSS 里 `@import "@heikeson/starui/styles.css"` 并加一行 `@source` 指向 `dist`，否则组件里的 Tailwind 工具类会被摇掉。
-- **镜像**：无容器镜像。npm 包公开发布：`npm i @heikeson/starui@0.3.0`。
+- **安装**：`npm i @heikeson/starui@0.3.0`，无新增依赖。
+- **配置**：需在全局 CSS 里 `@import "@heikeson/starui/styles.css"` 并加一行 `@source` 指向 `dist`，否则组件里的 Tailwind 工具类会被摇掉。
 - **回滚**：无线上版本可回滚（0.3.0 之前均未发布成功）；本版全是新增出口，没有破坏性变更。
 
 ### 完整变更 Full Changelog
@@ -170,9 +208,7 @@
 
 ### 升级与使用 Upgrading & Usage
 
-- **数据库**：无。组件库不含数据库与服务端结构。
-- **配置**：无新增环境变量；引用路径按上一条替换即可。
-- **镜像**：无容器镜像。npm 公开发布：`npm i @heikeson/starui@0.2.2`。
+- **安装**：`npm i @heikeson/starui@0.2.2`，包名由 `starui` 改为 `@heikeson/starui`。
 - **回滚**：没有更早的线上版本可回滚；需要回退时用 git 回到对应 tag 自行构建。
 
 ### 完整变更 Full Changelog
@@ -194,9 +230,7 @@
 
 ### 升级与使用 Upgrading & Usage
 
-- **数据库**：无。组件库不含数据库与服务端结构。
-- **配置**：无新增环境变量；本版未上线，使用方无需迁移，直接按 0.2.2 的包名安装。
-- **镜像**：无容器镜像；本版未发布到 npm。
+- **安装**：本版未发布到 npm，包名改为 `starui`，0.2.2 起为 `@heikeson/starui`。
 - **回滚**：无线上版本可回滚。
 
 ### 完整变更 Full Changelog
@@ -230,9 +264,8 @@
 
 ### 升级与使用 Upgrading & Usage
 
-- **数据库**：无。组件库不含数据库与服务端结构，也没有需要迁移的数据。
-- **配置**：无新增环境变量。想调整动效节奏可覆盖 `--star-duration-fast`（默认 120ms）与 `--star-duration-slow`（默认 320ms），不覆盖即用默认值。
-- **镜像**：无容器镜像。从 npm 安装 0.2.0 后重启开发服务器即可，仓库内验证跑 `npm run verify`。
+- **安装**：`npm i @starui/react@0.2.0`（当时的包名），装完重启开发服务器即可。
+- **配置**：想调整动效节奏可覆盖 `--star-duration-fast`（默认 120ms）与 `--star-duration-slow`（默认 320ms），不覆盖即用默认值。
 - **回滚**：把 `starui` 锁回 `0.1.1`，并删掉 `Accordion`、`NumberTicker`、`HoldToConfirm`、`CopyButton`、`LoadingButton` 的引用；无数据迁移。
 
 ### 完整变更 Full Changelog
@@ -263,9 +296,8 @@
 
 ### 升级与使用 Upgrading & Usage
 
-- **数据库**：无。组件库不含数据库与服务端结构。
-- **配置**：无新增环境变量。仓库内开发脚本有变：`npm run dev` 改为起 Vite 预览页，库监听改用 `npm run dev:lib`；拉取后按锁文件 `npm ci` 装依赖。
-- **镜像**：无容器镜像。本版不改 npm 产物与样式入口，`starui/styles.css` 的引入方式与 0.1.0 一致。
+- **安装**：本版不改 npm 产物与样式入口，`starui/styles.css` 的引入方式与 0.1.0 一致。
+- **配置**：仓库内开发脚本有变：`npm run dev` 改为起 Vite 预览页，库监听改用 `npm run dev:lib`；拉取后按锁文件 `npm ci` 装依赖。
 - **回滚**：把 `dev` 脚本恢复为 `tsup --watch`，删掉 `playground/` 与 `vite.config.ts` 即可；无数据迁移。
 
 ### 完整变更 Full Changelog
@@ -288,10 +320,8 @@
 
 ### 升级与使用 Upgrading & Usage
 
-- **数据库**：无。组件库不含数据库与服务端结构。
-- **配置**：无新增环境变量。使用方需在全局 CSS 里 `@import "@heikeson/starui/styles.css"`，并让 Tailwind 的 `@source` 扫到库产物。
-- **镜像**：无容器镜像。本版未对外发布，产物为 npm 包的 `dist`。
-- **回滚**：本版是首个版本，没有可回滚的上一版；移除依赖即可。
+- **安装**：本版未对外发布，产物为 npm 包的 `dist`。
+- **配置**：需在全局 CSS 里 `@import "@heikeson/starui/styles.css"`，并让 Tailwind 的 `@source` 扫到库产物。
 
 ### 完整变更 Full Changelog
 
