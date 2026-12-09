@@ -21,6 +21,8 @@ export interface CopyButtonProps extends Omit<ButtonProps, "children"> {
   resetAfter?: number;
   /** 成功态保留毫秒数；优先于 resetAfter */
   duration?: number;
+  /** 紧凑模式：去掉最小宽度，适合贴在代码行或工具栏里 */
+  compact?: boolean;
 }
 
 /** 复制图标 */
@@ -85,6 +87,7 @@ export function CopyButton({
   failedLabel = "复制失败",
   resetAfter = 1600,
   duration,
+  compact = false,
   variant = "secondary",
   size = "sm",
   className,
@@ -134,7 +137,7 @@ export function CopyButton({
         void handleClick(event);
       }}
       className={cn(
-        "min-w-[6.5rem]",
+        compact ? "min-w-0 px-2" : "min-w-[6.5rem]",
         state === "copied" && "text-[var(--star-success)]",
         state === "failed" && "text-[var(--star-danger)]",
         className,

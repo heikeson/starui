@@ -65,6 +65,15 @@ const LEGACY_VARIANT_CLASS: Record<ButtonVariant, string> = {
     "border-transparent bg-[var(--star-danger)] text-[var(--star-danger-fg)] hover:bg-[var(--star-danger-hover)]",
 };
 
+/** 旧 variant 到材质包可识别的语义 data-type 映射 */
+const LEGACY_DATA_TYPE: Record<ButtonVariant, ButtonType | "danger"> = {
+  primary: "primary",
+  secondary: "default",
+  outline: "default",
+  ghost: "text",
+  danger: "danger",
+};
+
 /**
  * 生成按钮类名
  * @param options 类型、尺寸与宽度
@@ -149,6 +158,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
 ) {
   const reduce = useReducedMotion();
   const pressable = !disabled && !loading && !reduce;
+  const dataType = type ?? (variant ? LEGACY_DATA_TYPE[variant] : "primary");
 
   return (
     <motion.button
@@ -167,7 +177,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
           : null),
         ...style,
       }}
-      data-type={type ?? variant ?? "primary"}
+      data-type={dataType}
       data-star-button=""
       data-size={size}
       data-danger={String(danger)}

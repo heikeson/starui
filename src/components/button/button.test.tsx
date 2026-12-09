@@ -38,4 +38,23 @@ describe("Button", () => {
     rerender(<Button radius="18px">圆角</Button>);
     expect(screen.getByRole("button").style.borderRadius).toBe("18px");
   });
+
+  it("旧 variant 映射到材质包可识别的 data-type", () => {
+    const { rerender } = render(<Button variant="ghost">幽灵</Button>);
+    expect(screen.getByRole("button")).toHaveAttribute("data-type", "text");
+
+    rerender(<Button variant="outline">描边</Button>);
+    expect(screen.getByRole("button")).toHaveAttribute("data-type", "default");
+
+    rerender(<Button variant="danger">危险</Button>);
+    expect(screen.getByRole("button")).toHaveAttribute("data-type", "danger");
+    expect(screen.getByRole("button")).toHaveAttribute("data-danger", "false");
+
+    rerender(
+      <Button variant="ghost" type="link">
+        链接
+      </Button>,
+    );
+    expect(screen.getByRole("button")).toHaveAttribute("data-type", "link");
+  });
 });

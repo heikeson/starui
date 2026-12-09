@@ -40,4 +40,12 @@ describe("CopyButton", () => {
 
     expect(screen.getByRole("button", { name: /复制失败/ })).toBeInTheDocument();
   });
+
+  it("compact 去掉最小宽度，适合贴在代码行里", () => {
+    render(<CopyButton compact label="复制" text="x" />);
+    const button = screen.getByRole("button", { name: /复制/ });
+
+    expect(button).toHaveClass("min-w-0");
+    expect(button).not.toHaveClass("min-w-[6.5rem]");
+  });
 });
