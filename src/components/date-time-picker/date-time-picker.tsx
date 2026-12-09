@@ -96,7 +96,7 @@ export function DateTimePicker({
   const panelId = `${baseId}-datetime-panel`;
   const rootRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
+  const triggerRef = useRef<HTMLDivElement>(null);
   // 日历 + 时间列的单面板：512 宽、440 自然高度，窄屏交给 hook 铺满视口
   const position = useAnchoredPanel({
     open,
@@ -197,17 +197,18 @@ export function DateTimePicker({
       data-star-date-time-picker=""
       className={cn("relative inline-flex flex-col", className)}
     >
-      <button
+      <div
         ref={triggerRef}
-        type="button"
         role="combobox"
+        tabIndex={disabled ? -1 : 0}
         aria-label={label}
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
         aria-haspopup="dialog"
-        disabled={disabled}
-        onClick={() => setOpen((state) => !state)}
+        aria-disabled={disabled || undefined}
+        onClick={() => !disabled && setOpen((state) => !state)}
         onKeyDown={(event) => {
+          if (disabled) return;
           if (event.key === "Escape") setOpen(false);
           if (event.key === "ArrowDown") {
             event.preventDefault();
@@ -215,11 +216,11 @@ export function DateTimePicker({
           }
         }}
         className={cn(
-          "inline-flex min-w-60 items-center justify-between gap-2 rounded-[var(--star-radius-sm)] border",
+          "inline-flex min-w-60 cursor-pointer items-center justify-between gap-2 rounded-[var(--star-radius-sm)] border",
           "border-[var(--star-border-strong)] bg-[var(--star-surface)] text-[var(--star-fg)]",
           "transition-[border-color,box-shadow] duration-[var(--star-duration)]",
           "hover:border-[var(--star-fg-3)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]",
-          "disabled:cursor-not-allowed disabled:opacity-50",
+          disabled && "cursor-not-allowed opacity-50",
           SIZE_CLASS[presetSize],
         )}
         style={sizeStyle}
@@ -263,7 +264,7 @@ export function DateTimePicker({
             <path d="M12 13v1.2l.8.6" strokeLinecap="round" />
           </svg>
         </span>
-      </button>
+      </div>
 
       {open && mounted
         ? (

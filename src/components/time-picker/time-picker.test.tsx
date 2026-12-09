@@ -79,6 +79,11 @@ describe("TimePicker", () => {
     expect(onValueChange).toHaveBeenCalledWith("");
   });
 
+  it("清除按钮不嵌在原生 button 里", () => {
+    render(<TimePicker defaultValue="08:30" />);
+    expect(screen.getByRole("button", { name: "清除时间" }).closest("button")).toBeNull();
+  });
+
   it("disabled 阻止展开", async () => {
     render(<TimePicker disabled />);
     await userEvent.click(screen.getByRole("combobox"));

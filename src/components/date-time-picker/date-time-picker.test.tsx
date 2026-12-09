@@ -91,6 +91,13 @@ describe("DateTimePicker", () => {
     expect(onValueChange).toHaveBeenCalledWith(undefined);
   });
 
+  it("清除按钮不嵌在原生 button 里", () => {
+    render(<DateTimePicker defaultValue={new Date(2026, 11, 1, 9, 30)} />);
+    expect(
+      screen.getByRole("button", { name: "清除日期时间" }).closest("button"),
+    ).toBeNull();
+  });
+
   it("disabled 阻止展开", async () => {
     render(<DateTimePicker disabled label="选择日期时间" />);
 

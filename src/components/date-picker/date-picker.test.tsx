@@ -86,6 +86,13 @@ describe("DatePicker", () => {
     expect(onValueChange).toHaveBeenCalledWith(undefined);
   });
 
+  it("清除按钮不嵌在原生 button 里", () => {
+    // 触发器曾是 <button>，清除控件作为它的后代违反 HTML 内容模型
+    render(<DatePicker value={new Date(2026, 0, 1)} />);
+    const clear = screen.getByRole("button", { name: "清除日期" });
+    expect(clear.closest("button")).toBeNull();
+  });
+
   it("自定义 footer 替换内置操作", async () => {
     render(<DatePicker footer={<button type="button">自定义</button>} />);
     await userEvent.click(screen.getByRole("combobox"));
