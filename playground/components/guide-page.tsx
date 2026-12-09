@@ -5,7 +5,11 @@ interface GuidePageProps {
   onNavigate: (id: string) => void;
 }
 
-const installCode = `npm install @heikeson/starui`;
+const installCode = `# 任选一种
+npm install @heikeson/starui
+pnpm add @heikeson/starui
+yarn add @heikeson/starui
+bun add @heikeson/starui`;
 
 const tailwindCss = `/* app/globals.css —— 已有 Tailwind v4 */
 @import "tailwindcss";
@@ -21,7 +25,9 @@ const tailwindSetup = `# Vite
 npm i -D tailwindcss @tailwindcss/vite
 
 # Next.js / PostCSS
-npm i -D tailwindcss @tailwindcss/postcss`;
+npm i -D tailwindcss @tailwindcss/postcss
+
+# 换包管理器：pnpm add -D … / yarn add -D … / bun add -d …`;
 
 const usageCode = `import { Button, Card, CardContent, Switch } from "@heikeson/starui";
 
@@ -151,7 +157,7 @@ export function GuidePage({ onNavigate }: GuidePageProps) {
           </h2>
         </div>
         <div className="grid min-w-0 gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,0.8fr)]">
-          <CodeBlock code={installCode} language="bash" title="终端" maxHeight="120px" />
+          <CodeBlock code={installCode} language="bash" title="终端" maxHeight="200px" />
           <Card size="sm" className="h-full">
             <CardContent className="flex h-full flex-col gap-2">
               <h3 className="text-sm font-semibold text-[var(--star-fg)]">依赖怎么算</h3>
@@ -232,7 +238,7 @@ export function GuidePage({ onNavigate }: GuidePageProps) {
               A · 已有 Tailwind v4
             </p>
             <CodeBlock code={tailwindCss} language="css" title="globals.css" maxHeight="180px" />
-            <CodeBlock code={tailwindSetup} language="bash" title="缺少插件时" maxHeight="150px" />
+            <CodeBlock code={tailwindSetup} language="bash" title="缺少插件时" maxHeight="200px" />
           </div>
           <div className="flex min-w-0 flex-col gap-2">
             <p className="text-[11px] font-medium text-[var(--star-fg-2)]">
@@ -247,6 +253,11 @@ export function GuidePage({ onNavigate }: GuidePageProps) {
                 <p className="text-xs leading-relaxed text-[var(--star-fg-2)]">
                   完整 --star-* 令牌、亮暗主题、样式包与最小兼容 reset 都保留；只是不需要宿主
                   再装 Tailwind 或补 @source。
+                </p>
+                <p className="text-[11px] leading-relaxed text-[var(--star-fg-3)]">
+                  用 pnpm 装包时，node_modules 是符号链接，Tailwind 扫描可能失效且不报错。
+                  先搜产物 CSS 里有没有 .items-center；没有就直接换这条入口，或在 .npmrc
+                  加 node-linker=hoisted。
                 </p>
               </CardContent>
             </Card>
