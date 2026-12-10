@@ -30,8 +30,24 @@ describe("Timeline", () => {
     expect(listItems[3]).toHaveTextContent("等待生效…");
   });
 
-  it("时间列可放右侧", () => {
-    const { container } = render(<Timeline items={items} timePosition="end" size="sm" />);
+  it("pending 的呼吸点带独立钩子，不再用 Tailwind 的 animate-pulse", () => {
+    const { container } = render(<Timeline items={items} pending="等待生效…" />);
+    const dot = container.querySelector("[data-star-timeline-dot]");
+
+    expect(dot).toHaveAttribute("data-star-motion");
+    expect(dot).toHaveAttribute("data-animated", "true");
+    expect(dot).not.toHaveClass("animate-pulse");
+  });
+
+  it("animated=false 时不播放呼吸", () => {
+    const { container } = render(<Timeline items={items} pending="等待生效…" animated={false} />);
+    expect(container.querySelector("[data-star-timeline-dot]")).toHaveAttribute(
+      "data-animated",
+      "false",
+    );
+  });
+
+  it("时间列可放右侧", () => {    const { container } = render(<Timeline items={items} timePosition="end" size="sm" />);
     const root = container.querySelector("ol") as HTMLElement;
 
     expect(root).toHaveAttribute("data-time-position", "end");

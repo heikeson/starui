@@ -17,13 +17,18 @@ export interface EmptyStateProps extends HTMLAttributes<HTMLDivElement> {
   variant?: "default" | "inline" | "card";
   /** 尺寸，默认 md */
   size?: "sm" | "md";
+  /**
+   * 挂载时是否播放进场（淡入 + 上浮 4px），默认 true。
+   * 只在首次出现时播一次；数据刷新导致的重新渲染不会重播。
+   */
+  animated?: boolean;
 }
 
 /**
  * 空状态
  * 用虚线圆 + 居中排版收住「没有数据」的场景；不给默认插画，
  * 保持和其它组件一样的克制，图标与操作都由使用方决定。
- * @param props 标题、说明、图标与操作
+ * @param props 标题、说明、图标、操作与进场开关
  * @returns 空状态区块
  */
 export function EmptyState({
@@ -35,6 +40,7 @@ export function EmptyState({
   compact = false,
   variant = "default",
   size = "md",
+  animated = true,
   ...props
 }: EmptyStateProps) {
   return (
@@ -43,6 +49,7 @@ export function EmptyState({
       data-star-motion=""
       data-variant={variant}
       data-size={size}
+      data-animated={String(animated)}
       className={cn(
         "flex items-center justify-center gap-3 bg-[var(--star-surface)] text-center",
         variant === "default" &&

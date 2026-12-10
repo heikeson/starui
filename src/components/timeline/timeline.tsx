@@ -35,6 +35,11 @@ export interface TimelineProps
   reverse?: boolean;
   /** 无障碍名称，默认「时间轴」 */
   label?: string;
+  /**
+   * 待办节点的呼吸动画是否播放，默认 true。
+   * 传 false 时圆点保持静止；系统要求减弱动效时也会自动静止。
+   */
+  animated?: boolean;
 }
 
 const DOT_TONE: Record<TimelineTone, string> = {
@@ -61,6 +66,7 @@ export function Timeline({
   pending,
   reverse = false,
   label = "时间轴",
+  animated = true,
   className,
   ...props
 }: TimelineProps) {
@@ -169,7 +175,12 @@ export function Timeline({
             aria-hidden="true"
           >
             <span className="absolute -top-5 h-6 w-px bg-[var(--star-border-strong)]" />
-            <span className="mt-1 size-2.5 animate-pulse rounded-[var(--star-radius-full)] bg-[var(--star-primary)]/60" />
+            <span
+              data-star-motion=""
+              data-star-timeline-dot=""
+              data-animated={String(animated)}
+              className="mt-1 size-2.5 rounded-[var(--star-radius-full)] bg-[var(--star-primary)]/60"
+            />
           </span>
           <p
             data-star-timeline-content=""

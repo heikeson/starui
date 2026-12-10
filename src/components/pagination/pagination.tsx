@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { useControllableState } from "../../hooks";
 import { cn } from "../../lib/cn";
 import { clamp } from "../../lib/math";
@@ -115,8 +115,32 @@ export function Pagination({
   const totalPages = Math.max(1, Math.ceil(total / activePageSize));
   const safePage = clamp(current, 1, totalPages);
   const items = buildPaginationItems(safePage, totalPages, siblings);
-  if (hideOnSinglePage && totalPages <= 1) return null;
 
+  /**
+   * 当前页高亮块的位移与宽度。
+   * 未测量前 `ready` 为假、整块透明，避免首帧从左上角滑进来。
+   */
+  const pageListRef = useRef<HTMLDivElement>(null);
+  const [pill, setPill] = useState({ x: 0, w: 0, ready: false });
+
+  const measurePill = useCallback(() => {
+    const node = pageListRef.current;
+    const active = node?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!active) return;
+    setPill({ x: active.offsetLeft, w: active.offsetWidth, ready: true });
+  }, []);
+
+  // 页码变化、号码位数变化（1 → 10）都会改变按钮宽度，需要重量一次
+  useLayoutEffect(() => {
+    measurePill();
+  }, [measurePill, safePage, totalPages, siblings, compact]);
+
+  useEffect(() => {
+    window.addEventListener("resize", measurePill);
+    return () => window.removeEventListener("resize", measurePill);
+  }, [measurePill]);
+
+  if (hideOnSinglePage && totalPages <= 1) return null;
   function go(next: number) {
     const target = clamp(next, 1, totalPages);
     if (target !== safePage) setCurrent(target);
@@ -180,32 +204,46 @@ export function Pagination({
           <span className="text-[var(--star-fg-3)]">/</span>
           <span>{totalPages}</span>
         </span>
-      ) : items.map((item, index) =>
-        item === "ellipsis" ? (
+      ) : (
+        <div ref={pageListRef} className="relative flex items-center gap-1">
           <span
-            key={`${baseId}-gap-${index}`}
             aria-hidden="true"
-            className="inline-flex h-9 w-6 items-center justify-center text-sm text-[var(--star-fg-3)]"
-          >
-            …
-          </span>
-        ) : (
-          <button
-            key={item}
-            type="button"
-            aria-label={`第 ${item} 页`}
-            aria-current={item === safePage ? "page" : undefined}
-            onClick={() => go(item)}
+            data-star-pagination-pill=""
             className={cn(
-              BUTTON_BASE,
-              item === safePage
-                ? "bg-[var(--star-primary)] font-medium text-[var(--star-primary-fg)]"
-                : "text-[var(--star-fg-2)] hover:bg-[var(--star-surface-2)] hover:text-[var(--star-fg)]",
+              "pointer-events-none absolute top-0 h-9 rounded-[var(--star-radius-sm)] bg-[var(--star-primary)]",
+              "transition-[transform,width] duration-[var(--star-duration)] ease-[var(--star-ease-out)]",
+              !pill.ready && "opacity-0",
             )}
-          >
-            {item}
-          </button>
-        ),
+            style={{ transform: `translateX(${pill.x}px)`, width: pill.w }}
+          />
+          {items.map((item, index) =>
+            item === "ellipsis" ? (
+              <span
+                key={`${baseId}-gap-${index}`}
+                aria-hidden="true"
+                className="inline-flex h-9 w-6 items-center justify-center text-sm text-[var(--star-fg-3)]"
+              >
+                …
+              </span>
+            ) : (
+              <button
+                key={item}
+                type="button"
+                aria-label={`第 ${item} 页`}
+                aria-current={item === safePage ? "page" : undefined}
+                onClick={() => go(item)}
+                className={cn(
+                  BUTTON_BASE,
+                  item === safePage
+                    ? "relative font-medium text-[var(--star-primary-fg)]"
+                    : "text-[var(--star-fg-2)] hover:bg-[var(--star-surface-2)] hover:text-[var(--star-fg)]",
+                )}
+              >
+                {item}
+              </button>
+            ),
+          )}
+        </div>
       )}
 
       {showPrevNext ? (

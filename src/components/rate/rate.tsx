@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { cn } from "../../lib/cn";
 import { customBoxStyle } from "../../lib/control-size";
 
@@ -26,6 +26,11 @@ export interface RateProps {
   size?: "sm" | "md" | "lg" | number;
   /** 无障碍名称，默认「评分」 */
   label?: string;
+  /**
+   * 选中时是否播一次落点回弹，默认 `false`（与既有观感一致）。
+   * 开启后被点中的星星会放大到 1.28 再回落；系统要求减弱动效时自动跳过。
+   */
+  animated?: boolean;
   /** 追加到根节点的类名 */
   className?: string;
 }
@@ -61,15 +66,27 @@ export function Rate({
   character,
   size = "md",
   label = "评分",
+  animated = false,
   className,
 }: RateProps) {
   const [internal, setInternal] = useState(defaultValue);
   const [hovered, setHovered] = useState(0);
+  /**
+   * 刚刚被选中的分值，用于播一次落点回弹。
+   * 只在点击时置位，`duration + 余量` 后清空，避免每次渲染都重播。
+   */
+  const [popping, setPopping] = useState(0);
   const current = value ?? internal;
   const shown = hovered || current;
   const step = allowHalf ? 0.5 : 1;
   const presetSize = typeof size === "number" ? "md" : size;
   const iconStyle = customBoxStyle(size);
+
+  useEffect(() => {
+    if (!popping) return;
+    const timer = window.setTimeout(() => setPopping(0), 360);
+    return () => window.clearTimeout(timer);
+  }, [popping]);
 
   function pick(next: number) {
     if (readOnly) return;
@@ -91,6 +108,7 @@ export function Rate({
       data-star-rate=""
       data-size={String(size)}
       data-allow-half={String(allowHalf)}
+      data-animated={String(animated)}
       className={cn("inline-flex items-center gap-1", className)}
       onMouseLeave={() => setHovered(0)}
       onKeyDown={(event) => {
@@ -126,7 +144,15 @@ export function Rate({
             onMouseMove={(event) => setHovered(halfValue(event, score))}
             onFocus={() => setHovered(score)}
             onBlur={() => setHovered(0)}
-            onClick={(event) => pick(halfValue(event, score))}
+            onClick={(event) => {
+              const next = halfValue(event, score);
+              pick(next);
+              // 只有开启 animated 才置位，关闭时不留任何额外属性
+              if (animated) setPopping(next);
+            }}
+            data-star-rate-item=""
+            data-star-motion=""
+            data-pop={animated && popping > 0 && score <= popping ? "true" : undefined}
             className={cn(
               "relative inline-flex touch-manipulation items-center justify-center rounded-[var(--star-radius-sm)]",
               "transition-[color,scale] duration-[var(--star-duration)] ease-[var(--star-ease-out)]",

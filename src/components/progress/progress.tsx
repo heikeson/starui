@@ -76,6 +76,11 @@ export function Progress({
 }: ProgressProps) {
   const safeMax = max > 0 ? max : 100;
   const percent = Math.min(100, Math.max(0, (value / safeMax) * 100));
+  /**
+   * aria-valuenow 必须落在 [valuemin, valuemax] 之间，否则读屏软件会念出「120 / 100」。
+   * 视觉那边一直有裁切（percent），这里之前漏了。
+   */
+  const ariaValue = Math.min(safeMax, Math.max(0, value));
   const info = infoFormat ? infoFormat(value, safeMax) : `${Math.round(percent)}%`;
   const style = { "--star-progress-duration": `${duration}ms` } as CSSProperties;
 
@@ -89,7 +94,7 @@ export function Progress({
         aria-label={label}
         aria-valuemin={0}
         aria-valuemax={safeMax}
-        aria-valuenow={value}
+        aria-valuenow={ariaValue}
         data-star-progress=""
         data-variant="circle"
         data-tone={tone}
@@ -125,7 +130,7 @@ export function Progress({
         aria-label={label}
         aria-valuemin={0}
         aria-valuemax={safeMax}
-        aria-valuenow={value}
+        aria-valuenow={ariaValue}
         data-star-progress=""
         data-variant="line"
         data-tone={tone}
@@ -138,13 +143,17 @@ export function Progress({
       >
         <div
           className={cn(
-            "relative h-full rounded-[inherit] bg-current",
-            "transition-[width] duration-[var(--star-progress-duration)] ease-[var(--star-ease-out)]",
+            "relative h-full w-full rounded-[inherit] bg-current",
+            /*
+             * 用 clip-path 而不是 width：width 每帧都会触发布局，
+             * clip-path 只影响绘制，且不会像 scaleX 那样把 wave 的斜纹一起拉伸。
+             */
+            "transition-[clip-path] duration-[var(--star-progress-duration)] ease-[var(--star-ease-out)]",
             TONE_CLASS[tone],
             wave &&
               "after:absolute after:inset-0 after:animate-[star-shimmer_1.4s_linear_infinite] after:bg-[linear-gradient(90deg,transparent,rgb(var(--star-sheen-rgb)/0.45),transparent)] after:bg-[length:200%_100%]",
           )}
-          style={{ width: `${percent}%` }}
+          style={{ clipPath: `inset(0 ${Math.max(0, 100 - percent)}% 0 0)` }}
           data-star-motion=""
         />
       </div>

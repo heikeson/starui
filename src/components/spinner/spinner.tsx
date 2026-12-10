@@ -18,11 +18,16 @@ export interface SpinnerProps extends Omit<SVGProps<SVGSVGElement>, "children"> 
   label?: ReactNode;
   /** 在图标右侧显示 label */
   showLabel?: boolean;
+  /**
+   * 是否播放旋转，默认 true。
+   * 传 false 时停在起始角度，适用于已经在别处表达「正在加载」的场合。
+   */
+  animated?: boolean;
 }
 
 /**
  * 加载转圈
- * @param props 尺寸与无障碍文案
+ * @param props 尺寸、语气、无障碍文案与旋转开关
  * @returns SVG 元素
  */
 export function Spinner({
@@ -30,6 +35,7 @@ export function Spinner({
   tone = "current",
   label = "加载中",
   showLabel = false,
+  animated = true,
   className,
   style,
   ...props
@@ -40,7 +46,7 @@ export function Spinner({
   const icon = (
     <svg
       className={cn(
-        "animate-spin shrink-0",
+        "shrink-0",
         SIZE_CLASS[presetSize],
         tone === "primary" && "text-[var(--star-primary)]",
         tone === "muted" && "text-[var(--star-fg-3)]",
@@ -52,7 +58,9 @@ export function Spinner({
       aria-label={ariaLabel || undefined}
       aria-hidden={ariaLabel ? undefined : true}
       data-star-spinner=""
+      data-star-spinner-icon=""
       data-star-motion=""
+      data-animated={String(animated)}
       {...props}
       style={{ ...sizeStyle, ...style }}
     >

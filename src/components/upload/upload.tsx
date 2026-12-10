@@ -33,6 +33,11 @@ export interface UploadProps {
   title?: string;
   /** 副文案 */
   hint?: string;
+  /**
+   * 拖拽悬停时是否给整块 1.01 的放大反馈，默认 `false`（与既有观感一致）。
+   * 只影响拖拽区本身；文件列表的进入动画不在此开关范围内。
+   */
+  animated?: boolean;
   /** 追加到根节点的类名 */
   className?: string;
 }
@@ -87,6 +92,7 @@ export function Upload({
   disabled = false,
   title = "拖拽文件到这里，或点击选择",
   hint,
+  animated = false,
   className,
 }: UploadProps) {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -140,6 +146,9 @@ export function Upload({
         tabIndex={disabled ? -1 : 0}
         aria-disabled={disabled || undefined}
         data-star-motion=""
+        data-star-upload-drop=""
+        data-dragging={String(dragging)}
+        data-animated={String(animated)}
         onClick={() => !disabled && inputRef.current?.click()}
         onKeyDown={(event) => {
           if (disabled) return;
@@ -156,7 +165,7 @@ export function Upload({
         onDrop={handleDrop}
         className={cn(
           "flex flex-col items-center justify-center gap-2 rounded-[var(--star-radius-lg)] border border-dashed px-6 py-10 text-center",
-          "transition-[border-color,background-color] duration-[var(--star-duration)] ease-[var(--star-ease-standard)]",
+          "transition-[border-color,background-color,transform] duration-[var(--star-duration)] ease-[var(--star-ease-out)]",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]",
           dragging ? "border-[var(--star-primary)] bg-[var(--star-primary-soft)]" : STATUS_CLASS[resolvedStatus],
           disabled && "cursor-not-allowed opacity-50",

@@ -168,7 +168,7 @@ export function Tag({
         variant === "dashed" &&
           "border-dashed border-[var(--tag-color)] bg-transparent text-[var(--tag-color)]",
         interactive &&
-          "cursor-pointer hover:-translate-y-px hover:shadow-[0_2px_6px_rgb(var(--star-shade-rgb)/0.12)] active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--star-bg)]",
+          "cursor-pointer hover:-translate-y-px hover:shadow-[var(--star-shadow-raise)] active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--star-bg)]",
         disabled && "pointer-events-none opacity-50",
         className,
       )}

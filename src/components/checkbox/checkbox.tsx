@@ -9,7 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { cn } from "../../lib/cn";
-import { CheckGlyph } from "../icon/glyphs";
+import { CHECK_PATH } from "../icon/glyphs";
 
 /** 复选框属性 */
 export interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "size"> {
@@ -23,9 +23,30 @@ export interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement
   description?: ReactNode;
 }
 
-/** 勾选图标 */
+/**
+ * 勾选图标。
+ * 用 `pathLength=1` 把路径长度归一化，描线交给 CSS 的 `star-check-draw`，
+ * 勾选时是「画出来」而不是「弹出来」。路径数据复用 icon 模块的 CHECK_PATH。
+ */
 function CheckIcon() {
-  return <CheckGlyph className="size-3" strokeWidth={3} />;
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={3}
+      aria-hidden="true"
+      className="size-3"
+    >
+      <path
+        d={CHECK_PATH}
+        pathLength={1}
+        data-star-check-mark=""
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
 }
 
 /** 半选图标 */
@@ -90,7 +111,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
       />
       <span
         data-star-motion=""
-        className="pointer-events-none absolute scale-50 text-[var(--star-primary-fg)] opacity-0 transition-[opacity,transform] duration-[var(--star-duration-fast)] ease-[var(--star-ease-out)] peer-checked:scale-100 peer-checked:opacity-100 peer-checked:duration-[var(--star-duration)] group-data-[indeterminate=true]:hidden"
+        className="pointer-events-none absolute text-[var(--star-primary-fg)] opacity-0 transition-opacity duration-[var(--star-duration-fast)] ease-[var(--star-ease-out)] peer-checked:opacity-100 peer-checked:duration-[var(--star-duration)] group-data-[indeterminate=true]:hidden"
       >
         <CheckIcon />
       </span>

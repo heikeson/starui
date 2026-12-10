@@ -19,7 +19,8 @@ export interface GlyphProps {
 const CLOSE_PATH = "m6 6 12 12M18 6 6 18";
 
 /** 勾选字形路径 */
-const CHECK_PATH = "m5 12.5 4.5 4.5L19 7.5";
+/** 对勾路径：CheckGlyph 与 Checkbox 的描线动画共用同一份数据，避免各写一遍 */
+export const CHECK_PATH = "m5 12.5 4.5 4.5L19 7.5";
 
 /** 左箭头字形路径 */
 const CHEVRON_LEFT_PATH = "m14.5 6.5-5.5 5.5 5.5 5.5";

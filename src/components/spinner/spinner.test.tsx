@@ -42,4 +42,31 @@ describe("Spinner", () => {
     const { container } = render(<Spinner className="custom-spinner" />);
     expect(container.firstElementChild).toHaveClass("custom-spinner");
   });
+
+  it("默认播放旋转，并把开关写到 data-animated 上", () => {
+    const { container } = render(<Spinner />);
+    const icon = container.querySelector("[data-star-spinner-icon]");
+    expect(icon).toHaveAttribute("data-star-motion");
+    expect(icon).toHaveAttribute("data-animated", "true");
+    // 旋转规则由 CSS 的 [data-star-spinner-icon] 承担，不再用 Tailwind 的 animate-spin
+    expect(icon).not.toHaveClass("animate-spin");
+  });
+
+  it("animated=false 时标记为不旋转", () => {
+    const { container } = render(<Spinner animated={false} />);
+    expect(container.querySelector("[data-star-spinner-icon]")).toHaveAttribute(
+      "data-animated",
+      "false",
+    );
+  });
+
+  it("showLabel 时只有图标层带旋转钩子，容器不转", () => {
+    const { container } = render(<Spinner label="同步中" showLabel />);
+    const root = container.firstElementChild;
+    const icon = container.querySelector("[data-star-spinner-icon]");
+    // 根容器是包着图标和文字的 span，转起来会带着文字打圈
+    expect(root).toHaveAttribute("data-star-spinner");
+    expect(root).not.toHaveAttribute("data-star-spinner-icon");
+    expect(icon?.tagName.toLowerCase()).toBe("svg");
+  });
 });

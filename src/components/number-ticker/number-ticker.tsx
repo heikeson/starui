@@ -26,12 +26,31 @@ export interface NumberTickerProps extends Omit<HTMLAttributes<HTMLSpanElement>,
   size?: "sm" | "md" | "lg";
   /** 是否播放滚动动画，默认 true；传 false 时直接显示目标值 */
   animated?: boolean;
+  /**
+   * 缓动曲线，默认 `"smooth"`（三次缓出，单调逼近目标值）。
+   * `"bounce"` 会在末尾轻微过冲再回落，适合强调「数字变了」。
+   */
+  easing?: "smooth" | "bounce";
+}
+
+/**
+ * 末尾过冲再回落的缓动。
+ *
+ * 只有本组件用到，按仓库规范（新抽象至少两个真实调用点）不抽到 `lib/motion.ts`，
+ * 留在这里当局部常量。
+ * @param t 归一化进度 0 ~ 1
+ * @returns 可能短暂大于 1 的插值系数
+ */
+const BACK_C1 = 1.70158;
+const BACK_C3 = BACK_C1 + 1;
+function easeOutBack(t: number): number {
+  return 1 + BACK_C3 * (t - 1) ** 3 + BACK_C1 * (t - 1) ** 2;
 }
 
 /**
  * 数字滚动
- * 用 requestAnimationFrame 做三次缓出插值；系统开启「减弱动效」时直接跳到目标值。
- * @param props 目标值、起始值、时长与格式化选项
+ * 用 requestAnimationFrame 按时间插值；系统开启「减弱动效」时直接跳到目标值。
+ * @param props 目标值、起始值、时长、格式化选项与缓动曲线
  * @returns 数字文本
  */
 export function NumberTicker({
@@ -45,6 +64,7 @@ export function NumberTicker({
   format = "decimal",
   size = "md",
   animated = true,
+  easing = "smooth",
   className,
   ...props
 }: NumberTickerProps) {
@@ -69,7 +89,7 @@ export function NumberTicker({
     const start = performance.now();
     const tick = (now: number) => {
       const ratio = Math.min(1, (now - start) / duration);
-      const eased = 1 - (1 - ratio) ** 3;
+      const eased = easing === "bounce" ? easeOutBack(ratio) : 1 - (1 - ratio) ** 3;
       const next = from + (value - from) * eased;
       currentRef.current = next;
       setDisplay(next);
@@ -91,7 +111,7 @@ export function NumberTicker({
         frameRef.current = null;
       }
     };
-  }, [value, duration, animated]);
+  }, [value, duration, animated, easing]);
 
   const formatted = new Intl.NumberFormat(locale, {
     minimumFractionDigits: decimals,

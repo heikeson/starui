@@ -282,13 +282,20 @@
   }
 }
 
+/*
+ * 描线勾：success-check 与 checkbox 共用同一套 dash 参数与关键帧。
+ * 两条路径都带 pathLength=1，所以 dasharray / dashoffset 用 1 就够，不必量真实长度。
+ */
+[data-star-check-mark] {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
 [data-star-success-check] {
   animation: star-check-in var(--star-duration) var(--star-ease-out) both;
 }
 
 [data-star-success-check] [data-star-check-mark] {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
   /* 圈先出来一点再描线，避免两者同时起步显得糊成一团 */
   animation: star-check-draw 300ms var(--star-ease-out) 100ms forwards;
 }
@@ -300,6 +307,33 @@
 [data-star-success-check][data-animated="false"] [data-star-check-mark] {
   animation: none;
   stroke-dashoffset: 0;
+}
+
+/* checkbox：勾上时把勾描出来；取消勾时没有 forwards，会立刻回到未描状态，看的是淡出 */
+[data-star-checkbox] input:checked ~ span [data-star-check-mark] {
+  animation: star-check-draw var(--star-duration) var(--star-ease-out) forwards;
+}
+
+/* 上传：拖拽悬停时整块轻微放大，给出「松手就会放下」的反馈 */
+[data-star-upload-drop][data-animated="true"][data-dragging="true"] {
+  transform: scale(1.01);
+}
+
+/* 评分：选中时弹一下再定住。只在点击当帧置位 data-pop，不会每次渲染都播 */
+@keyframes star-rate-pop {
+  0% {
+    transform: scale(1);
+  }
+  55% {
+    transform: scale(1.28);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+[data-star-rate-item][data-pop="true"] {
+  animation: star-rate-pop var(--star-duration-slow) var(--star-ease-out);
 }
 
 /* 提示条：从上方 4px 轻轻落下，只播一次；重复渲染不重播 */
@@ -334,10 +368,78 @@
 }
 
 [data-star-dot-pattern][data-glow="true"] [data-star-dot-halo] {
-  animation: star-dot-breathe 4.5s var(--star-ease-standard) infinite;
+  animation: star-dot-breathe var(--star-breathe-duration) var(--star-ease-standard) infinite;
 }
 
+/* 转圈：周期走 --star-spin-duration，不再用 Tailwind 默认的 1s linear。
+   只转图标那一层：showLabel 时根节点是包着图标的 span，一起转会带着文字打圈。 */
+@keyframes star-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+[data-star-spinner-icon] {
+  animation: star-spin var(--star-spin-duration) linear infinite;
+}
+
+[data-star-spinner-icon][data-animated="false"] {
+  animation: none;
+}
+
+/* 时间轴待办节点：与骨架、点阵共用同一条呼吸曲线 */
+[data-star-timeline-dot] {
+  animation: star-dot-breathe var(--star-breathe-duration) var(--star-ease-standard) infinite;
+}
+
+[data-star-timeline-dot][data-animated="false"] {
+  animation: none;
+}
+
+/* 空状态：只播一次进场，淡入并上浮 4px，取代生硬的直接出现 */
+@keyframes star-empty-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+[data-star-empty-state][data-animated="true"] {
+  animation: star-empty-in var(--star-duration-slow) var(--star-ease-out) both;
+}
+
+[data-star-empty-state][data-animated="false"] {
+  animation: none;
+}
+
+/*
+ * 减弱动效。
+ *
+ * foundation.css 会把所有动画压到 1ms 并且只播一次。对「一次性入场」这是对的，
+ * 但对无限循环动画会把它定格在某一帧：转圈停在半程、呼吸点停在最暗处、骨架的渐变
+ * 停在末位。这几类必须显式关掉，才是真正的「不动」。
+ */
 @media (prefers-reduced-motion: reduce) {
+  [data-star-spinner-icon],
+  [data-star-timeline-dot] {
+    animation: none;
+  }
+
+  /* 呼吸点停在中间亮度，避免看起来像「已结束」 */
+  [data-star-timeline-dot] {
+    opacity: 0.5;
+  }
+
+  /* 骨架去掉渐变带，回到干净的纯色块 */
+  [data-star-skeleton] {
+    animation: none;
+    background-image: none;
+  }
+
   [data-star-dot-pattern] [data-star-dot-halo] {
     animation: none;
     opacity: 0.5;

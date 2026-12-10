@@ -185,7 +185,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       data-size={String(size)}
       data-danger={String(danger)}
       data-block={String(block || fullWidth)}
-      whileTap={pressable ? { scale: 0.95 } : undefined}
+      whileTap={pressable ? { scale: 0.99, y: 1 } : undefined}
       transition={SPRING_SNAPPY}
       data-star-motion=""
       {...props}
