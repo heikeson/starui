@@ -2,6 +2,50 @@
 
 > 本文件只在发布版本（`chore(release)` 提交）时更新，非发版一律禁止修改；不设 `## [Unreleased]` 区块。版本号按语义化版本编号，格式遵循 Keep a Changelog 1.1.0。
 
+## [0.8.0] - 2026-12-10
+
+动效从「每个组件各自手搓」收回到一套令牌上：新增一档小元素阴影和两个循环周期令牌，12 个组件的动效改为走变量与合成器动画，15 套材质包按各自语言决定要不要开软动效，并修掉几处「看起来像设置对了、其实没生效」的问题。公开 Props 只增不减，但有几处默认观感变了，升级前先看「升级与使用」。
+
+### 新增 Added
+
+- **阴影令牌**：`--star-shadow-raise`，给贴着表面的小凸起用（开关滑块、标签指示块、提示气泡）。`card` / `pop` 带 `-14px` / `-18px` 负扩散，`20px` 的滑块上算出来是负数、等于没有阴影——这就是小元素此前只能退回 Tailwind `shadow-sm` 的原因。亮暗各一份，暗色下靠更宽更软而不是更黑。
+- **周期令牌**：`--star-spin-duration`（900ms）、`--star-breathe-duration`（4500ms）。转圈和呼吸是循环速度，不是过渡时长，不该挤进 `--star-duration` 阶梯。`STAR_MOTION_KEYS` 收录两者，`design.motion` 的单位判断从「键名以 duration 开头」改为按时长白名单，否则这两个键会被当成无单位。
+- **可配置项**：`Spinner.animated`、`Timeline.animated`、`EmptyState.animated`（默认 `true`）；`Rate.animated`、`Upload.animated`（默认 `false`，开启后才有新反馈）；`NumberTicker.easing`（`"smooth" | "bounce"`，默认 `"smooth"`）。
+- **关键帧**：`star-spin`、`star-rate-pop`（1.28 过冲）、`star-empty-in`（淡入上浮 4px）。勾选描线改为 `SuccessCheck` / `Checkbox` 共用同一条 `star-check-draw`，两条路径都带 `pathLength=1`，`dasharray` / `dashoffset` 用 `1` 就够，不必量真实长度。
+- **稳定钩子**：`data-star-spinner-icon`、`data-star-timeline-dot`、`data-star-pagination-pill`、`data-star-rate-item`、`data-star-upload-drop`，材质包与测试只认这些标记，不写内部类名。
+- **文档**：`docs/hooks.md` 补上述 5 个钩子与「硬质语言必须显式关软动效」的检查项；`docs/theming.md` 补两个周期令牌并说明 `design.motion` 按时长补 `ms`；`Rate` / `Upload` / `NumberTicker` 三个 demo 加上新配置项的开关。
+
+### 变更 Changed
+
+- **阴影**：`Switch` / `Tabs` / `Tooltip` / `Tag` / `ThemeToggle` 共 6 处引用改为 `raise`，材质包现在管得住它们的阴影；15 套内置包各自补 `raise` 一档（硬边包用小号硬边、极简包用 `none`）。
+- **转圈与呼吸**：`Spinner` 从 Tailwind 默认的 `1s linear` 改为 `star-spin`，并且只转图标那一层——`showLabel` 时根节点包着文字，整块转会带着文字一起打圈；`Timeline` 从 `animate-pulse` 改为复用 `star-dot-breathe`，与骨架、点阵共用同一条曲线。
+- **进度条**：填充从 `transition-[width]` 改为 `clip-path: inset()`，过渡期间不再每帧触发布局。
+- **按下反馈**：`Button` 的 `whileTap` 从 `scale 0.95` 改为 `scale 0.99` 加下沉 `1px`，改用位移表达压入，内容不再明显缩水。
+- **分页**：新增绝对定位的高亮块，用 `transform` 滑到当前页，`resize` 时重测，不再靠文字背景色突变。
+- **勾选框**：选中从缩放弹出改为描线；取消勾选时没有 `forwards`，会直接回到未描状态，看的是淡出而不是把线倒着擦掉。
+- **空状态**：进场补一次淡入上浮，`animated` 默认开，不再是生硬出现。
+- **硬质材质**：`pixel` / `brutal` / `comic` 关掉描线与评分弹跳——在阶跃与硬边的语言里，连续描线像用笔慢慢画出来；`geometric` 只关弹跳、保留描线，一笔画出与它的线条一致。
+
+### 修复 Fixed
+
+- **`ThemeToggle` 滑块一直没有阴影**：此前引用的是不存在的 `--star-shadow-sm`，改为 `raise`。
+- **`Progress` 的 `aria-valuenow` 没有夹取**：`value={120}` 时输出 `aria-valuenow="120"` 而 `aria-valuemax="100"`，读屏会念「120 / 100」，现在按范围夹到 `[min, max]`。
+- **减弱动效下的定格**：`foundation.css` 把所有动画压到 `1ms` 且只播一次，对无限循环动画等于定格在某一帧——转圈停在半程、呼吸点停在最暗处、骨架停在渐变末位。这几类改为显式 `animation: none`，骨架同时去掉渐变带回到纯色块，呼吸点停在中间亮度。
+- **硬质材质关描线后勾不见了**：`pixel` / `brutal` / `comic` 补回 `stroke-dashoffset: 0`，否则勾停在未描绘状态直接看不见。
+
+### 升级与使用 Upgrading & Usage
+
+- **安装**：`npm i @heikeson/starui@0.8.0`，无新增依赖与环境变量，没有删改任何公开 Props。
+- **观感变化（无开关）**：`Button` 按下位移、`Pagination` 高亮块滑动、`Checkbox` 描线、`EmptyState` 进场、`Progress` 内部实现。要用回旧样子只能自己覆盖对应的 `data-star-*` 选择器。
+- **可以关**：`Rate` / `Upload` 的新动效本就默认关着；`Spinner` / `Timeline` / `EmptyState` 传 `animated={false}` 即静止；`NumberTicker` 不传 `easing` 就还是原来的平滑缓动。
+- **回滚**：把版本锁回 `0.7.0`。本版无破坏性 API 变更，回滚只失去新令牌与新动效。
+
+### 完整变更 Full Changelog
+
+**Full Changelog**: [v0.7.0...v0.8.0](../../compare/v0.7.0...v0.8.0)
+
+---
+
 ## [0.7.0] - 2026-12-10
 
 补齐「等待与切换」这一层：新增加载遮罩、顶部进度条、页面 / 组件过渡与亮暗切换共 5 个组件（84 → 89），并把圆形揭幕与 body 滚动锁抽成库内共用能力；同时修掉无障碍、主题注入与构建产物的若干问题。本版无破坏性 API 变更，升级后重新安装即可。
