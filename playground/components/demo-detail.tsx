@@ -7,16 +7,17 @@ import {
   TabsTrigger,
   cn,
 } from "@heikeson/starui";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import componentApis, { type ComponentApi } from "virtual:star-api";
 import componentExports from "virtual:star-exports";
-import { groupLabel, type DemoEntry } from "../registry";
+import { groupLabel, loadDemo, loadDemoCode, type DemoEntry } from "../registry";
 import { describeCapabilities } from "./component-capabilities";
 import type { ViewportId } from "./viewport-switch";
 
 /** 只保留首字母大写的组件导出，过滤 hook、工具函数与变体对象 */
 const PREFERRED_EXPORTS: Record<string, string[]> = {
   chart: ["Chart"],
+  icon: ["Icon"],
   "code-block": ["CodeBlock", "CodeStyleProvider"],
   "theme-provider": ["ThemeProvider", "StylePackProvider", "useStylePacks"],
   calendar: ["Calendar", "CalendarAgenda"],
@@ -81,14 +82,30 @@ export function DemoDetail({
   next,
   onNavigate,
 }: DemoDetailProps) {
-  const { Demo } = entry;
-  const lineCount = entry.code.split("\n").length;
+  const Demo = useMemo(() => lazy(() => loadDemo(entry)), [entry]);
+  const [code, setCode] = useState<string | null>(null);
+  const [codeLoading, setCodeLoading] = useState(false);
+  const [codeError, setCodeError] = useState(false);
+  const lineCount = code?.split("\n").length;
   const staticApi = componentApis[entry.id];
   const [apiQuery, setApiQuery] = useState("");
   const [liveApi, setLiveApi] = useState<{ id: string; api?: ComponentApi } | null>(null);
   // 实时接口可能暂时返回 null（新增目录、watcher 未就绪）；此时必须保留构建期清单，
   // 否则预览页会把已经存在的 Props 误判成“没有导出类型”。
   const api = liveApi?.id === entry.id ? (liveApi.api ?? staticApi) : staticApi;
+
+  async function ensureCodeLoaded() {
+    if (code !== null || codeLoading) return;
+    setCodeLoading(true);
+    setCodeError(false);
+    try {
+      setCode(await loadDemoCode(entry));
+    } catch {
+      setCodeError(true);
+    } finally {
+      setCodeLoading(false);
+    }
+  }
 
   useEffect(() => {
     setLiveApi(null);
@@ -170,7 +187,8 @@ export function DemoDetail({
         description={entry.summary}
         actions={
           <CopyButton
-            text={entry.code}
+            text={code ?? ""}
+            disabled={!code}
             label="复制源码"
             copiedLabel="已复制"
             failedLabel="复制失败"
@@ -181,7 +199,7 @@ export function DemoDetail({
         meta={
           <>
             <span className="rounded-full border border-[var(--star-border)] px-2 py-0.5">
-              {lineCount} 行源码
+              {lineCount === undefined ? "源码按需加载" : `${lineCount} 行源码`}
             </span>
             {api ? (
               <span className="rounded-full border border-[var(--star-border)] px-2 py-0.5 tabular-nums">
@@ -337,7 +355,15 @@ export function DemoDetail({
             )}
             style={{ maxWidth: viewport === "full" ? undefined : Number(viewport) }}
           >
-            <Demo />
+            <Suspense
+              fallback={
+                <div className="px-6 py-16 text-center text-sm text-[var(--star-fg-3)]">
+                  正在加载预览…
+                </div>
+              }
+            >
+              <Demo />
+            </Suspense>
           </div>
         </div>
       </section>
@@ -347,7 +373,15 @@ export function DemoDetail({
         aria-label={`${entry.name} 源码与 API`}
         className="scroll-mt-24 overflow-hidden rounded-[var(--star-radius-lg)] border border-[var(--star-border)] bg-[var(--star-surface)]"
       >
-        <Tabs defaultValue="api" variant="line" size="sm" className="gap-0">
+        <Tabs
+          defaultValue="api"
+          variant="line"
+          size="sm"
+          className="gap-0"
+          onValueChange={(value) => {
+            if (value === "source") void ensureCodeLoaded();
+          }}
+        >
           <div className="flex flex-wrap items-center gap-3 border-b border-[var(--star-border)] px-4 py-2">
             <div className="flex min-w-0 items-center gap-2">
               <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--star-fg-3)]">
@@ -364,7 +398,9 @@ export function DemoDetail({
               </TabsTrigger>
               <TabsTrigger value="source">
                 源码
-                <span className="ml-1.5 tabular-nums text-[var(--star-fg-3)]">{lineCount}</span>
+                {lineCount !== undefined ? (
+                  <span className="ml-1.5 tabular-nums text-[var(--star-fg-3)]">{lineCount}</span>
+                ) : null}
               </TabsTrigger>
             </TabsList>
           </div>
@@ -571,7 +607,14 @@ export function DemoDetail({
               tabIndex={0}
               className="max-h-[34rem] overflow-auto bg-[var(--star-surface-2)] px-5 py-4 text-[12px] leading-relaxed text-[var(--star-fg-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
             >
-              <code>{entry.code}</code>
+              <code>
+                {code ??
+                  (codeLoading
+                    ? "正在加载源码…"
+                    : codeError
+                      ? "源码加载失败。重新打开源码标签可重试。"
+                      : "切换到源码标签后加载。")}
+              </code>
             </pre>
           </TabsContent>
         </Tabs>

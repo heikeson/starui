@@ -1,23 +1,12 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { readPublicComponentNames, readStylePackNames } from "./library-manifest.mjs";
 
 const root = process.cwd();
 const pkg = JSON.parse(readFileSync(resolve(root, "package.json"), "utf8"));
-const componentSource = readFileSync(resolve(root, "src/components/index.ts"), "utf8");
-const componentNames = [
-  ...new Set(
-    [...componentSource.matchAll(/from\s+["']\.\/([^"']+)["']/g)].map(
-      (match) => match[1],
-    ),
-  ),
-];
-const stylePackNames = readdirSync(
-  resolve(root, "src/components/theme-provider/style-packs"),
-)
-  .filter((file) => file.endsWith(".ts") && file !== "index.ts" && !file.includes(".test."))
-  .map((file) => file.slice(0, -3))
-  .sort();
+const componentNames = readPublicComponentNames(root);
+const stylePackNames = readStylePackNames(root);
 
 const failures = [];
 const required = [

@@ -365,8 +365,8 @@ export type {
 export { Cursor } from "./cursor";
 export type { CursorProps, CursorSize, CursorVariant } from "./cursor";
 
-export { Icon } from "./icon";
-export type { IconProps, IconSize, IconTone } from "./icon";
+export { ICON_NAMES, Icon } from "./icon";
+export type { IconName, IconProps, IconSize, IconTone } from "./icon";
 
 export { formatTime, Time } from "./time";
 export type { TimeFormat, TimeProps } from "./time";

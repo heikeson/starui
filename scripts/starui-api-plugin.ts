@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import * as ts from "typescript";
 import type { Plugin } from "vite";
+import { readPublicComponentNames } from "./library-manifest.mjs";
 
 /** 单个 props 字段 */
 export interface ApiField {
@@ -35,8 +36,6 @@ const EXPORTS_VIRTUAL_ID = "virtual:star-exports";
 const EXPORTS_RESOLVED_ID = `\0${EXPORTS_VIRTUAL_ID}`;
 const API_ENDPOINT = "/__starui/api";
 const COMPONENTS_DIR = resolve(process.cwd(), "src/components");
-/** 只服务内部组合、不进入公开 barrel 的目录，不参与 API / 导出清单 */
-const INTERNAL_DIRECTORIES = new Set(["portal"]);
 
 const compact = (value: string) => value.replace(/\s+/g, " ").trim();
 
@@ -228,9 +227,9 @@ function extractComponent(directory: string, fileName: string): ComponentApi | u
 /** 读取全部组件目录并生成 API 清单；也供测试校验覆盖率。 */
 export function buildApiManifest(): ApiManifest {
   const manifest: ApiManifest = {};
-  const entries = readdirSync(COMPONENTS_DIR, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory() && !INTERNAL_DIRECTORIES.has(entry.name))
-    .sort((a, b) => a.name.localeCompare(b.name));
+  const entries = readPublicComponentNames()
+    .sort((a, b) => a.localeCompare(b))
+    .map((name) => ({ name }));
 
   for (const entry of entries) {
     const directoryPath = join(COMPONENTS_DIR, entry.name);
@@ -276,9 +275,9 @@ export function buildApiManifest(): ApiManifest {
  */
 export function buildExportManifest(): Record<string, string[]> {
   const manifest: Record<string, string[]> = {};
-  const entries = readdirSync(COMPONENTS_DIR, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory() && !INTERNAL_DIRECTORIES.has(entry.name))
-    .sort((a, b) => a.name.localeCompare(b.name));
+  const entries = readPublicComponentNames()
+    .sort((a, b) => a.localeCompare(b))
+    .map((name) => ({ name }));
 
   for (const entry of entries) {
     let text: string;
@@ -301,12 +300,22 @@ export function buildExportManifest(): Record<string, string[]> {
   return manifest;
 }
 
-function generateModule(): string {
-  return `const apis = ${JSON.stringify(buildApiManifest())};\nexport default apis;\n`;
+interface ManifestSnapshot {
+  api: ApiManifest;
+  apiJson: string;
+  exports: Record<string, string[]>;
+  exportsJson: string;
 }
 
-function generateExportsModule(): string {
-  return `const exports = ${JSON.stringify(buildExportManifest())};\nexport default exports;\n`;
+function buildManifestSnapshot(): ManifestSnapshot {
+  const api = buildApiManifest();
+  const exports = buildExportManifest();
+  return {
+    api,
+    apiJson: JSON.stringify(api),
+    exports,
+    exportsJson: JSON.stringify(exports),
+  };
 }
 
 const WATCH_EVENTS = new Set(["add", "addDir", "change", "unlink", "unlinkDir"]);
@@ -318,7 +327,13 @@ const WATCH_EVENTS = new Set(["add", "addDir", "change", "unlink", "unlinkDir"])
  * 因此额外提供 `GET /__starui/api` 读取实时清单，并在清单变化时通知页面刷新。
  */
 export function staruiApiPlugin(): Plugin {
-  let lastSerialized = "";
+  let snapshot: ManifestSnapshot | undefined;
+  let refreshTimer: ReturnType<typeof setTimeout> | undefined;
+
+  function currentSnapshot(): ManifestSnapshot {
+    snapshot ??= buildManifestSnapshot();
+    return snapshot;
+  }
 
   return {
     name: "starui-api",
@@ -329,12 +344,17 @@ export function staruiApiPlugin(): Plugin {
       return undefined;
     },
     load(id) {
-      if (id === RESOLVED_ID) return generateModule();
-      if (id === EXPORTS_RESOLVED_ID) return generateExportsModule();
+      if (id === RESOLVED_ID) {
+        return `const apis = ${currentSnapshot().apiJson};\nexport default apis;\n`;
+      }
+      if (id === EXPORTS_RESOLVED_ID) {
+        return `const exports = ${currentSnapshot().exportsJson};\nexport default exports;\n`;
+      }
       return undefined;
     },
     configureServer(server) {
-      lastSerialized = JSON.stringify(buildApiManifest());
+      // Build the initial snapshot once; virtual modules and endpoint requests share it.
+      const initial = currentSnapshot();
       server.watcher.add(COMPONENTS_DIR);
 
       server.middlewares.use(API_ENDPOINT, (request, response, next) => {
@@ -344,7 +364,7 @@ export function staruiApiPlugin(): Plugin {
         }
         const url = new URL(request.url ?? "/", "http://localhost");
         const id = url.searchParams.get("id");
-        const manifest = buildApiManifest();
+        const manifest = currentSnapshot().api;
         const payload = id ? { id, api: manifest[id] ?? null } : { manifest };
         response.setHeader("Content-Type", "application/json; charset=utf-8");
         response.setHeader("Cache-Control", "no-store");
@@ -354,19 +374,37 @@ export function staruiApiPlugin(): Plugin {
       server.watcher.on("all", (event, file) => {
         if (!WATCH_EVENTS.has(event)) return;
         if (!file.startsWith(COMPONENTS_DIR)) return;
-        const nextSerialized = JSON.stringify(buildApiManifest());
-        if (nextSerialized === lastSerialized) return;
-        lastSerialized = nextSerialized;
-        const module = server.moduleGraph.getModuleById(RESOLVED_ID);
-        if (module) server.moduleGraph.invalidateModule(module);
-        const exportsModule = server.moduleGraph.getModuleById(EXPORTS_RESOLVED_ID);
-        if (exportsModule) server.moduleGraph.invalidateModule(exportsModule);
-        server.ws.send({
-          type: "custom",
-          event: "starui:api-updated",
-          data: { updatedAt: Date.now() },
-        });
+        if (refreshTimer) clearTimeout(refreshTimer);
+        refreshTimer = setTimeout(() => {
+          refreshTimer = undefined;
+          const previous = snapshot ?? initial;
+          snapshot = undefined;
+          const next = currentSnapshot();
+          const apiChanged = next.apiJson !== previous.apiJson;
+          const exportsChanged = next.exportsJson !== previous.exportsJson;
+          if (!apiChanged && !exportsChanged) return;
+
+          if (apiChanged) {
+            const module = server.moduleGraph.getModuleById(RESOLVED_ID);
+            if (module) server.moduleGraph.invalidateModule(module);
+          }
+          if (exportsChanged) {
+            const exportsModule = server.moduleGraph.getModuleById(EXPORTS_RESOLVED_ID);
+            if (exportsModule) server.moduleGraph.invalidateModule(exportsModule);
+          }
+          if (apiChanged) {
+            server.ws.send({
+              type: "custom",
+              event: "starui:api-updated",
+              data: { updatedAt: Date.now() },
+            });
+          }
+        }, 40);
       });
+
+      return () => {
+        if (refreshTimer) clearTimeout(refreshTimer);
+      };
     },
   };
 }

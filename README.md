@@ -202,7 +202,7 @@ import { Calendar } from "@heikeson/starui/calendar";
 | `Form` | horizontal / vertical / inline，校验时机与 useForm | `form` `layout` `labelAlign` `labelWidth` `requiredMark` `validateTrigger` |
 | `CodeBlock` | 5 语言、默认自动换行，`wrap={false}` 时横向滚动；`light / dark / auto` 主题、12 套代码样式包、行号 / 复制 / 高亮；`maxHeight={false}` 完全自动高度 | `code` `language` `theme` `codeStyle` `wrap` `lineNumbers` `highlight` `maxHeight` |
 | `Cursor` | dot / ring / underline / crosshair × 3 尺寸，拖尾 | `variant` `size` `trail` `blendMode` |
-| `Icon` | 5 尺寸 × 3 线宽 × 5 语气，可旋转 | `size` `strokeWidth` `tone` `spin` `label` |
+| `Icon` | 32 个内置 SVG 字形，也可传自定义路径；5 尺寸 × 3 线宽 × 5 语气，可旋转 | `name` `size` `strokeWidth` `tone` `spin` `label` |
 | `Time` | relative / absolute / calendar，live 刷新 | `value` `format` `live` `interval` `title` |
 | `Background` | dot / grid / ray / gradient × 3 密度 × 3 渐隐 | `pattern` `density` `fade` |
 | `Footer` | simple / columns / social，链接 / 列 / 社交槽位；`href` 只放行安全协议，`javascript:` 会降级成按钮 | `variant` `divider` `links` `columns` `social` |
