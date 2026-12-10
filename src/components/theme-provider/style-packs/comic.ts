@@ -459,9 +459,11 @@ export const comicStylePack = defineStylePack({
 }
 
 /* 滚动条：粗墨线滑块，轨道纸白，像分镜边条 */
-:where([data-star-surface="comic"]) [data-star-scroll] {
-  scrollbar-width: thin;
-  scrollbar-color: var(--star-scrollbar-thumb) var(--star-scrollbar-track);
+@supports not selector(::-webkit-scrollbar) {
+  :where([data-star-surface="comic"]) [data-star-scroll] {
+    scrollbar-width: thin;
+    scrollbar-color: var(--star-scrollbar-thumb) var(--star-scrollbar-track);
+  }
 }
 
 :where([data-star-surface="comic"]) [data-star-scroll]::-webkit-scrollbar {

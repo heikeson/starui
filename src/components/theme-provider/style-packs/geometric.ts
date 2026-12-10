@@ -156,18 +156,17 @@ export const geometricStylePack = defineStylePack({
     border-color 120ms var(--star-ease-standard);
 }
 
-/* 角标：右上红色方块，卡片内裁切，不会溢出容器 */
+/* 角标：右上红色方形标记；缩略卡上按比例收窄，避免遮住内容 */
 :where([data-star-surface="geometric"]) [data-star-card]::before,
 [data-star-card][data-star-surface="geometric"]::before {
   content: "";
   position: absolute;
-  top: 0;
-  right: 0;
-  z-index: -1;
-  width: 40px;
-  height: 40px;
-  border-left: 2px solid var(--star-geo-black);
-  border-bottom: 2px solid var(--star-geo-black);
+  top: 0.625rem;
+  right: 0.625rem;
+  z-index: 0;
+  width: clamp(0.75rem, 12%, 1rem);
+  aspect-ratio: 1;
+  border: 1px solid var(--star-geo-black);
   background-color: var(--star-geo-red);
   pointer-events: none;
 }
@@ -472,9 +471,11 @@ export const geometricStylePack = defineStylePack({
 }
 
 /* 滚动条：方形黑滑块、白轨道 */
-:where([data-star-surface="geometric"]) [data-star-scroll] {
-  scrollbar-width: thin;
-  scrollbar-color: var(--star-scrollbar-thumb) var(--star-scrollbar-track);
+@supports not selector(::-webkit-scrollbar) {
+  :where([data-star-surface="geometric"]) [data-star-scroll] {
+    scrollbar-width: thin;
+    scrollbar-color: var(--star-scrollbar-thumb) var(--star-scrollbar-track);
+  }
 }
 
 :where([data-star-surface="geometric"]) [data-star-scroll]::-webkit-scrollbar {

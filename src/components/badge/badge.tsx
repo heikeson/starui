@@ -81,6 +81,7 @@ export function Badge({
   return (
     <span
       data-star-badge=""
+      data-star-badge-counter={count === undefined ? undefined : ""}
       data-star-motion=""
       data-dot={String(isDot)}
       data-animated={String(animated)}

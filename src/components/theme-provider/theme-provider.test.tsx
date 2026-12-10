@@ -118,6 +118,9 @@ describe("ThemeProvider", () => {
       "data-star-surface",
       "sketch",
     );
+    expect(container.querySelector("[data-star-theme]")).toHaveAttribute(
+      "data-star-surface-boundary",
+    );
 
     rerender(
       <ThemeProvider surface="default">
@@ -145,6 +148,29 @@ describe("ThemeProvider", () => {
       "data-star-surface",
       "tech",
     );
+  });
+
+  it("每个 ThemeProvider 都是表面边界，嵌套材质不会继承外层作用域", () => {
+    const { container } = render(
+      <ThemeProvider surface="sketch">
+        <div data-testid="outer-content">
+          <ThemeProvider surface="tech">
+            <span data-testid="inner-content">内容</span>
+          </ThemeProvider>
+          <ThemeProvider>
+            <span data-testid="default-content">默认</span>
+          </ThemeProvider>
+        </div>
+      </ThemeProvider>,
+    );
+
+    const providers = container.querySelectorAll("[data-star-theme-provider]");
+    expect(providers).toHaveLength(3);
+    providers.forEach((provider) => {
+      expect(provider).toHaveAttribute("data-star-surface-boundary");
+    });
+    expect(screen.getByTestId("inner-content")).toBeInTheDocument();
+    expect(screen.getByTestId("default-content")).toBeInTheDocument();
   });
 
   it("作用域可各自选择形状与设计令牌", () => {

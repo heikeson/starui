@@ -74,7 +74,11 @@ describe("样式包注册表", () => {
       darkDesign: {
         colors: { bg: "#101010" },
       },
-      css: '[data-star-surface="pixel"] { color: red; }',
+      css: `
+        [data-star-surface="pixel"] { color: red; }
+        [data-star-surface="pixel"] [data-star-card] { color: blue; }
+        [data-star-card][data-star-surface="pixel"] { color: green; }
+      `,
     });
 
     const tokenCss = stylePackTokenCss(themed);
@@ -89,6 +93,12 @@ describe("样式包注册表", () => {
     expect(fullCss.indexOf("--star-bg:#ffffff")).toBeLessThan(
       fullCss.indexOf("color: red"),
     );
+    expect(fullCss).toContain(
+      '@scope ([data-star-surface="pixel"]) to ([data-star-surface], [data-star-surface-boundary])',
+    );
+    expect(fullCss).toContain(":where(:scope) { color: red; }");
+    expect(fullCss).toContain(":where(:scope) [data-star-card] { color: blue; }");
+    expect(fullCss).toContain("[data-star-card]:where(:scope) { color: green; }");
 
     const tokensOnly = defineStylePack({
       id: "tokens-only",
@@ -163,8 +173,12 @@ describe("样式包注册表", () => {
     expect(
       BUILTIN_STYLE_PACKS.find((pack) => pack.id === "macos")?.transition?.effect,
     ).toBe("crossfade");
+    expect(
+      BUILTIN_STYLE_PACKS.find((pack) => pack.id === "liquid-glass")?.transition
+        ?.effect,
+    ).toBe("liquid");
     for (const pack of BUILTIN_STYLE_PACKS) {
-      expect(["crossfade", "reveal", "none"], pack.id).toContain(
+      expect(["crossfade", "reveal", "liquid", "none"], pack.id).toContain(
         pack.transition?.effect,
       );
     }

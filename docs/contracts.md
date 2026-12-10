@@ -93,6 +93,9 @@ src/components/<name>/
   等状态属性与 `--star-*` 变量接管外观。
 - 自定义包使用 `defineStylePack()`；可通过 `StylePackRegistry` 注册、替换、注销。
 - 材质包只在被显式导入并注册后生效；`ThemeProvider` 不从根入口隐式注册全部内置包。
+- 每个 `ThemeProvider` 都是材质作用域边界；外层材质的后代规则不得穿过嵌套
+  `ThemeProvider`。实现由自动注入的 `@scope` 完成，样式包仍按
+  `[data-star-surface="<id>"] ...` 编写选择器。
 - 材质包引用扩展图标包时使用 `{ pack, name }`，不得把目标图标包内容直接内嵌到材质模块；
   目标包未注册时引用不可解析。
 - `StarStylePack.transition` 只声明 `effect` / `duration` / `easing` / `reducedMotion`；

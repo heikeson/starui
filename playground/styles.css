@@ -38,9 +38,14 @@
     scroll-behavior: smooth;
     color-scheme: light;
     -webkit-text-size-adjust: 100%;
-    /* 页面滚动条也用库里的细样式，不再出现系统默认的宽滚动条 */
-    scrollbar-width: thin;
-    scrollbar-color: var(--star-scrollbar-thumb) var(--star-scrollbar-track);
+  }
+
+  @supports not selector(::-webkit-scrollbar) {
+    html {
+      /* WebKit 同时收到标准属性时会禁用下面的伪元素，只让 Firefox 走这一支。 */
+      scrollbar-width: thin;
+      scrollbar-color: var(--star-scrollbar-thumb) var(--star-scrollbar-track);
+    }
   }
 
   html::-webkit-scrollbar {
@@ -278,8 +283,8 @@
   }
 
   .pg-scroll::-webkit-scrollbar {
-    width: var(--star-scrollbar-size);
-    height: var(--star-scrollbar-size);
+    width: var(--star-scrollbar-size, 8px);
+    height: var(--star-scrollbar-size, 8px);
   }
 
   .pg-scroll::-webkit-scrollbar-button {
@@ -652,18 +657,29 @@
 }
 
 .pg-surface-swatch[data-surface="liquid-glass"] {
-  border: 1px solid color-mix(in srgb, #ffffff 62%, var(--pg-swatch-border, var(--star-border-strong)));
+  border: 1px solid color-mix(in srgb, #ffffff 68%, var(--pg-swatch-border, var(--star-border-strong)));
   border-radius: 8px;
   background-image:
-    linear-gradient(140deg, #ffffffb0 0 34%, transparent 56%),
+    linear-gradient(138deg, #ffffffc4 0 26%, transparent 44% 68%, #ffffff3d 78% 84%, transparent 92%),
     radial-gradient(
-      circle at 72% 26%,
-      color-mix(in srgb, var(--pg-swatch-primary, var(--star-primary)) 32%, transparent) 0 42%,
-      transparent 70%
+      circle at 20% 10%,
+      color-mix(in srgb, var(--pg-swatch-primary, var(--star-primary)) 68%, transparent) 0 22%,
+      transparent 62%
+    ),
+    radial-gradient(
+      circle at 86% 22%,
+      color-mix(in srgb, var(--pg-swatch-accent, var(--star-warning)) 56%, transparent) 0 18%,
+      transparent 58%
+    ),
+    linear-gradient(
+      158deg,
+      color-mix(in srgb, var(--pg-swatch-bg, var(--star-surface)) 76%, transparent),
+      color-mix(in srgb, var(--pg-swatch-primary, var(--star-primary)) 48%, transparent)
     );
   box-shadow:
-    inset 0 1px 0 #ffffffd0,
-    0 3px 7px -3px color-mix(in srgb, var(--pg-swatch-text, var(--star-fg)) 32%, transparent);
+    inset 0 1px 0 #ffffffe6,
+    inset 0 -1px 0 color-mix(in srgb, var(--pg-swatch-text, var(--star-fg)) 12%, transparent),
+    0 4px 9px -4px color-mix(in srgb, var(--pg-swatch-text, var(--star-fg)) 38%, transparent);
 }
 
 .pg-surface-swatch[data-surface="macos"] {

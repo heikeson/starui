@@ -34,7 +34,12 @@ function normalizeTransition(
   transition?: StarStylePackTransition,
 ): Required<StarStylePackTransition> {
   const effect = transition?.effect ?? "crossfade";
-  const allowed: StarStylePackTransitionEffect[] = ["crossfade", "reveal", "none"];
+  const allowed: StarStylePackTransitionEffect[] = [
+    "crossfade",
+    "reveal",
+    "liquid",
+    "none",
+  ];
   const duration =
     typeof transition?.duration === "number" && Number.isFinite(transition.duration)
       ? Math.min(1000, Math.max(0, transition.duration))

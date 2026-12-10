@@ -485,9 +485,11 @@ export const vintageStylePack = defineStylePack({
 }
 
 /* 滚动条：方头棕褐滑块，轨道是浅一档的奶油纸 */
-:where([data-star-surface="vintage"]) [data-star-scroll] {
-  scrollbar-width: thin;
-  scrollbar-color: var(--star-scrollbar-thumb) var(--star-scrollbar-track);
+@supports not selector(::-webkit-scrollbar) {
+  :where([data-star-surface="vintage"]) [data-star-scroll] {
+    scrollbar-width: thin;
+    scrollbar-color: var(--star-scrollbar-thumb) var(--star-scrollbar-track);
+  }
 }
 
 :where([data-star-surface="vintage"]) [data-star-scroll]::-webkit-scrollbar {

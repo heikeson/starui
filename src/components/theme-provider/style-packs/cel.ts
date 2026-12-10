@@ -486,10 +486,12 @@ export const celStylePack = defineStylePack({
 }
 
 /* 滚动条：墨色滑块，与平涂界面保持同一套线条 */
-:where([data-star-surface="cel"]) [data-star-scroll],
-:where([data-star-surface="cel"]) [data-star-tabs-list] {
-  scrollbar-width: thin;
-  scrollbar-color: var(--star-scrollbar-thumb) var(--star-scrollbar-track);
+@supports not selector(::-webkit-scrollbar) {
+  :where([data-star-surface="cel"]) [data-star-scroll],
+  :where([data-star-surface="cel"]) [data-star-tabs-list] {
+    scrollbar-width: thin;
+    scrollbar-color: var(--star-scrollbar-thumb) var(--star-scrollbar-track);
+  }
 }
 
 :where([data-star-surface="cel"]) [data-star-scroll]::-webkit-scrollbar,

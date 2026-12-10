@@ -503,10 +503,12 @@ export const notionStylePack = defineStylePack({
 }
 
 /* 滚动条：细、低对比，轨道融进纸面 */
-:where([data-star-surface="notion"]) [data-star-scroll],
-:where([data-star-surface="notion"]) [data-star-tabs-list] {
-  scrollbar-width: thin;
-  scrollbar-color: var(--star-scrollbar-thumb) var(--star-scrollbar-track);
+@supports not selector(::-webkit-scrollbar) {
+  :where([data-star-surface="notion"]) [data-star-scroll],
+  :where([data-star-surface="notion"]) [data-star-tabs-list] {
+    scrollbar-width: thin;
+    scrollbar-color: var(--star-scrollbar-thumb) var(--star-scrollbar-track);
+  }
 }
 
 :where([data-star-surface="notion"]) [data-star-scroll]::-webkit-scrollbar,

@@ -12,6 +12,7 @@ describe("Badge", () => {
   it("count 替代 children", () => {
     render(<Badge count={12}>旧文本</Badge>);
     expect(screen.getByText("12")).toBeVisible();
+    expect(screen.getByText("12")).toHaveAttribute("data-star-badge-counter");
     expect(screen.queryByText("旧文本")).toBeNull();
   });
 

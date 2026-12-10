@@ -206,6 +206,7 @@ export function ThemeProvider({
     <div
       data-star-theme={scope}
       data-star-theme-provider=""
+      data-star-surface-boundary=""
       data-star-scope={scopes?.length ? selectedName : undefined}
       data-star-palette={selected?.palette ?? palette}
       data-star-shape={activeShape === "default" ? undefined : activeShape}

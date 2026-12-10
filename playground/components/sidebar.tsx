@@ -175,7 +175,11 @@ export const Sidebar = memo(function Sidebar({
         </div>
       </div>
 
-      <nav aria-label="组件导航" className="pg-scroll min-h-0 flex-1 overflow-y-auto px-2 py-4">
+      <nav
+        aria-label="组件导航"
+        data-star-scroll=""
+        className="pg-scroll min-h-0 flex-1 overflow-y-auto px-2 py-4"
+      >
         <button
           type="button"
           onClick={onGuide}

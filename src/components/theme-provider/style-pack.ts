@@ -12,7 +12,11 @@ import {
 import { designTokenCss, type StarDesignTokens } from "./style-tokens";
 
 /** 材质替换时的过渡效果 */
-export type StarStylePackTransitionEffect = "crossfade" | "reveal" | "none";
+export type StarStylePackTransitionEffect =
+  | "crossfade"
+  | "reveal"
+  | "liquid"
+  | "none";
 
 /** 材质替换动画偏好 */
 export interface StarStylePackTransition {
@@ -62,6 +66,7 @@ const ID_PATTERN = /^[a-z][a-z0-9-]*$/;
 const TRANSITION_EFFECTS = new Set<StarStylePackTransitionEffect>([
   "crossfade",
   "reveal",
+  "liquid",
   "none",
 ]);
 const TRANSITION_DURATION_MAX = 1000;
@@ -194,12 +199,30 @@ export function stylePackTokenCss(pack: StarStylePack): string {
 }
 
 /**
+ * 把材质包作者 CSS 收进当前材质作用域。
+ * `@scope` 的 `to` 边界会在下一个材质根停止匹配，避免外层材质的后代选择器
+ * 穿透嵌套 `ThemeProvider`。根选择器改写为 `:where(:scope)`，保持原来的零优先级。
+ * @param pack 样式包
+ * @returns 带嵌套边界的作者 CSS
+ */
+function scopeStylePackCss(pack: StarStylePack): string {
+  const surfaceSelector = `[data-star-surface="${pack.id}"]`;
+  const scopedCss = (pack.css ?? "")
+    .replaceAll(`:where(${surfaceSelector})`, ":where(:scope)")
+    .replaceAll(surfaceSelector, ":where(:scope)");
+  if (!scopedCss.trim()) return "";
+  return `@scope (${surfaceSelector}) to ([data-star-surface], [data-star-surface-boundary]) {\n${scopedCss}\n}`;
+}
+
+/**
  * 一个样式包最终注入的完整 CSS：令牌作用域 + 作者 CSS
  * @param pack 样式包
  * @returns 可直接写入 style 标签的字符串
  */
 export function stylePackCss(pack: StarStylePack): string {
-  return [stylePackTokenCss(pack), stylePackIconCss(pack), pack.css ?? ""].filter(Boolean).join("\n");
+  return [stylePackTokenCss(pack), stylePackIconCss(pack), scopeStylePackCss(pack)]
+    .filter(Boolean)
+    .join("\n");
 }
 
 /**

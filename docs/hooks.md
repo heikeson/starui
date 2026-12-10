@@ -28,9 +28,10 @@
 | `data-star-motion` | 可动效元素，`prefers-reduced-motion` 下统一压平 | — |
 | `data-star-shape` | 圆角预设作用域（`sharp` / `soft`） | — |
 | `data-star-surface` | 表面材质作用域，样式包的入口 | 包 id |
+| `data-star-surface-boundary` | 材质作用域终点；嵌套 `ThemeProvider` 用它阻止外层材质规则穿透 | — |
 | `data-star-surface-transition` | 材质替换期间挂在根节点上的临时开关 | 固定为 `replace` |
 | `data-star-surface-from` / `data-star-surface-to` | 材质替换的旧 / 新材质 id | 包 id |
-| `data-star-surface-effect` | 材质包声明的替换形态 | `crossfade` / `reveal` |
+| `data-star-surface-effect` | 材质包声明的替换形态 | `crossfade` / `reveal` / `liquid` |
 | `data-star-surface-reduced` | 减弱动效下的降级形态 | `fade` |
 | `data-star-theme` | 主题作用域根节点 | `data-star-scope`、`data-star-palette` |
 | `data-star-tabs-list` | 标签栏滚动容器，横向细滚动条 | — |
@@ -137,7 +138,7 @@
 | `tabs` | `data-star-tabs`、`data-star-tabs-list`、`data-star-tabs-trigger`、`data-star-tabs-panel`、`data-star-tabs-content`、`data-star-tabs-indicator`、`data-star-scroll` |
 | `tag` | `data-star-tag`、`data-star-tag-dot`（另带 `data-variant` / `data-size` / `data-color`） |
 | `textarea` | `data-star-textarea` |
-| `theme-provider` | `data-star-theme`、`data-star-scope`、`data-star-palette`、`data-star-shape`、`data-star-surface` |
+| `theme-provider` | `data-star-theme`、`data-star-theme-provider`、`data-star-scope`、`data-star-palette`、`data-star-shape`、`data-star-surface`、`data-star-surface-boundary` |
 | `theme-provider`（组件根） | `data-star-theme-provider` |
 | `theme-toggle` | `data-star-theme-toggle`、`data-star-theme-toggle-thumb`、`data-star-motion`（另带 `data-variant`、`data-theme`、`data-dark`、`data-size`、`data-reveal`） |
 | `time-picker`（时间列） | `data-star-scroll`（另带 `data-time-column`） |

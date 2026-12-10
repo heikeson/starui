@@ -10,8 +10,8 @@ const macosDesign = {
     border: "rgb(255 255 255 / 0.10)",
     "border-strong": "rgb(255 255 255 / 0.16)",
     fg: "#F2F2F7",
-    "fg-2": "#A1A1A6",
-    "fg-3": "#8E8E93",
+    "fg-2": "#B8B8BE",
+    "fg-3": "#A8A8AE",
     primary: "#0A84FF",
     "primary-hover": "#3395FF",
     "primary-fg": "#FFFFFF",
@@ -559,8 +559,11 @@ export const macosStylePack = defineStylePack({
 }
 
 /* 滚动条：白色 24%，悬停 38% */
-:where([data-star-surface="macos"]) [data-star-scroll] {
-  scrollbar-color: var(--star-scrollbar-thumb) var(--star-scrollbar-track);
+@supports not selector(::-webkit-scrollbar) {
+  :where([data-star-surface="macos"]) [data-star-scroll] {
+    scrollbar-width: thin;
+    scrollbar-color: var(--star-scrollbar-thumb) var(--star-scrollbar-track);
+  }
 }
 
 :where([data-star-surface="macos"]) [data-star-scroll]::-webkit-scrollbar {

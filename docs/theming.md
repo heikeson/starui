@@ -237,12 +237,28 @@ export const blueprint = defineStylePack({
 | `cel` | **仅亮色** | 3px 墨线、零圆角平涂、单层硬阴影与 75ms 抽帧；按压挤压下沉 |
 | `clay` | **仅亮色** | 粉彩纸底、超大圆角、四段式内外阴影与 300ms 弹簧；按压拉宽压扁 |
 | `notion` | 亮暗兼得 | 米纸 / 深灰两套独立令牌、发丝线、4px 圆角；只换底色，不做位移缩放 |
-| `liquid-glass` | 亮暗兼得 | 暖纸舞台 + 实色正文卡；玻璃控件用折射滤镜 `url(#star-liquid-refraction)` 与 `backdrop-filter` 双路径 |
+| `liquid-glass` | 亮暗兼得 | 水色光场 + 半透明折射面板；卡片、控件和浮层统一使用 `backdrop-filter`、方向高光与 `url(#star-liquid-refraction)` 边缘折射，切换时由液面扫过揭出新 UI |
 | `macos` | **仅暗色** | 三层灰、系统蓝 / 绿 / 橙 / 红、1px 白色低透明描边、40px vibrancy 与 44px 表格行 |
 
 每个包用 `tone` 声明支持的明暗模式：`both`（默认，有 `darkDesign` 时成立）、
 `light`（只支持亮色）、`dark`（只支持暗色）。暗色专用包不写 `darkDesign`，
 其 `design` 同时用于亮暗两侧；预览站的样式包列表会显示该状态。
+
+每个 `ThemeProvider` 都会输出 `data-star-surface-boundary`。注入样式时，作者 CSS
+会自动包进以当前 `data-star-surface` 为根、下列任一新表面为终点的 `@scope`：
+
+```css
+@scope ([data-star-surface="tech"])
+  to ([data-star-surface], [data-star-surface-boundary]) {
+  :where(:scope) [data-star-card] { /* … */ }
+}
+```
+
+因此外层科技材质的 `[data-star-card]` 不会再命中内层手绘、默认或自定义材质；
+内层材质仍按自己的包独立绘制。自定义包继续按
+`[data-star-surface="<id>"] ...` 写 CSS 即可，序列化时会自动改写为作用域内的
+`:where(:scope)`，不需要手写 `@scope`。该边界依赖原生 CSS Scope（Chrome 118+、
+Safari 17.4+、Firefox 146+）。
 
 `default` 不是包，表示不注入任何皮肤。内置包位于
 `src/components/theme-provider/style-packs/`，新增风格只需要再建一个包文件。
@@ -265,7 +281,7 @@ export const blueprint = defineStylePack({
   label: "蓝图",
   css: `/* … */`,
   transition: {
-    effect: "reveal",       // crossfade | reveal | none
+    effect: "reveal",       // crossfade | reveal | liquid | none
     duration: 300,          // 0–1000ms
     easing: "var(--star-ease-standard)",
     reducedMotion: "fade",  // fade | none
@@ -299,7 +315,8 @@ data-star-surface-to="blueprint"
 data-star-surface-effect="reveal"
 ```
 
-材质包可以继续定制自己的形态，例如像素材质用阶跃、科技材质用扫描：
+材质包可以继续定制自己的形态，例如像素材质用阶跃、科技材质用扫描，液态玻璃使用
+`liquid` 的波状液面前沿：
 
 ```css
 html[data-star-surface-transition="replace"][data-star-surface-to="pixel"]
@@ -311,9 +328,15 @@ html[data-star-surface-transition="replace"][data-star-surface-to="tech"]
   ::view-transition-new(root) {
   animation-name: blueprint-scan;
 }
+
+html[data-star-surface-transition="replace"][data-star-surface-effect="liquid"]
+  ::view-transition-new(root) {
+  animation-name: my-liquid-front;
+}
 ```
 
-`none` 适合新野兽派、像素、漫画等硬切材质；`prefers-reduced-motion` 下按
+`liquid` 自带一组固定顶点数量的波状 clip-path 关键帧，从左侧扫过整页；材质包仍可用
+`data-star-surface-effect="liquid"` 覆盖动画名或时长。`none` 适合新野兽派、像素、漫画等硬切材质；`prefers-reduced-motion` 下按
 `reducedMotion` 直接切换或只保留 80ms 淡入。当前完整快照动画面向整页材质替换；
 局部 `ThemeProvider` 的多实例切换仍建议先用 `@starting-style` 做轻量入场。
 

@@ -492,36 +492,42 @@ export const ThemeStudio = memo(function ThemeStudio({
                       } as React.CSSProperties)
                     : undefined;
                   return (
-                    <button
+                    <ThemeProvider
                       key={option.id}
-                      type="button"
-                      role="radio"
-                      aria-checked={selected}
-                      onClick={() => onSurfaceChangeRef.current(option.id)}
-                      className={cn(
-                        "flex items-center gap-2 rounded-[var(--star-radius-sm)] border px-2 py-2 text-left",
-                        "transition-[border-color,background-color] duration-[var(--star-duration)]",
-                        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]",
-                        selected
-                          ? "border-[var(--star-primary)] bg-[var(--star-primary-soft)]"
-                          : "border-[var(--star-border)] bg-[var(--star-surface)] hover:border-[var(--star-border-strong)] hover:bg-[var(--star-surface-2)]",
-                      )}
+                      surface={option.id}
+                      colorScheme={option.pack?.tone === "dark" ? "dark" : undefined}
+                      className="contents"
                     >
-                      <span
-                        aria-hidden="true"
-                        data-surface={option.id}
-                        style={swatchStyle}
-                        className="pg-surface-swatch size-7 shrink-0"
-                      />
-                      <span className="min-w-0">
-                        <span className="block truncate text-[11px] font-medium">
-                          {option.label}
+                      <button
+                        type="button"
+                        role="radio"
+                        aria-checked={selected}
+                        onClick={() => onSurfaceChangeRef.current(option.id)}
+                        className={cn(
+                          "flex items-center gap-2 rounded-[var(--star-radius-sm)] border px-2 py-2 text-left",
+                          "transition-[border-color,background-color] duration-[var(--star-duration)]",
+                          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]",
+                          selected
+                            ? "border-[var(--star-primary)] bg-[var(--star-primary-soft)]"
+                            : "border-[var(--star-border)] bg-[var(--star-surface)] hover:border-[var(--star-border-strong)] hover:bg-[var(--star-surface-2)]",
+                        )}
+                      >
+                        <span
+                          aria-hidden="true"
+                          data-surface={option.id}
+                          style={swatchStyle}
+                          className="pg-surface-swatch size-7 shrink-0"
+                        />
+                        <span className="min-w-0">
+                          <span className="block truncate text-[11px] font-medium">
+                            {option.label}
+                          </span>
+                          <span className="block truncate text-[9px] text-[var(--star-fg-3)]">
+                            {option.hint}
+                          </span>
                         </span>
-                        <span className="block truncate text-[9px] text-[var(--star-fg-3)]">
-                          {option.hint}
-                        </span>
-                      </span>
-                    </button>
+                      </button>
+                    </ThemeProvider>
                   );
                 })}
               </div>
