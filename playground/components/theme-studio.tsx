@@ -1,4 +1,4 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { memo, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   BUILTIN_STYLE_PACKS,
@@ -10,6 +10,7 @@ import {
   type RevealOrigin,
   type StarPaletteName,
   type StarShape,
+  type StarStylePack,
   type StarSurface,
   cn,
 } from "@heikeson/starui";
@@ -37,6 +38,9 @@ interface ThemeStudioProps {
   onShapeChange: (shape: StarShape) => void;
   /** 切换表面风格 */
   onSurfaceChange: (surface: StarSurface) => void;
+  /** 面板是否展开；展开时订阅材质包列表，收起后保持稳定 */
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
   className?: string;
 }
 
@@ -60,6 +64,7 @@ const PALETTE_META: Record<
 };
 
 const HEX_PATTERN = /^#[0-9a-f]{6}$/i;
+const EMPTY_PACKS: StarStylePack[] = [];
 
 /** 校验并规范化十六进制颜色 */
 export function normalizeAccent(value: string): string | undefined {
@@ -113,7 +118,7 @@ const eventOrigin = revealOriginOf;
  * 每个预设用 ThemeProvider 局部套用，因此色板本身就是真实的令牌预览；
  * 自定义颜色只在 dev 里注入已校验的十六进制值。
  */
-export function ThemeStudio({
+export const ThemeStudio = memo(function ThemeStudio({
   theme,
   palette,
   customAccent,
@@ -123,30 +128,36 @@ export function ThemeStudio({
   onCustomAccentChange,
   onShapeChange,
   onSurfaceChange,
+  open,
+  onOpenChange,
   className,
 }: ThemeStudioProps) {
+  const surfaceRef = useRef(surface);
+  surfaceRef.current = surface;
+  const onSurfaceChangeRef = useRef(onSurfaceChange);
+  onSurfaceChangeRef.current = onSurfaceChange;
   const { packs, register, unregister } = useStylePacks();
-  const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const wasOpenRef = useRef(false);
   const panelId = useId();
   const [anchor, setAnchor] = useState({ top: 64, right: 16, maxHeight: 560 });
   const active = palette === "custom" ? undefined : PALETTE_META[palette];
+  const visiblePacks = open ? packs : EMPTY_PACKS;
   const surfaceOptions = [
     { id: "default", label: "默认", hint: "描边 + 轻投影", pack: undefined },
-    ...packs.map((pack) => ({
+    ...visiblePacks.map((pack) => ({
       id: pack.id,
       label: pack.label,
       hint: pack.description ?? pack.id,
       pack,
     })),
   ];
-  const hasBlueprint = packs.some((pack) => pack.id === blueprintStylePack.id);
+  const hasBlueprint = visiblePacks.some((pack) => pack.id === blueprintStylePack.id);
 
   function removePack(id: string) {
     unregister(id);
-    if (surface === id) onSurfaceChange("default");
+    if (surfaceRef.current === id) onSurfaceChangeRef.current("default");
   }
 
   function restoreBuiltins() {
@@ -171,12 +182,12 @@ export function ThemeStudio({
       if (event.key !== "Escape") return;
       event.preventDefault();
       event.stopPropagation();
-      setOpen(false);
+      onOpenChange(false);
     }
 
     document.addEventListener("keydown", handleKeyDown, true);
     return () => document.removeEventListener("keydown", handleKeyDown, true);
-  }, [open]);
+  }, [onOpenChange, open]);
 
   // 顶栏带 backdrop-filter，会成为 fixed 的包含块；面板必须 portal 到 body 才能相对视口定位。
   useLayoutEffect(() => {
@@ -202,7 +213,7 @@ export function ThemeStudio({
 
   function select(next: PaletteSelection, event: React.MouseEvent<HTMLButtonElement>) {
     onPaletteChange(next, eventOrigin(event));
-    setOpen(false);
+    onOpenChange(false);
   }
 
   return (
@@ -214,7 +225,7 @@ export function ThemeStudio({
         aria-expanded={open}
         aria-haspopup="dialog"
         aria-controls={open ? panelId : undefined}
-        onClick={() => setOpen((current) => !current)}
+        onClick={() => onOpenChange(!open)}
         className={cn(
           "inline-flex h-8 items-center gap-2 rounded-full border border-[var(--star-border)]",
           "bg-[var(--star-surface)] px-2.5 text-[11px] font-medium text-[var(--star-fg-2)]",
@@ -256,7 +267,7 @@ export function ThemeStudio({
             aria-hidden="true"
             tabIndex={-1}
             className="fixed inset-0 z-40 cursor-default"
-            onClick={() => setOpen(false)}
+            onClick={() => onOpenChange(false)}
           />
           <div
             ref={panelRef}
@@ -316,7 +327,7 @@ export function ThemeStudio({
               </div>
               <button
                 type="button"
-                onClick={() => setOpen(false)}
+                onClick={() => onOpenChange(false)}
                 aria-label="关闭"
                 className="inline-flex size-7 items-center justify-center rounded-full text-[var(--star-fg-3)] transition-colors hover:bg-[var(--star-surface-2)] hover:text-[var(--star-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
               >
@@ -464,7 +475,7 @@ export function ThemeStudio({
                 className="mt-2 grid grid-cols-2 gap-1.5"
               >
                 {surfaceOptions.map((option) => {
-                  const selected = surface === option.id;
+                  const selected = surfaceRef.current === option.id;
                   const swatchStyle = option.pack
                     ? ({
                         "--pg-swatch-bg":
@@ -486,7 +497,7 @@ export function ThemeStudio({
                       type="button"
                       role="radio"
                       aria-checked={selected}
-                      onClick={() => onSurfaceChange(option.id)}
+                      onClick={() => onSurfaceChangeRef.current(option.id)}
                       className={cn(
                         "flex items-center gap-2 rounded-[var(--star-radius-sm)] border px-2 py-2 text-left",
                         "transition-[border-color,background-color] duration-[var(--star-duration)]",
@@ -624,4 +635,17 @@ export function ThemeStudio({
         : null}
     </div>
   );
-}
+}, (previous, next) =>
+  previous.theme === next.theme &&
+  previous.palette === next.palette &&
+  previous.customAccent === next.customAccent &&
+  previous.shape === next.shape &&
+  (!next.open || previous.surface === next.surface) &&
+  previous.open === next.open &&
+  previous.className === next.className &&
+  previous.onPaletteChange === next.onPaletteChange &&
+  previous.onCustomAccentChange === next.onCustomAccentChange &&
+  previous.onShapeChange === next.onShapeChange &&
+  previous.onSurfaceChange === next.onSurfaceChange &&
+  previous.onOpenChange === next.onOpenChange,
+);

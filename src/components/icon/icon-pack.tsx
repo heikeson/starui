@@ -168,9 +168,12 @@ export function IconSurfaceProvider({
   children?: ReactNode;
 }) {
   const parent = useContext(IconRuntimeContext);
+  // 只依赖父级的图标包集合：外层材质切换时父级 value 会换新，
+  // 但固定材质的子树不该因此重渲染。
+  const parentPacks = parent.packs;
   const value = useMemo(
-    () => ({ ...parent, surfaceId, surfaceStyle: style, surfaceIcons: icons }),
-    [icons, parent, style, surfaceId],
+    () => ({ packs: parentPacks, surfaceId, surfaceStyle: style, surfaceIcons: icons }),
+    [icons, parentPacks, style, surfaceId],
   );
   return <IconRuntimeContext.Provider value={value}>{children}</IconRuntimeContext.Provider>;
 }

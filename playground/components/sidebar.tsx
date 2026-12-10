@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { memo, useEffect, useMemo, useState } from "react";
 import { cn } from "@heikeson/starui";
 import { demoGroups, demos, type DemoEntry } from "../registry";
 
@@ -76,7 +76,7 @@ function highlight(text: string, keyword: string) {
  * @param props 搜索词、当前项、跳转回调与过滤后的组件
  * @returns 侧栏内容
  */
-export function Sidebar({
+export const Sidebar = memo(function Sidebar({
   query,
   onQueryChange,
   activeId,
@@ -364,4 +364,4 @@ export function Sidebar({
       </div>
     </div>
   );
-}
+});

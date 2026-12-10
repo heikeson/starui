@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   Button,
@@ -39,6 +39,63 @@ const GUIDE_ID = "guide";
 /** 非组件页面：概览与安装指南 */
 const PAGE_IDS = [OVERVIEW_ID, GUIDE_ID];
 
+interface WorkbenchPageProps {
+  activeId: string;
+  active: (typeof demos)[number] | undefined;
+  viewport: ViewportId;
+  prev: (typeof demos)[number] | undefined;
+  next: (typeof demos)[number] | undefined;
+  query: string;
+  onClearQuery: () => void;
+  onNavigate: (id: string) => void;
+}
+
+/**
+ * 当前组件页。
+ * 材质切换由外层 data 属性驱动 CSS，页面本身不必重渲染；图标上下文变化仍会
+ * 正常传到 memo 子树中的 Icon 消费者。
+ */
+const WorkbenchPage = memo(function WorkbenchPage({
+  activeId,
+  active,
+  viewport,
+  prev,
+  next,
+  query,
+  onClearQuery,
+  onNavigate,
+}: WorkbenchPageProps) {
+  return (
+    <main className="min-w-0 flex-1 px-[var(--pg-gutter)] pb-24 pt-8">
+      {activeId === OVERVIEW_ID ? (
+        <OverviewPage onNavigate={onNavigate} />
+      ) : activeId === GUIDE_ID ? (
+        <GuidePage onNavigate={onNavigate} />
+      ) : active ? (
+        <DemoDetail
+          entry={active}
+          viewport={viewport}
+          prev={prev}
+          next={next}
+          onNavigate={onNavigate}
+        />
+      ) : (
+        <div className="flex flex-col items-start gap-4 rounded-[var(--star-radius-lg)] border border-dashed border-[var(--star-border-strong)] bg-[var(--star-surface)] px-6 py-16">
+          <p className="text-sm font-medium text-[var(--star-fg)]">
+            没有匹配「{query.trim()}」的组件
+          </p>
+          <p className="max-w-sm text-xs leading-relaxed text-[var(--star-fg-2)]">
+            试试「按钮」「输入」「动效」这类关键词，或清空搜索后从左侧挑一个。
+          </p>
+          <Button variant="outline" size="sm" onClick={onClearQuery}>
+            清空搜索
+          </Button>
+        </div>
+      )}
+    </main>
+  );
+});
+
 /** 读取初始主题：本地记忆优先，否则跟随系统 */
 function readTheme(): ThemeToggleTheme {
   const stored = window.localStorage.getItem(THEME_KEY);
@@ -68,6 +125,12 @@ function readShape(): StarShape {
     return stored as StarShape;
   }
   return "default";
+}
+
+/** 把材质写到根节点；portal 弹层也共享同一套皮肤。 */
+function applySurface(root: HTMLElement, surface: StarSurface): void {
+  if (surface === "default") delete root.dataset.starSurface;
+  else root.dataset.starSurface = surface;
 }
 
 /** 读取表面风格；只接受样式包注册的预设 */
@@ -119,6 +182,7 @@ export function App() {
   const [surface, setSurface] = useState<StarSurface>(readSurface);
   const [viewport, setViewport] = useState<ViewportId>("full");
   const [query, setQuery] = useState("");
+  const [studioOpen, setStudioOpen] = useState(false);
   const [activeId, setActiveId] = useState(() => {
     const hashId = readHashId();
     return PAGE_IDS.includes(hashId) || demos.some((item) => item.id === hashId)
@@ -151,20 +215,6 @@ export function App() {
     else root.dataset.starShape = shape;
     window.localStorage.setItem(SHAPE_KEY, shape);
   }, [shape]);
-
-  // 表面风格写到 html 上，portal 弹层也能共享同一套皮肤
-  useEffect(() => {
-    const root = document.documentElement;
-    if (surface === "default") delete root.dataset.starSurface;
-    else root.dataset.starSurface = surface;
-    window.localStorage.setItem(SURFACE_KEY, surface);
-  }, [surface]);
-
-  // 样式包被移除后，当前选择回落到默认，避免留下一个没有 CSS 的 data 属性
-  useEffect(() => {
-    if (surface === "default") return;
-    if (!packs.some((pack) => pack.id === surface)) setSurface("default");
-  }, [packs, surface]);
 
   /**
    * 亮暗切换：只负责「把新主题写到 DOM 和状态」。
@@ -201,6 +251,35 @@ export function App() {
     [],
   );
 
+  /**
+   * 切换材质时，把 html 与状态放进同一个 React 更新。
+   * ThemeProvider 内层 div 的 data-star-surface 同步变化，浏览器只需一次样式失效；
+   * portal 弹层也立即拿到新材质，不经过一帧旧样式。
+   */
+  const changeSurface = useCallback((next: StarSurface) => {
+    applySurface(document.documentElement, next);
+    window.localStorage.setItem(SURFACE_KEY, next);
+    setSurface(next);
+  }, []);
+
+  // 首屏同步 html 上的表面属性；后续切换由 changeSurface 与状态一起写入。
+  useLayoutEffect(() => {
+    applySurface(document.documentElement, surface);
+    // 只在首屏同步；切换由 changeSurface 和状态更新一起完成。
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // 样式包被移除后，当前选择回落到默认，避免留下一个没有 CSS 的 data 属性
+  useEffect(() => {
+    if (surface === "default") return;
+    if (!packs.some((pack) => pack.id === surface)) changeSurface("default");
+  }, [changeSurface, packs, surface]);
+
+  const changeCustomAccent = useCallback(
+    (color: string, origin: RevealOrigin) => changePalette("custom", origin, color),
+    [changePalette],
+  );
+
   const keyword = query.trim().toLowerCase();
 
   const visible = useMemo(() => {
@@ -209,6 +288,9 @@ export function App() {
       `${item.name} ${item.id} ${item.summary}`.toLowerCase().includes(keyword),
     );
   }, [keyword]);
+
+  // 使用事件值更新搜索，保持 setState 的引用不变，Sidebar 才能在材质切换时跳过。
+  const updateQuery = useCallback((value: string) => setQuery(value), []);
 
   const activeIndex = demos.findIndex((item) => item.id === activeId);
   const active = activeIndex >= 0 ? demos[activeIndex] : undefined;
@@ -239,6 +321,10 @@ export function App() {
     window.history.pushState(null, "", `#${id}`);
     window.scrollTo({ top: 0, behavior: "auto" });
   }, []);
+
+  const overview = useCallback(() => navigate(OVERVIEW_ID), [navigate]);
+  const guide = useCallback(() => navigate(GUIDE_ID), [navigate]);
+  const clearQuery = useCallback(() => setQuery(""), []);
 
   // 浏览器前进 / 后退时跟随锚点
   useEffect(() => {
@@ -307,12 +393,12 @@ export function App() {
 
   const sidebarProps = {
     query,
-    onQueryChange: setQuery,
+    onQueryChange: updateQuery,
     activeId,
     onNavigate: navigate,
     visible,
-    onOverview: () => navigate(OVERVIEW_ID),
-    onGuide: () => navigate(GUIDE_ID),
+    onOverview: overview,
+    onGuide: guide,
   };
 
   return (
@@ -362,9 +448,11 @@ export function App() {
                 shape={shape}
                 surface={surface}
                 onPaletteChange={changePalette}
-                onCustomAccentChange={(color, origin) => changePalette("custom", origin, color)}
+                onCustomAccentChange={changeCustomAccent}
                 onShapeChange={setShape}
-                onSurfaceChange={setSurface}
+                onSurfaceChange={changeSurface}
+                open={studioOpen}
+                onOpenChange={setStudioOpen}
               />
               {/*
                 直接用库组件：`switch` 样式就是原来的胶囊滑块外观。
@@ -387,33 +475,16 @@ export function App() {
             <Sidebar {...sidebarProps} />
           </aside>
 
-          <main className="min-w-0 flex-1 px-[var(--pg-gutter)] pb-24 pt-8">
-            {activeId === OVERVIEW_ID ? (
-              <OverviewPage onNavigate={navigate} />
-            ) : activeId === GUIDE_ID ? (
-              <GuidePage onNavigate={navigate} />
-            ) : active ? (
-              <DemoDetail
-                entry={active}
-                viewport={viewport}
-                prev={prev}
-                next={next}
-                onNavigate={navigate}
-              />
-            ) : (
-              <div className="flex flex-col items-start gap-4 rounded-[var(--star-radius-lg)] border border-dashed border-[var(--star-border-strong)] bg-[var(--star-surface)] px-6 py-16">
-                <p className="text-sm font-medium text-[var(--star-fg)]">
-                  没有匹配「{query.trim()}」的组件
-                </p>
-                <p className="max-w-sm text-xs leading-relaxed text-[var(--star-fg-2)]">
-                  试试「按钮」「输入」「动效」这类关键词，或清空搜索后从左侧挑一个。
-                </p>
-                <Button variant="outline" size="sm" onClick={() => setQuery("")}>
-                  清空搜索
-                </Button>
-              </div>
-            )}
-          </main>
+          <WorkbenchPage
+            activeId={activeId}
+            active={active}
+            viewport={viewport}
+            prev={prev}
+            next={next}
+            query={query}
+            onClearQuery={clearQuery}
+            onNavigate={navigate}
+          />
         </div>
 
         <AnimatePresence>

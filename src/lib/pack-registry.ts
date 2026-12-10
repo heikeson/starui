@@ -169,6 +169,12 @@ export function createPackRegistry<T extends PackLike>(config: PackRegistryConfi
     /** 用新列表整体替换；内容相同则不触发订阅 */
     replace = (packs: T[]): void => {
       const state = stateOf(this);
+      if (
+        packs.length === state.items.length &&
+        packs.every((pack, index) => pack === state.items[index])
+      ) {
+        return;
+      }
       const next = packs.map(define);
       if (equal(state.items, next)) return;
       state.items = next;

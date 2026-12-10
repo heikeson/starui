@@ -82,6 +82,20 @@ const TONE_CLASS: Record<IconTone, string> = {
   info: "text-[var(--star-info)]",
 };
 
+const ICON_BASE_CLASS = "inline-flex shrink-0 items-center justify-center";
+const TONE_STILL_CLASS = Object.fromEntries(
+  (Object.keys(TONE_CLASS) as IconTone[]).map((tone) => [
+    tone,
+    cn(ICON_BASE_CLASS, TONE_CLASS[tone]),
+  ]),
+) as Record<IconTone, string>;
+const TONE_SPIN_CLASS = Object.fromEntries(
+  (Object.keys(TONE_CLASS) as IconTone[]).map((tone) => [
+    tone,
+    cn(ICON_BASE_CLASS, "animate-spin", TONE_CLASS[tone]),
+  ]),
+) as Record<IconTone, string>;
+
 function isShapeGlyph(
   glyph: StarIconGlyph | undefined,
 ): glyph is {
@@ -104,9 +118,14 @@ function isShapeGlyph(
   );
 }
 
+/** 同一份字形对象在多次渲染间复用已生成的 path 元素。 */
+const glyphNodeCache = new WeakMap<object, ReactNode>();
+
 function renderGlyph(glyph: StarIconGlyph | undefined): ReactNode {
   if (isShapeGlyph(glyph)) {
-    return glyph.paths.map((path, index) => (
+    const cached = glyphNodeCache.get(glyph);
+    if (cached !== undefined) return cached;
+    const nodes = glyph.paths.map((path, index) => (
       <path
         key={index}
         d={path.d}
@@ -117,6 +136,8 @@ function renderGlyph(glyph: StarIconGlyph | undefined): ReactNode {
         opacity={path.opacity}
       />
     ));
+    glyphNodeCache.set(glyph, nodes);
+    return nodes;
   }
   return glyph as ReactNode;
 }
@@ -195,12 +216,13 @@ export function Icon({
       data-star-icon-style={iconRuntime.surfaceStyle}
       data-star-icon-source={source}
       data-star-motion=""
-      className={cn(
-        "inline-flex shrink-0 items-center justify-center",
-        spin && "animate-spin",
-        TONE_CLASS[tone],
-        className,
-      )}
+      className={
+        className
+          ? cn(ICON_BASE_CLASS, spin && "animate-spin", TONE_CLASS[tone], className)
+          : spin
+            ? TONE_SPIN_CLASS[tone]
+            : TONE_STILL_CLASS[tone]
+      }
       {...props}
     >
       <svg
