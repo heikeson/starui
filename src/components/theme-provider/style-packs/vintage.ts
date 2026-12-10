@@ -1,4 +1,5 @@
 import { defineStylePack } from "../style-pack";
+import { MATERIAL_SPARKLES } from "./icons/material";
 
 const vintageRadius = { xs: 3, sm: 4, md: 4, lg: 4, full: 999 } as const;
 const vintageFonts = {
@@ -9,6 +10,8 @@ const vintageFonts = {
 /** 复古怀旧：泛黄纸面、棕褐油墨、粗边框、全大写衬线标题与绝对静止的版面。 */
 export const vintageStylePack = defineStylePack({
   id: "vintage",
+  iconStyle: "vintage",
+  icons: { sparkles: MATERIAL_SPARKLES.vintage },
   label: "复古怀旧",
   description: "泛黄纸纹、棕褐油墨、衬线大写标题与邮戳标签",
   builtin: true,

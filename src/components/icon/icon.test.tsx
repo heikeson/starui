@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { ICON_NAMES, Icon } from "./icon";
+import { defineIconPack, IconPackProvider } from "./icon-pack";
+import { ThemeProvider } from "../theme-provider/theme-provider";
 
 describe("Icon", () => {
   it("publishes 32 built-in names and renders them as SVG", () => {
@@ -42,6 +44,49 @@ describe("Icon", () => {
     );
     expect(screen.getByTestId("custom-icon")).toBeInTheDocument();
     expect(container.querySelectorAll("svg path")).toHaveLength(1);
+  });
+
+  it("从已注册图标包解析命名空间字形", () => {
+    const pack = defineIconPack({
+      id: "brand",
+      icons: { mark: { paths: [{ d: "M2 2h20v20H2z", fill: "currentColor" }] } },
+    });
+    const { container } = render(
+      <IconPackProvider packs={[pack]}>
+        <Icon name="brand:mark" label="品牌标记" />
+      </IconPackProvider>,
+    );
+    expect(screen.getByRole("img", { name: "品牌标记" })).toBeVisible();
+    expect(container.querySelector("[data-star-icon-pack='brand']")).toBeInTheDocument();
+    expect(container.querySelector("svg path")).toHaveAttribute("fill", "currentColor");
+  });
+
+  it("材质包可以替换指定字形，显式图标包仍可覆盖材质字形", () => {
+    const material = {
+      id: "icon-demo",
+      label: "图标演示",
+      iconStyle: "comic" as const,
+      icons: { star: { paths: [{ d: "M4 4h16v16H4z" }] } },
+    };
+    const appPack = defineIconPack({
+      id: "brand",
+      icons: { star: { paths: [{ d: "M3 12h18" }] } },
+    });
+    const { container } = render(
+      <IconPackProvider packs={[appPack]}>
+        <ThemeProvider surface="icon-demo" stylePacks={[material]}>
+          <Icon name="star" />
+          <Icon pack="brand" name="star" />
+        </ThemeProvider>
+      </IconPackProvider>,
+    );
+    const icons = container.querySelectorAll("[data-star-icon]");
+    expect(icons[0]).toHaveAttribute("data-star-icon-pack", "icon-demo");
+    expect(icons[0]).toHaveAttribute("data-star-icon-source", "surface");
+    expect(icons[0]).toHaveAttribute("data-star-icon-style", "comic");
+    expect(icons[0].querySelector("path")).toHaveAttribute("d", "M4 4h16v16H4z");
+    expect(icons[1]).toHaveAttribute("data-star-icon-pack", "brand");
+    expect(icons[1].querySelector("path")).toHaveAttribute("d", "M3 12h18");
   });
 
   it("label 提供可访问名称，否则装饰隐藏", () => {

@@ -16,6 +16,7 @@ import {
 import { StylePackProvider, useOptionalStylePacks } from "./style-pack-provider";
 import { BUILTIN_STYLE_PACKS } from "./style-packs";
 import type { StarStylePack } from "./style-pack";
+import { IconSurfaceProvider } from "../icon/icon-pack";
 
 /** 可覆盖的颜色令牌名（对应 tokens.css 里的 --star-*） */
 export const STAR_COLOR_TOKENS = [
@@ -199,6 +200,8 @@ export function ThemeProvider({
     .join("\n");
   const activeShape = selected?.shape ?? shape;
   const activeSurface = selected?.surface ?? surface;
+  const availableStylePacks = stylePackContext?.packs ?? stylePacks ?? BUILTIN_STYLE_PACKS;
+  const activeStylePack = availableStylePacks.find((item) => item.id === activeSurface);
 
   const content = (
     <div
@@ -213,7 +216,13 @@ export function ThemeProvider({
       className={cn((selected?.colorScheme ?? colorScheme) === "dark" && "dark", className)}
       {...props}
     >
-      {children}
+      <IconSurfaceProvider
+        surfaceId={activeStylePack?.id}
+        style={activeStylePack?.iconStyle}
+        icons={activeStylePack?.icons}
+      >
+        {children}
+      </IconSurfaceProvider>
     </div>
   );
 

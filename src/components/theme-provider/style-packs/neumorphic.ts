@@ -1,4 +1,5 @@
 import { defineStylePack } from "../style-pack";
+import { MATERIAL_SPARKLES } from "./icons/material";
 
 const neumorphicDesign = {
   colors: {
@@ -55,6 +56,8 @@ const neumorphicDesign = {
 /** 新拟物：与背景同色，光源固定左上，凸起与凹陷只由双阴影表达。 */
 export const neumorphicStylePack = defineStylePack({
   id: "neumorphic",
+  iconStyle: "neumorphic",
+  icons: { sparkles: MATERIAL_SPARKLES.neumorphic },
   label: "新拟物",
   description: "同色材质、左上高光与右下暗影、按压翻成凹陷",
   builtin: true,

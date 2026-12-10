@@ -32,6 +32,10 @@
 | `data-star-tabs-list` | 标签栏滚动容器，横向细滚动条 | — |
 | `data-time-column` | 时间列，循环滚动时隐藏无意义滚动条 | `data-time-infinite` |
 | `data-star-code-style` | 代码样式包作用域；令牌由 `--star-code-*` 提供 | 包 id |
+| `data-star-icon-name` | 当前图标字形名称，样式包可据此单独调整图标 | 图标名 |
+| `data-star-icon-pack` | 实际提供当前字形的图标包或材质包 id | 包 id |
+| `data-star-icon-style` | 当前材质包选用的图标表现预设 | `StarIconStyle` |
+| `data-star-icon-source` | 当前字形的解析来源 | `custom` / `pack` / `surface` / `builtin` / `missing` |
 | `data-code-theme` | 代码块明暗基调，兼容旧钩子 | `dark` / `light` |
 | `data-code-theme-mode` | 调用方传入的代码主题模式 | `light` / `dark` / `auto` |
 | `data-code-style-source` | 代码样式实际命中来源 | `explicit` / `surface` / `light` / `dark` / `theme` |
@@ -82,7 +86,7 @@
 | `form` | `data-star-form`、`data-star-form-item` |
 | `grid` | `data-star-grid` |
 | `hold-to-confirm` | `data-star-hold-to-confirm` |
-| `icon` | `data-star-icon`、`data-star-motion` |
+| `icon` | `data-star-icon`、`data-star-motion`、`data-star-icon-name`、`data-star-icon-pack`、`data-star-icon-style`、`data-star-icon-source` |
 | `ornament` | `data-star-ornament`、`data-star-ornament-svg`、`data-star-ornament-defs` |
 | `icon-button` | `data-star-icon-button` |
 | `image` | `data-star-image`、`data-star-lightbox`、`data-star-lightbox-image`、`data-star-skeleton` |

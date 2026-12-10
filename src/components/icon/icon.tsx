@@ -1,5 +1,8 @@
-import type { HTMLAttributes, ReactNode } from "react";
+"use client";
+
+import { type HTMLAttributes, type ReactNode } from "react";
 import { cn } from "../../lib/cn";
+import { useIconRuntime, type StarIconGlyph } from "./icon-pack";
 
 /** 内置 SVG 图标名称 */
 export const ICON_NAMES = [
@@ -48,8 +51,10 @@ export type IconTone = "current" | "primary" | "muted" | "danger" | "info";
 
 /** 图标属性 */
 export interface IconProps extends HTMLAttributes<HTMLSpanElement> {
-  /** 内置图标名称；不传时可用 children 传入自定义 SVG 内容 */
-  name?: IconName;
+  /** 内置或注册图标名称；自定义包也可写成 `pack:name` */
+  name?: IconName | `${string}:${string}` | (string & {});
+  /** 指定注册图标包；优先级高于材质包字形与内置图标 */
+  pack?: string;
   /** 尺寸，默认 16 */
   size?: IconSize;
   /** 线宽，默认 1.8 */
@@ -177,6 +182,33 @@ const TONE_CLASS: Record<IconTone, string> = {
   info: "text-[var(--star-info)]",
 };
 
+function isShapeGlyph(
+  glyph: StarIconGlyph | undefined,
+): glyph is { viewBox?: string; paths: { d: string; fill?: "none" | "currentColor"; stroke?: "none" | "currentColor"; strokeWidth?: number }[] } {
+  return Boolean(
+    glyph &&
+      typeof glyph === "object" &&
+      !Array.isArray(glyph) &&
+      "paths" in glyph &&
+      Array.isArray(glyph.paths),
+  );
+}
+
+function renderGlyph(glyph: StarIconGlyph | undefined): ReactNode {
+  if (isShapeGlyph(glyph)) {
+    return glyph.paths.map((path, index) => (
+      <path
+        key={index}
+        d={path.d}
+        fill={path.fill ?? "none"}
+        stroke={path.stroke ?? "currentColor"}
+        strokeWidth={path.strokeWidth}
+      />
+    ));
+  }
+  return glyph as ReactNode;
+}
+
 /**
  * 图标
  * 统一 SVG 尺寸、线宽、颜色与旋转；只接受路径内容，不绑定图标库。
@@ -186,6 +218,7 @@ const TONE_CLASS: Record<IconTone, string> = {
 export function Icon({
   className,
   name,
+  pack,
   size = 16,
   strokeWidth = 1.8,
   tone = "current",
@@ -194,12 +227,45 @@ export function Icon({
   children,
   ...props
 }: IconProps) {
+  const iconRuntime = useIconRuntime();
+  const separator = name?.indexOf(":") ?? -1;
+  const namedPack = separator > 0 ? name!.slice(0, separator) : undefined;
+  const iconName = separator > 0 ? name!.slice(separator + 1) : name;
+  const explicitPack = pack ?? namedPack;
+  const customPack = explicitPack ? iconRuntime.packs.get(explicitPack) : undefined;
+  const packGlyph = iconName ? customPack?.icons[iconName] : undefined;
+  const surfaceGlyph = !explicitPack && iconName ? iconRuntime.surfaceIcons?.[iconName] : undefined;
+  const builtinGlyph = iconName ? ICON_CONTENT[iconName as IconName] : undefined;
+  const selectedGlyph = packGlyph ?? surfaceGlyph ?? builtinGlyph;
+  const glyph = children ?? renderGlyph(selectedGlyph);
+  const viewBox = isShapeGlyph(selectedGlyph) ? selectedGlyph.viewBox ?? "0 0 24 24" : "0 0 24 24";
+  const source = children != null
+    ? "custom"
+    : packGlyph !== undefined
+      ? "pack"
+      : surfaceGlyph !== undefined
+        ? "surface"
+        : builtinGlyph !== undefined
+          ? "builtin"
+          : "missing";
+  const resolvedPack = source === "pack"
+    ? explicitPack
+    : source === "surface"
+      ? iconRuntime.surfaceId
+      : source === "builtin"
+        ? "builtin"
+        : undefined;
+
   return (
     <span
       role={label ? "img" : undefined}
       aria-label={label}
       aria-hidden={label ? undefined : true}
       data-star-icon=""
+      data-star-icon-name={iconName || undefined}
+      data-star-icon-pack={resolvedPack}
+      data-star-icon-style={iconRuntime.surfaceStyle}
+      data-star-icon-source={source}
       data-star-motion=""
       className={cn(
         "inline-flex shrink-0 items-center justify-center",
@@ -210,7 +276,7 @@ export function Icon({
       {...props}
     >
       <svg
-        viewBox="0 0 24 24"
+        viewBox={viewBox}
         width={size}
         height={size}
         fill="none"
@@ -220,7 +286,7 @@ export function Icon({
         strokeLinejoin="round"
         aria-hidden="true"
       >
-        {children ?? (name ? ICON_CONTENT[name] : null)}
+        {glyph}
       </svg>
     </span>
   );

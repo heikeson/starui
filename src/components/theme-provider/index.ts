@@ -33,6 +33,7 @@ export {
   StylePackRegistry,
   defineStylePack,
   stylePackCss,
+  stylePackIconCss,
   stylePackTokenCss,
 } from "./style-pack";
 export type { StarStylePack } from "./style-pack";

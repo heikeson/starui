@@ -1,4 +1,5 @@
 import { defineStylePack } from "../style-pack";
+import { MATERIAL_SPARKLES } from "./icons/material";
 
 const pixelRadius = { xs: 0, sm: 0, md: 0, lg: 0, full: 0 } as const;
 const pixelFonts = {
@@ -15,6 +16,8 @@ const pixelMotion = {
 /** 像素艺术：0 圆角、4px 墨框、硬阴影与瞬间状态切换。 */
 export const pixelStylePack = defineStylePack({
   id: "pixel",
+  iconStyle: "pixel",
+  icons: { sparkles: MATERIAL_SPARKLES.pixel },
   label: "像素艺术",
   description: "8-bit 调色板、零圆角、4px 墨框与硬切状态",
   builtin: true,

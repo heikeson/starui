@@ -248,6 +248,7 @@ export {
   StylePackRegistry,
   defineStylePack,
   stylePackCss,
+  stylePackIconCss,
   stylePackTokenCss,
   brutalStylePack,
   celStylePack,
@@ -365,8 +366,25 @@ export type {
 export { Cursor } from "./cursor";
 export type { CursorProps, CursorSize, CursorVariant } from "./cursor";
 
-export { ICON_NAMES, Icon } from "./icon";
-export type { IconName, IconProps, IconSize, IconTone } from "./icon";
+export {
+  ICON_NAMES,
+  Icon,
+  defineIconPack,
+  IconPackProvider,
+  STAR_ICON_STYLES,
+} from "./icon";
+export type {
+  IconName,
+  IconPackProviderProps,
+  IconProps,
+  IconSize,
+  IconTone,
+  StarIconGlyph,
+  StarIconPack,
+  StarIconPath,
+  StarIconStyle,
+  StarIconSvgProps,
+} from "./icon";
 
 export { formatTime, Time } from "./time";
 export type { TimeFormat, TimeProps } from "./time";

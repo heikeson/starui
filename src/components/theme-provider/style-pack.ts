@@ -4,6 +4,7 @@
  * `data-star-surface`，具体绘制全部由样式包提供。
  */
 import { createPackRegistry } from "../../lib/pack-registry";
+import type { StarIconGlyph, StarIconStyle } from "../icon/icon-pack";
 import { designTokenCss, type StarDesignTokens } from "./style-tokens";
 
 /** 一个可注册的表面风格包 */
@@ -28,6 +29,10 @@ export interface StarStylePack {
   darkDesign?: StarDesignTokens;
   /** 包内 CSS；约定用 `[data-star-surface="<id>"]` 作用域；只有令牌时可省略 */
   css?: string;
+  /** 可选图标字形覆盖；未列出的名称继续使用应用图标包或内置图标 */
+  icons?: Record<string, StarIconGlyph>;
+  /** 图标的材质表现；包 CSS 仍可通过 data-star-icon-* 钩子继续扩展 */
+  iconStyle?: StarIconStyle;
   /** 是否内置包；自定义包可以省略 */
   builtin?: boolean;
 }
@@ -47,16 +52,47 @@ export function defineStylePack(pack: StarStylePack): StarStylePack {
     );
   }
   const css = pack.css?.trim() ?? "";
-  if (!css && !pack.design && !pack.darkDesign) {
-    throw new Error(`[starui] 样式包 ${id} 至少需要 css 或 design / darkDesign 令牌`);
+  if (!css && !pack.design && !pack.darkDesign && !pack.icons && !pack.iconStyle) {
+    throw new Error(`[starui] 样式包 ${id} 至少需要 css、design / darkDesign 令牌或图标覆盖`);
+  }
+  for (const [name, glyph] of Object.entries(pack.icons ?? {})) {
+    if (!/^[a-z][a-z0-9-]*$/.test(name) || glyph == null) {
+      throw new Error(`[starui] 样式包 ${id} 的图标名或字形无效：${name}`);
+    }
   }
   return {
     ...pack,
     id,
     label: pack.label.trim() || id,
     tone: pack.tone ?? (pack.darkDesign ? "both" : "light"),
+    iconStyle: pack.iconStyle ?? "line",
     css,
   };
+}
+
+const ICON_STYLE_CSS: Record<StarIconStyle, string> = {
+  line: "stroke-linecap:round;stroke-linejoin:round;",
+  sketch: "stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 0 color-mix(in srgb,var(--star-fg) 18%,transparent));",
+  tech: "stroke-linecap:square;filter:drop-shadow(0 0 4px color-mix(in srgb,var(--star-primary) 62%,transparent));",
+  pixel: "shape-rendering:crispEdges;stroke-linecap:square;stroke-linejoin:miter;",
+  brutal: "stroke-linecap:square;stroke-linejoin:miter;filter:drop-shadow(1px 1px 0 var(--star-fg));",
+  neumorphic: "stroke-linecap:round;filter:drop-shadow(1px 1px 1px color-mix(in srgb,var(--star-fg) 16%,transparent));",
+  organic: "stroke-linecap:round;stroke-linejoin:round;",
+  vintage: "stroke-linecap:butt;stroke-linejoin:bevel;",
+  geometric: "stroke-linecap:square;stroke-linejoin:miter;",
+  comic: "stroke-linejoin:round;filter:drop-shadow(1px 2px 0 var(--star-fg));",
+  cel: "stroke-linecap:square;stroke-linejoin:bevel;",
+  clay: "stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 2px 2px color-mix(in srgb,var(--star-fg) 20%,transparent));",
+  notion: "stroke-linecap:round;stroke-linejoin:round;",
+  "liquid-glass": "stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px color-mix(in srgb,var(--star-primary) 52%,transparent));",
+  macos: "stroke-linecap:round;stroke-linejoin:round;",
+};
+
+/** 材质包内置图标表现 CSS；字形仍由图标包或包内 icons 字段提供。 */
+export function stylePackIconCss(pack: StarStylePack): string {
+  const style = pack.iconStyle ?? "line";
+  if (style === "line") return "";
+  return `[data-star-icon-style="${style}"] svg{${ICON_STYLE_CSS[style]}}`;
 }
 
 /**
@@ -86,7 +122,7 @@ export function stylePackTokenCss(pack: StarStylePack): string {
  * @returns 可直接写入 style 标签的字符串
  */
 export function stylePackCss(pack: StarStylePack): string {
-  return [stylePackTokenCss(pack), pack.css ?? ""].filter(Boolean).join("\n");
+  return [stylePackTokenCss(pack), stylePackIconCss(pack), pack.css ?? ""].filter(Boolean).join("\n");
 }
 
 /**

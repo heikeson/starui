@@ -113,10 +113,10 @@ import { STAR_PALETTES, ThemeProvider } from "@heikeson/starui";
 
 ### 表面样式包
 
-表面风格不写死在基础样式，而是独立的 `StarStylePack`。每个包由三部分组成：
-元信息（`id / label / description`）、随包走的设计令牌（`design / darkDesign`）
-和一段约定作用域的 CSS。`StylePackProvider` 负责统一注册、注销、注入令牌与 CSS，
-组件只读取 `data-star-surface`。
+表面风格不写死在基础样式，而是独立的 `StarStylePack`。每个包包含元信息
+（`id / label / description`）、随包走的设计令牌（`design / darkDesign`）、可选 CSS、
+图标表现预设（`iconStyle`）和按名称覆盖的 SVG 字形（`icons`）。`StylePackProvider`
+负责统一注册、注销、注入令牌与 CSS；组件通过稳定的 `data-star-*` 钩子读取当前材质。
 
 `design` 可以带颜色、圆角、字体、阴影、动效和任意变量；包不需要复用当前配色，
 例如手绘包自带纸色 / 墨色 / 马克笔色，科技包自带深空 HUD 调色板。
@@ -131,6 +131,66 @@ import { StylePackProvider, ThemeProvider } from "@heikeson/starui";
     <App />
   </ThemeProvider>
 </StylePackProvider>;
+```
+
+### 自定义图标包与材质图标
+
+`defineIconPack()` 定义的包保存 SVG 子节点或结构化 SVG 路径，图标仍共用 StarUI 的尺寸、
+线宽、语气色和无障碍壳层。使用 `pack:name` 或 `<Icon pack="…" name="…" />` 选择：
+
+```tsx
+import {
+  defineIconPack,
+  Icon,
+  IconPackProvider,
+} from "@heikeson/starui";
+
+const brandIcons = defineIconPack({
+  id: "brand",
+  icons: {
+    logo: {
+      paths: [
+        { d: "M12 3 21 20H3L12 3Z" },
+        { d: "M12 9v5", strokeWidth: 2.4 },
+      ],
+    },
+  },
+});
+
+<IconPackProvider packs={[brandIcons]}>
+  <Icon name="brand:logo" label="品牌标志" />
+</IconPackProvider>;
+```
+
+材质包可以设置 `iconStyle`，由 StarUI 为手绘、像素、漫画、玻璃等预设生成相应描边与效果；
+也可以通过 `icons` 对特定名称提供 SVG 字形覆盖。现有 15 套内置材质都提供专属 `sparkles`
+字形，其余名称继续按应用注册包或内置图标解析。
+调用方显式传入 `pack` 或 `pack:name` 时优先使用指定图标包，`children` 自定义 SVG 内容始终优先。
+
+```ts
+import { defineStylePack } from "@heikeson/starui";
+
+export const blueprint = defineStylePack({
+  id: "blueprint",
+  label: "蓝图",
+  iconStyle: "tech",
+  icons: {
+    sparkles: {
+      paths: [
+        { d: "M12 3v5m0 8v5M3 12h5m8 0h5" },
+        { d: "M12 9v6m-3-3h6", strokeWidth: 2.2 },
+      ],
+    },
+  },
+});
+```
+
+样式包 CSS 可用稳定钩子按名称做更细的修改，例如：
+
+```css
+[data-star-surface="blueprint"] [data-star-icon-name="sparkles"] svg {
+  filter: drop-shadow(0 0 4px var(--star-primary));
+}
 ```
 
 | 内置包 | 明暗支持 | 效果 |

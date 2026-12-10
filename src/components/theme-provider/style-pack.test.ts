@@ -3,6 +3,7 @@ import {
   StylePackRegistry,
   defineStylePack,
   stylePackCss,
+  stylePackIconCss,
   stylePackTokenCss,
 } from "./style-pack";
 import { BUILTIN_STYLE_PACKS } from "./style-packs";
@@ -107,5 +108,14 @@ describe("样式包注册表", () => {
 
     expect(BUILTIN_STYLE_PACKS.find((pack) => pack.id === "tech")?.tone).toBe("dark");
     expect(BUILTIN_STYLE_PACKS.find((pack) => pack.id === "plain")?.tone).toBe("both");
+  });
+
+  it("材质包输出专属图标样式钩子，内置材质均有适配预设", () => {
+    const comic = defineStylePack({ id: "comic", label: "漫画", iconStyle: "comic" });
+    expect(stylePackIconCss(comic)).toContain('[data-star-icon-style="comic"] svg');
+    expect(stylePackCss(comic)).toContain("drop-shadow");
+    expect(BUILTIN_STYLE_PACKS).toHaveLength(15);
+    expect(BUILTIN_STYLE_PACKS.every((pack) => pack.iconStyle)).toBe(true);
+    expect(BUILTIN_STYLE_PACKS.every((pack) => pack.icons?.sparkles)).toBe(true);
   });
 });

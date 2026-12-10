@@ -1,4 +1,5 @@
 import { defineStylePack } from "../style-pack";
+import { MATERIAL_SPARKLES } from "./icons/material";
 
 const comicRadius = { xs: 0, sm: 0, md: 0, lg: 0, full: 999 } as const;
 const comicFonts = {
@@ -9,6 +10,8 @@ const comicFonts = {
 /** 漫画：纸白分镜、4px 墨线、硬套印阴影、网点与对话气泡。 */
 export const comicStylePack = defineStylePack({
   id: "comic",
+  iconStyle: "comic",
+  icons: { sparkles: MATERIAL_SPARKLES.comic },
   label: "漫画",
   description: "4px 墨线、硬套印阴影、网点分镜与对话气泡",
   builtin: true,
