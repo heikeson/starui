@@ -5,6 +5,7 @@ import {
   STAR_PALETTES,
   STAR_SHAPES,
   STAR_SURFACES,
+  ThemeProvider,
   ThemeToggle,
   ToastProvider,
   revealTheme,
@@ -315,11 +316,11 @@ export function App() {
   };
 
   return (
-    <ToastProvider position="bottom-right">
-      {palette === "custom" ? (
-        <style dangerouslySetInnerHTML={{ __html: customAccentCss(customAccent) }} />
-      ) : null}
-      <div className="min-h-dvh">
+    <ThemeProvider surface={surface} className="min-h-dvh">
+      <ToastProvider position="bottom-right">
+        {palette === "custom" ? (
+          <style dangerouslySetInnerHTML={{ __html: customAccentCss(customAccent) }} />
+        ) : null}
         <header className="pg-header sticky top-0 z-40 border-b border-[var(--star-border)]">
           <div className="mx-auto flex h-[var(--pg-header-h)] w-full max-w-[var(--pg-shell-max)] items-center gap-2 px-[var(--pg-gutter)]">
             <button
@@ -462,7 +463,7 @@ export function App() {
             </motion.div>
           ) : null}
         </AnimatePresence>
-      </div>
-    </ToastProvider>
+      </ToastProvider>
+    </ThemeProvider>
   );
 }

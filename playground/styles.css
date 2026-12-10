@@ -327,6 +327,29 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
 }
 
+/* Icon 规格卡片：宽容器四列、常规画布两列、320 画布单列 */
+.pg-demo-specs-container {
+  container-type: inline-size;
+}
+
+.pg-demo-grid-four {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@container (min-width: 30rem) {
+  .pg-demo-grid-four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container (min-width: 48rem) {
+  .pg-demo-grid-four {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
 /* Inspector：真实窄屏与预览站的 320 / 768 档位都改用逐项卡片，不再要求横向拖表格 */
 .pg-api-cards {
   display: none;
