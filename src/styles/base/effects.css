@@ -175,3 +175,79 @@ html[data-star-theme-reveal]::view-transition-new(root) {
     animation: none !important;
   }
 }
+
+/*
+ * 材质替换（`transitionSurface` / `useSurfaceTransition`）。
+ *
+ * 材质切换会同时改变大量令牌、背景、阴影与 SVG，单靠普通 CSS transition
+ * 不能把旧规则完整插值。默认在 root 的新旧快照之间做交叉淡化；材质包可通过
+ * `data-star-surface-to` / `data-star-surface-effect` 与两个变量覆盖这里。
+ */
+html[data-star-surface-transition="replace"]::view-transition-group(root),
+html[data-star-surface-transition="replace"]::view-transition-image-pair(root),
+html[data-star-surface-transition="replace"]::view-transition-old(root),
+html[data-star-surface-transition="replace"]::view-transition-new(root) {
+  pointer-events: none;
+  mix-blend-mode: normal;
+  animation: none;
+}
+
+html[data-star-surface-transition="replace"]::view-transition-old(root) {
+  z-index: 1;
+  animation: star-surface-old-fade
+    var(--star-surface-transition-duration, 260ms)
+    var(--star-surface-transition-easing, var(--star-ease-standard)) both;
+}
+
+html[data-star-surface-transition="replace"]::view-transition-new(root) {
+  z-index: 2;
+  animation: star-surface-new-fade
+    var(--star-surface-transition-duration, 260ms)
+    var(--star-surface-transition-easing, var(--star-ease-standard)) both;
+}
+
+html[data-star-surface-transition="replace"][data-star-surface-effect="reveal"]
+ ::view-transition-old(root) {
+  animation: none;
+}
+
+html[data-star-surface-transition="replace"][data-star-surface-effect="reveal"]
+  ::view-transition-new(root) {
+  animation: star-surface-reveal
+    var(--star-surface-transition-duration, 320ms)
+    var(--star-surface-transition-easing, var(--star-ease-standard)) both;
+}
+
+@keyframes star-surface-old-fade {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes star-surface-new-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes star-surface-reveal {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+/* 减弱动效只保留短淡入，不再播位移或揭幕。 */
+@media (prefers-reduced-motion: reduce) {
+  html[data-star-surface-transition="replace"][data-star-surface-reduced="fade"]
+    ::view-transition-old(root) {
+    animation: star-surface-old-fade 80ms linear both;
+  }
+
+  html[data-star-surface-transition="replace"][data-star-surface-reduced="fade"]
+    ::view-transition-new(root) {
+    animation: star-surface-new-fade 80ms linear both;
+  }
+}

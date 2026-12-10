@@ -28,6 +28,10 @@
 | `data-star-motion` | 可动效元素，`prefers-reduced-motion` 下统一压平 | — |
 | `data-star-shape` | 圆角预设作用域（`sharp` / `soft`） | — |
 | `data-star-surface` | 表面材质作用域，样式包的入口 | 包 id |
+| `data-star-surface-transition` | 材质替换期间挂在根节点上的临时开关 | 固定为 `replace` |
+| `data-star-surface-from` / `data-star-surface-to` | 材质替换的旧 / 新材质 id | 包 id |
+| `data-star-surface-effect` | 材质包声明的替换形态 | `crossfade` / `reveal` |
+| `data-star-surface-reduced` | 减弱动效下的降级形态 | `fade` |
 | `data-star-theme` | 主题作用域根节点 | `data-star-scope`、`data-star-palette` |
 | `data-star-tabs-list` | 标签栏滚动容器，横向细滚动条 | — |
 | `data-time-column` | 时间列，循环滚动时隐藏无意义滚动条 | `data-time-infinite` |
@@ -161,12 +165,18 @@
 | `useInView` | 元素进入视口 | 入场动画统一入口，自带 `once` 与清理 |
 | `revealTheme({ apply, origin })` | 以圆形揭幕的方式跑一次主题 / 配色切换 | 揭幕要「在浏览器新旧快照之间同步写 DOM」，还要管 `--star-theme-*` 变量与 `data-star-theme-reveal` 开关属性的收尾。各写一份必然有人漏掉收尾，表现为宿主自己的 View Transition 被残留属性顶掉 |
 | `revealOriginOf(event)` | 把点击 / 键盘事件换算成揭幕原点 | 键盘触发的 `click` 坐标是 0，不换算圆会从视口左上角长出来 |
+| `transitionSurface({ apply, from, to, transition })` | 在整页新旧快照之间执行一次材质替换 | 材质状态、根节点属性和 React 更新必须进同一次同步提交；材质包需要据此拿到临时钩子做像素、扫描或擦除效果 |
+| `useSurfaceTransition({ surface, packs })` | 从目标材质包读取 `transition` 声明并调用 `transitionSurface`，同时返回 `isTransitioning` | 调用方无需重复查包、拼属性或自己写 `startViewTransition` |
 
 揭幕在库里**只有一份实现**：`src/lib/reveal.ts` + `base/effects.css` 里
 `html[data-star-theme-reveal]::view-transition-*` 那组规则。`ThemeToggle` 的 `reveal`
 样式与调用方自己的主题 / 配色切换都调 `revealTheme`，不要另写 `startViewTransition`，
 也不要在应用样式里无条件写 `::view-transition-*`——那是全局伪元素，
 会和宿主抢同一个动画，表现为圆心跑偏或动画突然消失。
+
+材质替换沿用同一个仲裁器。新增材质动画时调用 `transitionSurface` 或
+`useSurfaceTransition`，不要另起一份 `startViewTransition`；二者会互相接管，
+并在结束后统一清理根节点上的临时属性与 CSS 变量。
 
 全屏遮罩、图片灯箱、抽屉这类「打开后不该滚页面」的浮层**一律走 `useBodyScrollLock`**，
 不要各自写 `body.style.overflow`。

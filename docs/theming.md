@@ -251,6 +251,72 @@ export const blueprint = defineStylePack({
 `tech` / `macos` 为暗色）在另一种模式下会保持自身光照，不会自动反色；需要双模式时
 在包里补 `darkDesign` 并把 `tone` 改为 `both`。
 
+### 材质替换动画
+
+材质切换会同时更换令牌、背景、阴影、滤镜和图标字形，普通 CSS `transition` 无法完整
+插值旧规则。`StarStylePack` 可以声明替换偏好，由 `transitionSurface` 统一在整页新旧快照
+之间执行：
+
+```ts
+import { defineStylePack } from "@heikeson/starui/style-pack";
+
+export const blueprint = defineStylePack({
+  id: "blueprint",
+  label: "蓝图",
+  css: `/* … */`,
+  transition: {
+    effect: "reveal",       // crossfade | reveal | none
+    duration: 300,          // 0–1000ms
+    easing: "var(--star-ease-standard)",
+    reducedMotion: "fade",  // fade | none
+  },
+});
+```
+
+调用方用 Hook 切换材质，并把状态、根节点属性和 React 写入放在同一个回调里：
+
+```tsx
+const { transitionSurface, isTransitioning } = useSurfaceTransition({
+  surface,
+  packs,
+});
+
+transitionSurface({
+  next: "blueprint",
+  apply: () => {
+    document.documentElement.dataset.starSurface = "blueprint";
+    setSurface("blueprint");
+  },
+});
+```
+
+浏览器支持 View Transition 时，根节点会在动画期间临时带：
+
+```html
+data-star-surface-transition="replace"
+data-star-surface-from="sketch"
+data-star-surface-to="blueprint"
+data-star-surface-effect="reveal"
+```
+
+材质包可以继续定制自己的形态，例如像素材质用阶跃、科技材质用扫描：
+
+```css
+html[data-star-surface-transition="replace"][data-star-surface-to="pixel"]
+  ::view-transition-new(root) {
+  animation-timing-function: steps(4, end);
+}
+
+html[data-star-surface-transition="replace"][data-star-surface-to="tech"]
+  ::view-transition-new(root) {
+  animation-name: blueprint-scan;
+}
+```
+
+`none` 适合新野兽派、像素、漫画等硬切材质；`prefers-reduced-motion` 下按
+`reducedMotion` 直接切换或只保留 80ms 淡入。当前完整快照动画面向整页材质替换；
+局部 `ThemeProvider` 的多实例切换仍建议先用 `@starting-style` 做轻量入场。
+
 #### 自定义材质包
 
 安装后在自己的项目里建包文件即可，不需要改 StarUI 源码：

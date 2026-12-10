@@ -118,6 +118,58 @@ describe("样式包注册表", () => {
     expect(BUILTIN_STYLE_PACKS.find((pack) => pack.id === "plain")?.tone).toBe("both");
   });
 
+  it("校验并规范化材质替换动画，内置材质按语言选择效果", () => {
+    const declared = defineStylePack({
+      id: "animated",
+      label: "动画",
+      css: "a{}",
+      transition: { effect: "reveal", duration: 320, easing: "ease-out" },
+    });
+    expect(declared.transition).toEqual({
+      effect: "reveal",
+      duration: 320,
+      easing: "ease-out",
+      reducedMotion: "fade",
+    });
+
+    const defaults = defineStylePack({ id: "defaults", label: "默认", css: "a{}" });
+    expect(defaults.transition).toMatchObject({
+      effect: "crossfade",
+      duration: 260,
+    });
+    expect(() =>
+      defineStylePack({
+        id: "too-long",
+        label: "过长",
+        css: "a{}",
+        transition: { duration: 1001 },
+      }),
+    ).toThrow();
+    expect(() =>
+      defineStylePack({
+        id: "unsafe",
+        label: "危险",
+        css: "a{}",
+        transition: { easing: "linear;}</style>" },
+      }),
+    ).toThrow();
+
+    expect(
+      BUILTIN_STYLE_PACKS.find((pack) => pack.id === "pixel")?.transition?.effect,
+    ).toBe("none");
+    expect(
+      BUILTIN_STYLE_PACKS.find((pack) => pack.id === "sketch")?.transition?.effect,
+    ).toBe("reveal");
+    expect(
+      BUILTIN_STYLE_PACKS.find((pack) => pack.id === "macos")?.transition?.effect,
+    ).toBe("crossfade");
+    for (const pack of BUILTIN_STYLE_PACKS) {
+      expect(["crossfade", "reveal", "none"], pack.id).toContain(
+        pack.transition?.effect,
+      );
+    }
+  });
+
   it("材质包输出专属图标样式钩子，15 套内置材质均覆盖全部字形", () => {
     const comic = defineStylePack({ id: "comic", label: "漫画", iconStyle: "comic" });
     expect(stylePackIconCss(comic)).toContain('[data-star-icon-style="comic"] svg');

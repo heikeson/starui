@@ -26,6 +26,7 @@ export const celStylePack = defineStylePack({
   description: "3px 墨线、平涂色块、硬阴影与挤压式按压",
   builtin: true,
   tone: "light",
+  transition: { effect: "none" },
   design: {
     colors: {
       bg: "#fafaf5",

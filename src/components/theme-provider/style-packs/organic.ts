@@ -15,6 +15,7 @@ export const organicStylePack = defineStylePack({
   description: "暖米纸感、亚麻纤维、大圆角与 blob 标签",
   builtin: true,
   tone: "both",
+  transition: { effect: "reveal", duration: 300 },
   design: {
     colors: {
       bg: "#faf6f1",

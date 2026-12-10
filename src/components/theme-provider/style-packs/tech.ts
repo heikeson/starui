@@ -64,6 +64,7 @@ export const techStylePack = defineStylePack({
   description: "深空 HUD、双层网格、切角与扫描线",
   builtin: true,
   tone: "dark",
+  transition: { effect: "reveal", duration: 300 },
   design: techDesign,
   css: `
 :where([data-star-surface="tech"]) {

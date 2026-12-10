@@ -16,6 +16,7 @@ export const comicStylePack = defineStylePack({
   description: "4px 墨线、硬套印阴影、网点分镜与对话气泡",
   builtin: true,
   tone: "light",
+  transition: { effect: "none" },
   design: {
     colors: {
       bg: "#ffffff",

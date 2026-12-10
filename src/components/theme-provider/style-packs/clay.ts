@@ -25,6 +25,7 @@ export const clayStylePack = defineStylePack({
   description: "粉彩粘土、32px 圆角、内外双阴影与弹簧按压",
   builtin: true,
   tone: "light",
+  transition: { effect: "reveal", duration: 300 },
   design: {
     colors: {
       bg: "#fef3c7",

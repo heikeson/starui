@@ -9,6 +9,7 @@ import {
   ThemeToggle,
   ToastProvider,
   revealTheme,
+  useSurfaceTransition,
   useStylePacks,
   type RevealOrigin,
   type StarShape,
@@ -191,6 +192,7 @@ export function App() {
   });
   const [navOpen, setNavOpen] = useState(false);
   const reduceMotion = useReducedMotion();
+  const { transitionSurface } = useSurfaceTransition({ surface, packs });
 
   // 主题写到 html.dark，令牌与 color-scheme 一起生效
   useEffect(() => {
@@ -256,11 +258,20 @@ export function App() {
    * ThemeProvider 内层 div 的 data-star-surface 同步变化，浏览器只需一次样式失效；
    * portal 弹层也立即拿到新材质，不经过一帧旧样式。
    */
-  const changeSurface = useCallback((next: StarSurface) => {
-    applySurface(document.documentElement, next);
-    window.localStorage.setItem(SURFACE_KEY, next);
-    setSurface(next);
-  }, []);
+  const changeSurface = useCallback(
+    (next: StarSurface) => {
+      if (next === surface) return;
+      transitionSurface({
+        next,
+        apply: () => {
+          applySurface(document.documentElement, next);
+          window.localStorage.setItem(SURFACE_KEY, next);
+          setSurface(next);
+        },
+      });
+    },
+    [surface, transitionSurface],
+  );
 
   // 首屏同步 html 上的表面属性；后续切换由 changeSurface 与状态一起写入。
   useLayoutEffect(() => {

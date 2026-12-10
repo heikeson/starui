@@ -16,6 +16,7 @@ export const brutalStylePack = defineStylePack({
   description: "2px 墨框、硬阴影、酸柠绿 hover 与按压归零",
   builtin: true,
   tone: "both",
+  transition: { effect: "none" },
   design: {
     colors: {
       bg: "#ffffff",

@@ -183,6 +183,10 @@ import { SplitPane, SplitPaneMobile } from "@heikeson/starui/split-pane";
   it, `ThemeProvider` can inject the packs passed to `stylePacks`. No built-in
   surface pack is registered implicitly; import the desired style-pack subpath
   and register only what the application uses.
+- `transitionSurface` and `useSurfaceTransition` run a single global surface
+  replacement with View Transitions. Put the root `data-star-surface` write and
+  React state update in `apply`; style packs can declare `transition` and
+  customize the temporary `data-star-surface-*` hooks.
 
 ```tsx
 <ToastProvider position="bottom-right">

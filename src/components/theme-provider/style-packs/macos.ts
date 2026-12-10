@@ -81,6 +81,7 @@ export const macosStylePack = defineStylePack({
   description: "三层深灰、系统蓝绿橙红、衬线标题与 200ms 变色",
   builtin: true,
   tone: "dark",
+  transition: { effect: "crossfade", duration: 200 },
   design: macosDesign,
   css: `
 :where([data-star-surface="macos"]) {

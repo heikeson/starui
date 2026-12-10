@@ -16,6 +16,7 @@ export const vintageStylePack = defineStylePack({
   description: "泛黄纸纹、棕褐油墨、衬线大写标题与邮戳标签",
   builtin: true,
   tone: "light",
+  transition: { effect: "reveal", duration: 300 },
   design: {
     colors: {
       bg: "#f5e6d3",

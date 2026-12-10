@@ -154,6 +154,7 @@ export const liquidGlassStylePack = defineStylePack({
   description: "纸面舞台、实色阅读卡、边缘折射与按压回弹",
   builtin: true,
   tone: "both",
+  transition: { effect: "crossfade", duration: 280 },
   design: liquidGlassDesign,
   darkDesign: liquidGlassDarkDesign,
   css: `

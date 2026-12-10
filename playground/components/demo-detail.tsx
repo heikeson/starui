@@ -185,17 +185,6 @@ export function DemoDetail({
         }
         title={entry.name}
         description={entry.summary}
-        actions={
-          <CopyButton
-            text={code ?? ""}
-            disabled={!code}
-            label="复制源码"
-            copiedLabel="已复制"
-            failedLabel="复制失败"
-            variant="ghost"
-            size="sm"
-          />
-        }
         meta={
           <>
             <span className="rounded-full border border-[var(--star-border)] px-2 py-0.5">
@@ -602,6 +591,21 @@ export function DemoDetail({
           </TabsContent>
 
           <TabsContent value="source" className="min-h-0">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--star-border)] px-3 py-2">
+              <code className="min-w-0 break-all font-mono text-[11px] text-[var(--star-fg-3)]">
+                {entry.id}.demo.tsx
+              </code>
+              <CopyButton
+                text={code ?? ""}
+                disabled={!code}
+                label={codeLoading ? "读取中" : "复制源码"}
+                copiedLabel="已复制"
+                failedLabel="复制失败"
+                compact
+                variant="ghost"
+                size="sm"
+              />
+            </div>
             <pre
               data-star-scroll=""
               tabIndex={0}

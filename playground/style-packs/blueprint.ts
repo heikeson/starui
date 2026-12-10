@@ -8,6 +8,7 @@ export const blueprintStylePack = defineStylePack({
   id: "blueprint",
   label: "蓝图",
   description: "自定义示例 · 工程网格",
+  transition: { effect: "reveal", duration: 360, easing: "linear" },
   css: `
 :where([data-star-surface="blueprint"]) {
   --star-radius-sm: 2px;
@@ -15,6 +16,23 @@ export const blueprintStylePack = defineStylePack({
   --star-radius-lg: 4px;
   --star-shadow-card: 4px 4px 0 -1px color-mix(in srgb, var(--star-info) 26%, transparent);
   --star-shadow-pop: 6px 6px 0 -1px color-mix(in srgb, var(--star-info) 30%, transparent);
+}
+
+html[data-star-surface-transition="replace"][data-star-surface-to="blueprint"]
+  ::view-transition-new(root) {
+  animation-name: star-blueprint-surface-scan;
+}
+
+@keyframes star-blueprint-surface-scan {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  55% {
+    clip-path: inset(0 0 35% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
 }
 
 :where([data-star-surface="blueprint"]) [data-star-card] {

@@ -11,6 +11,21 @@ import {
 } from "../icon/icon-pack";
 import { designTokenCss, type StarDesignTokens } from "./style-tokens";
 
+/** 材质替换时的过渡效果 */
+export type StarStylePackTransitionEffect = "crossfade" | "reveal" | "none";
+
+/** 材质替换动画偏好 */
+export interface StarStylePackTransition {
+  /** 效果：交叉淡化、径向揭幕或直接替换；默认 crossfade */
+  effect?: StarStylePackTransitionEffect;
+  /** 动画时长（ms）；0–1000，默认 260 */
+  duration?: number;
+  /** CSS 时间函数；默认 var(--star-ease-standard) */
+  easing?: string;
+  /** 系统要求减弱动效时降级为 fade 或 none；默认 fade */
+  reducedMotion?: "fade" | "none";
+}
+
 /** 一个可注册的表面风格包 */
 export interface StarStylePack {
   /** 包 id；会写到 `data-star-surface`，只用小写字母、数字和连字符 */
@@ -37,11 +52,61 @@ export interface StarStylePack {
   icons?: Record<string, StarIconGlyph>;
   /** 图标的材质表现；包 CSS 仍可通过 data-star-icon-* 钩子继续扩展 */
   iconStyle?: StarIconStyle;
+  /** 材质替换动画偏好；实际过渡由 transitionSurface / useSurfaceTransition 执行 */
+  transition?: StarStylePackTransition;
   /** 是否内置包；自定义包可以省略 */
   builtin?: boolean;
 }
 
 const ID_PATTERN = /^[a-z][a-z0-9-]*$/;
+const TRANSITION_EFFECTS = new Set<StarStylePackTransitionEffect>([
+  "crossfade",
+  "reveal",
+  "none",
+]);
+const TRANSITION_DURATION_MAX = 1000;
+
+/**
+ * 校验并规范化材质替换动画偏好。
+ * @param id 样式包 id，仅用于报错
+ * @param transition 包声明的动画
+ * @returns 补齐默认值后的动画
+ */
+function defineTransition(
+  id: string,
+  transition?: StarStylePackTransition,
+): StarStylePackTransition {
+  const effect = transition?.effect ?? "crossfade";
+  if (!TRANSITION_EFFECTS.has(effect)) {
+    throw new Error(`[starui] 样式包 ${id} 的 transition.effect 无效：${effect}`);
+  }
+
+  const duration = transition?.duration ?? 260;
+  if (
+    typeof duration !== "number" ||
+    !Number.isFinite(duration) ||
+    duration < 0 ||
+    duration > TRANSITION_DURATION_MAX
+  ) {
+    throw new Error(
+      `[starui] 样式包 ${id} 的 transition.duration 必须在 0–${TRANSITION_DURATION_MAX}ms 之间`,
+    );
+  }
+
+  const easing = transition?.easing?.trim() || "var(--star-ease-standard)";
+  if (!/^[a-zA-Z0-9#(),.%\s+-]+$/.test(easing)) {
+    throw new Error(`[starui] 样式包 ${id} 的 transition.easing 含不安全字符`);
+  }
+
+  const reducedMotion = transition?.reducedMotion ?? "fade";
+  if (reducedMotion !== "fade" && reducedMotion !== "none") {
+    throw new Error(
+      `[starui] 样式包 ${id} 的 transition.reducedMotion 必须是 fade 或 none`,
+    );
+  }
+
+  return { effect, duration, easing, reducedMotion };
+}
 
 /**
  * 校验并规范化一个样式包
@@ -77,6 +142,7 @@ export function defineStylePack(pack: StarStylePack): StarStylePack {
     label: pack.label.trim() || id,
     tone: pack.tone ?? (pack.darkDesign ? "both" : "light"),
     iconStyle: pack.iconStyle ?? "line",
+    transition: defineTransition(id, pack.transition),
     css,
   };
 }

@@ -10,6 +10,7 @@ export const plainStylePack = defineStylePack({
   description: "去掉投影，只留描边与层次",
   builtin: true,
   tone: "both",
+  transition: { effect: "crossfade", duration: 220 },
   design: {
     shadows: {
       raise: "none",

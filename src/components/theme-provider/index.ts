@@ -36,7 +36,11 @@ export {
   stylePackIconCss,
   stylePackTokenCss,
 } from "./style-pack";
-export type { StarStylePack } from "./style-pack";
+export type {
+  StarStylePack,
+  StarStylePackTransition,
+  StarStylePackTransitionEffect,
+} from "./style-pack";
 export {
   BUILTIN_STYLE_PACKS,
   brutalStylePack,

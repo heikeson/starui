@@ -16,6 +16,7 @@ export const geometricStylePack = defineStylePack({
   description: "纯白海报、三原色块、直角与超粗紧排标题",
   builtin: true,
   tone: "light",
+  transition: { effect: "none" },
   design: {
     colors: {
       bg: "#ffffff",
@@ -75,7 +76,7 @@ export const geometricStylePack = defineStylePack({
     },
   },
   css: `
-/* 海报底：纯白画布，右上黑圆与左下红方块都贴边裁切，不产生滚动 */
+/* 海报底：纯白画布。黑圆固定从顶栏下方开始，避免遮住顶部交互控件。 */
 :where([data-star-surface="geometric"]) {
   color-scheme: light;
   background-color: var(--star-bg);
@@ -91,9 +92,9 @@ export const geometricStylePack = defineStylePack({
       transparent 1px 96px
     ),
     radial-gradient(
-      circle at 102% -8%,
-      var(--star-geo-black) 0 17%,
-      transparent 17.2%
+      circle 128px at 102% calc(var(--star-shell-header, 4rem) + 8rem),
+      var(--star-geo-black) 0 99.5%,
+      transparent 100%
     ),
     radial-gradient(
       circle at -6% 108%,

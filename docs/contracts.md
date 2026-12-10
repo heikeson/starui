@@ -95,6 +95,12 @@ src/components/<name>/
 - 材质包只在被显式导入并注册后生效；`ThemeProvider` 不从根入口隐式注册全部内置包。
 - 材质包引用扩展图标包时使用 `{ pack, name }`，不得把目标图标包内容直接内嵌到材质模块；
   目标包未注册时引用不可解析。
+- `StarStylePack.transition` 只声明 `effect` / `duration` / `easing` / `reducedMotion`；
+  动画执行交给 `transitionSurface` / `useSurfaceTransition`，包内不保存任意函数。
+- 材质替换期间根节点临时输出 `data-star-surface-transition="replace"`、
+  `data-star-surface-from`、`data-star-surface-to`、`data-star-surface-effect`
+  以及 `--star-surface-transition-duration` / `--star-surface-transition-easing`；
+  这些是新增稳定钩子，材质包可据此覆盖 `::view-transition-*`。
 - 图标包本身必须提供可直接绘制的字形，`{ pack, name }` 引用只允许出现在材质包字形中。
 - 包默认同时支持亮暗；只有单侧令牌时用 `tone` 明确标注 `light` 或 `dark`。
 - `inject` 只控制运行时注入的 CSS 范围，不改变注册表内容。

@@ -22,6 +22,7 @@ export const pixelStylePack = defineStylePack({
   description: "8-bit 调色板、零圆角、4px 墨框与硬切状态",
   builtin: true,
   tone: "both",
+  transition: { effect: "none" },
   design: {
     colors: {
       bg: "#ffffff",

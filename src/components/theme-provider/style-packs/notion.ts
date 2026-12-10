@@ -93,6 +93,7 @@ export const notionStylePack = defineStylePack({
   description: "纸面阅读、1px 发丝线与只变色不位移的克制交互",
   builtin: true,
   tone: "both",
+  transition: { effect: "crossfade", duration: 180 },
   design: {
     colors: notionLightColors,
     radius: notionRadius,
