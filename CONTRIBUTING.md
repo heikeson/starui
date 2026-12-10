@@ -109,8 +109,23 @@ docs(theming): 补充状态色对比度说明
 
 ## 版本与发布
 
-1. 更新 `CHANGELOG.md`（倒序，最新在上）。
-2. `npm version patch|minor|major`（会同步打 tag）。
-3. `git push --follow-tags`，CI 的 release 工作流负责 `npm publish`。
+只在 `main` 上发版，一次发版是一笔 `chore(release)` 提交加一个 tag。
 
-破坏性变更必须走 `major`，并在 CHANGELOG 里写清迁移方式。
+1. 质量门禁：`npm run verify`（typecheck + lint + test + build）全绿。
+2. 对齐版本号：`package.json` 的 `version`（不带 `v`）、`package-lock.json` 顶层与 `packages[""].version`、`README.md` 的「当前版本」、git tag（带 `v`）四处一致。
+3. 写 `CHANGELOG.md` 本版段（只在发版时写，倒序，最新在上）：六类变更 + `### 升级与使用 Upgrading & Usage` + `### 完整变更 Full Changelog`。
+4. `git commit -m "chore(release): 版本 x.y.z"`。
+5. 打签名附注 tag：`git tag -a vx.y.z -m "版本 x.y.z"`。
+6. 推送按维护者指令分开执行：`git push origin main`、`git push origin vx.y.z`；不加 `--tags`，不改写已发布的 tag。推送 tag 后 release 工作流先跑 `npm run verify` 再 `npm publish --provenance`，随后从 CHANGELOG 抽版本段建 GitHub Release。
+
+破坏性变更按 `docs/contracts.md` 第六节定版本位：`0.x` 阶段走 `minor`，`1.0.0` 起走 `major`；CHANGELOG 必须给出「改前 / 改后」迁移示例，计划移除的 API 先按 `docs/deprecations.md` 登记弃用。
+
+破坏性版本发布后，对仍停留在旧范围的项目补一次 `npm deprecate`，把警告送到安装现场：
+
+```bash
+npm deprecate "@heikeson/starui@<0.9.0" "0.9.0 起 StylePackProvider 不再默认注册内置材质，升级方式见 CHANGELOG 的升级与使用"
+```
+
+- 断言范围只报旧版本，不用 `*` 或滚动范围，避免新版本也被盖警告。
+- 文案一行写清「替代方案 + 升级目标 + 去哪看迁移方式」，不超过 120 字。
+- 需要 npm 登录与出网；由维护者执行，范围与文案以当版 CHANGELOG 为准。
