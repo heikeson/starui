@@ -98,11 +98,11 @@
 | `page-header` | `data-star-page-header`、`data-star-page-header-row`、`data-star-page-header-breadcrumbs`、`data-star-page-header-main`、`data-star-page-header-eyebrow`、`data-star-page-header-title`、`data-star-page-header-description`、`data-star-page-header-actions`、`data-star-page-header-meta` |
 | `page-loader` | `data-star-page-loader`、`data-star-page-loader-bar`、`data-star-motion`（另带 `data-phase`、`data-tone`、`data-fixed`、`data-animated`、`data-controlled`） |
 | `page-transition` | `data-star-page-transition`、`data-star-page-transition-current`、`data-star-page-transition-leaving`、`data-star-motion`（另带 `data-variant`、`data-direction`、`data-switching`、`data-animated`、`data-back`） |
-| `pagination` | `data-star-pagination` |
+| `pagination` | `data-star-pagination`、`data-star-pagination-pill`（当前页高亮块，靠 `transform` 滑动） |
 | `popover` | `data-star-popover`、`data-star-popover-body`、`data-star-popover-scroll`、`data-star-popover-arrow`、`data-star-scroll` |
 | `progress` | `data-star-progress`、`data-star-motion` |
 | `radio-group` | `data-star-radio-group`、`data-star-radio` |
-| `rate` | `data-star-rate` |
+| `rate` | `data-star-rate`、`data-star-rate-item`（单颗星，另带 `data-pop` 落点回弹标记） |
 | `scroll-area` | `data-star-scroll`、`data-star-scroll-area` |
 | `segmented` | `data-star-segmented`、`data-star-segmented-indicator` |
 | `select` | `data-star-select`、`data-star-select-trigger`、`data-star-select-panel`、`data-star-select-option`、`data-star-scroll` |
@@ -110,7 +110,7 @@
 | `shimmer-text` | `data-star-shimmer-text` |
 | `shine-border` | `data-star-shine-border`、`data-star-shine-inner`、`data-star-shine-layer` |
 | `skeleton` | `data-star-skeleton` |
-| `spinner` | `data-star-spinner`、`data-star-motion` |
+| `spinner` | `data-star-spinner`、`data-star-spinner-icon`（真正旋转的图标层）、`data-star-motion` |
 | `spotlight-card` | `data-star-spotlight-card`、`data-star-motion` |
 | `sortable` | `data-star-sortable`、`data-star-sortable-handle`、`data-star-scroll` |
 | `sortable-board` | `data-star-sortable-board`、`data-star-sortable-board-column`、`data-star-sortable-board-list`、`data-star-sortable-handle`、`data-star-scroll` |
@@ -135,14 +135,14 @@
 | `time-picker`（时间列） | `data-star-scroll`（另带 `data-time-column`） |
 | `time-picker` | `data-star-time-picker`、`data-star-picker-panel`、`data-star-scroll` |
 | `time` | `data-star-time` |
-| `timeline` | `data-star-timeline`、`data-star-timeline-item`、`data-star-timeline-axis`、`data-star-timeline-content`、`data-star-timeline-time`、`data-star-timeline-pending` |
+| `timeline` | `data-star-timeline`、`data-star-timeline-item`、`data-star-timeline-axis`、`data-star-timeline-content`、`data-star-timeline-time`、`data-star-timeline-pending`、`data-star-timeline-dot`（待办呼吸点） |
 | `title` | `data-star-title` |
 | `toast` | `data-star-toast`、`data-star-toast-icon`、`data-star-toast-content`、`data-star-toast-title`、`data-star-toast-description`、`data-star-portal` |
 | `toolbar` | `data-star-toolbar`、`data-star-toolbar-inner`、`data-star-scroll` |
 | `tooltip` | `data-star-tooltip`、`data-star-motion` |
 | `tilt-card` | `data-star-tilt-card`、`data-star-motion` |
 | `typewriter` | `data-star-typewriter`、`data-star-caret` |
-| `upload` | `data-star-upload`、`data-star-motion` |
+| `upload` | `data-star-upload`、`data-star-upload-drop`（拖拽区，另带 `data-dragging`）、`data-star-motion` |
 
 ## 四、共享 JS 钩子
 
@@ -184,3 +184,6 @@
 7. 测试断言关键钩子存在，防止后续重构把契约弄丢。
 8. 锁页面滚动用 `useBodyScrollLock`，不要直接写 `body.style.overflow`。
 9. 不写全局滚动位置（`window.scrollTo`）。路由与滚动恢复属于调用方。
+10. 软的动效语言（弹性过冲、连续描线、浮入）要在硬质语言包里显式关掉：
+    `pixel` / `brutal` / `comic` 用 `animation: none !important`，
+    关描线时同时补 `stroke-dashoffset: 0`，否则勾会停在未描绘状态、直接看不见。

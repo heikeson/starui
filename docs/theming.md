@@ -36,9 +36,13 @@
 | `--star-sheen-rgb` / `--star-shade-rgb` | 中性高光 / 投影的通道值（流光、眩光、光标阴影、图片投影用 `rgb(var(--star-sheen-rgb) / …)`） | `255 255 255` / `0 0 0` | 同左 |
 | `--star-duration` | 标准过渡时长 | 180ms | 180ms |
 | `--star-duration-instant/fast/slow` | 退场 / 快速 / 缓慢档位 | 80 / 120 / 320ms | 同左 |
+| `--star-spin-duration` | 转圈一圈的周期；它是循环速度，不走 duration 阶梯 | 900ms | 同左 |
+| `--star-breathe-duration` | 呼吸类无限动画周期：骨架、点阵、时间轴待办共用 | 4500ms | 同左 |
 | `--star-text-3xs/2xs/xs/base/2xl` | 9 / 10 / 11 / 13 / 26px 五档字号（`@theme` 映射为 `text-star-3xs` 等工具类；12 / 14 / 16 用 `text-xs` / `text-sm` / `text-base`） | 9 / 10 / 11 / 13 / 26px | 同左 |
 | `--star-ease` | 标准缓动 | `cubic-bezier(.16,1,.3,1)` | 同左 |
 | `--star-z-sticky ～ --star-z-cursor` | 层叠阶梯：吸顶 / 气泡 / 日历 / 门户 / 菜单 / 拖拽 / 提示 / 光标 | 20 / 40 / 65 / 70 / 75 / 80 / 90 / 100 | 同左 |
+
+上表的时长与曲线都能通过 `design.motion` 覆盖，数字按 ms（`breathe-duration` 也按 ms）。`ease*` 保持字符串原样。
 
 令牌值会写入作用域 `<style>`，因此 `ThemeProvider` 的 `tokens` / `darkTokens` / `design.vars`
 会在写入前做校验：名字只允许字母、数字、下划线与连字符，值里出现 `;` `}` `<` `>`

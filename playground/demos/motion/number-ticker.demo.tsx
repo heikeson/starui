@@ -4,9 +4,39 @@ import { Button, NumberTicker } from "@heikeson/starui";
 /** 数字滚动：改数值即可看到插值，系统减弱动效时直接跳变。 */
 export function NumberTickerDemo() {
   const [value, setValue] = useState(12840);
+  const [bouncy, setBouncy] = useState(false);
 
   return (
     <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-3 rounded-[var(--star-radius-md)] border border-[var(--star-border)] bg-[var(--star-surface)] p-4">
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            size="sm"
+            variant={bouncy ? "outline" : "primary"}
+            onClick={() => setBouncy(false)}
+          >
+            easing=&quot;smooth&quot;（默认）
+          </Button>
+          <Button
+            size="sm"
+            variant={bouncy ? "primary" : "outline"}
+            onClick={() => setBouncy(true)}
+          >
+            easing=&quot;bounce&quot;
+          </Button>
+        </div>
+        <div className="flex items-center gap-3">
+          <NumberTicker
+            value={value}
+            easing={bouncy ? "bounce" : "smooth"}
+            className="text-2xl font-semibold text-[var(--star-fg)]"
+          />
+          <span className="text-xs text-[var(--star-fg-3)]">
+            {bouncy ? "末尾过冲再回落" : "单调逼近，与既有观感一致"}
+          </span>
+        </div>
+      </div>
+
       <div className="flex flex-wrap items-end gap-x-8 gap-y-4">
         <div className="flex flex-col gap-1">
           <span className="text-xs text-[var(--star-fg-3)]">累计构建</span>
