@@ -284,5 +284,15 @@ export const brutalStylePack = defineStylePack({
     translate: none;
   }
 }
+
+/* 硬边语言不做连续描线与弹性过冲：勾直接出现，星星直接落位 */
+:where([data-star-surface="brutal"]) [data-star-check-mark] {
+  animation: none !important;
+  stroke-dashoffset: 0;
+}
+
+:where([data-star-surface="brutal"]) [data-star-rate-item][data-pop="true"] {
+  animation: none !important;
+}
 `,
 });

@@ -576,5 +576,10 @@ export const geometricStylePack = defineStylePack({
     animation: none !important;
   }
 }
+
+/* 几何语言不做弹性过冲：星星直接落位。描线保留，一笔画出与几何线条一致 */
+:where([data-star-surface="geometric"]) [data-star-rate-item][data-pop="true"] {
+  animation: none !important;
+}
 `,
 });
