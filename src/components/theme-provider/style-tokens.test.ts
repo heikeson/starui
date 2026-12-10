@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import {
+  STAR_MOTION_KEYS,
   STAR_SHADOW_KEYS,
   designTokenCss,
   designTokenEntries,
@@ -67,6 +68,26 @@ describe("设计令牌接口", () => {
   it("shadows.raise 能展开成 --star-shadow-raise", () => {
     const css = designTokenCss({ shadows: { raise: "0 1px 2px rgb(0 0 0 / 0.1)" } });
     expect(css).toContain("--star-shadow-raise:0 1px 2px rgb(0 0 0 / 0.1);");
+  });
+
+  it("循环周期令牌也按时长补 ms", () => {
+    const css = designTokenCss({
+      motion: { "spin-duration": 1200, "breathe-duration": 6000 },
+    });
+    expect(css).toContain("--star-spin-duration:1200ms;");
+    expect(css).toContain("--star-breathe-duration:6000ms;");
+  });
+
+  it("ease 系列不补 ms", () => {
+    const css = designTokenCss({ motion: { ease: "ease-in-out", "ease-out": "linear" } });
+    expect(css).toContain("--star-ease:ease-in-out;");
+    expect(css).toContain("--star-ease-out:linear;");
+    expect(css).not.toContain("--star-ease:ms");
+  });
+
+  it("循环周期令牌进入可覆盖清单", () => {
+    expect(STAR_MOTION_KEYS).toContain("spin-duration");
+    expect(STAR_MOTION_KEYS).toContain("breathe-duration");
   });
 });
 

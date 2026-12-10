@@ -30,6 +30,8 @@ export const STAR_MOTION_KEYS = [
   "duration-fast",
   "duration",
   "duration-slow",
+  "spin-duration",
+  "breathe-duration",
   "ease",
   "ease-out",
   "ease-in",
@@ -37,8 +39,23 @@ export const STAR_MOTION_KEYS = [
 ] as const;
 /** 动效令牌名 */
 export type StarMotionKey = (typeof STAR_MOTION_KEYS)[number];
-/** 动效令牌；duration 类数字按 ms 处理 */
+/** 动效令牌；时长类数字按 ms 处理 */
 export type StarMotionTokens = Partial<Record<StarMotionKey, number | string>>;
+
+/**
+ * 按毫秒补单位的动效键。
+ * 其余键（`ease*`）原样保留字符串。
+ * 用白名单而不是 `startsWith("duration")`：`spin-duration` / `breathe-duration`
+ * 不以 duration 开头，但它们也是时长。
+ */
+const MOTION_MS_KEYS: ReadonlySet<string> = new Set([
+  "duration-instant",
+  "duration-fast",
+  "duration",
+  "duration-slow",
+  "spin-duration",
+  "breathe-duration",
+]);
 
 /** 内置形状预设；值由样式包 tokens.css 维护 */
 export const STAR_SHAPES = ["default", "sharp", "soft"] as const;
@@ -132,7 +149,7 @@ export function designTokenEntries(
   }
   for (const [key, value] of Object.entries(design.motion ?? {})) {
     if (value === undefined || value === "") continue;
-    const unit: "ms" | "" = key.startsWith("duration") ? "ms" : "";
+    const unit: "ms" | "" = MOTION_MS_KEYS.has(key) ? "ms" : "";
     push(`--star-${key}`, toCssValue(value, unit));
   }
   for (const [key, value] of Object.entries(design.vars ?? {})) {

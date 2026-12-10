@@ -145,10 +145,15 @@
   --star-shade-rgb: 0 0 0;
 
   /* 动效 */
+  /* 动效时长：与 src/lib/motion.ts 的 DURATION 同源 */
   --star-duration-instant: 80ms;
   --star-duration-fast: 120ms;
   --star-duration: 180ms;
   --star-duration-slow: 320ms;
+  /* 转圈一圈的周期：不走 duration 阶梯，它是「循环速度」而不是「过渡时长」 */
+  --star-spin-duration: 900ms;
+  /* 呼吸类无限动画的周期：骨架、点阵、时间轴待办共用 */
+  --star-breathe-duration: 4500ms;
   /* 进场减速（默认）、退场加速、弹簧回弹、标准 */
   --star-ease: cubic-bezier(0.16, 1, 0.3, 1);
   --star-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
