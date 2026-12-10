@@ -2,6 +2,39 @@
 
 > 本文件只在发布版本（`chore(release)` 提交）时更新，非发版一律禁止修改；不设 `## [Unreleased]` 区块。版本号按语义化版本编号，格式遵循 Keep a Changelog 1.1.0。
 
+## [0.9.0] - 2026-12-10
+
+图标从「自己往 `Icon` 里塞 SVG」升级成一套图标系统：32 个内置 SVG 字形、可注册的应用图标包，15 套材质各有完整的 32 枚专属字形。同时收回一处隐式默认——`StylePackProvider` 不再自动注册全部内置材质，原先靠默认值工作的应用升级后必须显式传 `packs`，先看「升级与使用」。
+
+### 新增 Added
+
+- **32 个内置字形**：`Icon` 新增 `name` 属性，并导出 `ICON_NAMES` / `IconName`，覆盖 activity / alert / arrow-* / calendar / check / check-circle / chevron-* / clock / close / copy / external-link / heart / home / info / menu / minus / moon / plus / search / settings / sparkles / star / sun / trash / user / warning。尺寸、线宽、语气、`spin`、`label` 与传入 `children` 的旧用法全部保留。
+- **应用图标包**：`defineIconPack()` 定义、`IconPackProvider` 注册自有字形；`Icon` 新增 `pack` 属性，名称也可写成 `pack:name`。包 id 与图标名限小写字母、数字、连字符，`builtin` 为保留字；图标包必须提供具体 SVG 字形，嵌套引用其他包会在 `defineIconPack()` 直接报错，重复 id 在 Provider 里报错。
+- **材质字形**：`StarStylePack` 新增 `icons`（按名称稀疏覆盖）与 `iconStyle`（line / sketch / tech / pixel / brutal / neumorphic / organic / vintage / geometric / comic / cel / clay / notion / liquid-glass / macos 共 15 种表现），并导出 `stylePackIconCss()`。15 套内置材质各带完整的 32 枚结构化字形，路径支持 `transform` / `opacity`，用于错位、叠加高光与描边加粗。
+- **跨包引用**：材质字形可写成 `{ pack, name }` 引用已注册的图标包，材质模块不导入目标包内容；目标包未注册时引用不可解析，同名内置名称回退到内置字形，否则输出 `missing`。扩展图标包不会被主包代持或打包。
+- **稳定钩子**：`data-star-icon-name` / `data-star-icon-pack` / `data-star-icon-style` / `data-star-icon-source`（`custom` / `pack` / `surface` / `reference` / `builtin` / `missing`），材质包与测试只认这些标记。
+- **构建与预览**：包入口清单收口到 `scripts/library-manifest.mjs`，tsup 入口、产物校验与预览 API 元数据读同一份；图标 demo 重做为图标实验室（32 枚网格、图标包与材质切换、解析来源与代码输出），预览站补 favicon。
+
+### 变更 Changed
+
+- **材质注册（破坏性）**：`StylePackProvider` 与独立使用的 `ThemeProvider` 默认注册空集合，只加载显式传入或运行时注册的包；`BUILTIN_STYLE_PACKS` 保留为显式全量聚合。先前不传 `packs` 就会拿到 15 套内置材质并自动注入 CSS，与「按需子路径」的构建口径不一致。
+- **图标解析顺序**：`children` → 显式 `pack` / `pack:name` → 当前材质字形 → 内置字形。同一份字形对象在多次渲染间复用已生成的 path 节点，不再逐次重建。
+- **预览重渲染**：材质切换由根节点 `data-star-surface` 驱动 CSS，组件页 `memo` 后不再整页重渲染；图标上下文只跟随父级图标包集合更新，固定材质的子树不会因外层切换而重建；材质面板收起时不订阅包列表。
+- **注册表**：`pack-registry` 的 `replace()` 遇到逐项相同的新列表直接返回，不触发订阅回调。
+
+### 升级与使用 Upgrading & Usage
+
+- **安装**：`npm i @heikeson/starui@0.9.0`，无新增依赖与环境变量。
+- **必需改动（破坏性）**：用到 `surface` 的应用，升级后必须让材质包真正注册：`<StylePackProvider packs={[pixelStylePack]}>`，包从 `@heikeson/starui/style-packs/<name>` 按需导入；要保留旧的全量行为，传 `BUILTIN_STYLE_PACKS`。独立使用 `ThemeProvider` 时同样只认 `stylePacks`，不传则 `surface` 不生效。自定义图标需要 `<IconPackProvider packs={[defineIconPack(...)]}>` 包住使用方。
+- **可选项**：内置字形名称、尺寸、线宽、语气与 `children` 用法不变；材质字形按名称稀疏覆盖，现有 15 套内置材质无需额外配置即可替换内置图标的外观。
+- **回滚**：把版本锁回 `0.8.0`。无数据与配置变更，回滚后失去图标系统与材质字形，`StylePackProvider` 恢复默认注册 15 套内置包。
+
+### 完整变更 Full Changelog
+
+**Full Changelog**: [v0.8.0...v0.9.0](../../compare/v0.8.0...v0.9.0)
+
+---
+
 ## [0.8.0] - 2026-12-10
 
 动效从「每个组件各自手搓」收回到一套令牌上：新增一档小元素阴影和两个循环周期令牌，12 个组件的动效改为走变量与合成器动画，15 套材质包按各自语言决定要不要开软动效，并修掉几处「看起来像设置对了、其实没生效」的问题。公开 Props 只增不减，但有几处默认观感变了，升级前先看「升级与使用」。
