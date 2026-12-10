@@ -191,11 +191,13 @@ export function IconDemo() {
                 <div>
                   <CardTitle>材质图标</CardTitle>
                   <p className="mt-1 text-xs text-[var(--star-fg-2)]">
-                    材质包可以分别定义图形和绘制方式：icons 替换具体字形，
+                    每套内置材质都为全部字形提供专属图形，并在之上叠加
                     data-star-icon-style 与材质 CSS 钩子控制描边、连接和滤镜。
                   </p>
                 </div>
-                <Tag color="primary">{packs.length} 种风格</Tag>
+                <Tag color="primary">
+                  {packs.length} × {ICON_NAMES.length} 字形
+                </Tag>
               </Stack>
             </CardHeader>
             <CardContent>
@@ -204,11 +206,15 @@ export function IconDemo() {
                   <Card key={pack.id} variant="muted" size="sm" className="min-w-0">
                     <Stack align="center" gap="sm">
                       <ThemeProvider surface={pack.id} className="contents">
-                        <Icon
-                          name="sparkles"
-                          size={24}
-                          className="size-9 [&>svg]:size-9"
-                        />
+                        <Stack direction="row" align="center" gap="xs">
+                          <Icon name="activity" size={20} className="size-7 [&>svg]:size-7" />
+                          <Icon
+                            name="sparkles"
+                            size={24}
+                            className="size-9 [&>svg]:size-9"
+                          />
+                          <Icon name="heart" size={20} className="size-7 [&>svg]:size-7" />
+                        </Stack>
                       </ThemeProvider>
                       <Stack direction="column" gap="none" className="min-w-0">
                         <span className="truncate text-xs font-medium text-[var(--star-fg)]">

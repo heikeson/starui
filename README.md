@@ -194,7 +194,7 @@ import { Calendar } from "@heikeson/starui/calendar";
 | `Popover` | 锚定气泡，click / hover / focus、偏移 / 箭头 / 尺寸、窄屏视口回推 | `trigger` `offset` `arrow` `size` `side` `align` `collisionPadding` |
 | `Drawer` | 四向抽屉，overlay / push，4 尺寸预设 | `side` `mode` `size` `mask` `dragToClose` |
 | `ThemeProvider` | 7 套配色、3 档圆角、表面样式包选择、令牌覆盖与多主题并联 | `tokens` `darkTokens` `palette` `design` `darkDesign` `shape` `surface` `stylePacks` `colorScheme` `scopes` `activeScope` |
-| `StylePackProvider` | 统一注册 / 注销 / 注入 `StarStylePack`（含包自带的颜色、圆角、字体、阴影与 CSS），默认加载 15 套内置包并挂载 `OrnamentDefs`；`inject` 可只注入指定包 | `packs` `registry` `inject` |
+| `StylePackProvider` | 统一注册 / 注销 / 注入 `StarStylePack`（含包自带的颜色、圆角、字体、阴影、CSS 与图标字形），只加载显式导入并注册的包，并挂载 `OrnamentDefs`；`inject` 可进一步收窄 CSS | `packs` `registry` `inject` |
 | `CodeStyleProvider` | 代码样式包注册表与注入器，默认提供 12 套代码样式；可运行时增删并只注入指定包 | `packs` `registry` `inject` |
 | `DatePicker` | date / month / year / range，键盘、禁用日、footer 槽位 | `mode` `size` `value` `format` `disabledDate` `footer` |
 | `TimePicker` | 时 / 分 / 秒三列，步长、清空与可选无限滚动 | `format` `step` `size` `value` `clearable` `infiniteScroll` |
@@ -202,7 +202,7 @@ import { Calendar } from "@heikeson/starui/calendar";
 | `Form` | horizontal / vertical / inline，校验时机与 useForm | `form` `layout` `labelAlign` `labelWidth` `requiredMark` `validateTrigger` |
 | `CodeBlock` | 5 语言、默认自动换行，`wrap={false}` 时横向滚动；`light / dark / auto` 主题、12 套代码样式包、行号 / 复制 / 高亮；`maxHeight={false}` 完全自动高度 | `code` `language` `theme` `codeStyle` `wrap` `lineNumbers` `highlight` `maxHeight` |
 | `Cursor` | dot / ring / underline / crosshair × 3 尺寸，拖尾 | `variant` `size` `trail` `blendMode` |
-| `Icon` | 32 个内置 SVG 字形、自定义图标包与材质字形覆盖；15 套材质各有专属星芒与适配描边 | `name` `pack` `size` `strokeWidth` `tone` `spin` `label` |
+| `Icon` | 32 个内置 SVG 字形、自定义图标包与材质字形覆盖；15 套材质各有一整套 32 枚专属字形 | `name` `pack` `size` `strokeWidth` `tone` `spin` `label` |
 | `Time` | relative / absolute / calendar，live 刷新 | `value` `format` `live` `interval` `title` |
 | `Background` | dot / grid / ray / gradient × 3 密度 × 3 渐隐 | `pattern` `density` `fade` |
 | `Footer` | simple / columns / social，链接 / 列 / 社交槽位；`href` 只放行安全协议，`javascript:` 会降级成按钮 | `variant` `divider` `links` `columns` `social` |
@@ -335,13 +335,17 @@ import { StylePackProvider, ThemeProvider } from "@heikeson/starui";
 `STAR_PALETTES` 导出全部内置配色名；同一作用域里 `tokens` 的同名变量优先于 `palette`，方便先选基线再局部微调。
 
 ```tsx
-<ThemeProvider
-  shape="soft"
-  surface="sketch"
-  design={{ radius: { md: 12 }, fonts: { sans: '"Your Sans", sans-serif' } }}
->
-  <App />
-</ThemeProvider>;
+import { sketchStylePack, StylePackProvider, ThemeProvider } from "@heikeson/starui";
+
+<StylePackProvider packs={[sketchStylePack]}>
+  <ThemeProvider
+    shape="soft"
+    surface="sketch"
+    design={{ radius: { md: 12 }, fonts: { sans: '"Your Sans", sans-serif' } }}
+  >
+    <App />
+  </ThemeProvider>
+</StylePackProvider>;
 ```
 
 ## 在 blog-heikeson2026 中消费

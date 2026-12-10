@@ -4,7 +4,11 @@
  * `data-star-surface`，具体绘制全部由样式包提供。
  */
 import { createPackRegistry } from "../../lib/pack-registry";
-import type { StarIconGlyph, StarIconStyle } from "../icon/icon-pack";
+import {
+  isStarIconGlyphReference,
+  type StarIconGlyph,
+  type StarIconStyle,
+} from "../icon/icon-pack";
 import { designTokenCss, type StarDesignTokens } from "./style-tokens";
 
 /** 一个可注册的表面风格包 */
@@ -29,7 +33,7 @@ export interface StarStylePack {
   darkDesign?: StarDesignTokens;
   /** 包内 CSS；约定用 `[data-star-surface="<id>"]` 作用域；只有令牌时可省略 */
   css?: string;
-  /** 可选图标字形覆盖；未列出的名称继续使用应用图标包或内置图标 */
+  /** 可选图标字形覆盖；未列出的名称回退内置图标，显式传入 pack 时改读应用图标包 */
   icons?: Record<string, StarIconGlyph>;
   /** 图标的材质表现；包 CSS 仍可通过 data-star-icon-* 钩子继续扩展 */
   iconStyle?: StarIconStyle;
@@ -58,6 +62,13 @@ export function defineStylePack(pack: StarStylePack): StarStylePack {
   for (const [name, glyph] of Object.entries(pack.icons ?? {})) {
     if (!/^[a-z][a-z0-9-]*$/.test(name) || glyph == null) {
       throw new Error(`[starui] 样式包 ${id} 的图标名或字形无效：${name}`);
+    }
+    if (
+      isStarIconGlyphReference(glyph) &&
+      (!/^[a-z][a-z0-9-]*$/.test(glyph.pack) ||
+        !/^[a-z][a-z0-9-]*$/.test(glyph.name))
+    ) {
+      throw new Error(`[starui] 样式包 ${id} 的图标引用无效：${glyph.pack}:${glyph.name}`);
     }
   }
   return {

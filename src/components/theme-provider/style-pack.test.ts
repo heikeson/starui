@@ -7,6 +7,7 @@ import {
   stylePackTokenCss,
 } from "./style-pack";
 import { BUILTIN_STYLE_PACKS } from "./style-packs";
+import { ICON_NAMES } from "../icon/icon";
 
 const demo = defineStylePack({
   id: "demo",
@@ -19,6 +20,13 @@ describe("样式包注册表", () => {
     expect(() => defineStylePack({ id: "Bad Id", label: "x", css: "a{}" })).toThrow();
     expect(() => defineStylePack({ id: "default", label: "x", css: "a{}" })).toThrow();
     expect(() => defineStylePack({ id: "empty", label: "x", css: "  " })).toThrow();
+    expect(() =>
+      defineStylePack({
+        id: "invalid-reference",
+        label: "x",
+        icons: { logo: { pack: "Bad Pack", name: "logo" } },
+      }),
+    ).toThrow();
   });
 
   it("注册、替换与注销，并维护顺序", () => {
@@ -110,12 +118,18 @@ describe("样式包注册表", () => {
     expect(BUILTIN_STYLE_PACKS.find((pack) => pack.id === "plain")?.tone).toBe("both");
   });
 
-  it("材质包输出专属图标样式钩子，内置材质均有适配预设", () => {
+  it("材质包输出专属图标样式钩子，15 套内置材质均覆盖全部字形", () => {
     const comic = defineStylePack({ id: "comic", label: "漫画", iconStyle: "comic" });
     expect(stylePackIconCss(comic)).toContain('[data-star-icon-style="comic"] svg');
     expect(stylePackCss(comic)).toContain("drop-shadow");
     expect(BUILTIN_STYLE_PACKS).toHaveLength(15);
     expect(BUILTIN_STYLE_PACKS.every((pack) => pack.iconStyle)).toBe(true);
-    expect(BUILTIN_STYLE_PACKS.every((pack) => pack.icons?.sparkles)).toBe(true);
+    const iconNames = [...ICON_NAMES].sort();
+    for (const pack of BUILTIN_STYLE_PACKS) {
+      expect(Object.keys(pack.icons ?? {}).sort(), pack.id).toEqual(iconNames);
+    }
+    expect(
+      new Set(BUILTIN_STYLE_PACKS.map((pack) => JSON.stringify(pack.icons))).size,
+    ).toBe(BUILTIN_STYLE_PACKS.length);
   });
 });

@@ -7,7 +7,6 @@
  * 本文件只保留自己的上下文、默认包列表与装饰定义层。
  */
 import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
-import { BUILTIN_STYLE_PACKS } from "./style-packs";
 import {
   StylePackRegistry,
   stylePackCss,
@@ -32,7 +31,7 @@ const StylePackContext = createContext<StylePackContextValue | null>(null);
 
 /** 样式包提供者属性 */
 export interface StylePackProviderProps {
-  /** 初始包列表；不传时使用全部内置样式包 */
+  /** 初始注册列表；不传时不自动注册任何材质包 */
   packs?: StarStylePack[];
   /** 自定义注册表；传入后由外部统一管理生命周期 */
   registry?: StylePackRegistry;
@@ -48,7 +47,7 @@ export interface StylePackProviderProps {
 /**
  * 样式包提供者
  * 统一注入所有已注册包的 CSS；`register` / `unregister` 会实时更新样式，
- * 不需要重建页面。默认挂载全部内置样式包。
+ * 不需要重建页面。只有传入或运行时注册的包才会加载并生效。
  * @param props 包列表或自定义注册表
  * @returns 带样式注入的上下文提供者
  */
@@ -60,7 +59,7 @@ export function StylePackProvider({
 }: StylePackProviderProps) {
   const parent = useOptionalStylePacks();
   const [registry] = useState(
-    () => externalRegistry ?? new StylePackRegistry(packs ?? BUILTIN_STYLE_PACKS),
+    () => externalRegistry ?? new StylePackRegistry(packs ?? []),
   );
   const items = usePackItems(registry, packs, Boolean(externalRegistry));
   const css = usePackCss(items, stylePackCss, inject);

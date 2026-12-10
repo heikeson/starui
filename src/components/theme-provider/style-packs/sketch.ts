@@ -1,5 +1,5 @@
 import { defineStylePack } from "../style-pack";
-import { MATERIAL_SPARKLES } from "./icons/material";
+import { SKETCH_MATERIAL_ICONS } from "./icons/sketch";
 
 const sketchColors = {
   bg: "#f3e7d3",
@@ -46,7 +46,7 @@ const sketchShadows = {
 export const sketchStylePack = defineStylePack({
   id: "sketch",
   iconStyle: "sketch",
-  icons: { sparkles: MATERIAL_SPARKLES.sketch },
+  icons: SKETCH_MATERIAL_ICONS,
   label: "手绘涂鸦",
   description: "纸纤维、胶带、咖啡渍与多色马克笔",
   builtin: true,

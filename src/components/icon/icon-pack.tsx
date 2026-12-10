@@ -22,11 +22,27 @@ export interface StarIconPath {
   stroke?: "none" | "currentColor";
   /** 单部件线宽覆盖 */
   strokeWidth?: number;
+  /** 当前路径的 SVG transform，用于材质字形错位、缩放或旋转 */
+  transform?: string;
+  /** 当前路径透明度；材质字形可用叠加路径形成高光或墨迹 */
+  opacity?: number;
+}
+
+/**
+ * 材质字形对已注册图标包的引用。
+ * 材质包只保存包名与图标名，不导入目标图标包；目标包未注册时引用不可解析。
+ */
+export interface StarIconGlyphReference {
+  /** 已注册图标包 id */
+  pack: string;
+  /** 目标图标包内的图标名 */
+  name: string;
 }
 
 /** 可作为图标字形的结构化 SVG 图形或 SVG 子节点 */
 export type StarIconGlyph =
   | ReactNode
+  | StarIconGlyphReference
   | {
       /** 可选 SVG 坐标系，默认 0 0 24 24 */
       viewBox?: string;
@@ -34,12 +50,29 @@ export type StarIconGlyph =
       paths: StarIconPath[];
     };
 
+/** 图标包必须提供可直接绘制的字形；包引用只允许出现在材质包中 */
+export type StarIconPackGlyph = Exclude<StarIconGlyph, StarIconGlyphReference>;
+
+/** 判断字形是否为已注册图标包引用。 */
+export function isStarIconGlyphReference(
+  glyph: StarIconGlyph | undefined,
+): glyph is StarIconGlyphReference {
+  return Boolean(
+    glyph &&
+      typeof glyph === "object" &&
+      !Array.isArray(glyph) &&
+      "pack" in glyph &&
+      "name" in glyph &&
+      !("paths" in glyph),
+  );
+}
+
 /** 一个应用自定义图标包 */
 export interface StarIconPack {
   /** 包 id；仅用小写字母、数字和连字符 */
   id: string;
   /** 图标名称到 SVG 字形的映射 */
-  icons: Record<string, StarIconGlyph>;
+  icons: Record<string, StarIconPackGlyph>;
 }
 
 /** 内置材质可选的图标表现方式 */
@@ -77,6 +110,9 @@ export function defineIconPack(pack: StarIconPack): StarIconPack {
   for (const [name, glyph] of entries) {
     if (!/^[a-z][a-z0-9-]*$/.test(name) || glyph == null) {
       throw new Error(`[starui] 图标包 ${id} 的图标名或字形无效：${name}`);
+    }
+    if (isStarIconGlyphReference(glyph)) {
+      throw new Error(`[starui] 图标包 ${id} 的 ${name} 必须提供具体 SVG 字形，不能引用其他图标包`);
     }
   }
   return { ...pack, id };

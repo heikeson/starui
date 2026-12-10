@@ -1,5 +1,5 @@
 import { defineStylePack } from "../style-pack";
-import { MATERIAL_SPARKLES } from "./icons/material";
+import { ORGANIC_MATERIAL_ICONS } from "./icons/organic";
 
 const organicRadius = { xs: 10, sm: 16, md: 20, lg: 32, full: 999 } as const;
 const organicFonts = {
@@ -10,7 +10,7 @@ const organicFonts = {
 export const organicStylePack = defineStylePack({
   id: "organic",
   iconStyle: "organic",
-  icons: { sparkles: MATERIAL_SPARKLES.organic },
+  icons: ORGANIC_MATERIAL_ICONS,
   label: "自然有机",
   description: "暖米纸感、亚麻纤维、大圆角与 blob 标签",
   builtin: true,

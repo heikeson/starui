@@ -31,7 +31,7 @@ import { techStylePack } from "./tech";
 import { vintageStylePack } from "./vintage";
 import type { StarStylePack } from "../style-pack";
 
-/** 内置样式包；预览站与 StylePackProvider 默认全部挂载 */
+/** 全部内置样式包的显式聚合；按需使用时请直接导入具体材质包。 */
 export const BUILTIN_STYLE_PACKS: StarStylePack[] = [
   plainStylePack,
   sketchStylePack,

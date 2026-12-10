@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
+import { BUILTIN_ICON_GLYPHS } from "./builtin-glyphs";
 import { ICON_NAMES, Icon } from "./icon";
 import { defineIconPack, IconPackProvider } from "./icon-pack";
 import { ThemeProvider } from "../theme-provider/theme-provider";
+import { BUILTIN_STYLE_PACKS } from "../theme-provider/style-packs";
 
 describe("Icon", () => {
   it("publishes 32 built-in names and renders them as SVG", () => {
@@ -14,6 +16,7 @@ describe("Icon", () => {
       </>,
     );
     expect(ICON_NAMES).toHaveLength(32);
+    expect(Object.keys(BUILTIN_ICON_GLYPHS)).toEqual(ICON_NAMES);
     expect(container.querySelectorAll("svg")).toHaveLength(32);
   });
 
@@ -66,7 +69,14 @@ describe("Icon", () => {
       id: "icon-demo",
       label: "图标演示",
       iconStyle: "comic" as const,
-      icons: { star: { paths: [{ d: "M4 4h16v16H4z" }] } },
+      icons: {
+        star: {
+          paths: [
+            { d: "M4 4h16v16H4z" },
+            { d: "M3 3h18v18H3z", transform: "rotate(4 12 12)", opacity: 0.2 },
+          ],
+        },
+      },
     };
     const appPack = defineIconPack({
       id: "brand",
@@ -85,8 +95,88 @@ describe("Icon", () => {
     expect(icons[0]).toHaveAttribute("data-star-icon-source", "surface");
     expect(icons[0]).toHaveAttribute("data-star-icon-style", "comic");
     expect(icons[0].querySelector("path")).toHaveAttribute("d", "M4 4h16v16H4z");
+    expect(icons[0].querySelectorAll("path")[1]).toHaveAttribute("transform", "rotate(4 12 12)");
+    expect(icons[0].querySelectorAll("path")[1]).toHaveAttribute("opacity", "0.2");
     expect(icons[1]).toHaveAttribute("data-star-icon-pack", "brand");
     expect(icons[1].querySelector("path")).toHaveAttribute("d", "M3 12h18");
+  });
+
+  it("15 套内置材质都为全部 32 个图标提供 surface 字形", () => {
+    for (const stylePack of BUILTIN_STYLE_PACKS) {
+      const { container, unmount } = render(
+        <ThemeProvider surface={stylePack.id} stylePacks={[stylePack]}>
+          {ICON_NAMES.map((name) => (
+            <Icon key={name} name={name} />
+          ))}
+        </ThemeProvider>,
+      );
+      const icons = [...container.querySelectorAll("[data-star-icon]")];
+      expect(icons, stylePack.id).toHaveLength(ICON_NAMES.length);
+      expect(
+        icons.every(
+          (icon) =>
+            icon.getAttribute("data-star-icon-source") === "surface" &&
+            icon.getAttribute("data-star-icon-pack") === stylePack.id,
+        ),
+        stylePack.id,
+      ).toBe(true);
+      unmount();
+    }
+  });
+
+  it("材质字形只解析已注册图标包的引用，缺失包不会携带其字形", () => {
+    const externalPack = defineIconPack({
+      id: "external",
+      icons: {
+        logo: { paths: [{ d: "M4 4h16v16H4z" }] },
+      },
+    });
+    const material = {
+      id: "reference-demo",
+      label: "引用演示",
+      iconStyle: "line" as const,
+      icons: {
+        logo: { pack: "external", name: "logo" },
+        star: { pack: "external", name: "star" },
+      },
+    };
+
+    const missing = render(
+      <ThemeProvider surface="reference-demo" stylePacks={[material]}>
+        <Icon name="logo" />
+        <Icon name="star" />
+      </ThemeProvider>,
+    );
+    const missingIcons = missing.container.querySelectorAll("[data-star-icon]");
+    expect(missingIcons[0]).toHaveAttribute("data-star-icon-source", "missing");
+    expect(missingIcons[0].querySelector("path")).toBeNull();
+    expect(missingIcons[1]).toHaveAttribute("data-star-icon-source", "builtin");
+    missing.unmount();
+
+    const registered = render(
+      <IconPackProvider packs={[externalPack]}>
+        <ThemeProvider surface="reference-demo" stylePacks={[material]}>
+          <Icon name="logo" />
+        </ThemeProvider>
+      </IconPackProvider>,
+    );
+    const logo = registered.container.querySelector("[data-star-icon]");
+    expect(logo).toHaveAttribute("data-star-icon-source", "reference");
+    expect(logo).toHaveAttribute("data-star-icon-pack", "external");
+    expect(logo).toHaveAttribute("data-star-icon-style", "line");
+    expect(logo?.querySelector("path")).toHaveAttribute("d", "M4 4h16v16H4z");
+  });
+
+  it("图标包不能把另一个图标包引用当作字形", () => {
+    expect(() =>
+      defineIconPack({
+        id: "nested-reference",
+        icons: {
+          // @ts-expect-error 图标包必须提供具体字形，引用只允许出现在材质包中
+          logo: { pack: "brand", name: "logo" },
+        },
+      }),
+    ).toThrow("不能引用其他图标包");
   });
 
   it("label 提供可访问名称，否则装饰隐藏", () => {

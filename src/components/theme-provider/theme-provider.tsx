@@ -14,7 +14,6 @@ import {
   type StarSurface,
 } from "./style-tokens";
 import { StylePackProvider, useOptionalStylePacks } from "./style-pack-provider";
-import { BUILTIN_STYLE_PACKS } from "./style-packs";
 import type { StarStylePack } from "./style-pack";
 import { IconSurfaceProvider } from "../icon/icon-pack";
 
@@ -111,7 +110,7 @@ export interface ThemeProviderProps extends HTMLAttributes<HTMLDivElement> {
   shape?: StarShape;
   /** 表面风格 id：由已注册的样式包负责令牌与具体绘制 */
   surface?: StarSurface;
-  /** 独立使用 ThemeProvider 时注入的样式包；已有 StylePackProvider 时由外层统一管理 */
+  /** 独立使用 ThemeProvider 时注册的样式包；仅传入的包会加载并生效 */
   stylePacks?: StarStylePack[];
   /** 强制明暗；不传则跟随宿主的 `.dark` */
   colorScheme?: "light" | "dark";
@@ -200,7 +199,7 @@ export function ThemeProvider({
     .join("\n");
   const activeShape = selected?.shape ?? shape;
   const activeSurface = selected?.surface ?? surface;
-  const availableStylePacks = stylePackContext?.packs ?? stylePacks ?? BUILTIN_STYLE_PACKS;
+  const availableStylePacks = stylePackContext?.packs ?? stylePacks ?? [];
   const activeStylePack = availableStylePacks.find((item) => item.id === activeSurface);
 
   const content = (
@@ -232,7 +231,7 @@ export function ThemeProvider({
       {stylePackContext ? (
         content
       ) : (
-        <StylePackProvider packs={stylePacks ?? BUILTIN_STYLE_PACKS}>
+        <StylePackProvider packs={stylePacks ?? []}>
           {content}
         </StylePackProvider>
       )}

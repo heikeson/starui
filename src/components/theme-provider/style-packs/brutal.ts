@@ -1,5 +1,5 @@
 import { defineStylePack } from "../style-pack";
-import { MATERIAL_SPARKLES } from "./icons/material";
+import { BRUTAL_MATERIAL_ICONS } from "./icons/brutal";
 
 const brutalRadius = { xs: 0, sm: 0, md: 0, lg: 0, full: 0 } as const;
 const brutalFonts = {
@@ -11,7 +11,7 @@ const brutalFonts = {
 export const brutalStylePack = defineStylePack({
   id: "brutal",
   iconStyle: "brutal",
-  icons: { sparkles: MATERIAL_SPARKLES.brutal },
+  icons: BRUTAL_MATERIAL_ICONS,
   label: "新野兽派",
   description: "2px 墨框、硬阴影、酸柠绿 hover 与按压归零",
   builtin: true,

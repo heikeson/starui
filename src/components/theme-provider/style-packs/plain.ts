@@ -1,11 +1,11 @@
 import { defineStylePack } from "../style-pack";
-import { MATERIAL_SPARKLES } from "./icons/material";
+import { LINE_MATERIAL_ICONS } from "./icons/line";
 
 /** 素面：保留描边与层次背景，去掉卡片 / 浮层投影。 */
 export const plainStylePack = defineStylePack({
   id: "plain",
   iconStyle: "line",
-  icons: { sparkles: MATERIAL_SPARKLES.line },
+  icons: LINE_MATERIAL_ICONS,
   label: "素面",
   description: "去掉投影，只留描边与层次",
   builtin: true,

@@ -1,5 +1,5 @@
 import { defineStylePack } from "../style-pack";
-import { MATERIAL_SPARKLES } from "./icons/material";
+import { CEL_MATERIAL_ICONS } from "./icons/cel";
 
 const celRadius = { xs: 0, sm: 0, md: 0, lg: 0, full: 999 } as const;
 const celFonts = {
@@ -21,7 +21,7 @@ const celMotion = {
 export const celStylePack = defineStylePack({
   id: "cel",
   iconStyle: "cel",
-  icons: { sparkles: MATERIAL_SPARKLES.cel },
+  icons: CEL_MATERIAL_ICONS,
   label: "赛璐璐",
   description: "3px 墨线、平涂色块、硬阴影与挤压式按压",
   builtin: true,

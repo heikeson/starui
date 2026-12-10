@@ -1,5 +1,5 @@
 import { defineStylePack } from "../style-pack";
-import { MATERIAL_SPARKLES } from "./icons/material";
+import { NOTION_MATERIAL_ICONS } from "./icons/notion";
 
 const notionRadius = { xs: 4, sm: 4, md: 4, lg: 4, full: 999 } as const;
 const notionFonts = {
@@ -88,7 +88,7 @@ const notionDarkColors = {
 export const notionStylePack = defineStylePack({
   id: "notion",
   iconStyle: "notion",
-  icons: { sparkles: MATERIAL_SPARKLES.notion },
+  icons: NOTION_MATERIAL_ICONS,
   label: "Notion",
   description: "纸面阅读、1px 发丝线与只变色不位移的克制交互",
   builtin: true,

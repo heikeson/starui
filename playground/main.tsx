@@ -1,6 +1,10 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { CodeStyleProvider, StylePackProvider } from "@heikeson/starui";
+import {
+  BUILTIN_STYLE_PACKS,
+  CodeStyleProvider,
+  StylePackProvider,
+} from "@heikeson/starui";
 import { App } from "./app";
 import "./styles.css";
 
@@ -12,7 +16,7 @@ if (!container) {
 
 createRoot(container).render(
   <StrictMode>
-    <StylePackProvider>
+    <StylePackProvider packs={BUILTIN_STYLE_PACKS}>
       <CodeStyleProvider>
         <App />
       </CodeStyleProvider>

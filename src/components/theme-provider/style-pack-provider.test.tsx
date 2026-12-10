@@ -7,6 +7,7 @@ import {
 } from "./style-pack-provider";
 import { defineStylePack } from "./style-pack";
 import { BUILTIN_STYLE_PACKS } from "./style-packs";
+import { sketchStylePack } from "./style-packs/sketch";
 
 const first = defineStylePack({
   id: "first",
@@ -66,9 +67,19 @@ describe("StylePackProvider", () => {
     );
   });
 
-  it("独立 ThemeProvider 自动注入内置包 CSS", () => {
+  it("不传 packs 时不自动注册内置包", () => {
     const { container } = render(
-      <ThemeProvider surface="sketch">
+      <StylePackProvider>
+        <Probe />
+      </StylePackProvider>,
+    );
+    expect(screen.getByTestId("ids")).toBeEmptyDOMElement();
+    expect(container.querySelector("[data-star-style-packs]")).toBeNull();
+  });
+
+  it("独立 ThemeProvider 只注入显式传入的材质包", () => {
+    const { container } = render(
+      <ThemeProvider surface="sketch" stylePacks={[sketchStylePack]}>
         <span>内容</span>
       </ThemeProvider>,
     );
@@ -79,6 +90,7 @@ describe("StylePackProvider", () => {
       "data-star-surface",
       "sketch",
     );
+    expect(css).not.toContain('[data-star-surface="pixel"]');
   });
 
   it("内置包覆盖 15 套材质，并声明各自的明暗支持", () => {

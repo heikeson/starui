@@ -35,7 +35,7 @@
 | `data-star-icon-name` | 当前图标字形名称，样式包可据此单独调整图标 | 图标名 |
 | `data-star-icon-pack` | 实际提供当前字形的图标包或材质包 id | 包 id |
 | `data-star-icon-style` | 当前材质包选用的图标表现预设 | `StarIconStyle` |
-| `data-star-icon-source` | 当前字形的解析来源 | `custom` / `pack` / `surface` / `builtin` / `missing` |
+| `data-star-icon-source` | 当前字形的解析来源 | `custom` / `pack` / `surface` / `reference` / `builtin` / `missing` |
 | `data-code-theme` | 代码块明暗基调，兼容旧钩子 | `dark` / `light` |
 | `data-code-theme-mode` | 调用方传入的代码主题模式 | `light` / `dark` / `auto` |
 | `data-code-style-source` | 代码样式实际命中来源 | `explicit` / `surface` / `light` / `dark` / `theme` |

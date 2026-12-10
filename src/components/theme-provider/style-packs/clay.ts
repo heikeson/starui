@@ -1,5 +1,5 @@
 import { defineStylePack } from "../style-pack";
-import { MATERIAL_SPARKLES } from "./icons/material";
+import { CLAY_MATERIAL_ICONS } from "./icons/clay";
 
 const clayRadius = { xs: 12, sm: 24, md: 28, lg: 32, full: 999 } as const;
 const clayFonts = {
@@ -20,7 +20,7 @@ const clayMotion = {
 export const clayStylePack = defineStylePack({
   id: "clay",
   iconStyle: "clay",
-  icons: { sparkles: MATERIAL_SPARKLES.clay },
+  icons: CLAY_MATERIAL_ICONS,
   label: "粘土拟态",
   description: "粉彩粘土、32px 圆角、内外双阴影与弹簧按压",
   builtin: true,

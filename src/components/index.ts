@@ -380,6 +380,8 @@ export type {
   IconSize,
   IconTone,
   StarIconGlyph,
+  StarIconPackGlyph,
+  StarIconGlyphReference,
   StarIconPack,
   StarIconPath,
   StarIconStyle,

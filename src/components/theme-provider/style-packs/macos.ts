@@ -1,5 +1,5 @@
 import { defineStylePack } from "../style-pack";
-import { MATERIAL_SPARKLES } from "./icons/material";
+import { MACOS_MATERIAL_ICONS } from "./icons/macos";
 
 const macosDesign = {
   colors: {
@@ -76,7 +76,7 @@ const macosDesign = {
 export const macosStylePack = defineStylePack({
   id: "macos",
   iconStyle: "macos",
-  icons: { sparkles: MATERIAL_SPARKLES.macos },
+  icons: MACOS_MATERIAL_ICONS,
   label: "macOS 毛玻璃",
   description: "三层深灰、系统蓝绿橙红、衬线标题与 200ms 变色",
   builtin: true,

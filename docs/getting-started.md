@@ -146,8 +146,9 @@ import { Button, Card } from "@heikeson/starui";
 
 - 组件子路径是 ESM；CJS 使用根入口。
 - `Chart` 子路径会带 `recharts`，`DatePicker` / `TimePicker` 会带 `dayjs`，只引基础组件时不会。
-- 默认 `StylePackProvider` 仍会注册全部内置样式包；需要最小样式包时使用
-  `@heikeson/starui/style-packs/plain` 等独立入口并显式传入 `packs`。
+- `StylePackProvider` 不再自动注册全部内置样式包。使用
+  `import { pixelStylePack } from "@heikeson/starui/style-packs/pixel"` 后，将
+  `pixelStylePack` 传给 `packs` 或调用 `register()`，该材质包的 CSS、令牌和 32 枚字形才进入应用。
 
 ## 6. 本地预览与静态输出
 

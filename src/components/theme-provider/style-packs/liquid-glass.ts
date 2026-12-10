@@ -1,5 +1,5 @@
 import { defineStylePack } from "../style-pack";
-import { MATERIAL_SPARKLES } from "./icons/material";
+import { LIQUID_GLASS_MATERIAL_ICONS } from "./icons/liquid-glass";
 
 const liquidGlassDesign = {
   colors: {
@@ -149,7 +149,7 @@ const liquidGlassDarkDesign = {
 export const liquidGlassStylePack = defineStylePack({
   id: "liquid-glass",
   iconStyle: "liquid-glass",
-  icons: { sparkles: MATERIAL_SPARKLES["liquid-glass"] },
+  icons: LIQUID_GLASS_MATERIAL_ICONS,
   label: "液态玻璃",
   description: "纸面舞台、实色阅读卡、边缘折射与按压回弹",
   builtin: true,

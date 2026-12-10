@@ -124,9 +124,13 @@ import { STAR_PALETTES, ThemeProvider } from "@heikeson/starui";
 只做配色、不改结构的包可以省略 `css`，只提供 `design` / `darkDesign` 即可。
 
 ```tsx
-import { StylePackProvider, ThemeProvider } from "@heikeson/starui";
+import {
+  sketchStylePack,
+  StylePackProvider,
+  ThemeProvider,
+} from "@heikeson/starui";
 
-<StylePackProvider>
+<StylePackProvider packs={[sketchStylePack]}>
   <ThemeProvider surface="sketch">
     <App />
   </ThemeProvider>
@@ -136,7 +140,8 @@ import { StylePackProvider, ThemeProvider } from "@heikeson/starui";
 ### 自定义图标包与材质图标
 
 `defineIconPack()` 定义的包保存 SVG 子节点或结构化 SVG 路径，图标仍共用 StarUI 的尺寸、
-线宽、语气色和无障碍壳层。使用 `pack:name` 或 `<Icon pack="…" name="…" />` 选择：
+线宽、语气色和无障碍壳层。图标包必须提供具体字形，不能嵌套另一个图标包引用；
+图标包引用只用于材质包的 `icons`。使用 `pack:name` 或 `<Icon pack="…" name="…" />` 选择：
 
 ```tsx
 import {
@@ -162,9 +167,33 @@ const brandIcons = defineIconPack({
 </IconPackProvider>;
 ```
 
+扩展图标包也可以作为材质字形的依赖，但不允许材质包直接导入其 SVG 内容。使用引用形式后，
+只有目标图标包已经通过 `IconPackProvider` 注册，材质才会解析并显示该字形：
+
+```tsx
+const material = defineStylePack({
+  id: "brand-material",
+  label: "品牌材质",
+  icons: {
+    logo: { pack: "brand", name: "logo" },
+  },
+});
+
+<IconPackProvider packs={[brandIcons]}>
+  <StylePackProvider packs={[material]}>
+    <ThemeProvider surface="brand-material">
+      <Icon name="logo" />
+    </ThemeProvider>
+  </StylePackProvider>
+</IconPackProvider>;
+```
+
+如果 `brandIcons` 没有导入或没有注册，`brand:logo` 的引用不可解析：非内置名称保持缺失，
+同名内置名称回退到内置字形；主包不会代持或打包该扩展图标包的内容。
+
 材质包可以设置 `iconStyle`，由 StarUI 为手绘、像素、漫画、玻璃等预设生成相应描边与效果；
-也可以通过 `icons` 对特定名称提供 SVG 字形覆盖。现有 15 套内置材质都提供专属 `sparkles`
-字形，其余名称继续按应用注册包或内置图标解析。
+也可以通过 `icons` 对特定名称提供 SVG 字形覆盖。现有 15 套内置材质都为全部 32 个内置名称
+提供结构化 `surface` 字形，再叠加材质描边、连接、滤镜与高光；自定义材质包仍可按名称稀疏覆盖。
 调用方显式传入 `pack` 或 `pack:name` 时优先使用指定图标包，`children` 自定义 SVG 内容始终优先。
 
 ```ts
@@ -358,8 +387,10 @@ export const blueprint = defineStylePack({ … });
 材质包 CSS 必须写在 `[data-star-surface="<id>"]` 作用域下；弹层通过 portal 挂到
 `body` 后仍会复制 `data-star-surface`，因此同一套规则能命中。
 
-`StylePackProvider` 默认加载上表全部 15 套内置包。独立使用 `ThemeProvider` 时
-会自动补一个 Provider，也可以用 `stylePacks` 传入自定义包；已经有外层 Provider 时，
+`StylePackProvider` 默认不注册任何材质包。优先从
+`@heikeson/starui/style-packs/<name>` 导入所需包并传给 `packs`，例如
+`@heikeson/starui/style-packs/pixel`；`BUILTIN_STYLE_PACKS` 仅作为显式全量聚合使用。
+独立使用 `ThemeProvider` 时，只有 `stylePacks` 中传入的包会加载；已经有外层 Provider 时，
 由外层统一管理，避免重复注入。
 
 Provider 还会自动挂载一次 `OrnamentDefs`（零尺寸 SVG 定义层），材质包可直接引用

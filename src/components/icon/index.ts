@@ -4,6 +4,8 @@ export { defineIconPack, IconPackProvider, STAR_ICON_STYLES } from "./icon-pack"
 export type {
   IconPackProviderProps,
   StarIconGlyph,
+  StarIconPackGlyph,
+  StarIconGlyphReference,
   StarIconPack,
   StarIconPath,
   StarIconStyle,

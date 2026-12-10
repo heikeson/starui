@@ -92,6 +92,10 @@ src/components/<name>/
 - 样式包只通过 `data-star-*` 钩子、`data-size` / `data-variant` / `data-tone`
   等状态属性与 `--star-*` 变量接管外观。
 - 自定义包使用 `defineStylePack()`；可通过 `StylePackRegistry` 注册、替换、注销。
+- 材质包只在被显式导入并注册后生效；`ThemeProvider` 不从根入口隐式注册全部内置包。
+- 材质包引用扩展图标包时使用 `{ pack, name }`，不得把目标图标包内容直接内嵌到材质模块；
+  目标包未注册时引用不可解析。
+- 图标包本身必须提供可直接绘制的字形，`{ pack, name }` 引用只允许出现在材质包字形中。
 - 包默认同时支持亮暗；只有单侧令牌时用 `tone` 明确标注 `light` 或 `dark`。
 - `inject` 只控制运行时注入的 CSS 范围，不改变注册表内容。
 - 代码块使用独立的 `CodeStylePack`：`defineCodeStylePack()` + `CodeStylePackRegistry`，

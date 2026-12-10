@@ -1,5 +1,5 @@
 import { defineStylePack } from "../style-pack";
-import { MATERIAL_SPARKLES } from "./icons/material";
+import { TECH_MATERIAL_ICONS } from "./icons/tech";
 
 const techDesign = {
   colors: {
@@ -59,7 +59,7 @@ const techDesign = {
 export const techStylePack = defineStylePack({
   id: "tech",
   iconStyle: "tech",
-  icons: { sparkles: MATERIAL_SPARKLES.tech },
+  icons: TECH_MATERIAL_ICONS,
   label: "科技",
   description: "深空 HUD、双层网格、切角与扫描线",
   builtin: true,

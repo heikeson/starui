@@ -180,7 +180,9 @@ import { SplitPane, SplitPaneMobile } from "@heikeson/starui/split-pane";
 - `ThemeProvider` is optional; use it for a palette, dark mode, a surface style
   pack, or scoped token overrides.
 - `StylePackProvider` owns style-pack registration and CSS injection. Without
-  it, `ThemeProvider` can inject the packs passed to `stylePacks`.
+  it, `ThemeProvider` can inject the packs passed to `stylePacks`. No built-in
+  surface pack is registered implicitly; import the desired style-pack subpath
+  and register only what the application uses.
 
 ```tsx
 <ToastProvider position="bottom-right">
@@ -201,7 +203,7 @@ use PascalCase.
 
 | Group | Directory → exports |
 |---|---|
-| Basic | `button` → Button · `icon-button` → IconButton · `badge` → Badge · `avatar` → Avatar, AvatarGroup · `separator` → Separator · `breadcrumb` → Breadcrumb family · `image` → Image, ImageLightbox · `lens` → Lens · `title` → Title · `tag` → Tag · `icon` → Icon (32 SVG names, custom icon packs, and material-aware SVG styles) · `time` → Time |
+| Basic | `button` → Button · `icon-button` → IconButton · `badge` → Badge · `avatar` → Avatar, AvatarGroup · `separator` → Separator · `breadcrumb` → Breadcrumb family · `image` → Image, ImageLightbox · `lens` → Lens · `title` → Title · `tag` → Tag · `icon` → Icon (32 SVG names, custom icon packs, and a full material-specific glyph set for every built-in surface) · `time` → Time |
 | Framework | `app-shell` → AppShell · `page-header` → PageHeader |
 | Container | `stack` → Stack · `grid` → Grid · `aspect-ratio` → AspectRatio |
 | Interface | `toolbar` → Toolbar · `stat` → Stat |

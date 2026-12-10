@@ -1,5 +1,5 @@
 import { defineStylePack } from "../style-pack";
-import { MATERIAL_SPARKLES } from "./icons/material";
+import { GEOMETRIC_MATERIAL_ICONS } from "./icons/geometric";
 
 const geometricRadius = { xs: 0, sm: 0, md: 0, lg: 0, full: 999 } as const;
 const geometricFonts = {
@@ -11,7 +11,7 @@ const geometricFonts = {
 export const geometricStylePack = defineStylePack({
   id: "geometric",
   iconStyle: "geometric",
-  icons: { sparkles: MATERIAL_SPARKLES.geometric },
+  icons: GEOMETRIC_MATERIAL_ICONS,
   label: "几何大胆",
   description: "纯白海报、三原色块、直角与超粗紧排标题",
   builtin: true,
