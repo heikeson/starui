@@ -50,6 +50,7 @@ export const brutalStylePack = defineStylePack({
     radius: brutalRadius,
     fonts: brutalFonts,
     shadows: {
+      raise: "2px 2px 0 #000000",
       card: "8px 8px 0 #000000",
       pop: "10px 10px 0 #000000",
       float: "12px 12px 0 #000000",
@@ -104,6 +105,7 @@ export const brutalStylePack = defineStylePack({
     radius: brutalRadius,
     fonts: brutalFonts,
     shadows: {
+      raise: "2px 2px 0 #ffffff",
       card: "8px 8px 0 #ffffff",
       pop: "10px 10px 0 #ffffff",
       float: "12px 12px 0 #ffffff",

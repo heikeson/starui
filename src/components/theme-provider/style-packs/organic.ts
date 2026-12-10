@@ -49,7 +49,8 @@ export const organicStylePack = defineStylePack({
     radius: organicRadius,
     fonts: organicFonts,
     shadows: {
-      card: "0 8px 24px color-mix(in srgb, #5c4033 8%, transparent)",
+      raise: "0 2px 6px color-mix(in srgb, #5c4033 7%, transparent)",
+    card: "0 8px 24px color-mix(in srgb, #5c4033 8%, transparent)",
       pop: "0 18px 42px color-mix(in srgb, #5c4033 14%, transparent)",
       float: "0 24px 56px color-mix(in srgb, #5c4033 16%, transparent)",
     },
@@ -101,7 +102,8 @@ export const organicStylePack = defineStylePack({
     radius: organicRadius,
     fonts: organicFonts,
     shadows: {
-      card: "0 8px 24px rgb(8 5 3 / 0.28)",
+      raise: "0 2px 6px rgb(8 5 3 / 0.24)",
+    card: "0 8px 24px rgb(8 5 3 / 0.28)",
       pop: "0 18px 42px rgb(8 5 3 / 0.38)",
       float: "0 24px 56px rgb(8 5 3 / 0.44)",
     },

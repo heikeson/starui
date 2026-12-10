@@ -299,7 +299,7 @@ export function ThemeToggle({
           data-star-theme-toggle-thumb=""
           className={cn(
             "relative z-10 block rounded-[var(--star-radius-full)]",
-            "bg-[var(--star-surface)] shadow-[var(--star-shadow-sm)]",
+            "bg-[var(--star-surface)] shadow-[var(--star-shadow-raise)]",
           )}
           style={{ width: dims.travel, height: dims.travel }}
           animate={{ x: dark ? dims.travel : 0 }}

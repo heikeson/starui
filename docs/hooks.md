@@ -173,6 +173,12 @@
 2. 每个可被换肤的部位都有 `data-star-<component>-<part>`，不漏内部滚动容器。
 3. 状态走 `data-size` / `data-variant` / `data-tone` / `data-open` / `data-disabled`。
 4. 颜色、圆角、阴影、字体、动效只写 `var(--star-*)`，不写 hex 与死值。
+   阴影按语义选档，不要用 Tailwind 的 `shadow-sm/md/lg`：
+   - `--star-shadow-raise`：贴着表面的小凸起（开关滑块、标签指示块、气泡）
+   - `--star-shadow-card`：卡片
+   - `--star-shadow-pop` / `float`：浮层 / 浮起面板
+
+   `card` / `pop` 带负扩散，小元素上会算成空值；这类元素用 `raise`。
 5. 组件不出现 `surface` / `tone` / `stylePacks` 分支；材质差异全部交给样式包。
 6. 内部滚动区用 `ScrollArea` 或至少输出 `data-star-scroll`，让滚动条契约生效。
 7. 测试断言关键钩子存在，防止后续重构把契约弄丢。

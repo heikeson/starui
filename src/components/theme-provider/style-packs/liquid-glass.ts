@@ -40,6 +40,7 @@ const liquidGlassDesign = {
     mono: 'ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace',
   },
   shadows: {
+    raise: "0 1px 2px rgb(19 37 41 / 0.06), inset 0 1px 0 rgb(255 255 255 / 0.6)",
     card: "0 1px 2px rgb(19 37 41 / 0.04), 0 10px 30px -20px rgb(19 37 41 / 0.24)",
     pop: "0 8px 24px rgb(19 37 41 / 0.12), inset 0 1px 0 rgb(255 255 255 / 0.72)",
     float: "0 16px 40px rgb(19 37 41 / 0.18), inset 0 1px 0 rgb(255 255 255 / 0.78)",
@@ -111,6 +112,7 @@ const liquidGlassDarkDesign = {
     mono: 'ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace',
   },
   shadows: {
+    raise: "0 1px 2px rgb(0 0 0 / 0.35), inset 0 1px 0 rgb(255 255 255 / 0.14)",
     card: "0 1px 2px rgb(0 0 0 / 0.3), 0 14px 34px -22px rgb(0 0 0 / 0.7)",
     pop: "0 8px 24px rgb(0 0 0 / 0.34), inset 0 1px 0 rgb(255 255 255 / 0.16)",
     float: "0 16px 40px rgb(0 0 0 / 0.44), inset 0 1px 0 rgb(255 255 255 / 0.2)",

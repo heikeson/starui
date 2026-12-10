@@ -9,6 +9,7 @@ export const plainStylePack = defineStylePack({
   tone: "both",
   design: {
     shadows: {
+      raise: "none",
       card: "none",
       pop: "none",
       float: "0 18px 38px -24px rgb(0 0 0 / 0.22)",

@@ -50,6 +50,7 @@ export const comicStylePack = defineStylePack({
     radius: comicRadius,
     fonts: comicFonts,
     shadows: {
+      raise: "2px 2px 0 #1a1a1a",
       card: "4px 4px 0 #1a1a1a",
       pop: "6px 6px 0 #1a1a1a",
       float: "8px 8px 0 #1a1a1a",

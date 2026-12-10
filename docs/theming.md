@@ -30,6 +30,7 @@
 | `--star-content-prose/width/wide` | 内容宽度 | 42 / 68 / 90rem | 同左 |
 | `--star-shell-header/sidebar` | 应用框架尺寸 | 4 / 16rem | 同左 |
 | `--star-radius-sm/md/lg` | 控件 / 浮层 / 卡片 | 7 / 10 / 14px | 同左 |
+| `--star-shadow-raise` | 贴着表面的小凸起（开关滑块、标签指示块、提示气泡） | — | — |
 | `--star-shadow-card` | 卡片静置阴影 | — | — |
 | `--star-shadow-pop/float` | 浮层 / 浮起面板阴影 | — | — |
 | `--star-sheen-rgb` / `--star-shade-rgb` | 中性高光 / 投影的通道值（流光、眩光、光标阴影、图片投影用 `rgb(var(--star-sheen-rgb) / …)`） | `255 255 255` / `0 0 0` | 同左 |
@@ -191,6 +192,7 @@ export const blueprint = defineStylePack({
     },
     radius: { sm: 2, md: 4, lg: 6 },
     shadows: {
+      raise: "0 0 0 1px rgb(101 196 255 / 0.2)",
       card: "0 0 0 1px rgb(101 196 255 / 0.28)",
     },
     fonts: { sans: '"IBM Plex Mono", monospace' },
@@ -467,15 +469,27 @@ import { ThemeProvider, type StarDesignTokens } from "@heikeson/starui";
 const design: StarDesignTokens = {
   radius: { sm: 4, md: 8, lg: 12 },          // 数字按 px
   fonts: { sans: '"Your Sans", sans-serif' },
-  shadows: { card: "0 1px 2px rgb(0 0 0 / 0.06)" },
+  // raise 给小元素（开关滑块、指示块、气泡），card 给卡片，pop 给浮层
+  shadows: {
+    raise: "0 1px 2px rgb(0 0 0 / 0.08)",
+    card: "0 1px 2px rgb(0 0 0 / 0.06)",
+  },
   motion: { duration: 200, "ease-out": "cubic-bezier(.2,0,0,1)" }, // duration 按 ms
   vars: { "card-pad": "1rem", "content-width": "72rem" },          // 任意令牌逃生口
 };
 
-<ThemeProvider palette="ocean" design={design} darkDesign={{ shadows: { card: "none" } }}>
+<ThemeProvider
+  palette="ocean"
+  design={design}
+  darkDesign={{ shadows: { raise: "none", card: "none" } }}
+>
   <App />
 </ThemeProvider>;
 ```
+
+**为什么 raise 要单独一档**：`card` / `pop` 带负扩散（`-14px` / `-18px`），
+阴影会比元素本身小一圈。在 320px 的卡片上看不出来，但在 20px 的开关滑块上，
+`20 - 36` 是负数，阴影直接消失。所以小凸起必须有自己的、扩散不为负的一档。
 
 同一作用域内 `design.radius` 会覆盖 `shape` 预设；`design.colors` 等价于 `tokens`。
 如果只想包一个局部区域，也可以把 `designTokenStyle(design)` 展开到任意元素的 `style` 上，

@@ -35,6 +35,7 @@ const sketchColors = {
 } as const;
 
 const sketchShadows = {
+  raise: "2px 2px 0 -1px color-mix(in srgb, #33291f 20%, transparent)",
   card: "4px 4px 0 -1px color-mix(in srgb, #33291f 22%, transparent)",
   pop: "6px 6px 0 -1px color-mix(in srgb, #33291f 24%, transparent)",
   float: "8px 9px 0 -2px color-mix(in srgb, #33291f 26%, transparent)",
@@ -102,6 +103,7 @@ export const sketchStylePack = defineStylePack({
       sans: '"Segoe Print", "Bradley Hand", "Kaiti SC", "STKaiti", "KaiTi", "Comic Sans MS", cursive',
     },
     shadows: {
+      raise: "2px 2px 0 -1px color-mix(in srgb, #080604 48%, transparent)",
       card: "4px 4px 0 -1px color-mix(in srgb, #080604 52%, transparent)",
       pop: "6px 6px 0 -1px color-mix(in srgb, #080604 58%, transparent)",
       float: "8px 9px 0 -2px color-mix(in srgb, #080604 62%, transparent)",

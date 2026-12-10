@@ -218,9 +218,12 @@ export function TabsTrigger({ className, value, children, style, ...props }: Tab
         selected
           ? cn(
               "text-[var(--star-fg)]",
-              !sliding && ctx.variant === "segmented" && "bg-[var(--star-surface)] shadow-sm",
+              !sliding &&
+                ctx.variant === "segmented" &&
+                "bg-[var(--star-surface)] shadow-[var(--star-shadow-raise)]",
               ctx.variant === "line" && "border-b-2 border-[var(--star-primary)]",
-              ctx.variant === "card" && "border border-[var(--star-border)] bg-[var(--star-surface)] shadow-sm",
+              ctx.variant === "card" &&
+                "border border-[var(--star-border)] bg-[var(--star-surface)] shadow-[var(--star-shadow-raise)]",
             )
           : "text-[var(--star-fg-3)] hover:text-[var(--star-fg)]",
         className,
@@ -233,7 +236,7 @@ export function TabsTrigger({ className, value, children, style, ...props }: Tab
           layoutId={`${ctx.baseId}-tab-indicator`}
           data-star-tabs-indicator=""
           data-star-motion=""
-          className="absolute inset-0 rounded-[var(--star-radius-sm)] bg-[var(--star-surface)] shadow-sm"
+          className="absolute inset-0 rounded-[var(--star-radius-sm)] bg-[var(--star-surface)] shadow-[var(--star-shadow-raise)]"
           transition={reduce ? { duration: 0 } : SPRING_SOFT}
         />
       ) : null}

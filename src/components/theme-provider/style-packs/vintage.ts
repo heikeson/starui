@@ -50,6 +50,7 @@ export const vintageStylePack = defineStylePack({
     radius: vintageRadius,
     fonts: vintageFonts,
     shadows: {
+      raise: "none",
       card: "none",
       pop: "none",
       float: "none",

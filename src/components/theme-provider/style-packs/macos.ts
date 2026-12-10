@@ -40,6 +40,7 @@ const macosDesign = {
     mono: '"SF Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace',
   },
   shadows: {
+    raise: "inset 0 1px 0 rgb(255 255 255 / 0.04), 0 1px 3px rgb(0 0 0 / 0.22)",
     card: "inset 0 1px 0 rgb(255 255 255 / 0.05), 0 8px 24px rgb(0 0 0 / 0.28)",
     pop: "0 12px 32px rgb(0 0 0 / 0.55)",
     float: "inset 0 1px 0 rgb(255 255 255 / 0.08), 0 20px 48px rgb(0 0 0 / 0.5)",

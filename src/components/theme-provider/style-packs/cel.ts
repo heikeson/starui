@@ -60,6 +60,7 @@ export const celStylePack = defineStylePack({
     radius: celRadius,
     fonts: celFonts,
     shadows: {
+      raise: "2px 2px 0 var(--star-cel-ink)",
       card: "4px 4px 0 var(--star-cel-ink)",
       pop: "8px 8px 0 var(--star-cel-ink)",
       float: "10px 10px 0 var(--star-cel-ink)",

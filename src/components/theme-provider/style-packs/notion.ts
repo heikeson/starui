@@ -95,6 +95,7 @@ export const notionStylePack = defineStylePack({
     radius: notionRadius,
     fonts: notionFonts,
     shadows: {
+      raise: "none",
       card: "none",
       pop: "0 8px 24px rgb(15 15 15 / 0.12)",
       float: "0 8px 24px rgb(15 15 15 / 0.12)",
@@ -123,6 +124,7 @@ export const notionStylePack = defineStylePack({
     radius: notionRadius,
     fonts: notionFonts,
     shadows: {
+      raise: "none",
       card: "none",
       pop: "0 8px 24px rgb(0 0 0 / 0.35)",
       float: "0 8px 24px rgb(0 0 0 / 0.35)",

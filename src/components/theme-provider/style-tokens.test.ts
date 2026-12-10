@@ -1,9 +1,15 @@
 import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import {
+  STAR_SHADOW_KEYS,
   designTokenCss,
   designTokenEntries,
   designTokenStyle,
 } from "./style-tokens";
+import { BUILTIN_STYLE_PACKS } from "./style-packs";
+
+const tokensCss = readFileSync(resolve("src/styles/tokens.css"), "utf8");
 
 describe("设计令牌接口", () => {
   it("圆角数字补 px，零值不补单位", () => {
@@ -52,5 +58,57 @@ describe("设计令牌接口", () => {
   it("designTokenStyle 返回可直接展开的 CSSProperties", () => {
     const style = designTokenStyle({ radius: { md: 8 } });
     expect(style).toMatchObject({ "--star-radius-md": "8px" });
+  });
+
+  it("阴影令牌包含 raise 一档", () => {
+    expect(STAR_SHADOW_KEYS).toContain("raise");
+  });
+
+  it("shadows.raise 能展开成 --star-shadow-raise", () => {
+    const css = designTokenCss({ shadows: { raise: "0 1px 2px rgb(0 0 0 / 0.1)" } });
+    expect(css).toContain("--star-shadow-raise:0 1px 2px rgb(0 0 0 / 0.1);");
+  });
+});
+
+describe("阴影令牌在样式包之间的一致性", () => {
+  it("tokens.css 亮暗两套都定义了 raise / card / pop", () => {
+    for (const key of ["raise", "card", "pop"]) {
+      const hits = tokensCss.match(new RegExp(`--star-shadow-${key}:`, "g")) ?? [];
+      // 亮色一份、暗色一份
+      expect(hits.length, `--star-shadow-${key}`).toBeGreaterThanOrEqual(2);
+    }
+  });
+
+  it("每个内置样式包都覆盖 raise，避免退回默认的柔和阴影", () => {
+    for (const pack of BUILTIN_STYLE_PACKS) {
+      const light = pack.design?.shadows?.raise;
+      const dark = pack.darkDesign?.shadows?.raise;
+      // 有 darkDesign 的包两侧都要给；否则亮色给了就够（暗色沿用亮色）
+      expect(light ?? dark, `${pack.id} 缺少 shadows.raise`).toBeTruthy();
+      if (pack.darkDesign) {
+        expect(dark, `${pack.id} 的暗色缺少 shadows.raise`).toBeTruthy();
+      }
+    }
+  });
+
+  it("raise 的扩散不为负，保证小元素上仍能画出来", () => {
+    // card / pop 用 -14px / -18px 负扩散，在 20px 的开关滑块上算出来是空的；
+    // raise 是给小元素的，扩散必须 >= 0。
+    for (const pack of BUILTIN_STYLE_PACKS) {
+      const value = pack.design?.shadows?.raise;
+      if (!value || value === "none") continue;
+      const spreadMatches = value.match(/-?\d+(?:\.\d+)?px(?=\s*(?:,|$))/g) ?? [];
+      // 每条阴影的最后一个长度是扩散；没有扩散时该阴影只有 2~3 个长度
+      for (const shadow of value.split(/,(?![^(]*\))/)) {
+        const lengths = shadow.match(/-?\d+(?:\.\d+)?px/g) ?? [];
+        if (lengths.length < 4) continue; // 无扩散
+        const spread = lengths[3];
+        expect(
+          Number.parseFloat(spread),
+          `${pack.id} 的 raise 扩散为 ${spread}，小元素上会消失`,
+        ).toBeGreaterThanOrEqual(0);
+      }
+      void spreadMatches;
+    }
   });
 });

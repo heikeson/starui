@@ -50,6 +50,7 @@ export const geometricStylePack = defineStylePack({
     radius: geometricRadius,
     fonts: geometricFonts,
     shadows: {
+      raise: "none",
       card: "none",
       pop: "none",
       float: "none",

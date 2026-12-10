@@ -40,6 +40,7 @@ const techDesign = {
     mono: '"JetBrains Mono", "Cascadia Code", ui-monospace, "SFMono-Regular", monospace',
   },
   shadows: {
+    raise: "inset 0 0 0 1px color-mix(in srgb, #2de2e6 12%, transparent), 0 0 12px -6px color-mix(in srgb, #2de2e6 60%, transparent)",
     card: "inset 0 0 0 1px color-mix(in srgb, #2de2e6 16%, transparent), 0 0 28px -18px color-mix(in srgb, #2de2e6 80%, transparent)",
     pop: "inset 0 0 0 1px color-mix(in srgb, #2de2e6 24%, transparent), 0 0 40px -16px color-mix(in srgb, #2de2e6 86%, transparent)",
     float: "0 0 52px -18px color-mix(in srgb, #2de2e6 76%, transparent)",

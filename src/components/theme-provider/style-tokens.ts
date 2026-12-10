@@ -18,7 +18,7 @@ export type StarFontKey = (typeof STAR_FONT_KEYS)[number];
 export type StarFontTokens = Partial<Record<StarFontKey, string>>;
 
 /** 可覆盖的阴影令牌 */
-export const STAR_SHADOW_KEYS = ["card", "pop", "float"] as const;
+export const STAR_SHADOW_KEYS = ["raise", "card", "pop", "float"] as const;
 /** 阴影令牌名 */
 export type StarShadowKey = (typeof STAR_SHADOW_KEYS)[number];
 /** 阴影令牌 */

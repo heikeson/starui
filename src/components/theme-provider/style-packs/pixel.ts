@@ -56,6 +56,7 @@ export const pixelStylePack = defineStylePack({
     radius: pixelRadius,
     fonts: pixelFonts,
     shadows: {
+      raise: "2px 2px 0 #1a1c2c",
       card: "4px 4px 0 #1a1c2c",
       pop: "6px 6px 0 #1a1c2c",
       float: "8px 8px 0 #1a1c2c",
@@ -108,6 +109,7 @@ export const pixelStylePack = defineStylePack({
     radius: pixelRadius,
     fonts: pixelFonts,
     shadows: {
+      raise: "2px 2px 0 #000000",
       card: "4px 4px 0 #000000",
       pop: "6px 6px 0 #000000",
       float: "8px 8px 0 #000000",

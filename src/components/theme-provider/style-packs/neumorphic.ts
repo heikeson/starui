@@ -39,6 +39,7 @@ const neumorphicDesign = {
     sans: '"Inter", "Nunito", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif',
   },
   shadows: {
+    raise: "2px 2px 5px var(--star-neu-dark), -2px -2px 5px var(--star-neu-light)",
     card: "8px 8px 16px var(--star-neu-dark), -8px -8px 16px var(--star-neu-light)",
     pop: "12px 12px 24px var(--star-neu-dark), -12px -12px 24px var(--star-neu-light)",
     float: "16px 16px 32px var(--star-neu-dark), -16px -16px 32px var(--star-neu-light)",

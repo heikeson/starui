@@ -111,7 +111,7 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(function Switch
         animate={{ x: on ? OFFSET[size] : 2 }}
         transition={reduce ? { duration: 0 } : SPRING_SNAPPY}
         className={cn(
-          "pointer-events-none block rounded-full bg-white shadow-sm",
+          "pointer-events-none block rounded-full bg-white shadow-[var(--star-shadow-raise)]",
           KNOB[size],
           "grid place-items-center text-[var(--star-primary)]",
         )}

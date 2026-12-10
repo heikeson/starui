@@ -59,7 +59,8 @@ export const clayStylePack = defineStylePack({
     radius: clayRadius,
     fonts: clayFonts,
     shadows: {
-      card: "12px 12px 24px rgb(0 0 0 / 0.08), inset 6px 6px 12px rgb(255 255 255 / 0.6), inset -4px -4px 8px rgb(0 0 0 / 0.05)",
+      raise: "3px 3px 8px rgb(0 0 0 / 0.06), inset 3px 3px 6px rgb(255 255 255 / 0.5), inset -2px -2px 4px rgb(0 0 0 / 0.04)",
+    card: "12px 12px 24px rgb(0 0 0 / 0.08), inset 6px 6px 12px rgb(255 255 255 / 0.6), inset -4px -4px 8px rgb(0 0 0 / 0.05)",
       pop: "14px 14px 30px rgb(124 63 88 / 0.16), -6px -6px 16px rgb(255 255 255 / 0.8), inset 4px 4px 10px rgb(255 255 255 / 0.65), inset -4px -4px 10px rgb(124 63 88 / 0.1)",
       float: "18px 18px 36px rgb(124 63 88 / 0.18), -8px -8px 20px rgb(255 255 255 / 0.85), inset 4px 4px 10px rgb(255 255 255 / 0.7), inset -4px -4px 10px rgb(124 63 88 / 0.12)",
     },

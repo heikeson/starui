@@ -73,7 +73,10 @@
   --star-danger-soft: #f7eae7;
   --star-info-soft: #e6f2f6;
 
-  /* 阴影 */
+  /* 阴影
+     raise：贴着表面的小凸起（开关滑块、标签指示块、提示气泡）。
+     不能用 card / pop：它们带 -14px / -18px 的负扩散，小元素算出来是空的。 */
+  --star-shadow-raise: 0 1px 2px rgb(0 0 0 / 0.06), 0 2px 6px -2px rgb(0 0 0 / 0.12);
   --star-shadow-card: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 22px -14px rgb(0 0 0 / 0.22);
   --star-shadow-pop: 0 12px 32px -18px rgb(0 0 0 / 0.35);
 
@@ -202,6 +205,8 @@
   --star-danger-soft: #2b1d1a;
   --star-info-soft: #15272d;
 
+  /* raise 在暗色下靠「更宽更软」而不是更黑，避免小元素上出现一圈硬边 */
+  --star-shadow-raise: 0 1px 2px rgb(0 0 0 / 0.45), 0 2px 8px -2px rgb(0 0 0 / 0.5);
   --star-shadow-card: 0 1px 2px rgb(0 0 0 / 0.5), 0 12px 28px -18px rgb(0 0 0 / 0.85);
   --star-shadow-pop: 0 16px 40px -20px rgb(0 0 0 / 0.9);
 
