@@ -9,6 +9,8 @@ import {
 import { cn } from "../../lib/cn";
 import { SPRING_SOFT } from "../../lib/motion";
 import { Spinner } from "../spinner";
+import { IconSurfaceProvider } from "../icon/icon-pack";
+import { useOptionalStylePacks } from "../theme-provider/style-pack-provider";
 import type { StarSurface } from "../theme-provider/style-tokens";
 
 /** 卡片外观 */
@@ -108,8 +110,13 @@ export function Card({
 }: CardProps) {
   const reduce = useReducedMotion();
   const reactive = interactive && !reduce;
+  const stylePackContext = useOptionalStylePacks();
+  const surfacePack =
+    surface === "default"
+      ? undefined
+      : stylePackContext?.packs.find((pack) => pack.id === surface);
 
-  return (
+  const card = (
     <motion.div
       {...props}
       style={
@@ -187,6 +194,18 @@ export function Card({
         </span>
       ) : null}
     </motion.div>
+  );
+
+  return surface === "default" ? (
+    card
+  ) : (
+    <IconSurfaceProvider
+      surfaceId={surfacePack?.id ?? surface}
+      style={surfacePack?.iconStyle}
+      icons={surfacePack?.icons}
+    >
+      {card}
+    </IconSurfaceProvider>
   );
 }
 

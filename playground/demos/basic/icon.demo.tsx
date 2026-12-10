@@ -10,7 +10,6 @@ import {
   IconPackProvider,
   Stack,
   Tag,
-  ThemeProvider,
   useStylePacks,
 } from "@heikeson/starui";
 
@@ -203,19 +202,23 @@ export function IconDemo() {
             <CardContent>
               <Grid minColumnWidth="8.5rem" gap="var(--star-space-2)">
                 {packs.map((pack) => (
-                  <Card key={pack.id} variant="muted" size="sm" className="min-w-0">
+                  <Card
+                    key={pack.id}
+                    surface={pack.id}
+                    variant="muted"
+                    size="sm"
+                    className="min-w-0"
+                  >
                     <Stack align="center" gap="sm">
-                      <ThemeProvider surface={pack.id} className="contents">
-                        <Stack direction="row" align="center" gap="xs">
-                          <Icon name="activity" size={20} className="size-7 [&>svg]:size-7" />
-                          <Icon
-                            name="sparkles"
-                            size={24}
-                            className="size-9 [&>svg]:size-9"
-                          />
-                          <Icon name="heart" size={20} className="size-7 [&>svg]:size-7" />
-                        </Stack>
-                      </ThemeProvider>
+                      <Stack direction="row" align="center" gap="xs">
+                        <Icon name="activity" size={20} className="size-7 [&>svg]:size-7" />
+                        <Icon
+                          name="sparkles"
+                          size={24}
+                          className="size-9 [&>svg]:size-9"
+                        />
+                        <Icon name="heart" size={20} className="size-7 [&>svg]:size-7" />
+                      </Stack>
                       <Stack direction="column" gap="none" className="min-w-0">
                         <span className="truncate text-xs font-medium text-[var(--star-fg)]">
                           {pack.label}

@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { Card } from "./card";
+import { Icon } from "../icon";
+import { pixelStylePack } from "../theme-provider/style-packs/pixel";
+import { techStylePack } from "../theme-provider/style-packs/tech";
+import { StylePackProvider } from "../theme-provider/style-pack-provider";
+import { ThemeProvider } from "../theme-provider/theme-provider";
 
 describe("Card", () => {
   it("渲染内容与尺寸", () => {
@@ -49,6 +54,23 @@ describe("Card", () => {
 
     rerender(<Card surface="default">继承</Card>);
     expect(container.firstElementChild).not.toHaveAttribute("data-star-surface");
+  });
+
+  it("surface 同时覆盖卡片内图标包，嵌套材质优先于外层", () => {
+    const { container } = render(
+      <StylePackProvider packs={[techStylePack, pixelStylePack]}>
+        <ThemeProvider surface="tech">
+          <Card surface="pixel">
+            <Icon name="sparkles" />
+          </Card>
+        </ThemeProvider>
+      </StylePackProvider>,
+    );
+
+    const icon = container.querySelector("[data-star-icon]");
+    expect(icon).toHaveAttribute("data-star-icon-pack", "pixel");
+    expect(icon).toHaveAttribute("data-star-icon-style", "pixel");
+    expect(icon).toHaveAttribute("data-star-icon-source", "surface");
   });
 
   it("variant=outline 使用透明底", () => {
