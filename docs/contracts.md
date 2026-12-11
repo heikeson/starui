@@ -91,6 +91,9 @@ src/components/<name>/
 - 组件不得根据 `surface`、`tone` 或具体样式包 id 分支。
 - 样式包只通过 `data-star-*` 钩子、`data-size` / `data-variant` / `data-tone`
   等状态属性与 `--star-*` 变量接管外观。
+- 按钮配色槽位走 `--star-btn-bg` / `--star-btn-hover` / `--star-btn-fg` /
+  `--star-btn-ring`；样式包自绘按钮填充时用 `var(--star-btn-bg, 默认值)` 与
+  `var(--star-btn-fg, 默认值)`，即可自动跟随 `<Button color>` 的五个槽位。
 - 自定义包使用 `defineStylePack()`；可通过 `StylePackRegistry` 注册、替换、注销。
 - 材质包只在被显式导入并注册后生效；`ThemeProvider` 不从根入口隐式注册全部内置包。
 - 每个 `ThemeProvider` 都是材质作用域边界；外层材质的后代规则不得穿过嵌套

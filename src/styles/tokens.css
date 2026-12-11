@@ -72,6 +72,14 @@
   --star-warning-soft: #f5efe0;
   --star-danger-soft: #f7eae7;
   --star-info-soft: #e6f2f6;
+  --star-success-hover: #275a43;
+  --star-success-fg: #f5fbf7;
+  --star-success-ring: rgb(47 106 79 / 0.32);
+  --star-warning-hover: #745317;
+  --star-warning-fg: #fdf8ee;
+  --star-warning-ring: rgb(138 99 32 / 0.32);
+  --star-info-hover: #255a71;
+  --star-info-fg: #f2fafc;
 
   /* 阴影
      raise：贴着表面的小凸起（开关滑块、标签指示块、提示气泡）。
@@ -219,6 +227,14 @@
   --star-warning-soft: #2a2318;
   --star-danger-soft: #2b1d1a;
   --star-info-soft: #15272d;
+  --star-success-hover: #94d3b0;
+  --star-success-fg: #06231a;
+  --star-success-ring: rgb(127 192 155 / 0.32);
+  --star-warning-hover: #e3b978;
+  --star-warning-fg: #2b1e08;
+  --star-warning-ring: rgb(211 164 94 / 0.32);
+  --star-info-hover: #9ad3e4;
+  --star-info-fg: #06222b;
 
   /* raise 在暗色下靠「更宽更软」而不是更黑，避免小元素上出现一圈硬边 */
   --star-shadow-raise: 0 1px 2px rgb(0 0 0 / 0.45), 0 2px 8px -2px rgb(0 0 0 / 0.5);

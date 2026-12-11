@@ -29,6 +29,14 @@ const macosDesign = {
     info: "#64D2FF",
     "info-soft": "rgb(100 210 255 / 0.16)",
     "info-ring": "rgb(100 210 255 / 0.45)",
+    "success-hover": "#60dc7e",
+    "success-fg": "#16181d",
+    "success-ring": "rgb(48 209 88 / 0.5)",
+    "warning-hover": "#ffb43e",
+    "warning-fg": "#16181d",
+    "warning-ring": "rgb(255 159 10 / 0.5)",
+    "info-hover": "#89ddff",
+    "info-fg": "#16181d",
     overlay: "rgb(0 0 0 / 0.62)",
     selection: "rgb(10 132 255 / 0.35)",
     "scrollbar-thumb": "rgb(255 255 255 / 0.24)",
@@ -186,6 +194,38 @@ export const macosStylePack = defineStylePack({
   background-color: var(--star-primary);
   color: var(--star-primary-fg);
   box-shadow: none;
+}
+
+/* 配色槽位：带 data-color 的按钮按槽位取包内状态色；通用规则优先级更高，这里补一条同级规则 */
+:where([data-star-surface="macos"])
+  [data-star-button][data-type="primary"][data-color] {
+  border-color: transparent;
+  background-color: var(--star-btn-bg, var(--star-primary));
+  color: var(--star-btn-fg, var(--star-primary-fg));
+  box-shadow: none;
+}
+
+:where([data-star-surface="macos"])
+  [data-star-button][data-type="primary"][data-color]:hover {
+  background-color: var(--star-btn-hover, var(--star-primary-hover));
+}
+
+/* 危险操作：系统红填充、白字；加 not 链压过通用半透明底规则，避免和主色按钮同色 */
+:where([data-star-surface="macos"])
+  [data-star-button]:not([data-type="text"]):not([data-type="link"])[data-danger="true"],
+:where([data-star-surface="macos"])
+  [data-star-button]:not([data-type="text"]):not([data-type="link"])[data-type="danger"] {
+  border-color: transparent;
+  background-color: var(--star-danger);
+  color: var(--star-danger-fg);
+  box-shadow: none;
+}
+
+:where([data-star-surface="macos"])
+  [data-star-button]:not([data-type="text"]):not([data-type="link"])[data-danger="true"]:hover,
+:where([data-star-surface="macos"])
+  [data-star-button]:not([data-type="text"]):not([data-type="link"])[data-type="danger"]:hover {
+  background-color: var(--star-danger-hover);
 }
 
 :where([data-star-surface="macos"]) [data-star-button][data-type="primary"]:hover {

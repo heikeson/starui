@@ -1,5 +1,5 @@
-export { Button, buttonVariants } from "./button";
-export type { ButtonProps } from "./button";
+export { Button, BUTTON_COLOR_SLOTS, buttonVariants } from "./button";
+export type { ButtonColor, ButtonColorSlot, ButtonProps } from "./button";
 
 export { Input } from "./input";
 export type { InputProps, InputSize } from "./input";

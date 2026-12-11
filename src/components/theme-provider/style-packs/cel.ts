@@ -55,6 +55,14 @@ export const celStylePack = defineStylePack({
       info: "#1d6f9e",
       "info-soft": "#d9eefb",
       "info-ring": "rgb(78 168 222 / 0.38)",
+      "success-hover": "#4e9673",
+      "success-fg": "#ffffff",
+      "success-ring": "rgb(31 122 77 / 0.38)",
+      "warning-hover": "#a28435",
+      "warning-fg": "#ffffff",
+      "warning-ring": "rgb(138 100 0 / 0.38)",
+      "info-hover": "#4d8eb3",
+      "info-fg": "#ffffff",
       overlay: "rgb(26 26 46 / 0.58)",
       selection: "rgb(241 196 15 / 0.52)",
       "scrollbar-thumb": "#1a1a2e",
@@ -211,8 +219,8 @@ export const celStylePack = defineStylePack({
 }
 
 :where([data-star-surface="cel"]) [data-star-button][data-type="primary"] {
-  background-color: var(--star-cel-red);
-  color: var(--star-primary-fg);
+  background-color: var(--star-btn-bg, var(--star-cel-red));
+  color: var(--star-btn-fg, var(--star-primary-fg));
 }
 
 :where([data-star-surface="cel"])
@@ -261,8 +269,8 @@ export const celStylePack = defineStylePack({
 }
 
 :where([data-star-surface="cel"]) [data-star-button][data-type="primary"]:hover {
-  background-color: var(--star-cel-red-hover);
-  color: var(--star-primary-fg);
+  background-color: var(--star-btn-hover, var(--star-cel-red-hover));
+  color: var(--star-btn-fg, var(--star-primary-fg));
 }
 
 :where([data-star-surface="cel"])

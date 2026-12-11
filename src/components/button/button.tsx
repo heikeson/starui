@@ -16,6 +16,15 @@ export type ButtonVariant = "primary" | "secondary" | "outline" | "ghost" | "dan
 /** 按钮尺寸 */
 export type ButtonSize = "sm" | "md" | "lg" | "xl" | "icon";
 
+/** 按钮配色槽位；每个槽位取当前材质包的对应状态色 */
+export const BUTTON_COLOR_SLOTS = ["primary", "success", "warning", "danger", "info"] as const;
+
+/** 配色槽位名 */
+export type ButtonColorSlot = (typeof BUTTON_COLOR_SLOTS)[number];
+
+/** 按钮配色：槽位名，或任意 CSS 颜色（品牌色，退出材质包适配） */
+export type ButtonColor = ButtonColorSlot | (string & {});
+
 /** 按钮圆角：预设令牌，或任意 CSS 长度 / 函数 */
 export type ButtonRadius = "sm" | "md" | "lg" | "full" | (string & {});
 
@@ -45,7 +54,7 @@ const SIZE_CLASS: Record<ButtonSize, string> = {
 
 const TYPE_CLASS: Record<ButtonType, string> = {
   primary:
-    "border-transparent bg-[var(--star-primary)] text-[var(--star-primary-fg)] hover:bg-[var(--star-primary-hover)]",
+    "border-transparent bg-[var(--star-btn-bg,var(--star-primary))] text-[var(--star-btn-fg,var(--star-primary-fg))] hover:bg-[var(--star-btn-hover,var(--star-primary-hover))]",
   default:
     "border-[var(--star-border-strong)] bg-[var(--star-surface)] text-[var(--star-fg)] hover:bg-[var(--star-surface-2)]",
   dashed:
@@ -53,7 +62,7 @@ const TYPE_CLASS: Record<ButtonType, string> = {
   text:
     "border-transparent bg-transparent text-[var(--star-fg-2)] hover:bg-[var(--star-surface-2)] hover:text-[var(--star-fg)]",
   link:
-    "border-transparent bg-transparent px-0 text-[var(--star-primary)] underline-offset-4 hover:underline",
+    "border-transparent bg-transparent px-0 text-[var(--star-btn-fg,var(--star-primary))] underline-offset-4 hover:underline",
 };
 
 const LEGACY_VARIANT_CLASS: Record<ButtonVariant, string> = {
@@ -94,7 +103,7 @@ export function buttonVariants({
     "rounded-[var(--star-radius-sm)] border",
     "transition-[background-color,border-color,color,box-shadow,transform]",
     "duration-[var(--star-duration)] ease-[var(--star-ease-standard)]",
-    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--star-bg)]",
+    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-btn-ring,var(--star-ring))] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--star-bg)]",
     "disabled:pointer-events-none disabled:opacity-50",
     SIZE_CLASS[size],
     visual,
@@ -114,10 +123,11 @@ export interface ButtonProps extends Omit<HTMLMotionProps<"button">, "children" 
   size?: ButtonSize | number;
   /** 圆角：sm / md / lg / full，或任意 CSS 值；默认跟随令牌 sm */
   radius?: ButtonRadius;
-  /** 自定义背景色（品牌色）：覆盖 type 的背景，文字默认取 --star-on-brand */
-  color?: string;
-  /** 自定义文字色：配合 color 使用，浅色底请传深色文字 */
-  textColor?: string;
+  /**
+   * 配色：primary / success / warning / danger / info 五个槽位，
+   * 取当前材质包对应的状态色；也可传任意 CSS 颜色作品牌色（此时不参与材质包适配）。
+   */
+  color?: ButtonColor;
   /** 危险操作 */
   danger?: boolean;
   /** 撑满容器 */
@@ -137,7 +147,7 @@ export interface ButtonProps extends Omit<HTMLMotionProps<"button">, "children" 
 /**
  * 按钮
  * 五档语义类型 × 四档尺寸；`danger` 独立于类型，`block` 控制宽度，
- * `icon` 为前置槽位，`color` / `textColor` 用于品牌色底（分享渠道等），
+ * `icon` 为前置槽位，`color` 取配色槽位或品牌色，
  * 原生提交行为通过 `htmlType` 指定。
  * @param props 类型、尺寸、状态与原生按钮属性
  * @returns 按钮元素
@@ -150,7 +160,6 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     size = "md",
     radius,
     color,
-    textColor,
     danger = false,
     block = false,
     fullWidth = false,
@@ -169,6 +178,27 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   const dataType = type ?? (variant ? LEGACY_DATA_TYPE[variant] : "primary");
   const presetSize = typeof size === "number" ? "md" : size;
 
+  // 槽位名走材质包令牌；其余字符串视为品牌色，直接内联并退出适配
+  const slot = color && (BUTTON_COLOR_SLOTS as readonly string[]).includes(color) ? color : null;
+  const brand = color && !slot ? color : null;
+  const slotVars = slot
+    ? {
+        "--star-btn-bg": `var(--star-${slot})`,
+        "--star-btn-hover": `var(--star-${slot}-hover, var(--star-${slot}))`,
+        "--star-btn-fg": `var(--star-${slot}-fg, var(--star-on-brand))`,
+        "--star-btn-ring": `var(--star-${slot}-ring, var(--star-ring))`,
+      }
+    : null;
+  // 兼容直接在按钮 CSS 里读 --star-primary* 的材质包：非主色槽位顺带重定向主色变量
+  const primaryAlias =
+    slot && slot !== "primary"
+      ? {
+          "--star-primary": `var(--star-${slot})`,
+          "--star-primary-hover": `var(--star-${slot}-hover, var(--star-${slot}))`,
+          "--star-primary-fg": `var(--star-${slot}-fg, var(--star-on-brand))`,
+        }
+      : null;
+
   return (
     <motion.button
       ref={ref}
@@ -176,7 +206,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       className={cn(
         buttonVariants({ type, variant, size: presetSize, block, fullWidth, danger }),
         reduce && "active:brightness-[0.97]",
-        color && "hover:opacity-90",
+        brand && "hover:opacity-90",
         className,
       )}
       disabled={Boolean(disabled) || loading}
@@ -186,8 +216,9 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
         ...(radius
           ? { borderRadius: RADIUS_VALUE[radius as keyof typeof RADIUS_VALUE] ?? radius }
           : null),
-        ...(color ? { backgroundColor: color } : null),
-        ...(color ? { color: textColor ?? "var(--star-on-brand)" } : textColor ? { color: textColor } : null),
+        ...slotVars,
+        ...primaryAlias,
+        ...(brand ? { backgroundColor: brand, color: "var(--star-on-brand)" } : null),
         ...style,
       }}
       data-type={dataType}
@@ -195,7 +226,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       data-size={String(size)}
       data-danger={String(danger)}
       data-block={String(block || fullWidth)}
-      data-color={color}
+      data-color={slot ?? (brand ? "custom" : undefined)}
+      data-color-value={brand ?? undefined}
       whileTap={pressable ? { scale: 0.99, y: 1 } : undefined}
       transition={SPRING_SNAPPY}
       data-star-motion=""

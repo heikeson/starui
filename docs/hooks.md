@@ -69,7 +69,7 @@
 | `background` | `data-star-background`、`data-star-background-layer` |
 | `blur-fade` | `data-star-blur-fade`、`data-star-motion` |
 | `breadcrumb` | `data-star-breadcrumb` |
-| `button` | `data-star-button` |
+| `button` | `data-star-button`（另带 `data-type`、`data-size`、`data-danger`、`data-color`，品牌色另带 `data-color-value`） |
 | `calendar` | `data-star-calendar` |
 | `calendar`（议程） | `data-star-calendar-agenda` |
 | `card` | `data-star-card`、`data-star-card-header`、`data-star-card-header-main`、`data-star-card-title`、`data-star-card-description`、`data-star-card-extra`、`data-star-card-body`、`data-star-card-content`、`data-star-card-footer` |

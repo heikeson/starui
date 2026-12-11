@@ -30,6 +30,14 @@ const liquidGlassDesign = {
     info: "#2E6E88",
     "info-soft": "#DDEDF3",
     "info-ring": "rgb(46 110 136 / 0.34)",
+    "success-hover": "#2f7058",
+    "success-fg": "#ffffff",
+    "success-ring": "#557b79",
+    "warning-hover": "#96661c",
+    "warning-fg": "#ffffff",
+    "warning-ring": "#557b79",
+    "info-hover": "#2e6e88",
+    "info-fg": "#ffffff",
     overlay: "rgb(4 22 27 / 0.52)",
     selection: "color-mix(in srgb, #0F6F80 26%, transparent)",
     "scrollbar-thumb": "rgb(9 38 44 / 0.24)",
@@ -109,6 +117,14 @@ const liquidGlassDarkDesign = {
     info: "#8CC8DD",
     "info-soft": "#17313A",
     "info-ring": "rgb(140 200 221 / 0.4)",
+    "success-hover": "#8fd3ae",
+    "success-fg": "#16181d",
+    "success-ring": "#557b79",
+    "warning-hover": "#e7c07a",
+    "warning-fg": "#16181d",
+    "warning-ring": "#557b79",
+    "info-hover": "#8cc8dd",
+    "info-fg": "#16181d",
     overlay: "rgb(2 9 12 / 0.72)",
     selection: "color-mix(in srgb, #8FE0E8 30%, transparent)",
     "scrollbar-thumb": "rgb(255 255 255 / 0.22)",
@@ -422,6 +438,18 @@ export const liquidGlassStylePack = defineStylePack({
   transform: translateX(130%);
 }
 
+/* 配色槽位：玻璃表面保持折射与高光，只把底色换成槽位色的半透明染色 */
+:where([data-star-surface="liquid-glass"])
+  [data-star-button][data-type="primary"][data-color] {
+  background-color: color-mix(in srgb, var(--star-btn-bg) 34%, transparent);
+  color: var(--star-btn-fg, var(--star-fg));
+}
+
+:where([data-star-surface="liquid-glass"])
+  [data-star-button][data-type="primary"][data-color]:hover {
+  background-color: color-mix(in srgb, var(--star-btn-hover) 38%, transparent);
+}
+
 :where([data-star-surface="liquid-glass"])
   [data-star-button]:not([data-type="text"]):not([data-type="link"]):active {
   scale: 0.965;
@@ -447,15 +475,20 @@ export const liquidGlassStylePack = defineStylePack({
   background-color: color-mix(in srgb, var(--star-primary-hover) 92%, transparent);
 }
 
-:where([data-star-surface="liquid-glass"]) [data-star-button][data-type="danger"],
-:where([data-star-surface="liquid-glass"]) [data-star-button][data-danger="true"] {
+/* 危险按钮加 not 链压过通用玻璃底规则，否则会退回和主色一样的玻璃色 */
+:where([data-star-surface="liquid-glass"])
+  [data-star-button]:not([data-type="text"]):not([data-type="link"])[data-danger="true"],
+:where([data-star-surface="liquid-glass"])
+  [data-star-button]:not([data-type="text"]):not([data-type="link"])[data-type="danger"] {
   border-color: color-mix(in srgb, var(--star-danger) 36%, transparent);
   background-color: color-mix(in srgb, var(--star-danger) 90%, transparent);
   color: var(--star-danger-fg);
 }
 
-:where([data-star-surface="liquid-glass"]) [data-star-button][data-type="danger"]:hover,
-:where([data-star-surface="liquid-glass"]) [data-star-button][data-danger="true"]:hover {
+:where([data-star-surface="liquid-glass"])
+  [data-star-button]:not([data-type="text"]):not([data-type="link"])[data-danger="true"]:hover,
+:where([data-star-surface="liquid-glass"])
+  [data-star-button]:not([data-type="text"]):not([data-type="link"])[data-type="danger"]:hover {
   background-color: var(--star-danger-hover);
 }
 

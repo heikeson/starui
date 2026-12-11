@@ -45,6 +45,14 @@ export const comicStylePack = defineStylePack({
       info: "#3366ff",
       "info-soft": "#e0e8ff",
       "info-ring": "#3366ff",
+      "success-hover": "#2db62d",
+      "success-fg": "#1a1a1a",
+      "success-ring": "#33cc33",
+      "warning-hover": "#edbd00",
+      "warning-fg": "#1a1a1a",
+      "warning-ring": "#ffcc00",
+      "info-hover": "#2244ab",
+      "info-fg": "#1a1a1a",
       overlay: "rgb(26 26 26 / 0.55)",
       selection: "#ffcc00",
       "scrollbar-thumb": "#1a1a1a",
@@ -192,8 +200,8 @@ export const comicStylePack = defineStylePack({
   [data-star-button]:not([data-type="text"]):not([data-type="link"]) {
   border: 4px solid var(--star-comic-ink);
   border-radius: 0;
-  background-color: var(--star-comic-paper);
-  color: var(--star-comic-ink);
+  background-color: var(--star-btn-bg, var(--star-comic-paper));
+  color: var(--star-btn-fg, var(--star-comic-ink));
   box-shadow: 4px 4px 0 var(--star-comic-ink);
   font-family: var(--star-comic-body);
   font-size: 1rem;
@@ -211,8 +219,8 @@ export const comicStylePack = defineStylePack({
 
 :where([data-star-surface="comic"])
   [data-star-button]:not([data-type="text"]):not([data-type="link"]):hover {
-  background-color: var(--star-comic-yellow);
-  color: var(--star-comic-ink);
+  background-color: var(--star-btn-hover, var(--star-comic-yellow));
+  color: var(--star-btn-fg, var(--star-comic-ink));
   scale: 1.05;
   rotate: 1deg;
 }
@@ -227,14 +235,14 @@ export const comicStylePack = defineStylePack({
 
 :where([data-star-surface="comic"])
   [data-star-button]:not([data-type="text"]):not([data-type="link"])[data-type="primary"] {
-  background-color: var(--star-comic-red);
-  color: var(--star-comic-paper);
+  background-color: var(--star-btn-bg, var(--star-comic-red));
+  color: var(--star-btn-fg, var(--star-comic-paper));
 }
 
 :where([data-star-surface="comic"])
   [data-star-button]:not([data-type="text"]):not([data-type="link"])[data-type="primary"]:hover {
-  background-color: var(--star-comic-yellow);
-  color: var(--star-comic-ink);
+  background-color: var(--star-btn-hover, var(--star-comic-yellow));
+  color: var(--star-btn-fg, var(--star-comic-ink));
 }
 
 :where([data-star-surface="comic"])

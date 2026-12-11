@@ -91,6 +91,34 @@ describe("设计令牌接口", () => {
   });
 });
 
+describe("状态子令牌成套", () => {
+  const STATUS = ["success", "warning", "info"] as const;
+  const SUFFIX = ["hover", "fg", "ring"] as const;
+
+  function expectComplete(
+    colors: Record<string, string | undefined> | undefined,
+    packId: string,
+    side: string,
+  ) {
+    for (const status of STATUS) {
+      if (!colors?.[status]) continue;
+      for (const suffix of SUFFIX) {
+        expect(
+          colors[`${status}-${suffix}`],
+          `${packId} ${side} 覆盖了 ${status} 但缺少 ${status}-${suffix}`,
+        ).toBeTruthy();
+      }
+    }
+  }
+
+  it("覆盖状态基色的包必须同时给出 hover / fg / ring", () => {
+    for (const pack of BUILTIN_STYLE_PACKS) {
+      expectComplete(pack.design?.colors, pack.id, "亮色");
+      expectComplete(pack.darkDesign?.colors, pack.id, "暗色");
+    }
+  });
+});
+
 describe("阴影令牌在样式包之间的一致性", () => {
   it("tokens.css 亮暗两套都定义了 raise / card / pop", () => {
     for (const key of ["raise", "card", "pop"]) {

@@ -45,6 +45,14 @@ export const geometricStylePack = defineStylePack({
       info: "#0000ff",
       "info-soft": "#e5e5ff",
       "info-ring": "#0000ff",
+      "success-hover": "#000000",
+      "success-fg": "#ffffff",
+      "success-ring": "#0000ff",
+      "warning-hover": "#000000",
+      "warning-fg": "#ffffff",
+      "warning-ring": "#6c3b00",
+      "info-hover": "#000000",
+      "info-fg": "#ffffff",
       overlay: "rgb(0 0 0 / 0.55)",
       selection: "#ffff00",
       "scrollbar-thumb": "#000000",
@@ -226,8 +234,8 @@ export const geometricStylePack = defineStylePack({
   [data-star-button]:not([data-type="text"]):not([data-type="link"]) {
   border: 2px solid var(--star-geo-black);
   border-radius: 0;
-  background-color: var(--star-geo-black);
-  color: var(--star-geo-white);
+  background-color: var(--star-btn-bg, var(--star-geo-black));
+  color: var(--star-btn-fg, var(--star-geo-white));
   box-shadow: none;
   font-family: var(--star-geo-display);
   font-weight: 900;
@@ -241,9 +249,9 @@ export const geometricStylePack = defineStylePack({
 
 :where([data-star-surface="geometric"])
   [data-star-button]:not([data-type="text"]):not([data-type="link"]):hover {
-  background-color: var(--star-geo-white);
+  background-color: var(--star-btn-hover, var(--star-geo-white));
   border-color: var(--star-geo-black);
-  color: var(--star-geo-black);
+  color: var(--star-btn-fg, var(--star-geo-black));
 }
 
 :where([data-star-surface="geometric"])

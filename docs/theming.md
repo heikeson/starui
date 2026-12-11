@@ -25,6 +25,9 @@
 | `--star-warning` | 警示 | `#8a6320` | `#d3a45e` |
 | `--star-info` | 信息 / 同步中 | `#2f6f8a` | `#82c4d8` |
 | `--star-info-soft` | 信息浅底 | `#e6f2f6` | `#15272d` |
+| `--star-success-hover` / `--star-success-fg` / `--star-success-ring` | 成功态悬停 / 文字 / 焦点环 | `#275a43` / `#f5fbf7` / `rgb(47 106 79 / 0.32)` | `#94d3b0` / `#06231a` / `rgb(127 192 155 / 0.32)` |
+| `--star-warning-hover` / `--star-warning-fg` / `--star-warning-ring` | 警告态悬停 / 文字 / 焦点环 | `#745317` / `#fdf8ee` / `rgb(138 99 32 / 0.32)` | `#e3b978` / `#2b1e08` / `rgb(211 164 94 / 0.32)` |
+| `--star-info-hover` / `--star-info-fg` | 信息态悬停 / 文字（`info-ring` 已有） | `#255a71` / `#f2fafc` | `#9ad3e4` / `#06222b` |
 | `--star-overlay` | 遮罩 | `rgb(0 0 0 / 0.5)` | `rgb(0 0 0 / 0.62)` |
 | `--star-selection` | 文本选中 | 主色 20% | 主色 20% |
 | `--star-scrollbar-thumb` | 滚动条滑块 | 辅助文字 38% | 同左 |
@@ -712,6 +715,22 @@ const design: StarDesignTokens = {
   <Button>局部小圆角</Button>
 </div>
 ```
+
+### 按钮配色槽位
+
+`Button` 的 `color` 接受五个槽位 `primary` / `success` / `warning` / `danger` / `info`，
+按钮据此在自身写入 `--star-btn-bg` / `--star-btn-hover` / `--star-btn-fg` / `--star-btn-ring`，
+值来自当前材质包的对应状态令牌：
+
+```tsx
+<Button color="success">成功</Button>   {/* 取当前材质包的 --star-success 等 */}
+<Button color="brand">品牌</Button>     {/* 消费方在祖先定义 --star-brand 系列时生效 */}
+<Button color="#07c160">微信绿</Button> {/* 裸色值：内联填充，不参与材质包适配 */}
+```
+
+优先级由 CSS 就近原则决定：消费方内联 > 材质包 `design.colors` > `:root` 默认。
+材质包想支持配色槽位时，把按钮填充写成 `var(--star-btn-bg, 默认值)`，
+文字写成 `var(--star-btn-fg, 默认值)`；不写则组件默认就支持。
 
 ### 控件尺寸
 

@@ -59,6 +59,14 @@ export const clayStylePack = defineStylePack({
       info: "#2f6f8a",
       "info-soft": "#d9f1fb",
       "info-ring": "color-mix(in srgb, #3b7f9c 36%, transparent)",
+      "success-hover": "#2f7d5c",
+      "success-fg": "#ffffff",
+      "success-ring": "color-mix(in srgb, #f8b4d9 30%, transparent)",
+      "warning-hover": "#8f6214",
+      "warning-fg": "#ffffff",
+      "warning-ring": "color-mix(in srgb, #f8b4d9 30%, transparent)",
+      "info-hover": "#2f6f8a",
+      "info-fg": "#ffffff",
       overlay: "rgb(124 63 88 / 0.34)",
       selection: "color-mix(in srgb, #f8b4d9 46%, transparent)",
       "scrollbar-thumb": "#e7a7c6",
@@ -263,6 +271,19 @@ export const clayStylePack = defineStylePack({
     var(--star-danger)
   );
   color: var(--star-danger-fg);
+}
+
+/* 配色槽位：按槽位取状态色，压掉默认粉色渐变，让文字色可读 */
+:where([data-star-surface="clay"]) [data-star-button][data-type="primary"][data-color] {
+  background-color: var(--star-btn-bg, var(--star-primary));
+  background-image: none;
+  color: var(--star-btn-fg, var(--star-primary-fg));
+}
+
+:where([data-star-surface="clay"])
+  [data-star-button][data-type="primary"][data-color]:hover {
+  background-color: var(--star-btn-hover, var(--star-primary-hover));
+  background-image: none;
 }
 
 :where([data-star-surface="clay"])
