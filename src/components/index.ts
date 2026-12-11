@@ -25,6 +25,15 @@ export type { TabsProps, TabsTriggerProps, TabsContentProps } from "./tabs";
 export { Dialog, DialogClose, DialogTitle, DialogDescription } from "./dialog";
 export type { DialogProps } from "./dialog";
 
+export { ConfirmDialog, ConfirmProvider, useConfirm } from "./confirm-dialog";
+export type {
+  ConfirmDialogProps,
+  ConfirmFn,
+  ConfirmOptions,
+  ConfirmProviderProps,
+  ConfirmTone,
+} from "./confirm-dialog";
+
 export { ToastProvider, useToast } from "./toast";
 export type { ToastOptions, ToastVariant, ToastProviderProps } from "./toast";
 
@@ -324,6 +333,23 @@ export type {
   UseFormReturn,
   ValidateTrigger,
 } from "./form";
+
+export { FormDialog } from "./form-dialog";
+export type { FormDialogProps } from "./form-dialog";
+
+export { FormSection } from "./form-section";
+export type { FormSectionProps, FormSectionVariant } from "./form-section";
+
+export { Anchor } from "./anchor";
+export type { AnchorItem, AnchorProps, AnchorRenderState } from "./anchor";
+
+export { Command, CommandDialog } from "./command";
+export type {
+  CommandDialogProps,
+  CommandItem,
+  CommandProps,
+  CommandRenderState,
+} from "./command";
 
 export {
   CodeBlock,

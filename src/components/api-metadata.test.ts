@@ -4,8 +4,8 @@ import { buildApiManifest } from "../../scripts/starui-api-plugin";
 describe("组件 API 清单", () => {
   const manifest = buildApiManifest();
 
-  it("覆盖全部 89 个组件目录", () => {
-    expect(Object.keys(manifest)).toHaveLength(89);
+  it("覆盖全部 94 个组件目录", () => {
+    expect(Object.keys(manifest)).toHaveLength(94);
   });
 
   it("每个组件至少导出一组非空 Props", () => {
@@ -104,6 +104,21 @@ describe("组件 API 清单", () => {
     );
     const ornamentDefs = manifest.ornament?.sections.find(
       (section) => section.name === "OrnamentDefsProps",
+    );
+    const confirmDialog = manifest["confirm-dialog"]?.sections.find(
+      (section) => section.name === "ConfirmDialogProps",
+    );
+    const formDialog = manifest["form-dialog"]?.sections.find(
+      (section) => section.name === "FormDialogProps",
+    );
+    const formSection = manifest["form-section"]?.sections.find(
+      (section) => section.name === "FormSectionProps",
+    );
+    const command = manifest.command?.sections.find(
+      (section) => section.name === "CommandProps",
+    );
+    const anchor = manifest.anchor?.sections.find(
+      (section) => section.name === "AnchorProps",
     );
 
     expect(calendar?.fields.map((field) => field.name)).toEqual(
@@ -291,6 +306,21 @@ describe("组件 API 清单", () => {
     );
     expect(ornamentDefs?.fields.map((field) => field.name)).toEqual(
       expect.arrayContaining(["liquid"]),
+    );
+    expect(confirmDialog?.fields.map((field) => field.name)).toEqual(
+      expect.arrayContaining(["open", "title", "onConfirm", "loading", "tone", "confirmText"]),
+    );
+    expect(formDialog?.fields.map((field) => field.name)).toEqual(
+      expect.arrayContaining(["open", "title", "onSubmit", "loading", "submitText", "size"]),
+    );
+    expect(formSection?.fields.map((field) => field.name)).toEqual(
+      expect.arrayContaining(["title", "description", "extra", "variant"]),
+    );
+    expect(command?.fields.map((field) => field.name)).toEqual(
+      expect.arrayContaining(["items", "query", "onQueryChange", "onSelect", "shouldFilter", "renderItem"]),
+    );
+    expect(anchor?.fields.map((field) => field.name)).toEqual(
+      expect.arrayContaining(["items", "activeId", "onActiveChange", "offset", "indent", "observe"]),
     );
   });
 });
