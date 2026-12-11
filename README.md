@@ -3,7 +3,7 @@
 React 19 的组件库。令牌驱动、默认样式不含 Preflight、不绑定任意路由或状态库；Tailwind v4 可选。
 
 - **定位**：**自用**组件包，只服务作者自有项目（如 `blog-heikeson2026`），不追求替代任何通用组件库；要完整清单、官方文档与长期支持，请直接用[原项目](#实现来源与许可)。
-- **当前版本**：`0.9.0`（发布到 npm：`@heikeson/starui`）
+- **当前版本**：`0.10.0`（发布到 npm：`@heikeson/starui`）
 - **运行要求**：React ≥ 18.2；Tailwind CSS ≥ 4 仅在使用 `styles.css` 时需要
 - **产物体积**：根 ESM + CJS、89 个组件 ESM 子路径、15 套样式包子路径、类型声明、`styles.css` 与预编译的 `styles.standalone.css`
 

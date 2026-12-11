@@ -2,6 +2,59 @@
 
 > 本文件只在发布版本（`chore(release)` 提交）时更新，非发版一律禁止修改；不设 `## [Unreleased]` 区块。版本号按语义化版本编号，格式遵循 Keep a Changelog 1.1.0。
 
+## [0.10.0] - 2026-12-11
+
+材质切换从「瞬间换一套皮肤」升级为可编排的整页过渡：材质包可以声明替换偏好与自己的 `::view-transition-*` 动画，15 套内置材质各自给出硬切、淡化、揭幕、扫描或液团表现。新增能力全部可选，不接入仍与 0.9.0 一致；有一处行为变了——嵌套 `ThemeProvider` 之间不再互相穿透，先看「升级与使用」。
+
+### 新增 Added
+
+- **材质替换声明**：`StarStylePack` 新增可选 `transition`——`effect`（包内自定义安全 id，`none` 表示直接替换）、`duration`（0–1000ms）、`easing`、`reducedMotion`（`fade` / `none`）与 `css`（包私有转场 CSS，全局注入）。`defineStylePack()` 校验后补默认 `crossfade` / `260ms` / `var(--star-ease-standard)` / `fade`；自定义包不写这一项仍是整页交叉淡化。
+- **执行入口**：`transitionSurface({ apply, from, to, transition })` 在浏览器新旧快照之间执行一次替换，把状态写入与 React 更新放进同一次同步提交；`useSurfaceTransition({ surface, packs })` 从目标材质包读声明后转调它，另返回 `isTransitioning`。两者都从主入口导出。
+- **稳定钩子**：替换期间根节点临时带 `data-star-surface-transition="replace"`、`data-star-surface-from` / `data-star-surface-to`、`data-star-surface-effect`，减弱动效时另带 `data-star-surface-reduced`，并写入 `--star-surface-transition-duration` / `--star-surface-transition-easing`；结束后统一清理。材质包只认这些标记，不依赖核心枚举。
+- **材质作用域边界**：每个 `ThemeProvider` 输出 `data-star-surface-boundary`，包作者 CSS 注入时自动包进 `@scope ([data-star-surface="<id>"]) to ([data-star-surface], [data-star-surface-boundary])`。作者仍按 `[data-star-surface="<id>"] ...` 写选择器，序列化时改写为 `:where(:scope)`，优先级不变，也不用自己写 `@scope`。
+- **`Card` 跟随自身材质**：`surface` 不是 `default` 时，卡片用 `IconSurfaceProvider` 包住内容，卡内 `Icon` 直接使用该材质的字形与 `iconStyle`，不必外层再补一层图标包。
+- **`Badge` 计数钩子**：传 `count` 时输出 `data-star-badge-counter`，材质包不必再从 `data-dot` 反推是否为计数徽标。
+- **新增导出**：`StarStylePackTransition`、`StarStylePackTransitionEffect`、`TransitionSurfaceOptions`、`UseSurfaceTransitionOptions`、`UseSurfaceTransitionChange`。
+- **文档**：新增 `docs/deprecations.md`；`docs/contracts.md` 写明 `0.x` 阶段破坏性变更走 `minor` 并要求「改前 / 改后」迁移示例；`docs/theming.md` 与 `docs/hooks.md` 补材质替换动画、作用域边界与新钩子。
+
+### 变更 Changed
+
+- **过渡收口到一份仲裁器**：`revealTheme()` 改为走 `src/lib/view-transition.ts`，与 `transitionSurface()` 共用「后一次接管、只清自己」的收尾逻辑；公开签名、揭幕原点换算与观感不变。
+- **`tech` 与 `liquid-glass` 重做**：`tech` 切换改为全屏横向切片、故障位移与扫描带；`liquid-glass` 从暖纸舞台 + 实色正文卡改为水色光场 + 半透明折射面板，卡片、控件与浮层统一折射，切换时多股液团生长、漂移并合并覆盖新 UI。令牌名未改，外观与部分对比度变了。
+- **内置材质的替换偏好**：`clay` / `organic` / `sketch` / `vintage` 用 `reveal`，`tech` 用 `tech`，`liquid-glass` 用 `liquid`，`plain` / `notion` / `neumorphic` / `macos` 用不同时长的 crossfade，`pixel` / `brutal` / `comic` / `geometric` / `cel` 硬切。仅在调用方接入 `transitionSurface` 后生效，`ThemeProvider` 自身仍不自动播放。
+
+### 修复 Fixed
+
+- **嵌套材质互相穿透**：外层材质的后代规则此前会画到内层 `ThemeProvider` 的元素上，内层选了自己的材质也被外层覆盖；现在按作用域边界止步。该边界依赖原生 CSS Scope（Chrome 118+、Safari 17.4+、Firefox 146+），不支持的浏览器退回旧表现。
+- **预览站滚动条变粗**：`html` 同时写 `scrollbar-width` 会让 WebKit 弃用 `::-webkit-scrollbar` 细样式，改为只在 `@supports not selector(::-webkit-scrollbar)` 下生效。仅影响预览站，npm 产物无变化。
+
+### 升级与使用 Upgrading & Usage
+
+- **安装**：`npm i @heikeson/starui@0.10.0`，无新增依赖与环境变量，没有删除或改名任何公开组件、Props、导出与 `data-star-*` 钩子。
+- **可选接入**：要材质切换带动画，在应用里用 Hook，把根节点属性与 `setState` 一起放进 `apply`：
+
+```tsx
+const { transitionSurface } = useSurfaceTransition({ surface, packs });
+
+transitionSurface({
+  next: "blueprint",
+  apply: () => {
+    document.documentElement.dataset.starSurface = "blueprint";
+    setSurface("blueprint");
+  },
+});
+```
+
+  不接入就直接改 `data-star-surface` 与状态，行为与 0.9.0 相同（瞬间替换）；需要单次硬切时传 `transition: { effect: "none" }`。
+- **需要检查的一处**：嵌套 `ThemeProvider` 的外层材质不再穿透。若此前依赖外层材质给内层元素上色，给内层显式声明 `surface`，或把样式写到内层元素上。
+- **回滚**：把版本锁回 `0.9.0`。无数据、配置与样式入口变更，回滚只失去材质替换动画与新钩子。
+
+### 完整变更 Full Changelog
+
+**Full Changelog**: [v0.9.0...v0.10.0](../../compare/v0.9.0...v0.10.0)
+
+---
+
 ## [0.9.0] - 2026-12-10
 
 图标从「自己往 `Icon` 里塞 SVG」升级成一套图标系统：32 个内置 SVG 字形、可注册的应用图标包，15 套材质各有完整的 32 枚专属字形。同时收回一处隐式默认——`StylePackProvider` 不再自动注册全部内置材质，原先靠默认值工作的应用升级后必须显式传 `packs`，先看「升级与使用」。
