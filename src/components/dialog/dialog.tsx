@@ -39,6 +39,8 @@ export interface DialogProps {
   footer?: ReactNode;
   /** 点击遮罩是否关闭，默认 true */
   closeOnBackdrop?: boolean;
+  /** 是否允许 Esc 关闭，默认 true；关闭时 Esc 不触发任何动作 */
+  closeOnEscape?: boolean;
   /** 窄屏是否允许下拉收起，默认 true（桌面居中形态不显示手柄，自然不触发） */
   dragToClose?: boolean;
   /** 下拉收起阈值（px），默认 96 */
@@ -75,6 +77,7 @@ export function Dialog({
   showClose = true,
   footer,
   closeOnBackdrop = true,
+  closeOnEscape = true,
   dragToClose = true,
   dragThreshold = 96,
   animated = true,
@@ -159,7 +162,7 @@ export function Dialog({
       data-centered={String(centered)}
       onCancel={(event) => {
         event.preventDefault();
-        setIsOpen(false);
+        if (closeOnEscape) setIsOpen(false);
       }}
       className={cn(
         "m-0 grid h-[100dvh] max-h-none w-screen max-w-none overflow-hidden",

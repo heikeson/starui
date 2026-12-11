@@ -4,8 +4,8 @@ import { buildApiManifest } from "../../scripts/starui-api-plugin";
 describe("组件 API 清单", () => {
   const manifest = buildApiManifest();
 
-  it("覆盖全部 94 个组件目录", () => {
-    expect(Object.keys(manifest)).toHaveLength(94);
+  it("覆盖全部 100 个组件目录", () => {
+    expect(Object.keys(manifest)).toHaveLength(100);
   });
 
   it("每个组件至少导出一组非空 Props", () => {
@@ -119,6 +119,30 @@ describe("组件 API 清单", () => {
     );
     const anchor = manifest.anchor?.sections.find(
       (section) => section.name === "AnchorProps",
+    );
+    const routeProgress = manifest["route-progress"]?.sections.find(
+      (section) => section.name === "RouteProgressProps",
+    );
+    const qrCode = manifest["qr-code"]?.sections.find(
+      (section) => section.name === "QRCodeProps",
+    );
+    const sharePoster = manifest["share-poster"]?.sections.find(
+      (section) => section.name === "SharePosterProps",
+    );
+    const sharePosterDownload = manifest["share-poster"]?.sections.find(
+      (section) => section.name === "SharePosterDownloadProps",
+    );
+    const sharePanel = manifest["share-panel"]?.sections.find(
+      (section) => section.name === "SharePanelProps",
+    );
+    const chatList = manifest.chat?.sections.find(
+      (section) => section.name === "ChatListProps",
+    );
+    const chatMessage = manifest.chat?.sections.find(
+      (section) => section.name === "ChatMessageProps",
+    );
+    const commentList = manifest["comment-list"]?.sections.find(
+      (section) => section.name === "CommentListProps",
     );
 
     expect(calendar?.fields.map((field) => field.name)).toEqual(
@@ -321,6 +345,59 @@ describe("组件 API 清单", () => {
     );
     expect(anchor?.fields.map((field) => field.name)).toEqual(
       expect.arrayContaining(["items", "activeId", "onActiveChange", "offset", "indent", "observe"]),
+    );
+    expect(routeProgress?.fields.map((field) => field.name)).toEqual(
+      expect.arrayContaining(["active", "delay", "height", "position", "tone", "speed", "zIndex"]),
+    );
+    expect(qrCode?.fields.map((field) => field.name)).toEqual(
+      expect.arrayContaining(["src", "status", "size", "value", "label", "fallback", "onRetry", "frame"]),
+    );
+    expect(sharePoster?.fields.map((field) => field.name)).toEqual(
+      expect.arrayContaining([
+        "src",
+        "status",
+        "aspect",
+        "maxHeight",
+        "fileName",
+        "href",
+        "onDownload",
+        "showDownload",
+      ]),
+    );
+    expect(sharePosterDownload?.fields.map((field) => field.name)).toEqual(
+      expect.arrayContaining(["status", "src", "href", "fileName", "label", "onDownload"]),
+    );
+    expect(sharePanel?.fields.map((field) => field.name)).toEqual(
+      expect.arrayContaining([
+        "open",
+        "onOpenChange",
+        "title",
+        "link",
+        "linkLabel",
+        "copiedLabel",
+        "channels",
+        "channelsLabel",
+        "poster",
+        "extra",
+        "footer",
+      ]),
+    );
+    expect(chatList?.fields.map((field) => field.name)).toEqual(
+      expect.arrayContaining(["autoScroll", "maxHeight", "empty", "loading", "busy"]),
+    );
+    expect(chatMessage?.fields.map((field) => field.name)).toEqual(
+      expect.arrayContaining(["role", "status", "avatar", "name", "actions", "onRetry", "size"]),
+    );
+    expect(commentList?.fields.map((field) => field.name)).toEqual(
+      expect.arrayContaining([
+        "items",
+        "renderAuthor",
+        "renderActions",
+        "loading",
+        "hasMore",
+        "loadingMore",
+        "onLoadMore",
+      ]),
     );
   });
 });

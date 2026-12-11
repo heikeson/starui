@@ -86,6 +86,14 @@
   /* 骨架流光高光 */
   --star-shimmer: rgb(255 255 255 / 0.6);
 
+  /* 二维码等需要浅底识别的面板：固定浅色，不随宿主明暗主题反色；
+     面板内文字也用这组固定深色，否则暗色主题下会变成浅字压白底 */
+  --star-qr-surface: #ffffff;
+  --star-qr-fg: #1a1c1e;
+  --star-qr-fg-2: #585c61;
+  /* 品牌色底（分享渠道按钮等）上的文字：亮暗主题都保持浅色 */
+  --star-on-brand: #ffffff;
+
   /* 代码块：固定暗色面板，不随宿主明暗主题反色 */
   --star-code-bg: #171b1a;
   --star-code-fg: #e9efec;
@@ -128,6 +136,8 @@
      组件内部的 z-10 / z-20 / z-30 属于各自层叠上下文，不进这张表。 */
   --star-z-sticky: 20;
   --star-z-popover: 40;
+  /* 路由进度条：必须压在吸顶导航之上，否则 2px 细条会被站点头部整条盖住 */
+  --star-z-progress: 60;
   --star-z-picker: 65;
   --star-z-overlay: 70;
   --star-z-menu: 75;

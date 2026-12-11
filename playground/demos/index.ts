@@ -18,6 +18,8 @@ export const DEMO_GROUPS = [
   "motion",
   "layout",
   "overlay",
+  "share",
+  "social",
   "navigation",
   "theme",
 ] as const;

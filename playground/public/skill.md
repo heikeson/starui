@@ -66,7 +66,7 @@ bun add @heikeson/starui
 
 ## Start By Task, Not By Alphabet
 
-The library has 84 directories. Do not scan the whole index for every request.
+The library has 100 directories. Do not scan the whole index for every request.
 Match the request to a task first, then open only those component pages.
 
 | The user wants | Start with | Then add |
@@ -77,7 +77,8 @@ Match the request to a task first, then open only those component pages.
 | Data display | `table`, `chart`, `stat`, `description-list`, `timeline` | `empty-state`, `skeleton` |
 | Dialogs and feedback | `dialog`, `drawer`, `popover`, `toast`, `alert` | `empty-state`, `tooltip` |
 | Drag and drop | `sortable`, `sortable-board`, `sortable-tree` | `scroll-area` for long lists |
-| Navigation | `tabs`, `accordion`, `steps`, `pagination`, `back-top` | `breadcrumb` |
+| Navigation | `tabs`, `accordion`, `steps`, `pagination`, `back-top` | `breadcrumb`, `route-progress` |
+| Sharing and comments | `share-panel` | `qr-code`, `share-poster`, `comment-list`, `chat` |
 | Motion and decoration | `blur-fade`, `stagger`, `tilt-card`, `typewriter`, `number-ticker` | `spotlight-card`, `marquee` |
 
 The first twelve components most pages need:
@@ -218,7 +219,9 @@ use PascalCase.
 | Motion | `accordion` → Accordion family · `blur-fade` → BlurFade · `stagger` → Stagger · `tilt-card` → TiltCard · `spotlight-card` → SpotlightCard · `shine-border` → ShineBorder · `magnetic` → Magnetic · `marquee` → Marquee · `shimmer-text` → ShimmerText · `typewriter` → Typewriter · `number-ticker` → NumberTicker · `cursor` → Cursor · `hold-to-confirm` → HoldToConfirm · `copy-button` → CopyButton · `loading-button` → LoadingButton · `page-transition` → PageTransition · `swap-transition` → SwapTransition |
 | Layout | `card` → Card family · `scroll-area` → ScrollArea · `table` → Table · `carousel` → Carousel · `code-block` → CodeBlock, CodeStyleProvider · `background` → Background · `dot-pattern` → DotPattern · `ornament` → Ornament, OrnamentDefs · `footer` → Footer |
 | Overlay | `dialog` → Dialog family · `confirm-dialog` → ConfirmDialog, ConfirmProvider, useConfirm · `drawer` → Drawer, DrawerClose · `popover` → Popover family · `tooltip` → Tooltip |
-| Navigation | `tabs` → Tabs family · `pagination` → Pagination · `steps` → Steps · `command` → Command, CommandDialog · `anchor` → Anchor · `back-top` → BackTop |
+| Share | `qr-code` → QRCode · `share-poster` → SharePoster, SharePosterDownload · `share-panel` → SharePanel |
+| Social | `chat` → ChatList, ChatMessage · `comment-list` → CommentList |
+| Navigation | `tabs` → Tabs family · `pagination` → Pagination · `steps` → Steps · `command` → Command, CommandDialog · `anchor` → Anchor · `route-progress` → RouteProgress · `back-top` → BackTop |
 | Theme | `theme-provider` → ThemeProvider, StylePackProvider, useStylePacks, style packs · `theme-toggle` → ThemeToggle |
 
 Prefer these over hand-rolled markup. A missing component is a reason to
@@ -238,6 +241,7 @@ compose the existing ones, not to copy their internals.
 | Feedback | `Toast`, `Alert`, `EmptyState`, `Skeleton`, `Spinner`, `Progress`, `SuccessCheck`, `NotificationBadge` |
 | Loading states | `LoadingOverlay`, `PageLoader`, `PageTransition`, `SwapTransition`, `Skeleton`, `Spinner` |
 | Navigation | `Tabs`, `Pagination`, `Accordion`, `Steps`, `Command`, `Anchor`, `BackTop` |
+| Sharing and conversations | `SharePanel`, `QRCode`, `SharePoster`, `CommentList`, `ChatList`, `ChatMessage` |
 | Data and drag | `Table`, `Chart`, `Sortable`, `SortableBoard`, `SortableTree` |
 | Motion and decoration | `BlurFade`, `Stagger`, `TiltCard`, `SpotlightCard`, `Marquee`, `Typewriter`, `NumberTicker`, `ShimmerText`, `ShineBorder`, `Magnetic`, `Cursor` |
 

@@ -10,6 +10,8 @@
 | `--star-surface` | 卡片 / 输入框 | `#ffffff` | `#191c1b` |
 | `--star-surface-2` | 次级块 / 骨架 | `#f2f3f4` | `#212524` |
 | `--star-surface-3` | 次级块 hover | `#e9eaec` | `#282d2b` |
+| `--star-qr-surface` / `--star-qr-fg` / `--star-qr-fg-2` | 二维码等固定浅底面板的表面与文字，不随明暗反色 | `#ffffff` / `#1a1c1e` / `#585c61` | 同左 |
+| `--star-on-brand` | 品牌色底（分享渠道按钮等）上的文字色 | `#ffffff` | `#ffffff` |
 | `--star-border` | 装饰描边 | `#e6e7e9` | `#2b2f2e` |
 | `--star-border-strong` | 控件边界 | `#d5d7da` | `#3a3f3e` |
 | `--star-fg` | 主文字 | `#1a1c1e` | `#e9eae8` |
@@ -40,7 +42,7 @@
 | `--star-breathe-duration` | 呼吸类无限动画周期：骨架、点阵、时间轴待办共用 | 4500ms | 同左 |
 | `--star-text-3xs/2xs/xs/base/2xl` | 9 / 10 / 11 / 13 / 26px 五档字号（`@theme` 映射为 `text-star-3xs` 等工具类；12 / 14 / 16 用 `text-xs` / `text-sm` / `text-base`） | 9 / 10 / 11 / 13 / 26px | 同左 |
 | `--star-ease` | 标准缓动 | `cubic-bezier(.16,1,.3,1)` | 同左 |
-| `--star-z-sticky ～ --star-z-cursor` | 层叠阶梯：吸顶 / 气泡 / 日历 / 门户 / 菜单 / 拖拽 / 提示 / 光标 | 20 / 40 / 65 / 70 / 75 / 80 / 90 / 100 | 同左 |
+| `--star-z-sticky ～ --star-z-cursor` | 层叠阶梯：吸顶 / 气泡 / 进度条 / 日历 / 门户 / 菜单 / 拖拽 / 提示 / 光标 | 20 / 40 / 60 / 65 / 70 / 75 / 80 / 90 / 100 | 同左 |
 
 上表的时长与曲线都能通过 `design.motion` 覆盖，数字按 ms（`breathe-duration` 也按 ms）。`ease*` 保持字符串原样。
 

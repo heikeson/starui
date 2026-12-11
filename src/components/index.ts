@@ -585,3 +585,30 @@ export type {
   OrnamentProps,
   OrnamentSize,
 } from "./ornament";
+
+export { RouteProgress } from "./route-progress";
+export type {
+  RouteProgressPosition,
+  RouteProgressProps,
+  RouteProgressState,
+  RouteProgressTone,
+} from "./route-progress";
+
+export { QRCode } from "./qr-code";
+export type { QRCodeProps, QRCodeSize, QRCodeStatus } from "./qr-code";
+
+export { SharePoster, SharePosterDownload } from "./share-poster";
+export type {
+  SharePosterDownloadProps,
+  SharePosterProps,
+  SharePosterStatus,
+} from "./share-poster";
+
+export { SharePanel } from "./share-panel";
+export type { ShareChannel, SharePanelProps } from "./share-panel";
+
+export { ChatList, ChatMessage } from "./chat";
+export type { ChatListProps, ChatMessageProps, ChatRole, ChatStatus } from "./chat";
+
+export { CommentList } from "./comment-list";
+export type { CommentAuthor, CommentItem, CommentListProps } from "./comment-list";

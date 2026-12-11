@@ -26,6 +26,7 @@
 |---|---|---|
 | `data-star-scroll` | 滚动容器，滚动条与槽位由 `base/scrollbars.css` 接管 | `data-orientation`、`data-size`、`data-fade` |
 | `data-star-motion` | 可动效元素，`prefers-reduced-motion` 下统一压平 | — |
+| `data-star-caret` | 闪烁光标，打字机与流式输出共用；减弱动效下直接隐藏 | — |
 | `data-star-shape` | 圆角预设作用域（`sharp` / `soft`） | — |
 | `data-star-surface` | 表面材质作用域，样式包的入口 | 包 id |
 | `data-star-surface-boundary` | 材质作用域终点；嵌套 `ThemeProvider` 用它阻止外层材质规则穿透 | — |
@@ -74,9 +75,11 @@
 | `card` | `data-star-card`、`data-star-card-header`、`data-star-card-header-main`、`data-star-card-title`、`data-star-card-description`、`data-star-card-extra`、`data-star-card-body`、`data-star-card-content`、`data-star-card-footer` |
 | `carousel` | `data-star-carousel`、`data-star-carousel-track` |
 | `chart` | `data-star-chart`、`data-star-chart-legend` |
+| `chat` | `data-star-chat`、`data-star-chat-list`、`data-star-chat-message`、`data-star-chat-message-meta`、`data-star-chat-message-bubble`、`data-star-chat-message-typing`、`data-star-chat-message-actions`、`data-star-caret`、`data-star-scroll` |
 | `checkbox` | `data-star-checkbox`、`data-star-motion` |
 | `code-block` | `data-star-code-block`、`data-star-code-style`、`data-star-code-toolbar`、`data-star-code-title`、`data-star-code-copy`、`data-star-code-copy-button`、`data-star-code-scroll`、`data-star-code-pre`、`data-star-code-content`、`data-star-code-line`、`data-star-scroll`、`data-code-theme`、`data-code-theme-mode` |
 | `command` | `data-star-command`、`data-star-command-input-wrap`、`data-star-command-list`、`data-star-command-item`、`data-star-command-active`、`data-star-command-group`、`data-star-command-empty`、`data-star-command-loading`、`data-star-command-footer`、`data-star-scroll` |
+| `comment-list` | `data-star-comment-list`、`data-star-comment-list-item`、`data-star-comment-list-replies`、`data-star-comment-list-reply`、`data-star-comment-list-meta`、`data-star-comment-list-content`、`data-star-comment-list-actions` |
 | `confirm-dialog` | `data-star-confirm-dialog`、`data-star-confirm-dialog-lead`、`data-star-confirm-dialog-icon` |
 | `context-menu` | `data-star-context-menu`、`data-star-context-menu-trigger`、`data-star-scroll` |
 | `copy-button` | `data-star-copy-icon` |
@@ -115,12 +118,16 @@
 | `pagination` | `data-star-pagination`、`data-star-pagination-pill`（当前页高亮块，靠 `transform` 滑动） |
 | `popover` | `data-star-popover`、`data-star-popover-body`、`data-star-popover-scroll`、`data-star-popover-arrow`、`data-star-scroll` |
 | `progress` | `data-star-progress`、`data-star-motion` |
+| `qr-code` | `data-star-qr-code`、`data-star-qr-code-frame`、`data-star-qr-code-label`、`data-star-qr-code-image`、`data-star-qr-code-fallback`、`data-star-motion` |
 | `radio-group` | `data-star-radio-group`、`data-star-radio` |
 | `rate` | `data-star-rate`、`data-star-rate-item`（单颗星，另带 `data-pop` 落点回弹标记） |
+| `route-progress` | `data-star-route-progress`、`data-star-motion`（另带 `data-state`、`data-position`、`data-tone`） |
 | `scroll-area` | `data-star-scroll`、`data-star-scroll-area` |
 | `segmented` | `data-star-segmented`、`data-star-segmented-indicator` |
 | `select` | `data-star-select`、`data-star-select-trigger`、`data-star-select-panel`、`data-star-select-option`、`data-star-scroll` |
 | `separator` | `data-star-separator` |
+| `share-panel` | `data-star-share-panel`、`data-star-share-panel-body`、`data-star-share-panel-poster`、`data-star-share-panel-link`、`data-star-share-panel-channels`、`data-star-share-panel-channel`、`data-star-share-panel-extra`、`data-star-scroll` |
+| `share-poster` | `data-star-share-poster`、`data-star-share-poster-preview`、`data-star-share-poster-image`、`data-star-share-poster-fallback`、`data-star-share-poster-actions`、`data-star-share-poster-download`、`data-star-motion` |
 | `shimmer-text` | `data-star-shimmer-text` |
 | `shine-border` | `data-star-shine-border`、`data-star-shine-inner`、`data-star-shine-layer` |
 | `skeleton` | `data-star-skeleton` |

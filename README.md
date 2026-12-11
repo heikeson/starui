@@ -5,7 +5,7 @@ React 19 的组件库。令牌驱动、默认样式不含 Preflight、不绑定�
 - **定位**：**自用**组件包，只服务作者自有项目（如 `blog-heikeson2026`），不追求替代任何通用组件库；要完整清单、官方文档与长期支持，请直接用[原项目](#实现来源与许可)。
 - **当前版本**：`0.11.1`（发布到 npm：`@heikeson/starui`）
 - **运行要求**：React ≥ 18.2；Tailwind CSS ≥ 4 仅在使用 `styles.css` 时需要
-- **产物体积**：根 ESM + CJS、94 个组件 ESM 子路径、15 套样式包子路径、类型声明、`styles.css` 与预编译的 `styles.standalone.css`
+- **产物体积**：根 ESM + CJS、100 个组件 ESM 子路径、15 套样式包子路径、类型声明、`styles.css` 与预编译的 `styles.standalone.css`
 
 ## 安装
 
@@ -224,6 +224,12 @@ import { Calendar } from "@heikeson/starui/calendar";
 | `FormSection` | 长表单的标题 / 说明 / 操作区分段，plain / card 外观与轻量入场动画 | `title` `description` `extra` `variant` `animated` |
 | `Command` | 输入过滤、分组、方向键移动与 Enter 选择；`CommandDialog` 覆盖 Ctrl+K 场景 | `items` `query` `onQueryChange` `onSelect` `filter` `shouldFilter` `renderItem` `loading` |
 | `Anchor` | 递归目录 + 滚动高亮，点击按 offset 平滑跳转 | `items` `activeId` `onActiveChange` `offset` `indent` `observe` `scrollContainer` `renderItem` |
+| `RouteProgress` | 受控细进度条：延迟淡入、生长到 90%、结束补满并淡出；纯指示、不进读屏 | `active` `delay` `height` `position` `tone` `speed` `zIndex` |
+| `QRCode` | 二维码四态展示，尺寸固定不塌高；编码与下载留在宿主 | `src` `status` `size` `value` `label` `fallback` `onRetry` `frame` `radius` |
+| `SharePoster` / `SharePosterDownload` | 4:5 等比预览 + 三态；下载为整宽深色按钮，非 ready 时禁用但不跳版，也可单独放进面板右栏 | `src` `status` `aspect` `maxHeight` `fileName` `href` `onDownload` `downloadLabel` `showDownload` `renderingText` `retry` `label` |
+| `SharePanel` | 无遮罩分享弹层：桌面居中双栏（左海报 / 右内容）、窄屏贴底；链接行点击复制、渠道整宽品牌色按钮 | `open` `onOpenChange` `title` `description` `link` `onCopy` `linkLabel` `copiedLabel` `channels` `channelsLabel` `poster` `extra` `footer` `size` `closeOnEscape` `restoreFocus` |
+| `ChatList` / `ChatMessage` | 消息气泡与列表：角色对齐、流式光标、错误重试与条件吸底 | `role` `status` `avatar` `name` `time` `actions` `onRetry` `size` / `autoScroll` `maxHeight` `empty` `loading` `busy` |
+| `CommentList` | 扁平楼中楼：子孙按 rootId 平铺回根卡，含待审标记与加载更多 | `items` `renderAuthor` `renderActions` `loading` `empty` `hasMore` `loadingMore` `onLoadMore` `size` |
 | `IconButton` | 只放图标的按钮：30 / 38 / 44 三档、方形或正圆，`label` 自动写进 `aria-label` 与默认提示 | `icon` `label` `size` `shape` `tooltip` `tooltipSide` |
 | `Alert` | 行内提示条：5 种语气、左侧色条 + 低饱和小底、动作区、可关闭与通栏模式 | `tone` `title` `description` `icon` `action` `closable` `banner` `showBar` |
 | `Segmented` | 分段控件：radiogroup 语义、方向键循环选中、禁用项跳过、选中块滑动与等分模式 | `options` `value` `defaultValue` `onValueChange` `size` `block` `animated` |
@@ -235,7 +241,7 @@ import { Calendar } from "@heikeson/starui/calendar";
 
 ## A5 对齐口径
 
-当前共 **94 个组件**。A5 指 **API、状态、行为、槽位、密度** 五维与参考库齐平，不是视觉复刻；颜色、字体、圆角与阴影继续只走 `--star-*` 令牌。
+当前共 **100 个组件**。A5 指 **API、状态、行为、槽位、密度** 五维与参考库齐平，不是视觉复刻；颜色、字体、圆角与阴影继续只走 `--star-*` 令牌。
 
 | 维度 | 本轮落地 |
 |---|---|
@@ -385,7 +391,7 @@ import { BlurFade, SpotlightCard, TiltCard } from "@heikeson/starui";
 
 ## 本地预览
 
-仓库自带组件预览站：左侧是 94 个组件的分组目录，`#overview` 提供使用方式与契约说明，
+仓库自带组件预览站：左侧是 100 个组件的分组目录，`#overview` 提供使用方式与契约说明，
 组件页同时展示组件介绍、功能概览、真实 demo、自动生成的 API 表与源码。
 
 ```bash

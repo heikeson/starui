@@ -114,6 +114,10 @@ export interface ButtonProps extends Omit<HTMLMotionProps<"button">, "children" 
   size?: ButtonSize | number;
   /** 圆角：sm / md / lg / full，或任意 CSS 值；默认跟随令牌 sm */
   radius?: ButtonRadius;
+  /** 自定义背景色（品牌色）：覆盖 type 的背景，文字默认取 --star-on-brand */
+  color?: string;
+  /** 自定义文字色：配合 color 使用，浅色底请传深色文字 */
+  textColor?: string;
   /** 危险操作 */
   danger?: boolean;
   /** 撑满容器 */
@@ -133,7 +137,8 @@ export interface ButtonProps extends Omit<HTMLMotionProps<"button">, "children" 
 /**
  * 按钮
  * 五档语义类型 × 四档尺寸；`danger` 独立于类型，`block` 控制宽度，
- * `icon` 为前置槽位，原生提交行为通过 `htmlType` 指定。
+ * `icon` 为前置槽位，`color` / `textColor` 用于品牌色底（分享渠道等），
+ * 原生提交行为通过 `htmlType` 指定。
  * @param props 类型、尺寸、状态与原生按钮属性
  * @returns 按钮元素
  */
@@ -144,6 +149,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     variant,
     size = "md",
     radius,
+    color,
+    textColor,
     danger = false,
     block = false,
     fullWidth = false,
@@ -169,6 +176,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       className={cn(
         buttonVariants({ type, variant, size: presetSize, block, fullWidth, danger }),
         reduce && "active:brightness-[0.97]",
+        color && "hover:opacity-90",
         className,
       )}
       disabled={Boolean(disabled) || loading}
@@ -178,6 +186,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
         ...(radius
           ? { borderRadius: RADIUS_VALUE[radius as keyof typeof RADIUS_VALUE] ?? radius }
           : null),
+        ...(color ? { backgroundColor: color } : null),
+        ...(color ? { color: textColor ?? "var(--star-on-brand)" } : textColor ? { color: textColor } : null),
         ...style,
       }}
       data-type={dataType}
@@ -185,6 +195,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       data-size={String(size)}
       data-danger={String(danger)}
       data-block={String(block || fullWidth)}
+      data-color={color}
       whileTap={pressable ? { scale: 0.99, y: 1 } : undefined}
       transition={SPRING_SNAPPY}
       data-star-motion=""

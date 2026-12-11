@@ -46,6 +46,8 @@ export const demoGroups = [
   { id: "motion", label: "动效", hint: "跑马灯、错峰、流光、打字机、3D、聚光与光标" },
   { id: "layout", label: "布局", hint: "容器、滚动区、表格、轮播、点阵、背景、页脚与代码块" },
   { id: "overlay", label: "浮层", hint: "弹层、确认弹窗、抽屉、气泡与提示" },
+  { id: "share", label: "分享", hint: "二维码、海报与分享面板" },
+  { id: "social", label: "互动", hint: "对话消息与评论列表" },
   { id: "navigation", label: "导航", hint: "步骤条、分页、命令面板、锚点目录与回到顶部" },
   { id: "theme", label: "主题", hint: "令牌覆盖与明暗" },
 ] as const;
@@ -630,6 +632,42 @@ export const demos: DemoEntry[] = [
     name: "Anchor",
     group: "navigation",
     summary: "递归目录 + 滚动高亮，点击按 offset 平滑跳转，支持受控与自定义条目。",
+  },
+  {
+    id: "route-progress",
+    name: "Route Progress",
+    group: "navigation",
+    summary: "受控细进度条：超过延迟才淡入、生长到 90%、结束时补满并淡出。",
+  },
+  {
+    id: "qr-code",
+    name: "QR Code",
+    group: "share",
+    summary: "二维码四态展示，尺寸固定不塌高；编码与下载留在宿主。",
+  },
+  {
+    id: "share-poster",
+    name: "Share Poster",
+    group: "share",
+    summary: "4:5 等比预览 + 三态；整宽深色下载按钮，非 ready 时禁用但不跳版。",
+  },
+  {
+    id: "share-panel",
+    name: "Share Panel",
+    group: "share",
+    summary: "无遮罩分享弹层：桌面双栏（左海报 / 右内容）、窄屏贴底；链接行点击复制、渠道整宽按钮。",
+  },
+  {
+    id: "chat",
+    name: "Chat",
+    group: "social",
+    summary: "消息气泡与列表：角色对齐、流式光标、错误重试与条件吸底。",
+  },
+  {
+    id: "comment-list",
+    name: "Comment List",
+    group: "social",
+    summary: "扁平楼中楼：子孙按 rootId 平铺回根卡，含待审标记与加载更多。",
   },
 ];
 

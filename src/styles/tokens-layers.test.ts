@@ -10,6 +10,7 @@ const toast = readFileSync(resolve("src/components/toast/toast.tsx"), "utf8");
 const LADDER = [
   "--star-z-sticky",
   "--star-z-popover",
+  "--star-z-progress",
   "--star-z-picker",
   "--star-z-overlay",
   "--star-z-menu",
@@ -38,7 +39,7 @@ function componentSources(): Array<{ file: string; source: string }> {
 }
 
 describe("层叠阶梯", () => {
-  it("八级令牌齐全且数值严格递增", () => {
+  it("九级令牌齐全且数值严格递增", () => {
     const values = LADDER.map(tokenValue);
     for (let index = 1; index < values.length; index += 1) {
       expect(values[index], `${LADDER[index]} 应低于 ${LADDER[index - 1]}`).toBeGreaterThan(

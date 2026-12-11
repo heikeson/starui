@@ -18,7 +18,7 @@ describe("包入口契约", () => {
   >;
 
   it("公开 barrel 的每个组件都有源码入口与构建入口", () => {
-    expect(components).toHaveLength(94);
+    expect(components).toHaveLength(100);
     expect(new Set(components).size).toBe(components.length);
 
     for (const name of components) {

@@ -71,4 +71,10 @@ export const taskEntries: TaskEntry[] = [
     description: "遮罩、顶部进度条、页面切换与组件切换分别对应不同等待场景。",
     components: ["loading-overlay", "page-loader", "page-transition", "swap-transition", "skeleton", "spinner"],
   },
+  {
+    id: "share",
+    title: "做分享与互动",
+    description: "分享面板组合二维码与海报，评论与对话各自接扁平数据。",
+    components: ["share-panel", "qr-code", "share-poster", "comment-list", "chat"],
+  },
 ];
