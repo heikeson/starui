@@ -226,7 +226,7 @@ export const blueprint = defineStylePack({
 |---|---|---|
 | `plain` | 亮暗兼得 | 去掉卡片与弹层投影，保留描边 |
 | `sketch` | 亮暗兼得 | 纸纤维、胶带、咖啡渍、彩色铅笔页边线、马克笔与手写体，自带暖纸调色板 |
-| `tech` | **暗色专用** | 深空 HUD、双层网格、切角按钮、四角标记、扫描线与青 / 蓝 / 品红状态色；不写 `darkDesign`，亮色令牌即暗色令牌 |
+| `tech` | **暗色专用** | 深空 HUD、双层网格、切角按钮、四角标记、扫描线与青 / 蓝 / 品红状态色；切换时以全屏横向切片、故障位移与扫描带完成材质启动；不写 `darkDesign`，亮色令牌即暗色令牌 |
 | `pixel` | 亮暗兼得 | 8-bit 调色板、4px 墨框、零圆角、硬阴影与瞬间状态切换 |
 | `brutal` | 亮暗兼得 | 2px 墨框、硬阴影、直角、酸柠绿 hover 与按压归零 |
 | `neumorphic` | 亮暗兼得 | 同色材质、左上高光 / 右下暗影、凸起与凹陷双阴影 |
@@ -237,7 +237,7 @@ export const blueprint = defineStylePack({
 | `cel` | **仅亮色** | 3px 墨线、零圆角平涂、单层硬阴影与 75ms 抽帧；按压挤压下沉 |
 | `clay` | **仅亮色** | 粉彩纸底、超大圆角、四段式内外阴影与 300ms 弹簧；按压拉宽压扁 |
 | `notion` | 亮暗兼得 | 米纸 / 深灰两套独立令牌、发丝线、4px 圆角；只换底色，不做位移缩放 |
-| `liquid-glass` | 亮暗兼得 | 水色光场 + 半透明折射面板；卡片、控件和浮层统一使用 `backdrop-filter`、方向高光与 `url(#star-liquid-refraction)` 边缘折射，切换时由液面扫过揭出新 UI |
+| `liquid-glass` | 亮暗兼得 | 水色光场 + 半透明折射面板；卡片、控件和浮层统一使用 `backdrop-filter`、方向高光与 `url(#star-liquid-refraction)` 边缘折射，切换时由多股液团生长、漂移并合并覆盖新 UI |
 | `macos` | **仅暗色** | 三层灰、系统蓝 / 绿 / 橙 / 红、1px 白色低透明描边、40px vibrancy 与 44px 表格行 |
 
 每个包用 `tone` 声明支持的明暗模式：`both`（默认，有 `darkDesign` 时成立）、
@@ -355,10 +355,16 @@ html[data-star-surface-transition="replace"][data-star-surface-effect="blueprint
 ```
 
 不写自定义 CSS 时使用核心的 `crossfade` 默认淡化；`none` 适合新野兽派、像素、
-漫画等硬切材质。内置液态玻璃的波状液面、科技材质的故障扫描等关键帧都随各自
+漫画等硬切材质。内置液态玻璃的多液团流场、科技材质的全屏切片扫描等关键帧都随各自
 材质包注入。`prefers-reduced-motion` 下按 `reducedMotion` 直接切换或只保留
 80ms 淡入，并强制停掉包内转场动画。当前完整快照动画面向整页材质替换；局部
 `ThemeProvider` 的多实例切换仍建议先用 `@starting-style` 做轻量入场。
+
+转场伪元素覆盖整个视口。自定义效果优先动画 `opacity`、`transform` 和
+`clip-path`；避免在 `::view-transition-old/new(root)` 上逐帧改变 `filter`、
+`backdrop-filter` 或大面积 `background-position`，这些属性会让浏览器重复合成
+或重绘整页快照。不要把整页快照做 `translate` / `scale` 抖动，否则所有文字、
+面板和浮层会一起摇晃；局部运动应放在遮罩、扫描层或材质自身装饰上。
 
 #### 自定义材质包
 

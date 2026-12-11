@@ -204,13 +204,23 @@ describe("样式包注册表", () => {
     expect(
       BUILTIN_STYLE_PACKS.find((pack) => pack.id === "liquid-glass")?.transition
         ?.css,
-    ).toContain("star-surface-liquid-new");
+    ).toContain("star-surface-liquid-new-fluid");
+    expect(
+      BUILTIN_STYLE_PACKS.find((pack) => pack.id === "liquid-glass")?.transition
+        ?.css,
+    ).not.toContain("translate3d");
     expect(
       BUILTIN_STYLE_PACKS.find((pack) => pack.id === "tech")?.transition?.effect,
     ).toBe("tech");
     expect(
       BUILTIN_STYLE_PACKS.find((pack) => pack.id === "tech")?.transition?.css,
     ).toContain("star-tech-surface-new");
+    expect(
+      BUILTIN_STYLE_PACKS.find((pack) => pack.id === "tech")?.transition?.css,
+    ).toContain("mask-image");
+    expect(
+      BUILTIN_STYLE_PACKS.find((pack) => pack.id === "tech")?.transition?.css,
+    ).not.toContain("translate3d");
     expect(
       BUILTIN_STYLE_PACKS.find((pack) => pack.id === "sketch")?.transition?.css,
     ).toContain("star-surface-reveal");

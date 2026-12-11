@@ -66,8 +66,8 @@ export const techStylePack = defineStylePack({
   tone: "dark",
   transition: {
     effect: "tech",
-    duration: 760,
-    easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+    duration: 640,
+    easing: "cubic-bezier(0.22, 1, 0.36, 1)",
     css: `
 html[data-star-surface-transition="replace"][data-star-surface-effect="tech"]::view-transition-image-pair(root) {
   background-color: var(--star-bg, Canvas);
@@ -86,114 +86,99 @@ html[data-star-surface-transition="replace"][data-star-surface-effect="tech"]::v
       0deg,
       color-mix(in srgb, var(--star-primary, currentColor) 8%, transparent) 0 1px,
       transparent 1px 32px
+    ),
+    linear-gradient(
+      180deg,
+      transparent 0 36%,
+      color-mix(in srgb, var(--star-primary, currentColor) 26%, transparent) 48%,
+      transparent 60%
     );
-  background-size: 100% 100%, 48px 48px, 32px 32px;
+  background-size: 100% 100%, 48px 48px, 32px 32px, 100% 180%;
+  background-position: 0 0, 0 0, 0 0, 0 100%;
   box-shadow:
     inset 0 0 0 1px
       color-mix(in srgb, var(--star-primary, currentColor) 42%, transparent),
     inset 0 0 72px
       color-mix(in srgb, var(--star-primary, currentColor) 18%, transparent);
-  animation: star-tech-surface-grid
-    var(--star-surface-transition-duration, 760ms)
-    linear both;
 }
 
 html[data-star-surface-transition="replace"][data-star-surface-effect="tech"]::view-transition-old(root) {
   z-index: 1;
+  will-change: opacity;
   animation: star-tech-surface-old
-    var(--star-surface-transition-duration, 760ms)
-    var(--star-surface-transition-easing, cubic-bezier(0.16, 1, 0.3, 1)) both;
+    var(--star-surface-transition-duration, 640ms)
+    var(--star-surface-transition-easing, cubic-bezier(0.22, 1, 0.36, 1)) both;
 }
 
 html[data-star-surface-transition="replace"][data-star-surface-effect="tech"]::view-transition-new(root) {
   z-index: 2;
+  will-change: mask-position, mask-size, opacity;
   animation: star-tech-surface-new
-    var(--star-surface-transition-duration, 760ms)
-    var(--star-surface-transition-easing, cubic-bezier(0.16, 1, 0.3, 1)) both;
-}
-
-@keyframes star-tech-surface-grid {
-  0% {
-    background-position: 0 0, 0 0, 0 0;
-    filter: brightness(0.75) saturate(0.8);
-  }
-  36% {
-    background-position: 0 0, 12px -18px, -8px 14px;
-    filter: brightness(1.18) saturate(1.25);
-  }
-  72% {
-    background-position: 0 0, 28px -42px, -18px 30px;
-    filter: brightness(1.08) saturate(1.1);
-  }
-  100% {
-    background-position: 0 0, 48px -72px, -32px 48px;
-    filter: brightness(1) saturate(1);
-  }
+    var(--star-surface-transition-duration, 640ms)
+    var(--star-surface-transition-easing, cubic-bezier(0.22, 1, 0.36, 1)) both;
 }
 
 @keyframes star-tech-surface-old {
   0% {
     opacity: 1;
-    filter: brightness(1) contrast(1) saturate(1);
-    transform: translate3d(0, 0, 0);
   }
   8% {
-    opacity: 1;
-    filter: brightness(0.54) contrast(1.28) saturate(0.45);
-    transform: translate3d(3px, 0, 0);
+    opacity: 0.78;
   }
   12% {
-    filter: brightness(0.68) contrast(1.16) saturate(0.72);
-    transform: translate3d(-2px, 0, 0);
+    opacity: 0.9;
   }
   18% {
-    filter: brightness(0.48) contrast(1.34) saturate(0.38);
-    transform: translate3d(1px, 0, 0);
+    opacity: 0.62;
   }
   44% {
-    opacity: 0.56;
-    filter: brightness(0.36) contrast(1.2) saturate(0.34);
-    transform: translate3d(0, 0, 0);
+    opacity: 0.28;
   }
   100% {
     opacity: 0;
-    filter: brightness(0.22) contrast(1.12) saturate(0.25);
-    transform: translate3d(0, 0, 0);
   }
 }
 
 @keyframes star-tech-surface-new {
   0% {
-    clip-path: inset(49.7% 0 49.7% 0);
-    filter: brightness(1.45) saturate(1.3) blur(1px);
-    transform: scaleY(1);
+    opacity: 0;
+    mask-image: repeating-linear-gradient(
+      180deg,
+      #000 0 2px,
+      transparent 2px 22px
+    );
+    mask-size: 100% 160%;
+    mask-position: 0 100%;
   }
   18% {
-    clip-path: inset(43% 0 43% 0);
-    filter: brightness(1.32) saturate(1.24) blur(0.8px);
-    transform: scaleX(1.004);
+    opacity: 0.62;
+    mask-size: 100% 145%;
+    mask-position: 0 72%;
   }
   40% {
-    clip-path: inset(29% 0 29% 0);
-    filter: brightness(1.2) saturate(1.16) blur(0.45px);
-    transform: scaleX(1.002);
+    opacity: 0.84;
+    mask-size: 100% 125%;
+    mask-position: 0 36%;
   }
   64% {
-    clip-path: inset(12% 0 12% 0);
-    filter: brightness(1.1) saturate(1.08) blur(0.15px);
-    transform: scaleX(1.001);
+    opacity: 0.96;
+    mask-size: 100% 110%;
+    mask-position: 0 8%;
   }
   82% {
-    clip-path: inset(-1.5% 0 -1.5% 0);
-    filter: brightness(1.035) saturate(1.03) blur(0);
-    transform: scale(1);
+    opacity: 1;
+    mask-image: linear-gradient(#000, #000);
+    mask-size: 100% 100%;
+    mask-position: 0 0;
   }
   100% {
-    clip-path: inset(0);
-    filter: brightness(1) saturate(1) blur(0);
-    transform: scale(1);
+    opacity: 1;
+    mask-image: linear-gradient(#000, #000);
+    mask-size: 100% 100%;
+    mask-position: 0 0;
   }
 }
+
 `,
   },
   design: techDesign,

@@ -171,7 +171,7 @@ export const liquidGlassStylePack = defineStylePack({
   tone: "both",
   transition: {
     effect: "liquid",
-    duration: 760,
+    duration: 680,
     easing: "cubic-bezier(0.35, 0, 0.2, 1)",
     css: liquidSurfaceTransitionCss,
   },
