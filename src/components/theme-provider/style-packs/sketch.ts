@@ -1,5 +1,6 @@
 import { defineStylePack } from "../style-pack";
 import { SKETCH_MATERIAL_ICONS } from "./icons/sketch";
+import { revealSurfaceTransitionCss } from "../surface-transition-css";
 
 const sketchColors = {
   bg: "#f3e7d3",
@@ -51,7 +52,11 @@ export const sketchStylePack = defineStylePack({
   description: "纸纤维、胶带、咖啡渍与多色马克笔",
   builtin: true,
   tone: "both",
-  transition: { effect: "reveal", duration: 320 },
+  transition: {
+    effect: "reveal",
+    duration: 320,
+    css: revealSurfaceTransitionCss,
+  },
   design: {
     colors: sketchColors,
     radius: { xs: 5, sm: 9, md: 12, lg: 16, full: 999 },

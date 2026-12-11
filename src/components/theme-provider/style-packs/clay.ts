@@ -1,5 +1,6 @@
 import { defineStylePack } from "../style-pack";
 import { CLAY_MATERIAL_ICONS } from "./icons/clay";
+import { revealSurfaceTransitionCss } from "../surface-transition-css";
 
 const clayRadius = { xs: 12, sm: 24, md: 28, lg: 32, full: 999 } as const;
 const clayFonts = {
@@ -25,7 +26,11 @@ export const clayStylePack = defineStylePack({
   description: "粉彩粘土、32px 圆角、内外双阴影与弹簧按压",
   builtin: true,
   tone: "light",
-  transition: { effect: "reveal", duration: 300 },
+  transition: {
+    effect: "reveal",
+    duration: 300,
+    css: revealSurfaceTransitionCss,
+  },
   design: {
     colors: {
       bg: "#fef3c7",

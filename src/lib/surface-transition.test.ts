@@ -65,18 +65,18 @@ describe("transitionSurface", () => {
     transitionSurface({
       apply,
       from: "plain",
-      to: "sketch",
-      transition: { effect: "reveal", duration: 320, easing: "linear" },
+      to: "blueprint",
+      transition: { effect: "blueprint-warp", duration: 760, easing: "linear" },
     });
 
     expect(stub).toHaveBeenCalledTimes(1);
     expect(apply).not.toHaveBeenCalled();
     const root = document.documentElement;
     expect(root.getAttribute("data-star-surface-from")).toBe("plain");
-    expect(root.getAttribute("data-star-surface-to")).toBe("sketch");
-    expect(root.getAttribute("data-star-surface-effect")).toBe("reveal");
+    expect(root.getAttribute("data-star-surface-to")).toBe("blueprint");
+    expect(root.getAttribute("data-star-surface-effect")).toBe("blueprint-warp");
     expect(root.style.getPropertyValue("--star-surface-transition-duration")).toBe(
-      "320ms",
+      "760ms",
     );
     expect(root.style.getPropertyValue("--star-surface-transition-easing")).toBe(
       "linear",

@@ -11,16 +11,16 @@ import {
 } from "../icon/icon-pack";
 import { designTokenCss, type StarDesignTokens } from "./style-tokens";
 
-/** 材质替换时的过渡效果 */
-export type StarStylePackTransitionEffect =
-  | "crossfade"
-  | "reveal"
-  | "liquid"
-  | "none";
+/**
+ * 材质包自定义的转场 id。
+ * 核心只负责把它写到 `data-star-surface-effect`，具体动画由包内
+ * `transition.css` 提供；`none` 是唯一会跳过 View Transition 的保留值。
+ */
+export type StarStylePackTransitionEffect = string;
 
 /** 材质替换动画偏好 */
 export interface StarStylePackTransition {
-  /** 效果：交叉淡化、径向揭幕或直接替换；默认 crossfade */
+  /** 转场 id；默认 crossfade，none 表示直接替换，其余值由包内 CSS 定义 */
   effect?: StarStylePackTransitionEffect;
   /** 动画时长（ms）；0–1000，默认 260 */
   duration?: number;
@@ -28,6 +28,11 @@ export interface StarStylePackTransition {
   easing?: string;
   /** 系统要求减弱动效时降级为 fade 或 none；默认 fade */
   reducedMotion?: "fade" | "none";
+  /**
+   * 材质包私有转场 CSS；会注入到全局，而不是包表面的 `@scope` 内。
+   * 请用 `data-star-surface-effect` 限定，避免不同材质互相覆盖。
+   */
+  css?: string;
 }
 
 /** 一个可注册的表面风格包 */
@@ -63,12 +68,6 @@ export interface StarStylePack {
 }
 
 const ID_PATTERN = /^[a-z][a-z0-9-]*$/;
-const TRANSITION_EFFECTS = new Set<StarStylePackTransitionEffect>([
-  "crossfade",
-  "reveal",
-  "liquid",
-  "none",
-]);
 const TRANSITION_DURATION_MAX = 1000;
 
 /**
@@ -81,8 +80,8 @@ function defineTransition(
   id: string,
   transition?: StarStylePackTransition,
 ): StarStylePackTransition {
-  const effect = transition?.effect ?? "crossfade";
-  if (!TRANSITION_EFFECTS.has(effect)) {
+  const effect = transition?.effect?.trim() || "crossfade";
+  if (!ID_PATTERN.test(effect)) {
     throw new Error(`[starui] 样式包 ${id} 的 transition.effect 无效：${effect}`);
   }
 
@@ -110,7 +109,13 @@ function defineTransition(
     );
   }
 
-  return { effect, duration, easing, reducedMotion };
+  return {
+    effect,
+    duration,
+    easing,
+    reducedMotion,
+    css: transition?.css?.trim() ?? "",
+  };
 }
 
 /**
@@ -126,8 +131,17 @@ export function defineStylePack(pack: StarStylePack): StarStylePack {
     );
   }
   const css = pack.css?.trim() ?? "";
-  if (!css && !pack.design && !pack.darkDesign && !pack.icons && !pack.iconStyle) {
-    throw new Error(`[starui] 样式包 ${id} 至少需要 css、design / darkDesign 令牌或图标覆盖`);
+  if (
+    !css &&
+    !pack.design &&
+    !pack.darkDesign &&
+    !pack.icons &&
+    !pack.iconStyle &&
+    !pack.transition?.css?.trim()
+  ) {
+    throw new Error(
+      `[starui] 样式包 ${id} 至少需要 css、design / darkDesign 令牌、图标覆盖或转场 CSS`,
+    );
   }
   for (const [name, glyph] of Object.entries(pack.icons ?? {})) {
     if (!/^[a-z][a-z0-9-]*$/.test(name) || glyph == null) {
@@ -220,7 +234,12 @@ function scopeStylePackCss(pack: StarStylePack): string {
  * @returns 可直接写入 style 标签的字符串
  */
 export function stylePackCss(pack: StarStylePack): string {
-  return [stylePackTokenCss(pack), stylePackIconCss(pack), scopeStylePackCss(pack)]
+  return [
+    stylePackTokenCss(pack),
+    stylePackIconCss(pack),
+    scopeStylePackCss(pack),
+    pack.transition?.css ?? "",
+  ]
     .filter(Boolean)
     .join("\n");
 }

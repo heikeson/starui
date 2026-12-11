@@ -1,5 +1,6 @@
 import { defineStylePack } from "../style-pack";
 import { LIQUID_GLASS_MATERIAL_ICONS } from "./icons/liquid-glass";
+import { liquidSurfaceTransitionCss } from "../surface-transition-css";
 
 const liquidGlassDesign = {
   colors: {
@@ -172,6 +173,7 @@ export const liquidGlassStylePack = defineStylePack({
     effect: "liquid",
     duration: 760,
     easing: "cubic-bezier(0.35, 0, 0.2, 1)",
+    css: liquidSurfaceTransitionCss,
   },
   design: liquidGlassDesign,
   darkDesign: liquidGlassDarkDesign,

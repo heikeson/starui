@@ -31,7 +31,7 @@
 | `data-star-surface-boundary` | 材质作用域终点；嵌套 `ThemeProvider` 用它阻止外层材质规则穿透 | — |
 | `data-star-surface-transition` | 材质替换期间挂在根节点上的临时开关 | 固定为 `replace` |
 | `data-star-surface-from` / `data-star-surface-to` | 材质替换的旧 / 新材质 id | 包 id |
-| `data-star-surface-effect` | 材质包声明的替换形态 | `crossfade` / `reveal` / `liquid` |
+| `data-star-surface-effect` | 材质包声明的转场 id；`none` 会跳过动画 | 默认 `crossfade`、`none` 或包内自定义 id |
 | `data-star-surface-reduced` | 减弱动效下的降级形态 | `fade` |
 | `data-star-theme` | 主题作用域根节点 | `data-star-scope`、`data-star-palette` |
 | `data-star-tabs-list` | 标签栏滚动容器，横向细滚动条 | — |

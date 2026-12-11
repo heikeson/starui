@@ -98,8 +98,10 @@ src/components/<name>/
   `[data-star-surface="<id>"] ...` 编写选择器。
 - 材质包引用扩展图标包时使用 `{ pack, name }`，不得把目标图标包内容直接内嵌到材质模块；
   目标包未注册时引用不可解析。
-- `StarStylePack.transition` 只声明 `effect` / `duration` / `easing` / `reducedMotion`；
-  动画执行交给 `transitionSurface` / `useSurfaceTransition`，包内不保存任意函数。
+- `StarStylePack.transition` 声明 `effect` / `duration` / `easing` /
+  `reducedMotion` / `css`。`effect` 是包自定义的安全 id；`css` 在全局注入，
+  动画关键帧与 `::view-transition-*` 规则由材质包提供，必须用 effect id 限定。
+  动画执行仍交给 `transitionSurface` / `useSurfaceTransition`，包内不保存任意函数。
 - 材质替换期间根节点临时输出 `data-star-surface-transition="replace"`、
   `data-star-surface-from`、`data-star-surface-to`、`data-star-surface-effect`
   以及 `--star-surface-transition-duration` / `--star-surface-transition-easing`；

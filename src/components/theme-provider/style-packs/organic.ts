@@ -1,5 +1,6 @@
 import { defineStylePack } from "../style-pack";
 import { ORGANIC_MATERIAL_ICONS } from "./icons/organic";
+import { revealSurfaceTransitionCss } from "../surface-transition-css";
 
 const organicRadius = { xs: 10, sm: 16, md: 20, lg: 32, full: 999 } as const;
 const organicFonts = {
@@ -15,7 +16,11 @@ export const organicStylePack = defineStylePack({
   description: "暖米纸感、亚麻纤维、大圆角与 blob 标签",
   builtin: true,
   tone: "both",
-  transition: { effect: "reveal", duration: 300 },
+  transition: {
+    effect: "reveal",
+    duration: 300,
+    css: revealSurfaceTransitionCss,
+  },
   design: {
     colors: {
       bg: "#faf6f1",

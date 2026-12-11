@@ -133,20 +133,36 @@ describe("样式包注册表", () => {
       id: "animated",
       label: "动画",
       css: "a{}",
-      transition: { effect: "reveal", duration: 320, easing: "ease-out" },
+      transition: {
+        effect: "blueprint-warp",
+        duration: 320,
+        easing: "ease-out",
+        css: "@keyframes blueprint-warp { from { opacity: 0; } }",
+      },
     });
     expect(declared.transition).toEqual({
-      effect: "reveal",
+      effect: "blueprint-warp",
       duration: 320,
       easing: "ease-out",
       reducedMotion: "fade",
+      css: "@keyframes blueprint-warp { from { opacity: 0; } }",
     });
+    expect(stylePackCss(declared)).toContain("@keyframes blueprint-warp");
+    expect(stylePackCss(declared).trim().endsWith("@keyframes blueprint-warp { from { opacity: 0; } }")).toBe(
+      true,
+    );
 
     const defaults = defineStylePack({ id: "defaults", label: "默认", css: "a{}" });
     expect(defaults.transition).toMatchObject({
       effect: "crossfade",
       duration: 260,
     });
+    const transitionOnly = defineStylePack({
+      id: "transition-only",
+      label: "仅转场",
+      transition: { effect: "warp", css: "@keyframes warp {}" },
+    });
+    expect(stylePackCss(transitionOnly)).toContain("@keyframes warp");
     expect(() =>
       defineStylePack({
         id: "too-long",
@@ -163,6 +179,14 @@ describe("样式包注册表", () => {
         transition: { easing: "linear;}</style>" },
       }),
     ).toThrow();
+    expect(() =>
+      defineStylePack({
+        id: "unsafe-effect",
+        label: "危险效果",
+        css: "a{}",
+        transition: { effect: "scan;}</style>" },
+      }),
+    ).toThrow();
 
     expect(
       BUILTIN_STYLE_PACKS.find((pack) => pack.id === "pixel")?.transition?.effect,
@@ -177,11 +201,24 @@ describe("样式包注册表", () => {
       BUILTIN_STYLE_PACKS.find((pack) => pack.id === "liquid-glass")?.transition
         ?.effect,
     ).toBe("liquid");
-    for (const pack of BUILTIN_STYLE_PACKS) {
-      expect(["crossfade", "reveal", "liquid", "none"], pack.id).toContain(
-        pack.transition?.effect,
-      );
-    }
+    expect(
+      BUILTIN_STYLE_PACKS.find((pack) => pack.id === "liquid-glass")?.transition
+        ?.css,
+    ).toContain("star-surface-liquid-new");
+    expect(
+      BUILTIN_STYLE_PACKS.find((pack) => pack.id === "tech")?.transition?.effect,
+    ).toBe("tech");
+    expect(
+      BUILTIN_STYLE_PACKS.find((pack) => pack.id === "tech")?.transition?.css,
+    ).toContain("star-tech-surface-new");
+    expect(
+      BUILTIN_STYLE_PACKS.find((pack) => pack.id === "sketch")?.transition?.css,
+    ).toContain("star-surface-reveal");
+    expect(
+      BUILTIN_STYLE_PACKS.every((pack) =>
+        /^[a-z][a-z0-9-]*$/.test(pack.transition?.effect ?? ""),
+      ),
+    ).toBe(true);
   });
 
   it("材质包输出专属图标样式钩子，15 套内置材质均覆盖全部字形", () => {

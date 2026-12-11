@@ -1,5 +1,6 @@
 import { defineStylePack } from "../style-pack";
 import { VINTAGE_MATERIAL_ICONS } from "./icons/vintage";
+import { revealSurfaceTransitionCss } from "../surface-transition-css";
 
 const vintageRadius = { xs: 3, sm: 4, md: 4, lg: 4, full: 999 } as const;
 const vintageFonts = {
@@ -16,7 +17,11 @@ export const vintageStylePack = defineStylePack({
   description: "泛黄纸纹、棕褐油墨、衬线大写标题与邮戳标签",
   builtin: true,
   tone: "light",
-  transition: { effect: "reveal", duration: 300 },
+  transition: {
+    effect: "reveal",
+    duration: 300,
+    css: revealSurfaceTransitionCss,
+  },
   design: {
     colors: {
       bg: "#f5e6d3",

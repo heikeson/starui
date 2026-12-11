@@ -185,8 +185,8 @@ import { SplitPane, SplitPaneMobile } from "@heikeson/starui/split-pane";
   and register only what the application uses.
 - `transitionSurface` and `useSurfaceTransition` run a single global surface
   replacement with View Transitions. Put the root `data-star-surface` write and
-  React state update in `apply`; style packs can declare `transition` and
-  customize the temporary `data-star-surface-*` hooks.
+  React state update in `apply`; style packs declare `transition`, and custom
+  keyframes belong in `transition.css`, scoped by the pack's own effect id.
 
 ```tsx
 <ToastProvider position="bottom-right">

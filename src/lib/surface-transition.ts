@@ -11,7 +11,6 @@ import { prefersReducedMotion } from "./reduced-motion";
 import { runViewTransition } from "./view-transition";
 import type {
   StarStylePackTransition,
-  StarStylePackTransitionEffect,
 } from "../components/theme-provider/style-pack";
 
 /** transitionSurface 参数 */
@@ -33,13 +32,10 @@ export interface TransitionSurfaceOptions {
 function normalizeTransition(
   transition?: StarStylePackTransition,
 ): Required<StarStylePackTransition> {
-  const effect = transition?.effect ?? "crossfade";
-  const allowed: StarStylePackTransitionEffect[] = [
-    "crossfade",
-    "reveal",
-    "liquid",
-    "none",
-  ];
+  const requestedEffect = transition?.effect?.trim() || "crossfade";
+  const effect = /^[a-z][a-z0-9-]*$/.test(requestedEffect)
+    ? requestedEffect
+    : "crossfade";
   const duration =
     typeof transition?.duration === "number" && Number.isFinite(transition.duration)
       ? Math.min(1000, Math.max(0, transition.duration))
@@ -50,10 +46,11 @@ function normalizeTransition(
       ? transition.easing.trim()
       : "var(--star-ease-standard)";
   return {
-    effect: allowed.includes(effect) ? effect : "crossfade",
+    effect,
     duration,
     easing,
     reducedMotion: transition?.reducedMotion === "none" ? "none" : "fade",
+    css: transition?.css ?? "",
   };
 }
 

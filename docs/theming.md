@@ -281,10 +281,15 @@ export const blueprint = defineStylePack({
   label: "蓝图",
   css: `/* … */`,
   transition: {
-    effect: "reveal",       // crossfade | reveal | liquid | none
-    duration: 300,          // 0–1000ms
+    effect: "blueprint-scan", // 自定义安全 id；none 表示直接替换
+    duration: 720,            // 0–1000ms
     easing: "var(--star-ease-standard)",
-    reducedMotion: "fade",  // fade | none
+    reducedMotion: "fade",    // fade | none
+    css: `
+      html[data-star-surface-transition="replace"][data-star-surface-effect="blueprint-scan"] {
+        /* 见下方的 View Transition 伪元素示例 */
+      }
+    `,
   },
 });
 ```
@@ -312,33 +317,48 @@ transitionSurface({
 data-star-surface-transition="replace"
 data-star-surface-from="sketch"
 data-star-surface-to="blueprint"
-data-star-surface-effect="reveal"
+data-star-surface-effect="blueprint-scan"
 ```
 
-材质包可以继续定制自己的形态，例如像素材质用阶跃、科技材质用扫描，液态玻璃使用
-`liquid` 的波状液面前沿：
+动画名和关键帧属于材质包，不属于核心枚举。`transition.css` 会在全局注入，
+材质包用 `data-star-surface-effect` 限定自己的规则即可定义扫描、擦除、故障或
+任何 View Transition 形态：
 
 ```css
-html[data-star-surface-transition="replace"][data-star-surface-to="pixel"]
-  ::view-transition-new(root) {
-  animation-timing-function: steps(4, end);
+html[data-star-surface-transition="replace"][data-star-surface-effect="blueprint-scan"]::view-transition-old(root) {
+  animation: blueprint-old
+    var(--star-surface-transition-duration)
+    var(--star-surface-transition-easing) both;
 }
 
-html[data-star-surface-transition="replace"][data-star-surface-to="tech"]
-  ::view-transition-new(root) {
-  animation-name: blueprint-scan;
+html[data-star-surface-transition="replace"][data-star-surface-effect="blueprint-scan"]::view-transition-new(root) {
+  animation: blueprint-new
+    var(--star-surface-transition-duration)
+    var(--star-surface-transition-easing) both;
 }
 
-html[data-star-surface-transition="replace"][data-star-surface-effect="liquid"]
-  ::view-transition-new(root) {
-  animation-name: my-liquid-front;
+@keyframes blueprint-old {
+  to {
+    opacity: 0;
+    filter: saturate(0.35);
+  }
+}
+
+@keyframes blueprint-new {
+  from {
+    clip-path: inset(50% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
 }
 ```
 
-`liquid` 自带一组固定顶点数量的波状 clip-path 关键帧，从左侧扫过整页；材质包仍可用
-`data-star-surface-effect="liquid"` 覆盖动画名或时长。`none` 适合新野兽派、像素、漫画等硬切材质；`prefers-reduced-motion` 下按
-`reducedMotion` 直接切换或只保留 80ms 淡入。当前完整快照动画面向整页材质替换；
-局部 `ThemeProvider` 的多实例切换仍建议先用 `@starting-style` 做轻量入场。
+不写自定义 CSS 时使用核心的 `crossfade` 默认淡化；`none` 适合新野兽派、像素、
+漫画等硬切材质。内置液态玻璃的波状液面、科技材质的故障扫描等关键帧都随各自
+材质包注入。`prefers-reduced-motion` 下按 `reducedMotion` 直接切换或只保留
+80ms 淡入，并强制停掉包内转场动画。当前完整快照动画面向整页材质替换；局部
+`ThemeProvider` 的多实例切换仍建议先用 `@starting-style` 做轻量入场。
 
 #### 自定义材质包
 
