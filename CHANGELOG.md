@@ -2,6 +2,53 @@
 
 > 本文件只在发布版本（`chore(release)` 提交）时更新，非发版一律禁止修改；不设 `## [Unreleased]` 区块。版本号按语义化版本编号，格式遵循 Keep a Changelog 1.1.0。
 
+## [0.11.0] - 2026-12-11
+
+博客与后台缺口的第一批落地：新增 5 个可组合组件，`Table` 补工具栏、搜索与服务端分页，同时把新增组件的键盘、焦点、加载态与动效补齐。全部为新增能力，没有删除或改名公开 API；升级后旧代码保持原样即可。
+
+### 新增 Added
+
+- **确认弹窗**：`ConfirmDialog` + `ConfirmProvider` + `useConfirm()`，支持 Promise 式 `if (await confirm(...))`；提供 `tone`、`icon`、`loading`、补充内容与提交中禁止关闭。
+- **表单弹窗与分段**：`FormDialog` 固定头尾、正文滚动、默认取消 / 提交脚注与 `⌘/Ctrl+Enter`；`FormSection` 提供 plain / card 两种外观与可关闭的轻量入场。
+- **命令面板**：`Command` / `CommandDialog`，输入过滤、分组、方向键移动、Enter 选择、命中词高亮、滑动选中块与结果 live region；`shouldFilter={false}` 支持外部异步搜索。
+- **锚点目录**：`Anchor` 递归条目、滚动高亮、按 offset 平滑跳转、滑动指示块与目录导轨，支持受控 / 非受控与自定义渲染。
+- **`Table` 增强**：新增 `toolbar`、`searchable` / `searchValue` / `onSearchChange`、`filterRow`，以及服务端分页 `pagination.total` / `pagination.manual`；搜索结果为空时显示专用空态，结果数通过 live region 播报。
+- **公开入口**：组件数 89 → 94；新增 5 个组件子路径，构建与预览 API 自动生成。
+- **预览与文档**：新增 5 个 demo、任务入口、注册表分组、`skill.md` 索引与 `docs/hooks.md` 钩子清单。
+
+### 变更 Changed
+
+- **`Table` 搜索体验**：使用 `useDeferredValue` 让大表键入保持即时，检索期间显示「检索中…」，结果数随过滤结果更新；服务端分页下不在本地二次过滤。
+- **弹窗提交体验**：`ConfirmDialog` / `FormDialog` 的提交按钮改用 `LoadingButton`，加载时保持宽度并禁用重复提交；提交中不接受遮罩 / Esc 关闭。
+- **新增组件动效**：`Command` / `Anchor` 的选中块使用共享布局动画，减弱动效下退化为静态高亮；`FormSection` 入场动画可通过 `animated={false}` 关闭。
+- **文档计数**：README、契约、需求文档与测试中的组件数同步到 94。
+
+### 修复 Fixed
+
+- **确认弹窗 Promise 收尾**：提交中关闭弹窗不再把 Promise 留在未决状态；取消、Esc、遮罩与确认都会收尾。
+- **命令面板可访问名称**：命中词高亮后仍保留完整条目名称，读屏与键盘选择不受影响。
+- **搜索结果空态**：过滤后无结果时显示「没有匹配的结果」，不再误用通用空数据文案。
+
+### 升级与使用 Upgrading & Usage
+
+- **安装**：`npm i @heikeson/starui@0.11.0`，无新增依赖，无删除 / 改名公开 API；旧代码不需要迁移。
+- **新组件按需引入**：
+
+```tsx
+import { ConfirmProvider, useConfirm } from "@heikeson/starui/confirm-dialog";
+import { Command, CommandDialog } from "@heikeson/starui/command";
+import { Anchor } from "@heikeson/starui/anchor";
+```
+
+- **`Table` 可选增强**：不传 `toolbar` / `searchable` / `pagination.total` 时行为与 0.10.0 一致；服务端分页传 `pagination={{ page, pageSize, total, manual: true, onPageChange }}`，`dataSource` 只放当前页。
+- **回滚**：锁回 `0.10.0`；无数据、配置与样式入口变更。
+
+### 完整变更 Full Changelog
+
+**Full Changelog**: [v0.10.0...v0.11.0](../../compare/v0.10.0...v0.11.0)
+
+---
+
 ## [0.10.0] - 2026-12-11
 
 材质切换从「瞬间换一套皮肤」升级为可编排的整页过渡：材质包可以声明替换偏好与自己的 `::view-transition-*` 动画，15 套内置材质各自给出硬切、淡化、揭幕、扫描或液团表现。新增能力全部可选，不接入仍与 0.9.0 一致；有一处行为变了——嵌套 `ThemeProvider` 之间不再互相穿透，先看「升级与使用」。
