@@ -213,12 +213,12 @@ use PascalCase.
 | Interface | `toolbar` → Toolbar · `stat` → Stat |
 | Data | `chart` → Chart · `description-list` → DescriptionList · `timeline` → Timeline · `sortable` → Sortable · `sortable-board` → SortableBoard |
 | Interaction | `sortable-tree` → SortableTree · `split-pane` → SplitPane, SplitPaneMobile · `context-menu` → ContextMenu |
-| Form | `form` → Form, FormItem, useForm · `input` → Input · `textarea` → Textarea · `label` → Label · `select` → Select · `checkbox` → Checkbox · `radio-group` → RadioGroup, Radio · `switch` → Switch · `segmented` → Segmented · `rate` → Rate · `upload` → Upload · `calendar` → Calendar, CalendarAgenda · `date-picker` → DatePicker · `time-picker` → TimePicker · `date-time-picker` → DateTimePicker |
+| Form | `form` → Form, FormItem, useForm · `form-section` → FormSection · `form-dialog` → FormDialog · `input` → Input · `textarea` → Textarea · `label` → Label · `select` → Select · `checkbox` → Checkbox · `radio-group` → RadioGroup, Radio · `switch` → Switch · `segmented` → Segmented · `rate` → Rate · `upload` → Upload · `calendar` → Calendar, CalendarAgenda · `date-picker` → DatePicker · `time-picker` → TimePicker · `date-time-picker` → DateTimePicker |
 | Feedback | `toast` → ToastProvider, useToast · `alert` → Alert · `spinner` → Spinner · `progress` → Progress · `skeleton` → Skeleton · `empty-state` → EmptyState · `success-check` → SuccessCheck · `notification-badge` → NotificationBadge · `countdown` → Countdown · `loading-overlay` → LoadingOverlay · `page-loader` → PageLoader |
 | Motion | `accordion` → Accordion family · `blur-fade` → BlurFade · `stagger` → Stagger · `tilt-card` → TiltCard · `spotlight-card` → SpotlightCard · `shine-border` → ShineBorder · `magnetic` → Magnetic · `marquee` → Marquee · `shimmer-text` → ShimmerText · `typewriter` → Typewriter · `number-ticker` → NumberTicker · `cursor` → Cursor · `hold-to-confirm` → HoldToConfirm · `copy-button` → CopyButton · `loading-button` → LoadingButton · `page-transition` → PageTransition · `swap-transition` → SwapTransition |
 | Layout | `card` → Card family · `scroll-area` → ScrollArea · `table` → Table · `carousel` → Carousel · `code-block` → CodeBlock, CodeStyleProvider · `background` → Background · `dot-pattern` → DotPattern · `ornament` → Ornament, OrnamentDefs · `footer` → Footer |
-| Overlay | `dialog` → Dialog family · `drawer` → Drawer, DrawerClose · `popover` → Popover family · `tooltip` → Tooltip |
-| Navigation | `tabs` → Tabs family · `pagination` → Pagination · `steps` → Steps · `back-top` → BackTop |
+| Overlay | `dialog` → Dialog family · `confirm-dialog` → ConfirmDialog, ConfirmProvider, useConfirm · `drawer` → Drawer, DrawerClose · `popover` → Popover family · `tooltip` → Tooltip |
+| Navigation | `tabs` → Tabs family · `pagination` → Pagination · `steps` → Steps · `command` → Command, CommandDialog · `anchor` → Anchor · `back-top` → BackTop |
 | Theme | `theme-provider` → ThemeProvider, StylePackProvider, useStylePacks, style packs · `theme-toggle` → ThemeToggle |
 
 Prefer these over hand-rolled markup. A missing component is a reason to
@@ -232,12 +232,12 @@ compose the existing ones, not to copy their internals.
 | Page frame and header | `AppShell`, `PageHeader`, `Toolbar`, `Breadcrumb` |
 | Layout | `Stack`, `Grid`, `SplitPane`, `AspectRatio`, `Separator` |
 | Cards, metrics, key-value, history | `Card`, `Stat`, `DescriptionList`, `Timeline` |
-| Forms | `Form`, `Input`, `Textarea`, `Label`, `Select`, `Checkbox`, `RadioGroup`, `Switch`, `Segmented`, `Rate`, `Upload` |
+| Forms | `Form`, `FormSection`, `FormDialog`, `Input`, `Textarea`, `Label`, `Select`, `Checkbox`, `RadioGroup`, `Switch`, `Segmented`, `Rate`, `Upload` |
 | Dates and time | `Calendar`, `CalendarAgenda`, `DatePicker`, `TimePicker`, `DateTimePicker`, `Countdown`, `Time` |
-| Overlays | `Dialog`, `Drawer`, `Popover`, `Tooltip`, `ContextMenu`, `ImageLightbox` |
+| Overlays | `Dialog`, `ConfirmDialog`, `Drawer`, `Popover`, `Tooltip`, `ContextMenu`, `ImageLightbox` |
 | Feedback | `Toast`, `Alert`, `EmptyState`, `Skeleton`, `Spinner`, `Progress`, `SuccessCheck`, `NotificationBadge` |
 | Loading states | `LoadingOverlay`, `PageLoader`, `PageTransition`, `SwapTransition`, `Skeleton`, `Spinner` |
-| Navigation | `Tabs`, `Pagination`, `Accordion`, `Steps`, `BackTop` |
+| Navigation | `Tabs`, `Pagination`, `Accordion`, `Steps`, `Command`, `Anchor`, `BackTop` |
 | Data and drag | `Table`, `Chart`, `Sortable`, `SortableBoard`, `SortableTree` |
 | Motion and decoration | `BlurFade`, `Stagger`, `TiltCard`, `SpotlightCard`, `Marquee`, `Typewriter`, `NumberTicker`, `ShimmerText`, `ShineBorder`, `Magnetic`, `Cursor` |
 

@@ -52,6 +52,9 @@ export function TableDemo() {
         dataSource={ROWS}
         rowKey={(row) => row.id}
         pagination={{ pageSize: 5 }}
+        searchable
+        searchPlaceholder="搜索部署 / 分支"
+        toolbar={<Tag>共 {ROWS.length} 条</Tag>}
         className="w-full"
       />
 

@@ -41,12 +41,12 @@ export const demoGroups = [
   { id: "interface", label: "界面", hint: "工具栏与指标" },
   { id: "data", label: "数据", hint: "图表、键值表、时间轴与排序" },
   { id: "interaction", label: "交互", hint: "层级排序、可调分栏与上下文菜单" },
-  { id: "form", label: "表单", hint: "输入、多行、勾选、单选、分段、评分、选择、上传、日历、日期、日期时间、时间与表单" },
+  { id: "form", label: "表单", hint: "输入、多行、勾选、单选、分段、评分、选择、上传、日历、日期、日期时间、表单、表单分段与表单弹窗" },
   { id: "feedback", label: "反馈", hint: "提示条、轻提示、加载、进度、骨架、空状态、倒计时" },
   { id: "motion", label: "动效", hint: "跑马灯、错峰、流光、打字机、3D、聚光与光标" },
   { id: "layout", label: "布局", hint: "容器、滚动区、表格、轮播、点阵、背景、页脚与代码块" },
-  { id: "overlay", label: "浮层", hint: "弹层、抽屉、气泡与提示" },
-  { id: "navigation", label: "导航", hint: "步骤条、分页与回到顶部" },
+  { id: "overlay", label: "浮层", hint: "弹层、确认弹窗、抽屉、气泡与提示" },
+  { id: "navigation", label: "导航", hint: "步骤条、分页、命令面板、锚点目录与回到顶部" },
   { id: "theme", label: "主题", hint: "令牌覆盖与明暗" },
 ] as const;
 
@@ -600,6 +600,36 @@ export const demos: DemoEntry[] = [
     name: "Context Menu",
     group: "interaction",
     summary: "右键或键盘触发，portal 视口夹取；方向键循环、禁用项跳过、Esc 归还焦点。",
+  },
+  {
+    id: "confirm-dialog",
+    name: "Confirm Dialog",
+    group: "overlay",
+    summary: "受控确认弹窗 + Promise 式 useConfirm；危险语气、加载态与补充内容槽位。",
+  },
+  {
+    id: "form-section",
+    name: "Form Section",
+    group: "form",
+    summary: "长表单的标题 / 说明 / 操作区分段，plain 与 card 两种外观。",
+  },
+  {
+    id: "form-dialog",
+    name: "Form Dialog",
+    group: "form",
+    summary: "固定头尾、正文滚动的表单弹窗，默认取消 / 提交脚注与加载态。",
+  },
+  {
+    id: "command",
+    name: "Command",
+    group: "navigation",
+    summary: "输入过滤、分组、方向键移动与 Enter 选择；CommandDialog 覆盖 Ctrl+K 场景。",
+  },
+  {
+    id: "anchor",
+    name: "Anchor",
+    group: "navigation",
+    summary: "递归目录 + 滚动高亮，点击按 offset 平滑跳转，支持受控与自定义条目。",
   },
 ];
 

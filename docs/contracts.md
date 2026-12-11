@@ -18,7 +18,7 @@
 规则：
 
 - `src/components/index.ts` 是公开组件清单的唯一来源。
-- `scripts/library-entries.ts` 从该文件生成构建表，不靠手工维护 83 条入口。
+- `scripts/library-entries.ts` 从该文件生成构建表，不靠手工维护 94 条入口。
 - 组件子路径只提供 ESM。需要 `require()` 时使用根入口，避免每个组件复制一份 CJS 公共代码。
 - `package.json#exports`、构建表与 `scripts/verify-package.mjs` 必须同时通过；
   `src/components/package-contract.test.ts` 防止三者漂移。
@@ -43,7 +43,7 @@ import { Button, Card } from "@heikeson/starui";
    `prefers-color-scheme`、字体族覆盖之外的宿主主题接管。
 2. **受控状态成对使用**：`value` / `defaultValue` / `onValueChange`、`open` / `defaultOpen` /
    `onOpenChange`、`checked` / `defaultChecked` / `onCheckedChange` 不要混用两套来源。
-3. **交互组件放在客户端边界**：发布产物里 89 个组件子路径入口都带 `"use client"`（构建期补齐，
+3. **交互组件放在客户端边界**：发布产物里 94 个组件子路径入口都带 `"use client"`（构建期补齐，
    源码里带状态的组件同样声明了该指令），RSC 里可以直接导入；根入口刻意不带指令，
    `cn`、`useControllableState` 这类工具仍能在服务端调用。
 4. **不要给弹层祖先加 `transform` / `filter` / `backdrop-filter`**：这些属性会改变

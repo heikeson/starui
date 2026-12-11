@@ -27,7 +27,7 @@ export const taskEntries: TaskEntry[] = [
     id: "form",
     title: "做一组表单",
     description: "输入、选择、校验与提交反馈放在同一条路径里。",
-    components: ["form", "input", "select", "checkbox", "switch", "upload"],
+    components: ["form", "form-section", "form-dialog", "input", "select", "checkbox", "switch", "upload"],
   },
   {
     id: "date",
@@ -45,7 +45,7 @@ export const taskEntries: TaskEntry[] = [
     id: "overlay",
     title: "弹层与反馈",
     description: "对话框、抽屉、气泡、Toast 和空状态一起考虑。",
-    components: ["dialog", "drawer", "popover", "toast", "alert", "empty-state"],
+    components: ["dialog", "confirm-dialog", "drawer", "popover", "toast", "alert", "empty-state"],
   },
   {
     id: "drag",
@@ -57,7 +57,7 @@ export const taskEntries: TaskEntry[] = [
     id: "navigate",
     title: "组织导航",
     description: "标签页、折叠面板、步骤条和回到顶部按场景选择。",
-    components: ["tabs", "accordion", "steps", "pagination", "back-top"],
+    components: ["tabs", "accordion", "steps", "command", "anchor", "pagination", "back-top"],
   },
   {
     id: "motion",
