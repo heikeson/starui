@@ -2,6 +2,7 @@
   "name": "@heikeson/starui",
   "version": "0.11.0",
   "description": "StarUI —— React 19 的可组合组件库，Tailwind v4 可选，令牌驱动并支持安装即用。",
+  "author": "heikeson",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -19,7 +20,17 @@
     "dist",
     "!dist/**/*.test.*",
     "!dist/**/*.spec.*",
-    "!dist/**/__tests__/**"
+    "!dist/**/__tests__/**",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "docs/README.md",
+    "docs/getting-started.md",
+    "docs/contracts.md",
+    "docs/hooks.md",
+    "docs/theming.md",
+    "docs/deprecations.md",
+    "docs/components"
   ],
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",

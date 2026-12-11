@@ -518,6 +518,7 @@ starui/
 
 ## 文档
 
+- [包内文档索引](docs/README.md)
 - [快速开始](docs/getting-started.md)
 - [公开契约](docs/contracts.md)
 - [主题与令牌](docs/theming.md)
@@ -527,6 +528,8 @@ starui/
 - [仓库 Skill](.agents/skills/starui-component-dev/SKILL.md)
 - [贡献指南](CONTRIBUTING.md)
 - [变更记录](CHANGELOG.md)
+
+npm 包会包含 `README.md`、`CHANGELOG.md`、`LICENSE` 与 `docs/` 下的使用、契约、钩子、主题与弃用文档；预览站、测试与需求草稿不随包发布。
 
 ### 只在本地发
 

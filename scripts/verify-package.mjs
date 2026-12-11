@@ -25,6 +25,29 @@ for (const file of required) {
   if (!existsSync(resolve(root, file))) failures.push(`缺少产物：${file}`);
 }
 
+// 发布包不只包含 dist：使用文档与公开契约要随包安装，且必须在 files 白名单里
+const packageDocs = [
+  "README.md",
+  "CHANGELOG.md",
+  "LICENSE",
+  "docs/README.md",
+  "docs/getting-started.md",
+  "docs/contracts.md",
+  "docs/hooks.md",
+  "docs/theming.md",
+  "docs/deprecations.md",
+  "docs/components",
+];
+for (const file of packageDocs) {
+  if (!existsSync(resolve(root, file))) failures.push(`缺少发布文档：${file}`);
+  if (!Array.isArray(pkg.files) || !pkg.files.includes(file)) {
+    failures.push(`package.json files 未包含发布文档：${file}`);
+  }
+}
+if (!existsSync(resolve(root, "docs/components/button.md"))) {
+  failures.push("缺少组件文档示例：docs/components/button.md");
+}
+
 for (const name of componentNames) {
   for (const file of [
     `dist/components/${name}/index.js`,

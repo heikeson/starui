@@ -27,6 +27,28 @@ describe("包入口契约", () => {
     }
   });
 
+  it("发布包包含使用文档与公开契约", () => {
+    const docs = [
+      "README.md",
+      "CHANGELOG.md",
+      "LICENSE",
+      "docs/README.md",
+      "docs/getting-started.md",
+      "docs/contracts.md",
+      "docs/hooks.md",
+      "docs/theming.md",
+      "docs/deprecations.md",
+      "docs/components",
+    ];
+    const files = pkg.files ?? [];
+
+    for (const file of docs) {
+      expect(files, `package.json files 缺少 ${file}`).toContain(file);
+      expect(existsSync(resolve(file)), `发布文件不存在：${file}`).toBe(true);
+    }
+    expect(existsSync(resolve("docs/components/button.md"))).toBe(true);
+  });
+
   it("根入口、组件、样式包与运行时契约都进入同一张构建表", () => {
     expect(entries.index).toBe("src/index.ts");
     expect(entries["style-pack"]).toBe("src/components/theme-provider/style-pack.ts");

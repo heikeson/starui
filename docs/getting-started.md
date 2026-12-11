@@ -150,42 +150,13 @@ import { Button, Card } from "@heikeson/starui";
   `import { pixelStylePack } from "@heikeson/starui/style-packs/pixel"` 后，将
   `pixelStylePack` 传给 `packs` 或调用 `register()`，该材质包的 CSS、令牌和 32 枚字形才进入应用。
 
-## 6. 本地预览与静态输出
-
-仓库自带预览站，直接渲染 `src` 源码并即时热更新：
-
-```bash
-npm install
-npm run dev        # http://localhost:5173
-```
-
-- 左侧按「基础 / 框架 / 容器 / 界面 / 数据 / 交互 / 表单 / 反馈 / 动效 / 布局 / 浮层 / 导航 / 主题」分组；
-  `/` 聚焦搜索、`Esc` 清空；
-- `#overview` 是组件概览，`#button` 这类锚点直达组件；顶栏可切 320 / 768 / 1024 / 全宽、
-  7 套配色、自定义主色、亮暗与样式包；
-- 组件页的 API 表由 TSX 类型定义自动生成，源码与 API 在同一检查区切换。
-
-需要一份不依赖服务端的静态站时：
-
-```powershell
-npm run preview:build   # 输出到 preview/dist
-npm run preview:serve   # 本地检查静态产物（4173 端口）
-```
-
-静态包使用 hash 路由，API、源码与组件目录都会写进产物，不需要服务端重写。
-预览站只消费公开入口，不直接引用组件内部文件，避免「预览对了、包是错的」。
-
-`#guide` 是面向首次接入者的「安装与使用」页：安装命令、样式入口二选一、按需引入、
-ThemeProvider 与样式包都能在同一页看到。需要让 AI 直接使用这套组件时，把预览站的
-`/skill.md` 链接和一句需求一起交给 AI 即可。
-
-## 7. 服务端组件（RSC）注意
+## 6. 服务端组件（RSC）注意
 
 带状态的组件（`Switch`、`Tabs`、`Dialog`、`Toast`、`Avatar`）文件首行有 `"use client"`，可以直接在 RSC 里作为客户端边界引入；纯展示组件（`Button`、`Card`、`Badge`、`Skeleton`、`Separator`、`Progress`）不带指令，可在服务端渲染。
 
 需要交互时，把使用它们的那一层标 `"use client"`。
 
-## 8. 排错
+## 7. 排错
 
 | 现象 | 原因 |
 |---|---|
