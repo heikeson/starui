@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Table, type TableColumn } from "./table";
 
@@ -56,5 +56,59 @@ describe("Table", () => {
     await userEvent.click(screen.getByRole("button", { name: "下一页" }));
 
     expect(screen.getByText("部署 6")).toBeVisible();
+  });
+
+  it("搜索过滤行并在无结果时显示专用空态", async () => {
+    render(
+      <Table
+        columns={columns}
+        dataSource={rows}
+        rowKey={(row) => row.id}
+        searchable
+        searchPlaceholder="搜索部署"
+      />,
+    );
+
+    await userEvent.type(screen.getByRole("searchbox", { name: "搜索表格" }), "失败");
+    await waitFor(() => expect(screen.queryByText("部署 A")).toBeNull());
+    expect(screen.getByText("部署 B")).toBeVisible();
+    expect(screen.getByText("1 条")).toBeVisible();
+
+    await userEvent.clear(screen.getByRole("searchbox", { name: "搜索表格" }));
+    await userEvent.type(screen.getByRole("searchbox", { name: "搜索表格" }), "不存在");
+    await waitFor(() => expect(screen.getByText("没有匹配的结果")).toBeVisible());
+  });
+
+  it("自定义 filterRow 与工具栏插槽", async () => {
+    render(
+      <Table
+        columns={columns}
+        dataSource={rows}
+        rowKey={(row) => row.id}
+        searchable
+        filterRow={(row, query) => row.status === query}
+        toolbar={<button type="button">批量操作</button>}
+      />,
+    );
+
+    expect(screen.getByRole("button", { name: "批量操作" })).toBeVisible();
+    await userEvent.type(screen.getByRole("searchbox", { name: "搜索表格" }), "失败");
+    await waitFor(() => expect(screen.queryByText("部署 A")).toBeNull());
+    expect(screen.getByText("部署 B")).toBeVisible();
+  });
+
+  it("服务端分页按 total 计算页数且不切片", () => {
+    render(
+      <Table
+        columns={columns}
+        dataSource={rows}
+        rowKey={(row) => row.id}
+        pagination={{ page: 2, pageSize: 2, total: 10, manual: true }}
+      />,
+    );
+
+    expect(screen.getByText("部署 A")).toBeVisible();
+    expect(screen.getByText("部署 B")).toBeVisible();
+    expect(screen.getByRole("button", { name: "第 5 页" })).toBeVisible();
   });
 });

@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useDeferredValue, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Pagination } from "../pagination";
 import { Checkbox } from "../checkbox";
+import { Input } from "../input";
 import { cn } from "../../lib/cn";
 import { DURATION, EXIT_MARGIN } from "../../lib/motion";
 
@@ -35,6 +36,13 @@ export interface TablePagination {
   page?: number;
   /** 页码变化回调 */
   onPageChange?: (page: number) => void;
+  /** 服务端总条数；传入后按它计算总页数 */
+  total?: number;
+  /**
+   * 服务端分页：`dataSource` 已是当前页数据，组件不再切片。
+   * 默认 false，保持既有的客户端分页行为。
+   */
+  manual?: boolean;
 }
 
 /** 行选择配置 */
@@ -84,8 +92,37 @@ export interface TableProps<T> {
   sortable?: boolean;
   /** 展开行 */
   expandable?: TableExpandable<T>;
+  /** 工具栏内容，渲染在表格上方 */
+  toolbar?: ReactNode;
+  /** 显示内置搜索框 */
+  searchable?: boolean;
+  /** 搜索框占位文案，默认「搜索…」 */
+  searchPlaceholder?: string;
+  /** 受控搜索词 */
+  searchValue?: string;
+  /** 非受控初始搜索词 */
+  defaultSearchValue?: string;
+  /** 搜索词变化回调 */
+  onSearchChange?: (value: string) => void;
+  /** 自定义行过滤；不传时按行内字符串 / 数字字段包含匹配 */
+  filterRow?: (row: T, query: string) => boolean;
   /** 追加到表格根节点的类名 */
   className?: string;
+}
+
+/**
+ * 默认行过滤：把行内字符串与数字字段拼起来做包含匹配。
+ * @param row 行数据
+ * @param query 搜索词
+ * @returns 是否匹配
+ */
+function defaultRowFilter<T>(row: T, query: string): boolean {
+  const needle = query.toLowerCase();
+  return Object.values(row as Record<string, unknown>).some((value) =>
+    typeof value === "string" || typeof value === "number"
+      ? String(value).toLowerCase().includes(needle)
+      : false,
+  );
 }
 
 const ALIGN_CLASS = {
@@ -125,10 +162,21 @@ export function Table<T>({
   rowSelection,
   sortable = false,
   expandable,
+  toolbar,
+  searchable = false,
+  searchPlaceholder = "搜索…",
+  searchValue,
+  defaultSearchValue = "",
+  onSearchChange,
+  filterRow,
   className,
 }: TableProps<T>) {
-  const pageSize = pagination ? (pagination.pageSize ?? 10) : Math.max(dataSource.length, 1);
+  const paginationOptions = pagination === false ? undefined : pagination;
+  const pageSize = paginationOptions
+    ? (paginationOptions.pageSize ?? 10)
+    : Math.max(dataSource.length, 1);
   const [internalPage, setInternalPage] = useState(1);
+  const [internalSearch, setInternalSearch] = useState(defaultSearchValue);
   const [sort, setSort] = useState<SortState>(null);
   const [internalSelected, setInternalSelected] = useState<Array<string | number>>(
     rowSelection?.defaultSelectedRowKeys ?? [],
@@ -137,7 +185,19 @@ export function Table<T>({
     expandable?.defaultExpandedRowKeys ?? [],
   );
   const page = pagination && pagination.page ? pagination.page : internalPage;
-  const totalPages = Math.max(1, Math.ceil(dataSource.length / pageSize));
+  const searchText = searchValue ?? internalSearch;
+  // 大表输入时让过滤晚一拍，保持键入即时；搜索结果条数用 deferred 值保持一致
+  const deferredSearch = useDeferredValue(searchText);
+  const searching = deferredSearch !== searchText;
+  const filtered = useMemo(() => {
+    const query = deferredSearch.trim();
+    // 服务端分页时搜索由调用方完成，组件不再二次过滤当前页
+    if (!searchable || !query || paginationOptions?.manual) return dataSource;
+    const matcher = filterRow ?? defaultRowFilter;
+    return dataSource.filter((row) => matcher(row, query));
+  }, [dataSource, deferredSearch, filterRow, paginationOptions?.manual, searchable]);
+  const totalRows = paginationOptions?.total ?? filtered.length;
+  const totalPages = Math.max(1, Math.ceil(totalRows / pageSize));
   const safePage = Math.min(page, totalPages);
 
   const keyOf = (row: T, index: number): string | number => rowKey?.(row, index) ?? index;
@@ -147,21 +207,27 @@ export function Table<T>({
   const expandedSet = new Set(expandedKeys);
 
   const sorted = useMemo(() => {
-    if (!sort) return dataSource;
+    if (!sort) return filtered;
     const column = columns.find((item) => item.key === sort.key);
-    if (!column) return dataSource;
+    if (!column) return filtered;
     const factor = sort.direction === "asc" ? 1 : -1;
-    return [...dataSource].sort((a, b) => {
+    return [...filtered].sort((a, b) => {
       if (column.sorter) return column.sorter(a, b) * factor;
       const left = String((a as Record<string, unknown>)[column.key] ?? "");
       const right = String((b as Record<string, unknown>)[column.key] ?? "");
       return left.localeCompare(right, "zh-CN") * factor;
     });
-  }, [columns, dataSource, sort]);
+  }, [columns, filtered, sort]);
 
-  const rows = pagination
+  const rows = paginationOptions && !paginationOptions.manual
     ? sorted.slice((safePage - 1) * pageSize, safePage * pageSize)
     : sorted;
+
+  function changeSearch(next: string) {
+    if (searchValue === undefined) setInternalSearch(next);
+    onSearchChange?.(next);
+    if (pagination && pagination.page === undefined) setInternalPage(1);
+  }
 
   function changePage(next: number) {
     if (pagination && pagination.page === undefined) setInternalPage(next);
@@ -209,6 +275,8 @@ export function Table<T>({
   });
 
   const colSpan = columns.length + (rowSelection ? 1 : 0) + (expandable ? 1 : 0);
+  const emptyContent =
+    searchable && deferredSearch.trim() && filtered.length === 0 ? "没有匹配的结果" : empty;
 
   return (
     <div
@@ -216,9 +284,38 @@ export function Table<T>({
       data-size={size}
       data-striped={String(striped)}
       data-bordered={String(bordered)}
+      data-searching={searching ? "true" : undefined}
       data-star-scroll=""
       className={cn("flex min-w-0 flex-col gap-1", className)}
     >
+      {toolbar || searchable ? (
+        <div
+          data-star-table-toolbar=""
+          className="flex flex-wrap items-center gap-2 pb-1"
+        >
+          {searchable ? (
+            <Input
+              type="search"
+              value={searchText}
+              placeholder={searchPlaceholder}
+              aria-label="搜索表格"
+              aria-busy={searching || undefined}
+              onChange={(event) => changeSearch(event.target.value)}
+              className="h-9 w-full sm:w-64"
+            />
+          ) : null}
+          {toolbar ? (
+            <div className="flex flex-wrap items-center gap-2">{toolbar}</div>
+          ) : null}
+          <span
+            data-star-table-result-count=""
+            aria-live="polite"
+            className="ml-auto text-xs text-[var(--star-fg-3)]"
+          >
+            {searching ? "检索中…" : `${totalRows} 条`}
+          </span>
+        </div>
+      ) : null}
       <div
         data-star-scroll=""
         data-star-table-scroll=""
@@ -227,6 +324,7 @@ export function Table<T>({
       >
         <table
           data-star-table-element=""
+          aria-busy={searching || loading || undefined}
           className={cn(
             "w-full min-w-max border-collapse",
             size === "sm" ? "text-xs" : size === "lg" ? "text-base" : "text-sm",
@@ -345,7 +443,7 @@ export function Table<T>({
             {rows.length === 0 ? (
               <tr>
                 <td colSpan={colSpan} className="px-4 py-10 text-center text-xs text-[var(--star-fg-3)]">
-                  {empty}
+                  {emptyContent}
                 </td>
               </tr>
             ) : (
@@ -451,10 +549,10 @@ export function Table<T>({
         </table>
       </div>
 
-      {pagination && dataSource.length > pageSize ? (
+      {pagination && totalRows > pageSize ? (
         <div className="flex justify-end pt-1">
           <Pagination
-            total={dataSource.length}
+            total={totalRows}
             pageSize={pageSize}
             page={safePage}
             onPageChange={changePage}
