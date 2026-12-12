@@ -2,6 +2,36 @@
 
 > 本文件只在发布版本（`chore(release)` 提交）时更新，非发版一律禁止修改；不设 `## [Unreleased]` 区块。版本号按语义化版本编号，格式遵循 Keep a Changelog 1.1.0。
 
+## [0.12.0] - 2026-12-12
+
+新增六个面向博客场景的组件（分享面板、分享海报、二维码、评论列表、对话、路由进度条），按钮开放配色槽位并给 15 套材质包补齐状态色。全部为新增能力，已发布 API 无删除或改名；升级后旧代码保持原样即可。
+
+### 新增 Added
+
+- **分享组件**：`SharePanel` 无遮罩双栏分享弹层（渠道按钮复用 `Button`，支持 `onClose` / `url` / `posterEnabled` / `onShared`）、`SharePoster` 海报预览与下载、`QRCode` 四态二维码（支持 `state` / `dataUrl` / `onBack`）。
+- **互动组件**：`CommentList` 扁平化评论列表（根卡片 + 虚线平铺回复 + 统一缩进 + 待审核徽标）、`ChatList` / `ChatMessage` 对话列表。
+- **导航组件**：`RouteProgress` 视口边缘路由进度条，不传 `active` 时自动监听同源导航。
+- **按钮配色槽位**：`Button` 新增 `color`，支持 `primary / success / warning / danger / info` 五槽位与任意品牌色；槽位色经 `--star-btn-bg / hover / fg / ring` 交给材质包，不传时渲染不变。
+- **材质包状态色**：15 套材质包补齐 success / warning / info 的 `hover / fg / ring` 子令牌；geometric / comic / cel / macos / liquid-glass / clay 的按钮填充接入槽位变量，`plain` 走全局默认。
+
+### 修复 Fixed
+
+- **macOS 危险按钮**：原被通用半透明底规则盖成与主色一致；现按系统红实心显示（`#FF453A`），仅调整选择器优先级，颜色令牌未变。
+- **液态玻璃危险按钮**：同因退回玻璃底色；现恢复红色玻璃染色并保留折射与高光。
+
+### 升级与使用 Upgrading & Usage
+
+- **数据库**：无。
+- **配置**：无。
+- **镜像**：无容器镜像，产物是 npm 包 `@heikeson/starui@0.12.0`。
+- **回滚**：锁回 `0.11.1`；新增组件不引入即无影响，`Button` 未传 `color` 时渲染与旧版逐像素一致。
+
+### 完整变更 Full Changelog
+
+**Full Changelog**: [v0.11.1...v0.12.0](../../compare/v0.11.1...v0.12.0)
+
+---
+
 ## [0.11.1] - 2026-12-11
 
 npm 包不再只含产物：使用文档、公开契约与变更记录随包安装，离线也能查到引入方式、钩子清单与升级说明。没有公开 API 变更，升级后旧代码不需要改。
