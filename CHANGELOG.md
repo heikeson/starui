@@ -2,6 +2,37 @@
 
 > 本文件只在发布版本（`chore(release)` 提交）时更新，非发版一律禁止修改；不设 `## [Unreleased]` 区块。版本号按语义化版本编号，格式遵循 Keep a Changelog 1.1.0。
 
+## [0.14.0] - 2026-12-12
+
+新增圆角槽位、分页链接形态、字体图标、打字机与软键盘适配钩子、浮层外壳定制，全部是可选能力，旧调用无需改动；唯一视觉变化是窄屏分页按钮放大到 44px。
+
+### 新增 Added
+
+- **控件圆角槽位**：`Input` / `Textarea` 新增 `radius`（`sm / md / lg / full` 或任意 CSS 长度），与 `Button` 的 `radius` 共用同一套槽位与令牌映射，材质包改 `design.radius` 后三者一起跟随，无需逐包适配。
+- **分页链接形态**：`Pagination` 新增 `hrefBuilder`，提供后页码与上一页 / 下一页渲染为 `<a href>`（无 JS 可跳转、可被抓取），不再触发 `onPageChange`；同时新增 `totalPages`，可直接指定总页数并优先于 `total` / `pageSize` 的换算。
+- **字体图标**：`Icon` 新增 `font`，传入字体类名（如自托管 FontAwesome 的 `fa-solid fa-house`）即按 `<i>` 渲染字形并跳过内置 SVG 解析，尺寸与色调沿用原有属性。
+- **打字机钩子**：新增 `useTypewriter`，只输出播放状态（`visibleText` / `done`），文本与无障碍结构由宿主组装；首帧输出全文保证 SSR 可读，客户端绘制前归零，减弱动效与禁用时直接显示全文且不触发 `onComplete`。
+- **打字机循环播放**：`useTypewriter` 支持 `loop` / `pauseMs` / `deleteIntervalMs`，每轮播完停顿后逐字删除再重打，`onComplete` 每轮触发一次。
+- **软键盘适配钩子**：新增 `useVisualViewportFit(ref, active)`，浮层展开时把可视视口高度与上偏移写成元素上的 `--star-vvh` / `--star-vvt`，收起或键盘隐藏即清理；无 `visualViewport` 的环境保持回退值。`Dialog` 与 `Drawer`（overlay）已内置，键盘弹出时居中面板上移、贴底面板抬到键盘上方。
+- **浮层外壳定制**：`PopoverContent` 新增 `bodyClassName`，可覆盖面板本体的圆角 / 边框 / 底色 / 内边距 / 阴影以还原宿主自有浮层规格；`className` 仍只作用于定位层。
+
+### 变更 Changed
+
+- **分页移动端触控尺寸**：窄屏（`max-sm`）下页码与上一页 / 下一页按钮由 36px 放大到 44px 见方，桌面尺寸不变。
+
+### 升级与使用 Upgrading & Usage
+
+- **安装**：`npm i @heikeson/starui@0.14.0`；peer 依赖未变（React ≥ 18.2，Tailwind CSS ≥ 4 仍只在用 `styles.css` 时需要）。
+- **样式**：`styles.css` / `styles.standalone.css` 用法不变，本次未新增或改名令牌；`useVisualViewportFit` 只往浮层元素写 `--star-vvh` / `--star-vvt` 供内置样式消费，宿主无需配置。
+- **破坏性**：无；新增属性与钩子均可选，窄屏分页按钮由 36px 加到 44px 属视觉变化。
+- **回滚**：锁回 `0.13.1`。
+
+### 完整变更 Full Changelog
+
+**Full Changelog**: [v0.13.1...v0.14.0](../../compare/v0.13.1...v0.14.0)
+
+---
+
 ## [0.13.1] - 2026-12-12
 
 恢复确认弹窗的点遮罩与下拉关闭默认行为，并开放为可配置属性。默认交互回到 0.12.0 的习惯，升级后无需改动。
@@ -12,9 +43,7 @@
 
 ### 升级与使用 Upgrading & Usage
 
-- **数据库**：无。
-- **配置**：无。
-- **镜像**：无容器镜像，产物是 npm 包 `@heikeson/starui@0.13.1`。
+- **安装**：`npm i @heikeson/starui@0.13.1`；依赖未变，新增的 `closeOnBackdrop` / `dragToClose` 都在需要时再传。
 - **回滚**：锁回 `0.13.0`。
 
 ### 完整变更 Full Changelog
@@ -41,9 +70,7 @@
 
 ### 升级与使用 Upgrading & Usage
 
-- **数据库**：无。
-- **配置**：无。
-- **镜像**：无容器镜像，产物是 npm 包 `@heikeson/starui@0.13.0`。
+- **安装**：`npm i @heikeson/starui@0.13.0`；依赖未变；新增两档状态层令牌（`--star-state-hover` / `--star-state-press`），15 套材质包内置，宿主不用配。
 - **回滚**：锁回 `0.12.0`；唯一行为变更是确认弹窗不再响应点遮罩与下拉关闭，如有依赖请改用取消按钮或 Esc。
 
 ### 完整变更 Full Changelog
@@ -71,9 +98,7 @@
 
 ### 升级与使用 Upgrading & Usage
 
-- **数据库**：无。
-- **配置**：无。
-- **镜像**：无容器镜像，产物是 npm 包 `@heikeson/starui@0.12.0`。
+- **安装**：`npm i @heikeson/starui@0.12.0`；依赖未变；六个新组件走子路径按需引入（如 `@heikeson/starui/share-panel`），`Button` 不传 `color` 时沿用旧外观。
 - **回滚**：锁回 `0.11.1`；新增组件不引入即无影响，`Button` 未传 `color` 时渲染与旧版逐像素一致。
 
 ### 完整变更 Full Changelog
@@ -98,9 +123,7 @@ npm 包不再只含产物：使用文档、公开契约与变更记录随包安�
 
 ### 升级与使用 Upgrading & Usage
 
-- **数据库**：无。
-- **配置**：无。
-- **镜像**：无容器镜像，产物是 npm 包 `@heikeson/starui@0.11.1`。
+- **安装**：`npm i @heikeson/starui@0.11.1`；依赖未变；`docs/`、`README.md`、`CHANGELOG.md` 现在随包装入，离线也能查引入方式与钩子清单。
 - **回滚**：锁回 `0.11.0`；包内容变化不影响运行时。
 
 ### 完整变更 Full Changelog
@@ -380,7 +403,7 @@ transitionSurface({
 
 ## [0.5.0] - 2026-12-07
 
-组件库从 30 个扩到 69 个：补齐表单、数据展示、浮层导航与框架容器，新增 7 套内置配色，预览页重做为单组件详情工作台。动效运行时改由 `motion` 承担，并引入 `dayjs` 处理日期；升级需重新安装依赖，无数据库与配置变更。
+组件库从 30 个扩到 69 个：补齐表单、数据展示、浮层导航与框架容器，新增 7 套内置配色，预览页重做为单组件详情工作台。动效运行时改由 `motion` 承担，并引入 `dayjs` 处理日期；升级需重新安装依赖。
 
 ### 新增 Added
 

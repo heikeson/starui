@@ -114,6 +114,7 @@ docs(theming): 补充状态色对比度说明
 1. 质量门禁：`npm run verify`（typecheck + lint + test + build）全绿。
 2. 对齐版本号：`package.json` 的 `version`（不带 `v`）、`package-lock.json` 顶层与 `packages[""].version`、`README.md` 的「当前版本」、git tag（带 `v`）四处一致。
 3. 写 `CHANGELOG.md` 本版段（只在发版时写，倒序，最新在上）：六类变更 + `### 升级与使用 Upgrading & Usage` + `### 完整变更 Full Changelog`。
+   「升级与使用」按组件库写四项，每项回答「使用方要不要动手」，没有影响的写「无」：**安装**（`npm i @heikeson/starui@x.y.z`、peer 依赖有无变动）、**样式**（CSS 入口是否需重新引入、令牌有无新增或改名）、**破坏性**（无则写「无」，有则按下方约定给「改前 → 改后」迁移示例）、**回滚**（锁回上一版本）。数据库、配置、镜像与本仓库无关，不写。
 4. `git commit -m "chore(release): 版本 x.y.z"`。
 5. 打签名附注 tag：`git tag -a vx.y.z -m "版本 x.y.z"`。
 6. 推送按维护者指令分开执行：`git push origin main`、`git push origin vx.y.z`；不加 `--tags`，不改写已发布的 tag。推送 tag 后 release 工作流先跑 `npm run verify` 再 `npm publish --provenance`，随后从 CHANGELOG 抽版本段建 GitHub Release。
