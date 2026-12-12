@@ -29,8 +29,8 @@ export interface DialogProps {
   defaultOpen?: boolean;
   /** 展开态变化回调（含 Esc 关闭） */
   onOpenChange?: (open: boolean) => void;
-  /** 标题：必填，保证弹层有可访问名称 */
-  title: string;
+  /** 标题：保证弹层有可访问名称；不传时头区不渲染，须以 `ariaLabel` 兜底 */
+  title?: string;
   /** 描述 */
   description?: string;
   /** 右上角内置关闭按钮，默认 true */
@@ -47,12 +47,16 @@ export interface DialogProps {
   dragThreshold?: number;
   /** 是否播放入场 / 退场动画，默认 true */
   animated?: boolean;
+  /** 无标题时的可访问名称；标题走 `title` 时不生效 */
+  ariaLabel?: string;
   /** 内容 */
   children?: ReactNode;
   /** 面板尺寸，默认 md */
   size?: "sm" | "md" | "lg" | "full";
   /** 语义语气 */
   tone?: "default" | "danger";
+  /** ARIA 角色，默认 dialog；不可逆确认用 alertdialog 让读屏强提醒 */
+  role?: "dialog" | "alertdialog";
   /** 垂直居中，默认 true；false 时靠上 */
   centered?: boolean;
   /** 面板额外类名 */
@@ -81,8 +85,10 @@ export function Dialog({
   dragToClose = true,
   dragThreshold = 96,
   animated = true,
+  ariaLabel,
   size = "md",
   tone = "default",
+  role = "dialog",
   centered = true,
   children,
   className,
@@ -150,7 +156,9 @@ export function Dialog({
   return (
     <dialog
       ref={ref}
-      aria-labelledby={titleId}
+      role={role}
+      aria-labelledby={title ? titleId : undefined}
+      aria-label={!title && ariaLabel ? ariaLabel : undefined}
       aria-describedby={description ? descriptionId : undefined}
       data-star-dialog=""
       data-star-motion=""
@@ -210,10 +218,11 @@ export function Dialog({
           </div>
         ) : null}
 
-        <header
-          data-star-dialog-header=""
-          className="relative shrink-0 border-b border-[var(--star-border)] px-5 py-4 pr-14"
-        >
+        {title || description || showClose ? (
+          <header
+            data-star-dialog-header=""
+            className="relative shrink-0 border-b border-[var(--star-border)] px-5 py-4 pr-14"
+          >
           <DialogTitle id={titleId}>{title}</DialogTitle>
           {description ? (
             <DialogDescription id={descriptionId} className="mt-1">
@@ -238,16 +247,19 @@ export function Dialog({
               <CloseGlyph className="size-4" />
             </button>
           ) : null}
-        </header>
+          </header>
+        ) : null}
 
-        <div
-          ref={bodyRef}
-          data-star-motion=""
-          data-star-scroll=""
-          className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4 [scrollbar-gutter:stable] max-sm:pb-[calc(1rem+env(safe-area-inset-bottom))]"
-        >
-          {children}
-        </div>
+        {children != null ? (
+          <div
+            ref={bodyRef}
+            data-star-motion=""
+            data-star-scroll=""
+            className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4 [scrollbar-gutter:stable] max-sm:pb-[calc(1rem+env(safe-area-inset-bottom))]"
+          >
+            {children}
+          </div>
+        ) : null}
 
         {footer ? (
           <footer

@@ -21,6 +21,7 @@ import { Button } from "../button";
 import { Dialog } from "../dialog";
 import { Icon } from "../icon";
 import { LoadingButton } from "../loading-button";
+import { cn } from "../../lib/cn";
 
 /** 确认语气 */
 export type ConfirmTone = "default" | "danger";
@@ -75,28 +76,34 @@ export function ConfirmDialog({
   confirmDisabled = false,
   onConfirm,
 }: ConfirmDialogProps) {
-  const showLead = icon !== false && (children !== undefined || icon !== undefined);
 
   return (
     <div data-star-confirm-dialog="" className="contents">
       <Dialog
         open={open}
         onOpenChange={(next) => {
-          // 提交中不接受遮罩 / Esc 关闭，避免请求已发出但弹窗先消失
+          // 提交中不接受遮罩 / Esc / 关闭键，避免请求已发出但弹窗先消失
           if (!next && loading) return;
           onOpenChange(next);
         }}
-        title={title}
-        description={description}
+        showClose={false}
+        size="sm"
+        ariaLabel={title}
         tone={tone}
-        closeOnBackdrop={!loading}
-        dragToClose={!loading}
+        role={tone === "danger" ? "alertdialog" : "dialog"}
+        closeOnBackdrop={false}
+        dragToClose={false}
+        className={cn(
+          "[&>[data-star-dialog-footer]]:border-t-0 [&>[data-star-dialog-footer]]:px-6 [&>[data-star-dialog-footer]]:pt-1 [&>[data-star-dialog-footer]]:pb-5",
+          "[&>[data-star-scroll]]:px-6 [&>[data-star-scroll]]:py-5",
+        )}
         footer={
           <>
             <Button
               variant="outline"
               onClick={() => onOpenChange(false)}
               disabled={loading}
+              className="min-w-20"
             >
               {cancelText}
             </Button>
@@ -107,34 +114,40 @@ export function ConfirmDialog({
               loadingLabel={loadingText}
               onClick={onConfirm}
               disabled={confirmDisabled}
+              className="min-w-20"
             >
               {confirmText}
             </LoadingButton>
           </>
         }
       >
-        {showLead ? (
-          <div data-star-confirm-dialog-lead="" className="flex items-start gap-3">
+        {/* 内容区：图标与标题 / 描述 / 补充内容为单一分组，不留空带 */}
+        <div data-star-confirm-dialog-lead="" className="flex items-start gap-3.5">
+          {icon !== false ? (
             <span
               data-star-confirm-dialog-icon=""
               data-tone={tone}
               className={
                 tone === "danger"
-                  ? "inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-[var(--star-danger-soft)] text-[var(--star-danger)]"
-                  : "inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-[var(--star-info-soft)] text-[var(--star-info)]"
+                  ? "mt-0.5 inline-flex size-10 shrink-0 items-center justify-center rounded-[var(--star-radius-md)] bg-[var(--star-danger-soft)] text-[var(--star-danger)]"
+                  : "mt-0.5 inline-flex size-10 shrink-0 items-center justify-center rounded-[var(--star-radius-md)] bg-[var(--star-primary-soft)] text-[var(--star-primary)]"
               }
             >
-              {icon ?? <Icon name={tone === "danger" ? "alert" : "info"} size={18} />}
+              {icon ?? <Icon name={tone === "danger" ? "alert" : "info"} size={20} />}
             </span>
+          ) : null}
+          <div className="min-w-0 flex-1 pt-0.5">
+            <h2 className="text-base font-semibold leading-6 tracking-[-0.01em] text-[var(--star-fg)]">
+              {title}
+            </h2>
+            {description ? (
+              <p className="mt-2.5 text-sm leading-relaxed text-[var(--star-fg-2)]">{description}</p>
+            ) : null}
             {children ? (
-              <div className="min-w-0 flex-1 text-sm leading-relaxed text-[var(--star-fg-2)]">
-                {children}
-              </div>
+              <div className="mt-3.5 text-sm leading-relaxed text-[var(--star-fg-2)]">{children}</div>
             ) : null}
           </div>
-        ) : (
-          children
-        )}
+        </div>
       </Dialog>
     </div>
   );
@@ -175,10 +188,13 @@ const ConfirmContext = createContext<ConfirmFn | null>(null);
 export function ConfirmProvider({ children }: ConfirmProviderProps) {
   const [options, setOptions] = useState<ConfirmOptions | null>(null);
   const resolverRef = useRef<((ok: boolean) => void) | null>(null);
+  /** 关闭退场动画期间冻结上一份内容，避免面板闪成空壳 */
+  const lastOptionsRef = useRef<ConfirmOptions | null>(null);
 
   const confirm = useCallback<ConfirmFn>((next) => {
     // 同一时刻只保留一个请求，后到者先把前一个按「取消」收尾，避免 Promise 悬挂
     resolverRef.current?.(false);
+    lastOptionsRef.current = next;
     return new Promise<boolean>((resolve) => {
       resolverRef.current = resolve;
       setOptions(next);
@@ -192,6 +208,9 @@ export function ConfirmProvider({ children }: ConfirmProviderProps) {
     resolve?.(ok);
   }, []);
 
+  // 打开中用当前请求；关闭退场时沿用上一份内容
+  const shown = options ?? lastOptionsRef.current;
+
   const value = useMemo(() => confirm, [confirm]);
 
   return (
@@ -202,14 +221,14 @@ export function ConfirmProvider({ children }: ConfirmProviderProps) {
         onOpenChange={(open) => {
           if (!open) settle(false);
         }}
-        title={options?.title ?? ""}
-        description={options?.description}
-        confirmText={options?.confirmText}
-        cancelText={options?.cancelText}
-        tone={options?.tone}
+        title={shown?.title ?? ""}
+        description={shown?.description}
+        confirmText={shown?.confirmText}
+        cancelText={shown?.cancelText}
+        tone={shown?.tone}
         onConfirm={() => settle(true)}
       >
-        {options?.children}
+        {shown?.children}
       </ConfirmDialog>
     </ConfirmContext.Provider>
   );
