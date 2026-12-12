@@ -48,6 +48,10 @@ export interface ConfirmDialogProps {
   loadingText?: string;
   /** 语气：danger 同时作用于弹层边框与确认按钮，默认 default */
   tone?: ConfirmTone;
+  /** 点击遮罩是否关闭，默认 true；提交中一律不响应 */
+  closeOnBackdrop?: boolean;
+  /** 窄屏下拉是否关闭，默认 true；提交中一律禁用 */
+  dragToClose?: boolean;
   /** 提交中 */
   loading?: boolean;
   /** 禁止确认 */
@@ -72,6 +76,8 @@ export function ConfirmDialog({
   cancelText = "取消",
   loadingText = "处理中…",
   tone = "default",
+  closeOnBackdrop = true,
+  dragToClose = true,
   loading = false,
   confirmDisabled = false,
   onConfirm,
@@ -91,8 +97,8 @@ export function ConfirmDialog({
         ariaLabel={title}
         tone={tone}
         role={tone === "danger" ? "alertdialog" : "dialog"}
-        closeOnBackdrop={false}
-        dragToClose={false}
+        closeOnBackdrop={closeOnBackdrop && !loading}
+        dragToClose={dragToClose && !loading}
         className={cn(
           "[&>[data-star-dialog-footer]]:border-t-0 [&>[data-star-dialog-footer]]:px-6 [&>[data-star-dialog-footer]]:pt-1 [&>[data-star-dialog-footer]]:pb-5",
           "[&>[data-star-scroll]]:px-6 [&>[data-star-scroll]]:py-5",
@@ -167,6 +173,10 @@ export interface ConfirmOptions {
   cancelText?: string;
   /** 语气 */
   tone?: ConfirmTone;
+  /** 点击遮罩是否关闭，默认 true */
+  closeOnBackdrop?: boolean;
+  /** 窄屏下拉是否关闭，默认 true */
+  dragToClose?: boolean;
 }
 
 /** 命令式确认函数：确认返回 true，取消 / Esc / 遮罩返回 false */
@@ -226,6 +236,8 @@ export function ConfirmProvider({ children }: ConfirmProviderProps) {
         confirmText={shown?.confirmText}
         cancelText={shown?.cancelText}
         tone={shown?.tone}
+        closeOnBackdrop={shown?.closeOnBackdrop ?? true}
+        dragToClose={shown?.dragToClose ?? true}
         onConfirm={() => settle(true)}
       >
         {shown?.children}
