@@ -416,6 +416,28 @@
   animation: none;
 }
 
+/* 表格行进场：新增 / 首次渲染的行淡入并上浮 4px；opt-in，由表根 data-row-motion 开启 */
+@keyframes star-row-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+[data-star-table][data-row-motion="true"] [data-star-table-row] {
+  animation: star-row-in var(--star-duration) var(--star-ease-out) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-star-table][data-row-motion="true"] [data-star-table-row] {
+    animation: none;
+  }
+}
+
 /*
  * 减弱动效。
  *

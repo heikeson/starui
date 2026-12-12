@@ -80,6 +80,8 @@ export interface TableProps<T> {
   size?: "sm" | "md" | "lg";
   /** 斑马纹 */
   striped?: boolean;
+  /** 行进场动画：新增 / 首次渲染的行淡入并上浮 4px，默认关 */
+  rowMotion?: boolean;
   /** 显示纵向边框 */
   bordered?: boolean;
   /** 表头吸顶 */
@@ -156,6 +158,7 @@ export function Table<T>({
   empty = "暂无数据",
   size = "md",
   striped = false,
+  rowMotion = false,
   bordered = false,
   stickyHeader = false,
   maxHeight,
@@ -285,6 +288,7 @@ export function Table<T>({
       data-striped={String(striped)}
       data-bordered={String(bordered)}
       data-searching={searching ? "true" : undefined}
+      data-row-motion={rowMotion ? "true" : undefined}
       data-star-scroll=""
       className={cn("flex min-w-0 flex-col gap-1", className)}
     >

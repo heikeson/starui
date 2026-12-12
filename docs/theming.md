@@ -45,9 +45,30 @@
 | `--star-breathe-duration` | 呼吸类无限动画周期：骨架、点阵、时间轴待办共用 | 4500ms | 同左 |
 | `--star-text-3xs/2xs/xs/base/2xl` | 9 / 10 / 11 / 13 / 26px 五档字号（`@theme` 映射为 `text-star-3xs` 等工具类；12 / 14 / 16 用 `text-xs` / `text-sm` / `text-base`） | 9 / 10 / 11 / 13 / 26px | 同左 |
 | `--star-ease` | 标准缓动 | `cubic-bezier(.16,1,.3,1)` | 同左 |
+| `--star-state-hover` / `--star-state-press` | 交互状态层透明度（M3）：hover / 按下与焦点，供 `color-mix(in srgb, currentColor var(--star-state-hover), transparent)` 混色 | `8%` / `10%` | 同左 |
 | `--star-z-sticky ～ --star-z-cursor` | 层叠阶梯：吸顶 / 气泡 / 进度条 / 日历 / 门户 / 菜单 / 拖拽 / 提示 / 光标 | 20 / 40 / 60 / 65 / 70 / 75 / 80 / 90 / 100 | 同左 |
 
 上表的时长与曲线都能通过 `design.motion` 覆盖，数字按 ms（`breathe-duration` 也按 ms）。`ease*` 保持字符串原样。
+
+### 动效令牌语义表
+
+时长四档与缓动语义（对齐 Material 3 与微交互通行标准）：
+
+| 场景 | 令牌 | 值 |
+|---|---|---|
+| 按压回弹收尾、拖拽收尾 | `--star-duration-instant` | 80ms |
+| 颜色 / 边框过渡、hover 底色、图标切换 | `--star-duration-fast` | 120ms |
+| 默认过渡：Tooltip、开关、行进场 | `--star-duration` | 180ms |
+| 面板展开、卡片进场、弹窗退场 | `--star-duration-slow` | 320ms |
+
+| 场景 | 令牌 |
+|---|---|
+| 屏内往返（指示块滑动、阴影增强） | `--star-ease-standard` |
+| 入场（淡入、上浮、展开） | `--star-ease-out` |
+| 退场（淡出、收起） | `--star-ease-in` |
+| 通用（组件默认缓动） | `--star-ease` |
+
+选型规则：同一动作全站只用同一个令牌；过冲与回弹交给 `lib/motion.ts` 的弹簧（CSS 弹性缓动已按设计决策移除，避免发飘）；无限循环动画（转圈、呼吸、跑马灯）不走本阶梯，各有专属周期令牌；`prefers-reduced-motion` 下由 foundation 压平，循环动画在 `base/animations.css` 显式关闭。
 
 令牌值会写入作用域 `<style>`，因此 `ThemeProvider` 的 `tokens` / `darkTokens` / `design.vars`
 会在写入前做校验：名字只允许字母、数字、下划线与连字符，值里出现 `;` `}` `<` `>`
