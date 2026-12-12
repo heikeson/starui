@@ -17,13 +17,22 @@ export interface UseTypewriterOptions {
   replayKey?: string | number;
   /** 逐字播放完成时触发一次；跳过播放（禁用 / 减弱动效 / 空文本）时不触发 */
   onComplete?: () => void;
+  /**
+   * 循环播放，默认 false：播完停顿 `pauseMs` 后逐字删除至空，再从头重打。
+   * 开启后 `done` 只表示「本轮已播完」，`onComplete` 每轮播完触发一次。
+   */
+  loop?: boolean;
+  /** 循环模式：每轮播完后的停顿（毫秒），默认 1600 */
+  pauseMs?: number;
+  /** 循环模式：删除阶段的间隔（毫秒），默认与 `intervalMs` 相同 */
+  deleteIntervalMs?: number;
 }
 
 /** useTypewriter 状态 */
 export interface TypewriterState {
   /** 当前应显示的文本 */
   visibleText: string;
-  /** 是否已播完（用于移除光标等收尾） */
+  /** 是否已播完（循环模式下指本轮播完） */
   done: boolean;
 }
 
@@ -45,11 +54,16 @@ export function useTypewriter({
   enabled = true,
   replayKey,
   onComplete,
+  loop = false,
+  pauseMs = 1600,
+  deleteIntervalMs,
 }: UseTypewriterOptions): TypewriterState {
   const chars = useMemo(() => Array.from(text), [text]);
   const total = chars.length;
   // 首屏与服务端输出保持一致：初始可见全文，进而在布局阶段（绘制前）归零重播
   const [visibleCount, setVisibleCount] = useState(total);
+  /** 循环播放的阶段：打字 / 停顿 / 删除（非循环时恒为 typing） */
+  const [phase, setPhase] = useState<"typing" | "holding" | "deleting">("typing");
   // 经 ref 读取回调，避免回调身份变化打断定时器或重复触发
   const onCompleteRef = useRef(onComplete);
   onCompleteRef.current = onComplete;
@@ -61,17 +75,49 @@ export function useTypewriter({
     const playing = enabled && total > 0 && !reduceMotion;
     if (playing) tickedRef.current = false;
     setVisibleCount(playing ? 0 : total);
-  }, [enabled, total, text, intervalMs, stepChars, replayKey]);
+    // 重播 / 换文本 / 切循环时阶段一律回到打字；减弱动效下不进入循环删除
+    setPhase("typing");
+  }, [enabled, total, text, intervalMs, stepChars, replayKey, loop]);
 
   useEffect(() => {
-    if (!enabled || visibleCount >= total) return;
+    if (!enabled || phase !== "typing" || visibleCount >= total) return;
     tickedRef.current = true;
     const timer = setTimeout(
       () => setVisibleCount((count) => Math.min(total, count + Math.max(1, stepChars))),
       Math.max(1, intervalMs),
     );
     return () => clearTimeout(timer);
-  }, [enabled, visibleCount, total, intervalMs, stepChars]);
+  }, [enabled, phase, visibleCount, total, intervalMs, stepChars]);
+
+  // 本轮打满且开启循环：进入停顿阶段（减弱动效下不循环）
+  useEffect(() => {
+    if (!loop || !enabled || total === 0 || phase !== "typing" || visibleCount < total) return;
+    if (prefersReducedMotion()) return;
+    setPhase("holding");
+  }, [loop, enabled, total, phase, visibleCount]);
+
+  // 停顿结束：开始逐字删除
+  useEffect(() => {
+    if (!loop || !enabled || phase !== "holding") return;
+    const timer = setTimeout(() => setPhase("deleting"), Math.max(0, pauseMs));
+    return () => clearTimeout(timer);
+  }, [loop, enabled, phase, pauseMs]);
+
+  // 删除阶段：逐字回退到空
+  useEffect(() => {
+    if (!enabled || phase !== "deleting" || visibleCount <= 0) return;
+    const timer = setTimeout(
+      () => setVisibleCount((count) => Math.max(0, count - Math.max(1, stepChars))),
+      Math.max(1, deleteIntervalMs ?? intervalMs),
+    );
+    return () => clearTimeout(timer);
+  }, [enabled, phase, visibleCount, stepChars, deleteIntervalMs, intervalMs]);
+
+  // 删空即回到打字阶段，进入下一轮
+  useEffect(() => {
+    if (phase !== "deleting" || visibleCount > 0) return;
+    setPhase("typing");
+  }, [phase, visibleCount]);
 
   useEffect(() => {
     const done = visibleCount >= total;

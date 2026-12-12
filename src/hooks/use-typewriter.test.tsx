@@ -10,6 +10,9 @@ function Probe({
   enabled,
   replayKey,
   onComplete,
+  loop,
+  pauseMs,
+  deleteIntervalMs,
 }: {
   text: string;
   intervalMs: number;
@@ -17,8 +20,21 @@ function Probe({
   enabled?: boolean;
   replayKey?: string;
   onComplete?: () => void;
+  loop?: boolean;
+  pauseMs?: number;
+  deleteIntervalMs?: number;
 }) {
-  const state = useTypewriter({ text, intervalMs, stepChars, enabled, replayKey, onComplete });
+  const state = useTypewriter({
+    text,
+    intervalMs,
+    stepChars,
+    enabled,
+    replayKey,
+    onComplete,
+    loop,
+    pauseMs,
+    deleteIntervalMs,
+  });
   return (
     <span data-testid="out" data-done={state.done ? "1" : "0"}>
       {state.visibleText}
@@ -83,6 +99,44 @@ describe("useTypewriter", () => {
     tick(2);
     expect(getByTestId("out").textContent).toBe("ab");
     expect(onComplete).toHaveBeenCalledTimes(2);
+  });
+
+  it("loop：播完停顿后逐字删除并重打，每轮触发一次 onComplete", () => {
+    vi.useFakeTimers();
+    const onComplete = vi.fn();
+    const { getByTestId } = render(
+      <Probe text="ab" intervalMs={10} loop pauseMs={10} onComplete={onComplete} />,
+    );
+    const out = () => getByTestId("out").textContent;
+
+    /** 最多推进 times 拍，直到文本等于 target */
+    function tickUntilText(target: string, times = 12) {
+      for (let i = 0; i < times; i += 1) {
+        if (out() === target) return true;
+        tick(1);
+      }
+      return out() === target;
+    }
+
+    expect(tickUntilText("ab")).toBe(true);
+    expect(onComplete).toHaveBeenCalledTimes(1);
+    // 停顿后开始删除：先出现空文本，再自动重打到全文
+    expect(tickUntilText("")).toBe(true);
+    expect(tickUntilText("ab")).toBe(true);
+    expect(onComplete).toHaveBeenCalledTimes(2);
+  });
+
+  it("loop 关闭时不进入删除阶段，完成后保持全文", () => {
+    vi.useFakeTimers();
+    const onComplete = vi.fn();
+    const { getByTestId } = render(
+      <Probe text="ab" intervalMs={10} pauseMs={10} onComplete={onComplete} />,
+    );
+    tick(2);
+    expect(getByTestId("out").textContent).toBe("ab");
+    tick(8);
+    expect(getByTestId("out").textContent).toBe("ab");
+    expect(onComplete).toHaveBeenCalledTimes(1);
   });
 
   it("enabled 为假时直接显示全文且不触发 onComplete", () => {
