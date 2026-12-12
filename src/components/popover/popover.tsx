@@ -212,6 +212,12 @@ export interface PopoverContentProps extends HTMLAttributes<HTMLDivElement> {
   offset?: number;
   /** 距视口边缘的最小留白（px），默认 12；用于窄屏自动回推 */
   collisionPadding?: number;
+  /**
+   * 定制浮层外壳（面板本体）的类名，追加在库默认外观之后：
+   * 宿主可覆盖圆角 / 边框 / 底色 / 内边距 / 阴影，还原自有浮层规格（如页眉下拉的 overlay 面板）。
+   * 不传时保持库默认外观。注意 `className` 作用在定位层，两类名不要混用。
+   */
+  bodyClassName?: string;
 }
 
 /**
@@ -224,6 +230,7 @@ export interface PopoverContentProps extends HTMLAttributes<HTMLDivElement> {
  */
 export function PopoverContent({
   className,
+  bodyClassName,
   children,
   side = "bottom",
   align = "center",
@@ -395,6 +402,7 @@ export function PopoverContent({
       className={cn(
         "relative rounded-[var(--star-radius-md)] border border-[var(--star-border)] bg-[var(--star-surface)] text-[var(--star-fg)] shadow-[var(--star-shadow-pop)]",
         size === "sm" ? "p-2 text-xs" : "p-3 text-sm",
+        bodyClassName,
       )}
     >
       <div

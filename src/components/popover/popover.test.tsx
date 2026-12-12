@@ -4,6 +4,18 @@ import userEvent from "@testing-library/user-event";
 import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from "./popover";
 
 describe("Popover", () => {
+  it("bodyClassName 作用在面板本体，可覆盖库默认外观", () => {
+    render(
+      <Popover defaultOpen>
+        <PopoverTrigger>打开</PopoverTrigger>
+        <PopoverContent bodyClassName="bg-transparent p-0 rounded-none">气泡内容</PopoverContent>
+      </Popover>,
+    );
+    const body = screen.getByRole("dialog").querySelector("[data-star-popover-body]");
+    expect(body?.className).toContain("bg-transparent");
+    expect(body?.className).toContain("p-0");
+  });
+
   it("点击触发器展开并回写 aria-expanded", async () => {
     render(
       <Popover>

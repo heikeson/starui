@@ -191,7 +191,7 @@ import { Calendar } from "@heikeson/starui/calendar";
 | `BackTop` | 默认右下角，icon / progress 外观；默认 portal 到 `body`，不会被带 `container-type` 的祖先困住 | `threshold` `position` `variant` `target` `container` |
 | `ScrollArea` | 横 / 纵 / 双向细圆角滚动条，2 尺寸、边缘渐隐；高度默认随内容，`height` 固定、`maxHeight` 只封顶；内层无纵向位移时滚轮继续带动外层 | `orientation` `size` `fade` `height` `maxHeight` `contain` |
 | `Table` | 3 尺寸、斑马纹 / 边框 / 吸顶 / 表体滚动、选中行铺底、选择 / 排序 / 展开；工具栏与内置搜索、自定义行过滤、服务端分页总数；窄屏横向滚动且不阻断外层滚轮 | `columns` `size` `striped` `bordered` `stickyHeader` `maxHeight` `rowSelection` `sortable` `expandable` `toolbar` `searchable` `filterRow` `pagination` |
-| `Popover` | 锚定气泡，click / hover / focus、偏移 / 箭头 / 尺寸、窄屏视口回推 | `trigger` `offset` `arrow` `size` `side` `align` `collisionPadding` |
+| `Popover` | 锚定气泡，click / hover / focus、偏移 / 箭头 / 尺寸、窄屏视口回推；面板外壳可经 `bodyClassName` 换成宿主自有浮层规格（页眉下拉等） | `trigger` `offset` `arrow` `size` `side` `align` `collisionPadding` `bodyClassName` |
 | `Drawer` | 四向抽屉，overlay / push，4 尺寸预设 | `side` `mode` `size` `mask` `dragToClose` |
 | `ThemeProvider` | 7 套配色、3 档圆角、表面样式包选择、令牌覆盖与多主题并联 | `tokens` `darkTokens` `palette` `design` `darkDesign` `shape` `surface` `stylePacks` `colorScheme` `scopes` `activeScope` |
 | `StylePackProvider` | 统一注册 / 注销 / 注入 `StarStylePack`（含包自带的颜色、圆角、字体、阴影、CSS 与图标字形），只加载显式导入并注册的包，并挂载 `OrnamentDefs`；`inject` 可进一步收窄 CSS | `packs` `registry` `inject` |
