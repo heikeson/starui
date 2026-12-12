@@ -9,7 +9,7 @@ import {
   type HTMLAttributes,
   type ReactNode,
 } from "react";
-import { useControllableState, useDragDismiss } from "../../hooks";
+import { useControllableState, useDragDismiss, useVisualViewportFit } from "../../hooks";
 import { cn } from "../../lib/cn";
 import { dragTransform } from "../../lib/drag";
 import { DURATION, EXIT_MARGIN } from "../../lib/motion";
@@ -111,6 +111,9 @@ export function Dialog({
     onDismiss: () => setIsOpen(false),
   });
 
+  // 软键盘适配：展开期间把容器的可视视口高度与上偏移写进 --star-vvh / --star-vvt
+  useVisualViewportFit(ref, isOpen);
+
   // 同步外部状态与原生 dialog 的 open 状态；关闭时等退场动画结束
   useEffect(() => {
     const el = ref.current;
@@ -173,7 +176,8 @@ export function Dialog({
         if (closeOnEscape) setIsOpen(false);
       }}
       className={cn(
-        "m-0 grid h-[100dvh] max-h-none w-screen max-w-none overflow-hidden",
+        "m-0 grid h-[var(--star-vvh,100dvh)] max-h-none w-screen max-w-none overflow-hidden",
+        "mt-[var(--star-vvt,0px)]",
         centered ? "place-items-center" : "place-items-start justify-items-center pt-12 max-sm:items-end max-sm:pt-0",
         "border-0 bg-transparent p-0 backdrop:bg-transparent",
         "max-sm:items-end max-sm:justify-items-center",
@@ -195,14 +199,15 @@ export function Dialog({
         data-star-motion=""
         style={dragStyle ? ({ ...dragStyle } as CSSProperties) : undefined}
         className={cn(
-          "relative z-10 flex max-h-[85vh] flex-col overflow-hidden",
+          "relative z-10 flex max-h-[min(85vh,var(--star-vvh,85vh))] flex-col overflow-hidden",
           size === "sm" && "w-[min(92vw,24rem)]",
           size === "md" && "w-[min(92vw,32rem)]",
           size === "lg" && "w-[min(92vw,48rem)]",
-          size === "full" && "h-[92vh] w-[min(96vw,80rem)] max-h-[92vh]",
+          size === "full" &&
+            "h-[min(92vh,var(--star-vvh,92vh))] w-[min(96vw,80rem)] max-h-[min(92vh,var(--star-vvh,92vh))]",
           "rounded-[var(--star-radius-lg)] border border-[var(--star-border)] bg-[var(--star-surface)]",
           "text-[var(--star-fg)] shadow-[var(--star-shadow-float)]",
-          "max-sm:max-h-[92dvh] max-sm:w-full max-sm:max-w-none max-sm:rounded-b-none",
+          "max-sm:max-h-[min(92dvh,var(--star-vvh,92dvh))] max-sm:w-full max-sm:max-w-none max-sm:rounded-b-none",
           tone === "danger" && "border-[var(--star-danger)]",
           className,
         )}

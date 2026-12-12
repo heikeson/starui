@@ -9,7 +9,7 @@ import {
   type HTMLAttributes,
   type ReactNode,
 } from "react";
-import { useControllableState, useDragDismiss } from "../../hooks";
+import { useControllableState, useDragDismiss, useVisualViewportFit } from "../../hooks";
 import { cn } from "../../lib/cn";
 import { dragTransform, type DragSide } from "../../lib/drag";
 import { DURATION, EXIT_MARGIN } from "../../lib/motion";
@@ -212,6 +212,9 @@ export function Drawer({
   const descriptionId = `${baseId}-drawer-description`;
   const resolvedSize = resolveSize(size, side);
 
+  // 软键盘适配：overlay 展开期间把可视视口高度与上偏移写进 --star-vvh / --star-vvt；
+  // push 模式跟着文档流走，没有固定定位问题，ref 为空时钩子自动不生效
+  useVisualViewportFit(ref, isOpen);
   const dragEnabled = dragToClose && mode === "overlay";
   const { offset, dragging, handlers, consumeSkipExit, reset } = useDragDismiss({
     side,
@@ -382,7 +385,8 @@ export function Drawer({
         if (event.target === ref.current) setIsOpen(false);
       }}
       className={cn(
-        "m-0 h-[100dvh] max-h-none w-screen max-w-none overflow-hidden border-0 bg-transparent p-0",
+        "m-0 h-[var(--star-vvh,100dvh)] max-h-none w-screen max-w-none overflow-hidden border-0 bg-transparent p-0",
+        "mt-[var(--star-vvt,0px)]",
         "backdrop:bg-transparent",
       )}
     >
@@ -407,9 +411,9 @@ export function Drawer({
           "absolute z-10 flex flex-col overflow-hidden bg-[var(--star-surface)] text-[var(--star-fg)]",
           "shadow-[var(--star-shadow-float)]",
           side === "bottom" &&
-            "inset-x-0 bottom-0 max-h-[85dvh] rounded-t-[var(--star-radius-lg)] border-t border-[var(--star-border)]",
+            "inset-x-0 bottom-0 max-h-[min(85dvh,var(--star-vvh,85dvh))] rounded-t-[var(--star-radius-lg)] border-t border-[var(--star-border)]",
           side === "top" &&
-            "inset-x-0 top-0 max-h-[85dvh] rounded-b-[var(--star-radius-lg)] border-b border-[var(--star-border)]",
+            "inset-x-0 top-0 max-h-[min(85dvh,var(--star-vvh,85dvh))] rounded-b-[var(--star-radius-lg)] border-b border-[var(--star-border)]",
           side === "left" &&
             "inset-y-0 left-0 w-[var(--star-drawer-size)] max-w-[90vw] rounded-r-[var(--star-radius-lg)] border-r border-[var(--star-border)]",
           side === "right" &&
