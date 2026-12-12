@@ -16,5 +16,5 @@ Thumbs.db
 preview/dist/
 *.log
 
-# 一次性可视化示例，不入库
-docs/requirements/*示例.html
+
+docs/requirements/

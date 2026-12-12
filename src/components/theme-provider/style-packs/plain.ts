@@ -31,5 +31,18 @@ export const plainStylePack = defineStylePack({
 [data-star-card][data-star-surface="plain"] {
   box-shadow: none;
 }
+
+/* 悬浮：只动描边，不引入投影，与「去投影只留描边」的设计一致 */
+:where([data-star-surface="plain"]) [data-star-card],
+[data-star-card][data-star-surface="plain"] {
+  transition:
+    border-color 150ms var(--star-ease-standard),
+    background-color 150ms var(--star-ease-standard);
+}
+
+:where([data-star-surface="plain"]) [data-star-card]:hover,
+[data-star-card][data-star-surface="plain"]:hover {
+  border-color: var(--star-border-strong);
+}
 `,
 });

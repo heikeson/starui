@@ -325,6 +325,27 @@ html[data-star-surface-transition="replace"][data-star-surface-effect="tech"]::v
   opacity: 0.5;
 }
 
+/* 悬浮：描边泛蓝光、四角括号点亮，沿用 HUD 语言 */
+:where([data-star-surface="tech"]) [data-star-card],
+[data-star-card][data-star-surface="tech"] {
+  transition:
+    border-color 180ms var(--star-ease-standard),
+    box-shadow 180ms var(--star-ease-standard);
+}
+
+:where([data-star-surface="tech"]) [data-star-card]:hover,
+[data-star-card][data-star-surface="tech"]:hover {
+  border-color: color-mix(in srgb, var(--star-primary) 55%, var(--star-border));
+  box-shadow:
+    var(--star-shadow-card),
+    0 0 24px -6px color-mix(in srgb, var(--star-primary) 45%, transparent);
+}
+
+:where([data-star-surface="tech"]) [data-star-card]:hover::after,
+[data-star-card][data-star-surface="tech"]:hover::after {
+  opacity: 1;
+}
+
 @keyframes star-tech-scan {
   from {
     top: -30%;
