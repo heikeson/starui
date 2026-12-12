@@ -190,4 +190,17 @@ describe("Icon", () => {
     const { container } = render(<Icon spin><path d="M12 3v18" /></Icon>);
     expect(container.firstElementChild).toHaveClass("animate-spin");
   });
+
+  it("font 模式渲染字体字形元素而非 SVG", () => {
+    const { container } = render(
+      <Icon font="fa-solid fa-star" name="fa-star" size={18} label="收藏" />,
+    );
+    const icon = container.querySelector("[data-star-icon]") as HTMLElement;
+    expect(icon).toHaveAttribute("data-star-icon-source", "font");
+    expect(icon.querySelector("svg")).toBeNull();
+    const glyph = icon.querySelector("i") as HTMLElement;
+    expect(glyph).toHaveClass("fa-solid", "fa-star");
+    expect(glyph).toHaveStyle({ fontSize: "18px", lineHeight: "1" });
+    expect(screen.getByRole("img", { name: "收藏" })).toBeVisible();
+  });
 });

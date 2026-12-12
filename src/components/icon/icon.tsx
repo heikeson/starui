@@ -70,6 +70,8 @@ export interface IconProps extends HTMLAttributes<HTMLSpanElement> {
   spin?: boolean;
   /** 无障碍名称；不传时视为装饰图标 */
   label?: string;
+  /** 字体图标模式：提供后按该 className 渲染 `<i>`（如自托管 FontAwesome 的 `fa-solid fa-xxx`），不再渲染 SVG */
+  font?: string;
   /** 自定义 SVG 内容；优先于 name */
   children?: ReactNode;
 }
@@ -157,6 +159,7 @@ export function Icon({
   tone = "current",
   spin = false,
   label,
+  font,
   children,
   ...props
 }: IconProps) {
@@ -204,6 +207,31 @@ export function Icon({
       : source === "builtin"
         ? "builtin"
         : undefined;
+
+  // 字体图标模式：直接按 className 渲染字体字形，跳过 SVG 解析
+  if (font) {
+    return (
+      <span
+        role={label ? "img" : undefined}
+        aria-label={label}
+        aria-hidden={label ? undefined : true}
+        data-star-icon=""
+        data-star-icon-name={iconName || undefined}
+        data-star-icon-source="font"
+        data-star-motion=""
+        className={
+          className
+            ? cn(ICON_BASE_CLASS, spin && "animate-spin", TONE_CLASS[tone], className)
+            : spin
+              ? TONE_SPIN_CLASS[tone]
+              : TONE_STILL_CLASS[tone]
+        }
+        {...props}
+      >
+        <i aria-hidden="true" className={font} style={{ fontSize: size, lineHeight: 1 }} />
+      </span>
+    );
+  }
 
   return (
     <span
