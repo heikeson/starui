@@ -174,8 +174,10 @@
 |---|---|---|
 | `useBodyScrollLock(active)` | 锁 `body` 滚动，卸载或 `active` 转假时释放 | 直接写 `body.style.overflow` 在多个浮层叠加时会把页面永久锁死：后开的浮层记下的「原值」是前一个写入的 `hidden`。这里用引用计数，第一个持有者记原值，最后一个释放者才还原 |
 | `acquireBodyScrollLock()` | 上锁并返回释放函数，用于不能在组件里调 hook 的场景 | 同上，与 `useBodyScrollLock` 共用同一份计数 |
+| `useVisualViewportFit(ref, active)` | 软键盘适配：把可视视口高度与上偏移写成元素上的 `--star-vvh` / `--star-vvt`，卸载或键盘收起即清理 | `dvh` 只响应地址栏伸缩，键盘弹出时布局视口不变，固定定位的浮层容器仍按整屏布局，底部面板与固定 footer 被压在键盘下面。浮层容器用 `height: var(--star-vvh, 100dvh)` + `margin-top: var(--star-vvt, 0)` 消费：变量缺失时回退值生效，桌面 / jsdom 无 `visualViewport`，行为与不挂钩子一致。`Dialog` / `Drawer`（overlay）已内置 |
 | `useControllableState` | 受控 / 非受控双模式状态 | 避免每个组件各写一套 `value` + `defaultValue` + `onChange` 分支 |
 | `useInView` | 元素进入视口 | 入场动画统一入口，自带 `once` 与清理 |
+| `useTypewriter({ text, intervalMs, stepChars, enabled, replayKey, onComplete })` | 受控打字机播放状态：返回 `visibleText` / `done`，支持步进与重播键 | `Typewriter` 组件是封闭渲染（自带光标与 a11y 结构、节奏固定），宿主要自定义文本渲染（如 sr-only 全文）、超时步进提速或完成回调时只能自己再写一套定时器——SSR 首帧全文、绘制前归零、减弱动效降级这些细节必然有人漏掉。逐字播放完成才触发 `onComplete`，跳过播放（禁用 / 减弱动效 / 空文本）不触发 |
 | `revealTheme({ apply, origin })` | 以圆形揭幕的方式跑一次主题 / 配色切换 | 揭幕要「在浏览器新旧快照之间同步写 DOM」，还要管 `--star-theme-*` 变量与 `data-star-theme-reveal` 开关属性的收尾。各写一份必然有人漏掉收尾，表现为宿主自己的 View Transition 被残留属性顶掉 |
 | `revealOriginOf(event)` | 把点击 / 键盘事件换算成揭幕原点 | 键盘触发的 `click` 坐标是 0，不换算圆会从视口左上角长出来 |
 | `transitionSurface({ apply, from, to, transition })` | 在整页新旧快照之间执行一次材质替换 | 材质状态、根节点属性和 React 更新必须进同一次同步提交；材质包需要据此拿到临时钩子做像素、扫描或擦除效果 |

@@ -10,3 +10,6 @@ export type {
   UseSurfaceTransitionChange,
   UseSurfaceTransitionOptions,
 } from "./use-surface-transition";
+export { useVisualViewportFit } from "./use-visual-viewport-fit";
+export { useTypewriter } from "./use-typewriter";
+export type { UseTypewriterOptions, TypewriterState } from "./use-typewriter";

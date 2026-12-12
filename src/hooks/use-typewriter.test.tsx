@@ -1,0 +1,107 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { act, render } from "@testing-library/react";
+import { useTypewriter } from "./use-typewriter";
+
+/** 用受控组件把 hook 挂到测试里，并把状态抄送到可见文本与标记 */
+function Probe({
+  text,
+  intervalMs,
+  stepChars,
+  enabled,
+  replayKey,
+  onComplete,
+}: {
+  text: string;
+  intervalMs: number;
+  stepChars?: number;
+  enabled?: boolean;
+  replayKey?: string;
+  onComplete?: () => void;
+}) {
+  const state = useTypewriter({ text, intervalMs, stepChars, enabled, replayKey, onComplete });
+  return (
+    <span data-testid="out" data-done={state.done ? "1" : "0"}>
+      {state.visibleText}
+    </span>
+  );
+}
+
+describe("useTypewriter", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  /** 逐拍推进 fake 时间：每次 tick 的 setState 要 flush 一次才会排下一个定时器 */
+  function tick(times: number) {
+    for (let i = 0; i < times; i += 1) {
+      act(() => {
+        vi.advanceTimersByTime(10);
+      });
+    }
+  }
+
+  it("逐字播出并在完成时触发 onComplete", () => {
+    vi.useFakeTimers();
+    const onComplete = vi.fn();
+    const { getByTestId } = render(
+      <Probe text="abc" intervalMs={10} onComplete={onComplete} />,
+    );
+
+    expect(getByTestId("out").textContent).toBe("");
+
+    tick(3);
+    expect(getByTestId("out").textContent).toBe("abc");
+    expect(getByTestId("out").dataset.done).toBe("1");
+    expect(onComplete).toHaveBeenCalledTimes(1);
+
+    // 已完成后继续走时间不再触发
+    tick(5);
+    expect(onComplete).toHaveBeenCalledTimes(1);
+  });
+
+  it("步进输出：一次推进多个字符", () => {
+    vi.useFakeTimers();
+    const { getByTestId } = render(
+      <Probe text="abcdef" intervalMs={10} stepChars={3} />,
+    );
+
+    tick(2);
+    expect(getByTestId("out").textContent).toBe("abcdef");
+  });
+
+  it("replayKey 变化即从头重播并再次触发 onComplete", () => {
+    vi.useFakeTimers();
+    const onComplete = vi.fn();
+    const { getByTestId, rerender } = render(
+      <Probe text="ab" intervalMs={10} replayKey="v1" onComplete={onComplete} />,
+    );
+    tick(2);
+    expect(onComplete).toHaveBeenCalledTimes(1);
+
+    rerender(<Probe text="ab" intervalMs={10} replayKey="v2" onComplete={onComplete} />);
+    expect(getByTestId("out").textContent).toBe("");
+    tick(2);
+    expect(getByTestId("out").textContent).toBe("ab");
+    expect(onComplete).toHaveBeenCalledTimes(2);
+  });
+
+  it("enabled 为假时直接显示全文且不触发 onComplete", () => {
+    const onComplete = vi.fn();
+    const { getByTestId } = render(
+      <Probe text="abc" intervalMs={10} enabled={false} onComplete={onComplete} />,
+    );
+    expect(getByTestId("out").textContent).toBe("abc");
+    expect(getByTestId("out").dataset.done).toBe("1");
+    expect(onComplete).not.toHaveBeenCalled();
+  });
+
+  it("空文本直接完成但不触发 onComplete", () => {
+    const onComplete = vi.fn();
+    const { getByTestId } = render(
+      <Probe text="" intervalMs={10} onComplete={onComplete} />,
+    );
+    expect(getByTestId("out").textContent).toBe("");
+    expect(getByTestId("out").dataset.done).toBe("1");
+    expect(onComplete).not.toHaveBeenCalled();
+  });
+});
