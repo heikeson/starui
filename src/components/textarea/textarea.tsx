@@ -9,6 +9,7 @@ import {
   type TextareaHTMLAttributes,
 } from "react";
 import { cn } from "../../lib/cn";
+import { resolveControlRadius, type ControlRadius } from "../../lib/control-radius";
 import { customSizeStyle } from "../../lib/control-size";
 
 /** 多行输入尺寸 */
@@ -34,6 +35,8 @@ export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElemen
   showCount?: boolean;
   /** 随内容自动撑高 */
   autoResize?: boolean;
+  /** 圆角槽位：预设档位映射 --star-radius-*，或任意 CSS 长度；缺省随 --star-radius-sm */
+  radius?: ControlRadius;
 }
 
 const SIZE_CLASS: Record<TextareaSize, string> = {
@@ -70,6 +73,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
     resize = "vertical",
     showCount = false,
     autoResize = false,
+    radius,
     onChange,
     rows = 3,
     value,
@@ -125,7 +129,11 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
         !showCount && className,
       )}
       {...props}
-      style={{ ...customSizeStyle(size, "minHeight"), ...style }}
+      style={
+        radius
+          ? { borderRadius: resolveControlRadius(radius), ...customSizeStyle(size, "minHeight"), ...style }
+          : { ...customSizeStyle(size, "minHeight"), ...style }
+      }
     />
   );
 

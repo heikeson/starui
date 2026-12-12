@@ -49,4 +49,11 @@ describe("Textarea", () => {
     fireEvent.change(screen.getByRole("textbox"), { target: { value: "x" } });
     expect(onChange).toHaveBeenCalledTimes(1);
   });
+
+  it("radius 槽位写行内圆角", () => {
+    render(<Textarea aria-label="圆角" radius="lg" />);
+    expect(screen.getByLabelText("圆角")).toHaveStyle({
+      borderRadius: "var(--star-radius-lg)",
+    });
+  });
 });

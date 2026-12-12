@@ -41,4 +41,18 @@ describe("Input", () => {
 
     expect(screen.getByPlaceholderText("自定义")).toHaveStyle({ height: "36px" });
   });
+
+  it("radius 槽位映射令牌或透传任意长度", () => {
+    render(
+      <>
+        <Input radius="full" placeholder="胶囊" />
+        <Input radius="10px" placeholder="定值" />
+      </>,
+    );
+
+    expect(screen.getByPlaceholderText("胶囊")).toHaveStyle({
+      borderRadius: "var(--star-radius-full)",
+    });
+    expect(screen.getByPlaceholderText("定值")).toHaveStyle({ borderRadius: "10px" });
+  });
 });

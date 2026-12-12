@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { cn } from "../../lib/cn";
+import { resolveControlRadius, type ControlRadius } from "../../lib/control-radius";
 import { customSizeStyle } from "../../lib/control-size";
 import { CloseGlyph } from "../icon/glyphs";
 
@@ -40,6 +41,8 @@ export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 
   clearable?: boolean;
   /** 点击清除 */
   onClear?: () => void;
+  /** 圆角槽位：预设档位映射 --star-radius-*，或任意 CSS 长度；缺省随 --star-radius-sm */
+  radius?: ControlRadius;
 }
 
 const SIZE_CLASS: Record<InputSize, string> = {
@@ -74,6 +77,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
     showCount = false,
     clearable = false,
     onClear,
+    radius,
     onChange,
     style,
     type = "text",
@@ -99,6 +103,10 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   };
   const presetSize = typeof size === "number" ? "md" : size;
   const sizeStyle = customSizeStyle(size);
+  // 圆角槽位走内联样式覆盖 rounded 类；带附加区时由外层统一接管圆角，不在内层覆盖
+  const radiusStyle = !addonBefore && !addonAfter && radius
+    ? { borderRadius: resolveControlRadius(radius) }
+    : undefined;
   const fieldClass = cn(
     "w-full min-w-0 bg-transparent text-[var(--star-fg)] placeholder:text-[var(--star-fg-3)]",
     "focus-visible:outline-none",
@@ -121,7 +129,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
         "max-sm:h-11",
         !prefix && !suffix && !showClear && !showCount && className,
       )}
-      style={sizeStyle}
+      style={radiusStyle ? { ...sizeStyle, ...radiusStyle } : sizeStyle}
     >
       {prefix ? (
         <span aria-hidden="true" className="shrink-0 text-[var(--star-fg-3)]">
@@ -189,7 +197,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
             STATUS_BORDER[resolvedStatus],
             className,
           )}
-          style={{ ...sizeStyle, ...style }}
+          style={{ ...sizeStyle, ...radiusStyle, ...style }}
           onChange={handleChange}
           {...props}
         />

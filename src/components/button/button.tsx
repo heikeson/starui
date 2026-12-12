@@ -3,6 +3,7 @@
 import { forwardRef, type ReactNode } from "react";
 import { motion, useReducedMotion, type HTMLMotionProps } from "motion/react";
 import { cn } from "../../lib/cn";
+import { resolveControlRadius, type ControlRadius } from "../../lib/control-radius";
 import { customSizeStyle } from "../../lib/control-size";
 import { SPRING_SNAPPY } from "../../lib/motion";
 import { Spinner } from "../spinner";
@@ -25,15 +26,8 @@ export type ButtonColorSlot = (typeof BUTTON_COLOR_SLOTS)[number];
 /** 按钮配色：槽位名，或任意 CSS 颜色（品牌色，退出材质包适配） */
 export type ButtonColor = ButtonColorSlot | (string & {});
 
-/** 按钮圆角：预设令牌，或任意 CSS 长度 / 函数 */
-export type ButtonRadius = "sm" | "md" | "lg" | "full" | (string & {});
-
-const RADIUS_VALUE: Record<"sm" | "md" | "lg" | "full", string> = {
-  sm: "var(--star-radius-sm)",
-  md: "var(--star-radius-md)",
-  lg: "var(--star-radius-lg)",
-  full: "var(--star-radius-full)",
-};
+/** 按钮圆角：预设令牌，或任意 CSS 长度 / 函数（与 input / textarea 共用同一槽位） */
+export type ButtonRadius = ControlRadius;
 
 interface ButtonVariantOptions {
   type?: ButtonType;
@@ -213,9 +207,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       aria-busy={loading || undefined}
       style={{
         ...customSizeStyle(size),
-        ...(radius
-          ? { borderRadius: RADIUS_VALUE[radius as keyof typeof RADIUS_VALUE] ?? radius }
-          : null),
+        ...(radius ? { borderRadius: resolveControlRadius(radius) } : null),
         ...slotVars,
         ...primaryAlias,
         ...(brand ? { backgroundColor: brand, color: "var(--star-on-brand)" } : null),
