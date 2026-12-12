@@ -67,4 +67,23 @@ describe("Pagination", () => {
 
     expect(onPageChange).toHaveBeenCalledWith(6);
   });
+
+  it("hrefBuilder 链接形态：页码与前后页渲染为 <a>，当前页带 aria-current", () => {
+    render(
+      <Pagination total={60} page={2} hrefBuilder={(p) => `/list?page=${p}`} />,
+    );
+
+    const current = screen.getByRole("link", { name: "第 2 页" });
+    expect(current).toHaveAttribute("href", "/list?page=2");
+    expect(current).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "上一页" })).toHaveAttribute("href", "/list?page=1");
+    expect(screen.getByRole("link", { name: "下一页" })).toHaveAttribute("href", "/list?page=3");
+    expect(screen.queryByRole("link", { name: "第 1 页" })).toHaveAttribute("href", "/list?page=1");
+  });
+
+  it("totalPages 直接指定总页数", () => {
+    render(<Pagination total={0} totalPages={7} page={1} hrefBuilder={(p) => `?p=${p}`} />);
+
+    expect(screen.getByRole("link", { name: "第 7 页" })).toBeInTheDocument();
+  });
 });

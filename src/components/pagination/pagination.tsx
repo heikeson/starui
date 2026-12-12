@@ -47,10 +47,14 @@ export interface PaginationProps {
   pageSize?: number;
   /** 受控页码（1 起） */
   page?: number;
+  /** 直接指定总页数；提供时优先于 total / pageSize 的换算 */
+  totalPages?: number;
   /** 非受控初始页码，默认 1 */
   defaultPage?: number;
   /** 页码变化回调 */
   onPageChange?: (page: number) => void;
+  /** 链接形态：提供后页码与上一页 / 下一页渲染为 `<a href>`（无 JS 可用、可被爬虫抓取），不再响应 onPageChange */
+  hrefBuilder?: (page: number) => string;
   /** 当前页两侧保留的页数，默认 1 */
   siblings?: number;
   /** 是否显示上一页 / 下一页，默认 true */
@@ -76,7 +80,7 @@ export interface PaginationProps {
 }
 
 const BUTTON_BASE =
-  "inline-flex h-9 min-w-9 touch-manipulation items-center justify-center rounded-[var(--star-radius-sm)] px-2 text-sm tabular-nums transition-colors duration-[var(--star-duration)] ease-[var(--star-ease-standard)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]";
+  "inline-flex h-9 max-sm:h-11 max-sm:min-w-11 touch-manipulation items-center justify-center rounded-[var(--star-radius-sm)] px-2 text-sm tabular-nums transition-colors duration-[var(--star-duration)] ease-[var(--star-ease-standard)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]";
 
 /**
  * 分页
@@ -89,8 +93,10 @@ export function Pagination({
   total,
   pageSize = 10,
   page,
+  totalPages: totalPagesProp,
   defaultPage = 1,
   onPageChange,
+  hrefBuilder,
   siblings = 1,
   showPrevNext = true,
   compact = false,
@@ -112,9 +118,20 @@ export function Pagination({
   const [jumpValue, setJumpValue] = useState("");
   const baseId = useId();
   const activePageSize = onPageSizeChange ? pageSize : internalSize;
-  const totalPages = Math.max(1, Math.ceil(total / activePageSize));
+  const totalPages = Math.max(1, totalPagesProp ?? Math.ceil(total / activePageSize));
   const safePage = clamp(current, 1, totalPages);
   const items = buildPaginationItems(safePage, totalPages, siblings);
+  /** 链接形态：页码与前后页渲染 `<a>`，交给浏览器 / 框架路由完整跳转 */
+  const linkMode = typeof hrefBuilder === "function";
+  const prevHref = linkMode && safePage > 1 ? hrefBuilder(safePage - 1) : undefined;
+  const nextHref = linkMode && safePage < totalPages ? hrefBuilder(safePage + 1) : undefined;
+  const navHoverClass =
+    "text-[var(--star-fg-2)] hover:bg-[var(--star-surface-2)] hover:text-[var(--star-fg)]";
+  const navDisabledClass = "pointer-events-none opacity-40 text-[var(--star-fg-2)]";
+  const itemClass = (isActive: boolean) =>
+    isActive
+      ? "relative font-medium text-[var(--star-primary-fg)]"
+      : navHoverClass;
 
   /**
    * 当前页高亮块的位移与宽度。
@@ -174,28 +191,43 @@ export function Pagination({
       )}
     >
       {showPrevNext ? (
-        <button
-          type="button"
-          aria-label="上一页"
-          disabled={safePage <= 1}
-          onClick={() => go(safePage - 1)}
-          className={cn(
-            BUTTON_BASE,
-            "text-[var(--star-fg-2)] hover:bg-[var(--star-surface-2)] hover:text-[var(--star-fg)]",
-            "disabled:pointer-events-none disabled:opacity-40",
-          )}
-        >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            aria-hidden="true"
-            className="size-4"
+        prevHref ? (
+          <a
+            href={prevHref}
+            aria-label="上一页"
+            className={cn(BUTTON_BASE, navHoverClass)}
           >
-            <path d="m14 6-6 6 6 6" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </button>
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              aria-hidden="true"
+              className="size-4"
+            >
+              <path d="m14 6-6 6 6 6" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </a>
+        ) : (
+          <button
+            type="button"
+            aria-label="上一页"
+            disabled={safePage <= 1}
+            onClick={() => go(safePage - 1)}
+            className={cn(BUTTON_BASE, safePage > 1 ? navHoverClass : navDisabledClass)}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              aria-hidden="true"
+              className="size-4"
+            >
+              <path d="m14 6-6 6 6 6" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
+        )
       ) : null}
 
       {simple ? (
@@ -225,6 +257,16 @@ export function Pagination({
               >
                 …
               </span>
+            ) : linkMode ? (
+              <a
+                key={item}
+                href={hrefBuilder(item)}
+                aria-label={`第 ${item} 页`}
+                aria-current={item === safePage ? "page" : undefined}
+                className={cn(BUTTON_BASE, itemClass(item === safePage))}
+              >
+                {item}
+              </a>
             ) : (
               <button
                 key={item}
@@ -232,12 +274,7 @@ export function Pagination({
                 aria-label={`第 ${item} 页`}
                 aria-current={item === safePage ? "page" : undefined}
                 onClick={() => go(item)}
-                className={cn(
-                  BUTTON_BASE,
-                  item === safePage
-                    ? "relative font-medium text-[var(--star-primary-fg)]"
-                    : "text-[var(--star-fg-2)] hover:bg-[var(--star-surface-2)] hover:text-[var(--star-fg)]",
-                )}
+                className={cn(BUTTON_BASE, itemClass(item === safePage))}
               >
                 {item}
               </button>
@@ -247,28 +284,43 @@ export function Pagination({
       )}
 
       {showPrevNext ? (
-        <button
-          type="button"
-          aria-label="下一页"
-          disabled={safePage >= totalPages}
-          onClick={() => go(safePage + 1)}
-          className={cn(
-            BUTTON_BASE,
-            "text-[var(--star-fg-2)] hover:bg-[var(--star-surface-2)] hover:text-[var(--star-fg)]",
-            "disabled:pointer-events-none disabled:opacity-40",
-          )}
-        >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            aria-hidden="true"
-            className="size-4"
+        nextHref ? (
+          <a
+            href={nextHref}
+            aria-label="下一页"
+            className={cn(BUTTON_BASE, navHoverClass)}
           >
-            <path d="m10 6 6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </button>
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              aria-hidden="true"
+              className="size-4"
+            >
+              <path d="m10 6 6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </a>
+        ) : (
+          <button
+            type="button"
+            aria-label="下一页"
+            disabled={safePage >= totalPages}
+            onClick={() => go(safePage + 1)}
+            className={cn(BUTTON_BASE, safePage < totalPages ? navHoverClass : navDisabledClass)}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              aria-hidden="true"
+              className="size-4"
+            >
+              <path d="m10 6 6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
+        )
       ) : null}
 
       {!compact && !simple && total > 0 ? (
