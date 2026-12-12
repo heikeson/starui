@@ -75,11 +75,11 @@
 | `card` | `data-star-card`、`data-star-card-header`、`data-star-card-header-main`、`data-star-card-title`、`data-star-card-description`、`data-star-card-extra`、`data-star-card-body`、`data-star-card-content`、`data-star-card-footer` |
 | `carousel` | `data-star-carousel`、`data-star-carousel-track` |
 | `chart` | `data-star-chart`、`data-star-chart-legend` |
-| `chat` | `data-star-chat`、`data-star-chat-list`、`data-star-chat-message`、`data-star-chat-message-meta`、`data-star-chat-message-bubble`、`data-star-chat-message-typing`、`data-star-chat-message-actions`、`data-star-caret`、`data-star-scroll` |
+| `chat` | `data-star-chat`、`data-star-chat-list`、`data-star-chat-message`、`data-star-chat-message-meta`、`data-star-chat-message-bubble`、`data-star-chat-message-typing`、`data-star-chat-message-actions`、`data-star-caret`、`data-star-motion`、`data-star-scroll` |
 | `checkbox` | `data-star-checkbox`、`data-star-motion` |
 | `code-block` | `data-star-code-block`、`data-star-code-style`、`data-star-code-toolbar`、`data-star-code-title`、`data-star-code-copy`、`data-star-code-copy-button`、`data-star-code-scroll`、`data-star-code-pre`、`data-star-code-content`、`data-star-code-line`、`data-star-scroll`、`data-code-theme`、`data-code-theme-mode` |
 | `command` | `data-star-command`、`data-star-command-input-wrap`、`data-star-command-list`、`data-star-command-item`、`data-star-command-active`、`data-star-command-group`、`data-star-command-empty`、`data-star-command-loading`、`data-star-command-footer`、`data-star-scroll` |
-| `comment-list` | `data-star-comment-list`、`data-star-comment-list-item`、`data-star-comment-list-replies`、`data-star-comment-list-reply`、`data-star-comment-list-meta`、`data-star-comment-list-content`、`data-star-comment-list-actions` |
+| `comment-list` | `data-star-comment-list`、`data-star-comment-list-item`、`data-star-comment-list-replies`、`data-star-comment-list-reply`、`data-star-comment-list-meta`、`data-star-comment-list-content`、`data-star-comment-list-actions`、`data-star-comment-list-badge`、`data-star-comment-list-time` |
 | `confirm-dialog` | `data-star-confirm-dialog`、`data-star-confirm-dialog-lead`、`data-star-confirm-dialog-icon` |
 | `context-menu` | `data-star-context-menu`、`data-star-context-menu-trigger`、`data-star-scroll` |
 | `copy-button` | `data-star-copy-icon` |
