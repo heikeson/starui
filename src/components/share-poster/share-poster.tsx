@@ -44,6 +44,8 @@ export type SharePosterStatus = "idle" | "rendering" | "ready" | "error";
 export interface SharePosterDownloadProps {
   /** 生成状态，非 ready 时禁用，默认 idle */
   status?: SharePosterStatus;
+  /** 博客侧状态对象或状态值，等价于 `status` */
+  state?: SharePosterStatus | { status?: SharePosterStatus };
   /** 成品图地址；有 href 时可省略 */
   src?: string;
   /** 下载地址；与 onDownload 二选一，有 src 时可省略 */
@@ -64,6 +66,8 @@ export interface SharePosterProps {
   src?: string;
   /** 宿主生成状态，默认 idle；ready 但没有 src 视为 error */
   status?: SharePosterStatus;
+  /** 博客侧状态对象或状态值，等价于 `status` */
+  state?: SharePosterStatus | { status?: SharePosterStatus };
   /** 宽高比，0.8 = 4:5，必须与宿主画布一致，默认 0.8 */
   aspect?: number;
   /** 预览最大高度，默认 70dvh（不用 vh） */
@@ -82,8 +86,10 @@ export interface SharePosterProps {
   renderingText?: string;
   /** error 态内容，默认「生成失败，重试」 */
   retry?: ReactNode;
-  /** 预览图替代文本，默认「分享海报」 */
+  /** 预览图替代文本，默认「分享海报」；与博客侧 `alt` 互为别名 */
   label?: string;
+  /** 博客侧替代文本字段，等价于 `label` */
+  alt?: string;
   /** 预览圆角，默认 --star-radius-md */
   radius?: string;
   /** 根节点额外类名 */
@@ -98,7 +104,8 @@ export interface SharePosterProps {
  * @returns 下载入口
  */
 export function SharePosterDownload({
-  status = "idle",
+  status,
+  state,
   src,
   href,
   fileName = "poster.png",
@@ -106,9 +113,11 @@ export function SharePosterDownload({
   onDownload,
   className,
 }: SharePosterDownloadProps) {
+  const resolvedStatus =
+    status ?? (typeof state === "string" ? state : state?.status) ?? "idle";
   const target = href ?? src;
-  const ready = status === "ready" && Boolean(target);
-  const text = status === "rendering" ? "生成中" : label;
+  const ready = resolvedStatus === "ready" && Boolean(target);
+  const text = resolvedStatus === "rendering" ? "生成中" : label;
 
   if (onDownload) {
     return (
@@ -120,7 +129,7 @@ export function SharePosterDownload({
         aria-disabled={!ready}
         onClick={onDownload}
         data-star-share-poster-download=""
-        data-state={ready ? "ready" : status}
+        data-state={ready ? "ready" : resolvedStatus}
         icon={<DownloadGlyph />}
         className={className}
       >
@@ -147,7 +156,7 @@ export function SharePosterDownload({
   return (
     <span
       data-star-share-poster-download=""
-      data-state={status}
+      data-state={resolvedStatus}
       aria-disabled="true"
       className={cn(DOWNLOAD_CLASS, "pointer-events-none opacity-50", className)}
     >
@@ -166,7 +175,8 @@ export function SharePosterDownload({
  */
 export function SharePoster({
   src,
-  status = "idle",
+  status,
+  state,
   aspect = 0.8,
   maxHeight = "70dvh",
   fileName = "poster.png",
@@ -176,25 +186,29 @@ export function SharePoster({
   showDownload = true,
   renderingText = "海报生成中…",
   retry,
-  label = "分享海报",
+  label,
+  alt,
   radius = "var(--star-radius-md)",
   className,
 }: SharePosterProps) {
   const reduce = useReducedMotion();
   const [failed, setFailed] = useState(false);
+  const resolvedStatus =
+    status ?? (typeof state === "string" ? state : state?.status) ?? "idle";
+  const resolvedLabel = label ?? alt ?? "分享海报";
 
   useEffect(() => {
     setFailed(false);
   }, [src]);
 
-  const state: SharePosterStatus =
-    status === "error" || failed || (status === "ready" && !src) ? "error" : status;
+  const resolvedState: SharePosterStatus =
+    resolvedStatus === "error" || failed || (resolvedStatus === "ready" && !src) ? "error" : resolvedStatus;
 
   return (
     <div
       data-star-share-poster=""
-      data-state={state}
-      aria-busy={state === "rendering" || undefined}
+      data-state={resolvedState}
+      aria-busy={resolvedState === "rendering" || undefined}
       className={cn("flex w-full flex-col gap-3", className)}
     >
       <div
@@ -205,13 +219,13 @@ export function SharePoster({
           "border border-[var(--star-border)] bg-[var(--star-surface-2)]",
         )}
       >
-        {state === "ready" && src ? (
+        {resolvedState === "ready" && src ? (
           <motion.img
             key={src}
             data-star-share-poster-image=""
             data-star-motion=""
             src={src}
-            alt={label}
+            alt={resolvedLabel}
             draggable={false}
             initial={reduce ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -221,13 +235,13 @@ export function SharePoster({
           />
         ) : null}
 
-        {state === "rendering" ? (
+        {resolvedState === "rendering" ? (
           <div className="flex size-full items-center justify-center px-4 text-center text-xs leading-relaxed text-[var(--star-fg-2)]">
             {renderingText}
           </div>
         ) : null}
 
-        {state === "error" ? (
+        {resolvedState === "error" ? (
           <div
             data-star-share-poster-fallback=""
             role="status"
@@ -241,7 +255,7 @@ export function SharePoster({
       {showDownload ? (
         <div data-star-share-poster-actions="" className="flex items-center">
           <SharePosterDownload
-            status={state}
+            status={resolvedState}
             src={src}
             href={href}
             fileName={fileName}

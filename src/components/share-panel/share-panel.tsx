@@ -12,6 +12,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useControllableState } from "../../hooks";
 import { cn } from "../../lib/cn";
+import { Button, buttonVariants } from "../button";
 import { CloseGlyph } from "../icon/glyphs";
 
 /** 分享渠道 */
@@ -44,12 +45,16 @@ export interface SharePanelProps {
   defaultOpen?: boolean;
   /** 展开态变化回调 */
   onOpenChange?: (open: boolean) => void;
+  /** 博客侧关闭回调；关闭面板时调用，等价于 `onOpenChange(false)` */
+  onClose?: () => void;
   /** 面板标题，默认「分享海报」 */
   title?: string;
   /** 标题下方一句说明 */
   description?: string;
-  /** 被分享链接：点击整行复制，不弹软键盘 */
+  /** 被分享链接：点击整行复制，不弹软键盘；与博客侧 `url` 互为别名 */
   link?: string;
+  /** 博客侧链接字段名，等价于 `link`；同时传入时 `link` 优先 */
+  url?: string;
   /** 复制回调；不传时内部用 navigator.clipboard */
   onCopy?: () => void;
   /** 链接框上方标签，默认「点击复制链接：」 */
@@ -62,6 +67,10 @@ export interface SharePanelProps {
   channelsLabel?: string;
   /** 左栏槽位：海报预览（桌面双栏，窄屏堆叠在上） */
   poster?: ReactNode;
+  /** 是否显示海报栏，默认随 `poster` 是否存在；博客侧显式关闭时传 false */
+  posterEnabled?: boolean;
+  /** 任一渠道被点击后的回调，用于宿主埋点 */
+  onShared?: () => void;
   /** 右栏扩展槽：下载按钮、二维码等，位于渠道下方 */
   extra?: ReactNode;
   /** 面板底部固定操作区 */
@@ -82,13 +91,6 @@ const SIZE_CLASS: Record<"sm" | "md" | "lg", string> = {
   md: "lg:max-w-3xl",
   lg: "lg:max-w-5xl",
 };
-
-/** 渠道按钮：整宽、44px 高，品牌色由渠道数据给出 */
-const CHANNEL_CLASS = cn(
-  "flex min-h-11 w-full items-center justify-center gap-2 rounded-[var(--star-radius-sm)] px-4 py-3",
-  "text-sm font-medium transition-opacity",
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]",
-);
 
 /** 链接图标 */
 function LinkGlyph() {
@@ -129,14 +131,17 @@ function CheckGlyph() {
 
 interface ChannelItemProps {
   channel: ShareChannel;
+  /** 点击后通知面板做埋点 */
+  onShared?: () => void;
 }
 
 /**
- * 单个渠道：整宽按钮，有 href 走链接，否则走按钮；禁用项跳过 Tab 顺序。
- * @param props 渠道数据
+ * 单个渠道：有 href 时用带按钮类名的链接，否则直接用 Button；禁用项跳过 Tab 顺序。
+ * 不手写按钮样式，颜色交给 Button 的 `color` 槽位或品牌色路径。
+ * @param props 渠道数据与点击回调
  * @returns 渠道节点
  */
-function ChannelItem({ channel }: ChannelItemProps) {
+function ChannelItem({ channel, onShared }: ChannelItemProps) {
   const content = (
     <>
       <span aria-hidden="true" className="inline-flex size-4 shrink-0 items-center justify-center">
@@ -146,37 +151,32 @@ function ChannelItem({ channel }: ChannelItemProps) {
     </>
   );
 
-  const style = channel.color
-    ? { backgroundColor: channel.color, color: channel.textColor ?? "var(--star-on-brand)" }
-    : undefined;
-
-  const className = cn(
-    CHANNEL_CLASS,
-    channel.disabled && "cursor-not-allowed opacity-45",
-    !channel.color &&
-      !channel.disabled &&
-      "bg-[var(--star-surface-2)] text-[var(--star-fg)] hover:bg-[var(--star-surface-3)]",
-    channel.color && !channel.disabled && "hover:opacity-90",
-  );
+  const common = {
+    "data-star-share-panel-channel": "",
+    "data-key": channel.key,
+    "data-disabled": String(Boolean(channel.disabled)),
+    "aria-label": channel.label,
+    title: channel.hint,
+    tabIndex: channel.disabled ? -1 : undefined,
+  };
 
   if (channel.href) {
     return (
       <a
-        data-star-share-panel-channel=""
-        data-key={channel.key}
-        data-disabled={String(Boolean(channel.disabled))}
+        {...common}
         href={channel.disabled ? undefined : channel.href}
         target="_blank"
         rel="noopener noreferrer"
         aria-disabled={channel.disabled || undefined}
-        aria-label={channel.label}
-        title={channel.hint}
         tabIndex={channel.disabled ? -1 : undefined}
-        style={style}
-        onClick={(event) => {
-          if (channel.disabled) event.preventDefault();
+        onClick={() => {
+          if (!channel.disabled) onShared?.();
         }}
-        className={className}
+        className={cn(
+          buttonVariants({ type: "default", size: "md", block: true }),
+          "min-h-11",
+          channel.disabled && "pointer-events-none opacity-45",
+        )}
       >
         {content}
       </a>
@@ -184,21 +184,22 @@ function ChannelItem({ channel }: ChannelItemProps) {
   }
 
   return (
-    <button
-      type="button"
-      data-star-share-panel-channel=""
-      data-key={channel.key}
-      data-disabled={String(Boolean(channel.disabled))}
+    <Button
+      {...common}
+      type={channel.color ? "primary" : "default"}
       disabled={channel.disabled}
-      aria-label={channel.label}
-      title={channel.hint}
-      tabIndex={channel.disabled ? -1 : undefined}
-      style={style}
-      onClick={channel.onClick}
-      className={className}
+      color={channel.color}
+      block
+      size="md"
+      className="min-h-11"
+      style={channel.textColor ? { color: channel.textColor } : undefined}
+      onClick={() => {
+        channel.onClick?.();
+        onShared?.();
+      }}
     >
       {content}
-    </button>
+    </Button>
   );
 }
 
@@ -213,15 +214,19 @@ export function SharePanel({
   open,
   defaultOpen = false,
   onOpenChange,
+  onClose,
   title = "分享海报",
   description,
   link,
+  url,
   onCopy,
   linkLabel = "点击复制链接：",
   copiedLabel = "已复制",
   channels = [],
   channelsLabel = "分享到：",
   poster,
+  posterEnabled,
+  onShared,
   extra,
   footer,
   size = "md",
@@ -229,10 +234,14 @@ export function SharePanel({
   restoreFocus = true,
   className,
 }: SharePanelProps) {
+  const effectiveLink = link ?? url;
   const [isOpen, setIsOpen] = useControllableState({
     value: open,
     defaultValue: defaultOpen,
-    onChange: onOpenChange,
+    onChange: (next) => {
+      onOpenChange?.(next);
+      if (!next) onClose?.();
+    },
   });
   const panelRef = useRef<HTMLDivElement>(null);
   const restoreTargetRef = useRef<HTMLElement | null>(null);
@@ -283,7 +292,7 @@ export function SharePanel({
     } else {
       try {
         if (!navigator.clipboard?.writeText) throw new Error("clipboard unavailable");
-        await navigator.clipboard.writeText(link ?? "");
+        await navigator.clipboard.writeText(effectiveLink ?? "");
       } catch {
         return;
       }
@@ -327,19 +336,13 @@ export function SharePanel({
               <p className="mt-1 text-sm text-[var(--star-fg-2)]">{description}</p>
             ) : null}
           </div>
-          <button
-            type="button"
+          <Button
+            type="text"
             aria-label="关闭分享面板"
+            icon={<CloseGlyph className="size-5" />}
             onClick={() => setIsOpen(false)}
-            className={cn(
-              "flex size-11 shrink-0 items-center justify-center rounded-full",
-              "text-[var(--star-fg-3)] transition-colors",
-              "hover:bg-[var(--star-surface-2)] hover:text-[var(--star-fg)]",
-              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]",
-            )}
-          >
-            <CloseGlyph className="size-5" />
-          </button>
+            className="size-11 shrink-0 p-0 text-[var(--star-fg-3)] hover:text-[var(--star-fg)]"
+          />
         </header>
 
         <div
@@ -347,35 +350,43 @@ export function SharePanel({
           data-star-scroll=""
           className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-4 [scrollbar-gutter:stable] lg:px-6 lg:pb-6"
         >
-          <div className={cn("lg:grid lg:gap-6", poster ? "lg:grid-cols-2" : "lg:grid-cols-1")}>
-            {poster ? (
+          <div
+            className={cn(
+              "lg:grid lg:gap-6",
+              poster && posterEnabled !== false ? "lg:grid-cols-2" : "lg:grid-cols-1",
+            )}
+          >
+            {poster && posterEnabled !== false ? (
               <div data-star-share-panel-poster="" className="min-w-0">
                 {poster}
               </div>
             ) : null}
 
-            <div className={cn("flex min-w-0 flex-col gap-4", poster && "mt-5 lg:mt-0")}>
-              {link ? (
+            <div
+              className={cn(
+                "flex min-w-0 flex-col gap-4",
+                poster && posterEnabled !== false && "mt-5 lg:mt-0",
+              )}
+            >
+              {effectiveLink ? (
                 <div data-star-share-panel-link="" className="flex flex-col gap-1.5">
                   <span className="text-xs text-[var(--star-fg-3)]">{linkLabel}</span>
-                  <button
-                    type="button"
+                  <Button
+                    variant="outline"
+                    block
                     onClick={() => void handleCopy()}
-                    aria-label={copied ? copiedLabel : `${linkLabel}${link}`}
-                    className={cn(
-                      "flex min-h-11 w-full items-center gap-2 rounded-[var(--star-radius-sm)] px-3 py-2.5 text-left",
-                      "border border-[var(--star-border)] bg-[var(--star-surface-2)] text-base lg:text-sm",
-                      "transition-colors hover:border-[var(--star-primary)]/40 hover:bg-[var(--star-surface-3)]",
-                      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]",
-                    )}
+                    aria-label={copied ? copiedLabel : `${linkLabel}${effectiveLink}`}
+                    className="min-h-11 justify-start gap-2 px-3 text-left"
+                    icon={
+                      <span className={copied ? "text-[var(--star-primary)]" : undefined}>
+                        {copied ? <CheckGlyph /> : <LinkGlyph />}
+                      </span>
+                    }
                   >
-                    <span
-                      className={copied ? "text-[var(--star-primary)]" : "text-[var(--star-fg-3)]"}
-                    >
-                      {copied ? <CheckGlyph /> : <LinkGlyph />}
+                    <span className="min-w-0 flex-1 truncate">
+                      {copied ? copiedLabel : effectiveLink}
                     </span>
-                    <span className="min-w-0 flex-1 truncate">{copied ? copiedLabel : link}</span>
-                  </button>
+                  </Button>
                   <span role="status" className="sr-only">
                     {copied ? `${linkLabel}${copiedLabel}` : ""}
                   </span>
@@ -387,7 +398,7 @@ export function SharePanel({
                   <span className="text-xs text-[var(--star-fg-3)]">{channelsLabel}</span>
                   <div role="group" aria-label="分享渠道" className="flex flex-col gap-2.5">
                     {channels.map((channel) => (
-                      <ChannelItem key={channel.key} channel={channel} />
+                      <ChannelItem key={channel.key} channel={channel} onShared={onShared} />
                     ))}
                   </div>
                 </div>

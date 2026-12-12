@@ -25,6 +25,14 @@ export type QRCodeSize = "sm" | "md" | "lg" | number;
 export interface QRCodeProps {
   /** 已生成的图片地址（dataURL 或 URL） */
   src?: string;
+  /** 博客侧图片字段，等价于 `src`；同时传入时 `src` 优先 */
+  dataUrl?: string;
+  /** 博客侧链接字段，等价于 `value` */
+  url?: string;
+  /** 博客侧状态对象或状态值；等价于 `status` */
+  state?: QRCodeStatus | { status?: QRCodeStatus };
+  /** 传入后渲染返回按钮（博客侧二维码页用） */
+  onBack?: () => void;
   /** 宿主传入的生成状态，默认 idle；ready 但没有 src 视为 error */
   status?: QRCodeStatus;
   /** 预设档位或任意像素，默认 md（220） */
@@ -62,12 +70,16 @@ const PRESET_SIZE: Record<Exclude<QRCodeSize, number>, number> = {
  */
 export function QRCode({
   src,
-  status = "idle",
+  dataUrl,
+  url,
+  state: qrState,
+  status,
   size = "md",
   value,
   label,
   fallback,
   onRetry,
+  onBack,
   retryLabel = "重试",
   frame = true,
   radius = "var(--star-radius-sm)",
@@ -75,28 +87,39 @@ export function QRCode({
 }: QRCodeProps) {
   const reduce = useReducedMotion();
   const [failed, setFailed] = useState(false);
+  const effectiveSrc = src ?? dataUrl;
+  const effectiveValue = value ?? url;
+  const inputStatus =
+    status ?? (typeof qrState === "string" ? qrState : qrState?.status) ?? "idle";
 
   // 换图后重新给一次机会，否则上一张 404 会把新图一直按在失败态
   useEffect(() => {
     setFailed(false);
-  }, [src]);
+  }, [effectiveSrc]);
 
   const px = typeof size === "number" ? size : PRESET_SIZE[size];
-  const state: QRCodeStatus =
-    status === "error" || failed || (status === "ready" && !src) ? "error" : status;
-  const alt = `二维码：${value ?? label ?? "扫码访问"}`;
+  const resolvedStatus: QRCodeStatus =
+    inputStatus === "error" || failed || (inputStatus === "ready" && !effectiveSrc)
+      ? "error"
+      : inputStatus;
+  const alt = `二维码：${effectiveValue ?? label ?? "扫码访问"}`;
 
   const boxStyle: CSSProperties = { width: px, height: px, borderRadius: radius };
 
   return (
     <div
       data-star-qr-code=""
-      data-state={state}
+      data-state={resolvedStatus}
       data-size={String(size)}
       data-frame={String(frame)}
-      aria-busy={state === "loading" || undefined}
+      aria-busy={resolvedStatus === "loading" || undefined}
       className={cn("inline-flex flex-col items-center gap-2", className)}
     >
+      {onBack ? (
+        <Button type="text" size="sm" onClick={onBack} className="self-start">
+          ← 返回
+        </Button>
+      ) : null}
       {label ? (
         <span data-star-qr-code-label="" className="text-xs text-[var(--star-fg-2)]">
           {label}
@@ -113,19 +136,19 @@ export function QRCode({
             "border border-[var(--star-border)] bg-[var(--star-qr-surface)]",
         )}
       >
-        {state === "loading" ? (
+        {resolvedStatus === "loading" ? (
           <Skeleton
             variant="rectangular"
             className="size-full bg-[color-mix(in_oklab,var(--star-qr-fg)_8%,transparent)]"
           />
         ) : null}
 
-        {state === "ready" && src ? (
+        {resolvedStatus === "ready" && effectiveSrc ? (
           <motion.img
-            key={src}
+            key={effectiveSrc}
             data-star-qr-code-image=""
             data-star-motion=""
-            src={src}
+            src={effectiveSrc}
             alt={alt}
             draggable={false}
             initial={reduce ? false : { opacity: 0 }}
@@ -136,7 +159,7 @@ export function QRCode({
           />
         ) : null}
 
-        {state === "error" ? (
+        {resolvedStatus === "error" ? (
           <div
             data-star-qr-code-fallback=""
             role="status"
@@ -147,15 +170,15 @@ export function QRCode({
                 <p className="text-xs leading-relaxed text-[var(--star-qr-fg-2)]">
                   二维码生成失败
                 </p>
-                {value ? (
-                  <p className="max-h-10 w-full overflow-hidden break-all px-1 text-[var(--star-text-2xs)] leading-relaxed text-[var(--star-qr-fg-2)] opacity-80">
-                    {value}
+                {effectiveValue ? (
+                  <p className="max-h-10 w-full overflow-hidden break-all px-1 text-(length:--star-text-2xs) leading-relaxed text-[var(--star-qr-fg-2)] opacity-80">
+                    {effectiveValue}
                   </p>
                 ) : null}
                 <div className="flex flex-wrap items-center justify-center gap-1">
-                  {value ? (
+                  {effectiveValue ? (
                     <CopyButton
-                      text={value}
+                      text={effectiveValue}
                       label="复制链接"
                       size="sm"
                       compact

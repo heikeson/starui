@@ -22,7 +22,10 @@ export type RouteProgressState = "idle" | "running" | "finishing";
 
 /** 路由进度条属性 */
 export interface RouteProgressProps {
-  /** 宿主在导航开始时置 true，结束时置 false */
+  /**
+   * 宿主在导航开始时置 true，结束时置 false。
+   * 不传时组件自行监听同源链接点击与 popstate，覆盖博客侧无 props 的用法。
+   */
   active?: boolean;
   /** 毫秒：active 持续超过该值才淡入，预取命中的快导航完全看不到，默认 100 */
   delay?: number;
@@ -53,6 +56,42 @@ const FILL_MS = 200;
 /** 收尾定时器余量：一帧多一点，避免动画帧被提前抽掉 */
 const FILL_MARGIN = EXIT_MARGIN;
 
+/** 无 `active` 时的轻量路由探测：同源链接点击与浏览器前进后退 */
+function useImplicitActive(): boolean {
+  const [active, setActive] = useState(false);
+
+  useEffect(() => {
+    let timer: number | undefined;
+    const begin = () => {
+      setActive(true);
+      if (timer !== undefined) window.clearTimeout(timer);
+      timer = window.setTimeout(() => setActive(false), 4000);
+    };
+    const onClick = (event: MouseEvent) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const anchor = target.closest("a");
+      if (!anchor) return;
+      try {
+        const url = new URL(anchor.getAttribute("href") ?? "", window.location.href);
+        if (url.origin === window.location.origin) begin();
+      } catch {
+        // 非法 href 不触发
+      }
+    };
+
+    window.addEventListener("popstate", begin);
+    document.addEventListener("click", onClick, true);
+    return () => {
+      window.removeEventListener("popstate", begin);
+      document.removeEventListener("click", onClick, true);
+      if (timer !== undefined) window.clearTimeout(timer);
+    };
+  }, []);
+
+  return active;
+}
+
 /**
  * 路由进度条
  * 只做指示：`pointer-events-none` + `aria-hidden`，永不拦截点击、不进读屏。
@@ -62,7 +101,7 @@ const FILL_MARGIN = EXIT_MARGIN;
  * @returns 进度条元素，空闲阶段返回 null
  */
 export function RouteProgress({
-  active = false,
+  active,
   delay = 100,
   height = 2,
   position = "top",
@@ -73,20 +112,22 @@ export function RouteProgress({
 }: RouteProgressProps) {
   const [phase, setPhase] = useState<RouteProgressState>("idle");
   const [grown, setGrown] = useState(false);
+  const implicitActive = useImplicitActive();
+  const resolvedActive = active ?? implicitActive;
 
   // 开始：先等 delay；期间结束就完全不出像素
   useEffect(() => {
-    if (!active) return;
+    if (!resolvedActive) return;
     setPhase("idle");
     const timer = window.setTimeout(() => setPhase("running"), Math.max(0, delay));
     return () => window.clearTimeout(timer);
-  }, [active, delay]);
+  }, [resolvedActive, delay]);
 
   // 结束：已显示时才走收尾，否则直接回到空闲
   useEffect(() => {
-    if (active) return;
+    if (resolvedActive) return;
     setPhase((current) => (current === "running" ? "finishing" : "idle"));
-  }, [active]);
+  }, [resolvedActive]);
 
   // 收尾补满后直接复位；用函数式更新，避免打断重新开始的一轮
   useEffect(() => {

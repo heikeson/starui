@@ -55,6 +55,26 @@ export interface CommentItem {
 export interface CommentListProps extends Omit<HTMLAttributes<HTMLOListElement>, "children"> {
   /** 扁平化评论，顺序即渲染顺序 */
   items?: CommentItem[];
+  /** 博客侧字段名，等价于 `items`；同时传入时 `items` 优先 */
+  comments?: CommentItem[];
+  /** 以下字段由博客调用方传入，库本身不消费，仅接收以避免宿主调用报错 */
+  config?: Record<string, unknown>;
+  /** 当前登录用户 */
+  currentUser?: { id?: string; name?: string } | null;
+  /** 评论目标类型 */
+  targetType?: string;
+  /** 评论目标 id */
+  targetId?: string;
+  /** 日期格式 */
+  dateFormat?: string;
+  /** 排序方式 */
+  sort?: string;
+  /** 正在回复的评论 */
+  replyTo?: unknown;
+  /** 修改正在回复的评论 */
+  setReplyTo?: (value: unknown) => void;
+  /** 提交成功后的回调 */
+  onSubmitted?: () => void;
   /** 自定义作者行（覆盖默认头像 + 名称 + 徽标） */
   renderAuthor?: (item: CommentItem) => ReactNode;
   /** 操作区（回复 / 举报 / 删除） */
@@ -95,7 +115,7 @@ function CommentBadge({ tone, children }: { tone: "pending" | "rejected"; childr
       data-star-comment-list-badge=""
       role={tone === "pending" ? "note" : undefined}
       className={cn(
-        "inline-flex items-center rounded-[var(--star-radius-xs)] px-1.5 py-0.5 text-[var(--star-text-2xs)] font-medium",
+        "inline-flex items-center rounded-[var(--star-radius-xs)] px-1.5 py-0.5 text-(length:--star-text-2xs) font-medium leading-none",
         tone === "pending"
           ? "bg-[var(--star-warning-soft)] text-[var(--star-warning)]"
           : "bg-[var(--star-surface-2)] text-[var(--star-fg-3)] line-through",
@@ -133,7 +153,7 @@ function CommentHeadline({
   return (
     <div
       data-star-comment-list-meta=""
-      className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1"
+      className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-2"
     >
       {name}
       {item.author.badge}
@@ -164,7 +184,7 @@ function CommentRow({ item, size, variant, renderAuthor, actions }: CommentRowPr
           size={avatarSize}
           src={item.author.avatar}
           alt={item.author.name}
-          className="shrink-0"
+          className="shrink-0 border border-[var(--star-border)]"
         >
           {item.author.name.slice(0, 1)}
         </Avatar>
@@ -213,7 +233,17 @@ function CommentRow({ item, size, variant, renderAuthor, actions }: CommentRowPr
  * @returns 评论列表
  */
 export function CommentList({
-  items = [],
+  items,
+  comments,
+  config,
+  currentUser,
+  targetType,
+  targetId,
+  dateFormat,
+  sort,
+  replyTo,
+  setReplyTo,
+  onSubmitted,
   renderAuthor,
   renderActions,
   loading = false,
@@ -226,20 +256,30 @@ export function CommentList({
   className,
   ...props
 }: CommentListProps) {
-  const roots = items.filter((item) => item.depth === 0);
+  void config;
+  void currentUser;
+  void targetType;
+  void targetId;
+  void dateFormat;
+  void sort;
+  void replyTo;
+  void setReplyTo;
+  void onSubmitted;
+  const resolvedItems = items ?? comments ?? [];
+  const roots = resolvedItems.filter((item) => item.depth === 0);
   const rootIds = new Set(roots.map((root) => root.id));
   const groups = roots.map((root) => ({
     root,
-    replies: items.filter((item) => item.depth > 0 && item.rootId === root.id),
+    replies: resolvedItems.filter((item) => item.depth > 0 && item.rootId === root.id),
   }));
   // 根评论还没到（乱序输入）时，先自成一张卡，等下一轮数据到齐再归组
-  const orphans = items.filter((item) => item.depth > 0 && !rootIds.has(item.rootId));
+  const orphans = resolvedItems.filter((item) => item.depth > 0 && !rootIds.has(item.rootId));
 
   function actionsOf(item: CommentItem): ReactNode {
     return item.actions ?? renderActions?.(item);
   }
 
-  const listClassName = cn("flex flex-col gap-3", className);
+  const listClassName = cn("flex flex-col gap-4", className);
 
   if (loading) {
     return (
@@ -263,7 +303,7 @@ export function CommentList({
     );
   }
 
-  if (items.length === 0) {
+  if (resolvedItems.length === 0) {
     return (
       <div data-star-comment-list="" className={listClassName}>
         {empty ?? (
@@ -283,7 +323,7 @@ export function CommentList({
           data-status={root.status ?? "approved"}
           className={cn(root.status === "pending" && "opacity-70")}
         >
-          <Card variant="default" size={size} className="min-w-0">
+          <Card variant="default" size={size} className="min-w-0 p-4">
             <CommentRow
               item={root}
               size={size}
@@ -303,7 +343,10 @@ export function CommentList({
                     data-star-comment-list-reply=""
                     data-depth={reply.depth}
                     data-status={reply.status ?? "approved"}
-                    className={cn(reply.status === "pending" && "opacity-70")}
+                    className={cn(
+                      "pl-[52px]",
+                      reply.status === "pending" && "opacity-70",
+                    )}
                   >
                     <CommentRow
                       item={reply}
@@ -328,7 +371,7 @@ export function CommentList({
           data-status={item.status ?? "approved"}
           className={cn(item.status === "pending" && "opacity-70")}
         >
-          <Card variant="default" size={size} className="min-w-0">
+          <Card variant="default" size={size} className="min-w-0 p-4">
             <CommentRow
               item={item}
               size={size}
