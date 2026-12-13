@@ -19,6 +19,11 @@ export interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement
   invalid?: boolean;
   /** 尺寸，默认 md */
   size?: "sm" | "md";
+  /**
+   * 命中区扩大到 ≥44×44（视觉仍是 16px 方块，用 ::after 透明区撑开），
+   * 适合列表行首无内建标签的场景；默认 false。
+   */
+  hitArea?: boolean;
   /** 控件下方说明槽位 */
   description?: ReactNode;
 }
@@ -65,7 +70,7 @@ function MinusIcon() {
  * @returns 复选框
  */
 export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Checkbox(
-  { className, indeterminate = false, invalid = false, size = "md", description, disabled, ...props },
+  { className, indeterminate = false, invalid = false, size = "md", hitArea = false, description, disabled, ...props },
   ref,
 ) {
   const innerRef = useRef<HTMLInputElement | null>(null);
@@ -86,6 +91,8 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
       className={cn(
         "group relative inline-flex shrink-0 items-center justify-center",
         size === "sm" ? "size-3.5" : "size-4",
+        // 命中区 ≥44px：16px 视觉 + 每边 14px 透明区（触屏规范 R-5）
+        hitArea && "after:absolute after:-inset-[14px] after:content-['']",
         disabled && "opacity-50",
       )}
       data-indeterminate={indeterminate || undefined}

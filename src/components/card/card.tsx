@@ -46,6 +46,11 @@ export interface CardProps extends Omit<HTMLMotionProps<"div">, "children"> {
   surface?: StarSurface;
   /** 去掉内边距，交给子元素自己控制；适合通栏封面或整块图片 */
   flush?: boolean;
+  /**
+   * 内容溢出：默认 `hidden` 让圆角裁切封面与通栏内容；
+   * `visible` 供卡内浮层 / 横向滚动列表溢出显示（如窄侧栏里的标签栏）。
+   */
+  overflow?: "hidden" | "visible";
   /** 可点击态：悬停上浮并加深阴影，键盘聚焦时带焦点环 */
   interactive?: boolean;
   /** 头部槽位 */
@@ -99,6 +104,7 @@ export function Card({
   radius,
   surface = "default",
   flush = false,
+  overflow = "hidden",
   interactive = false,
   header,
   footer,
@@ -140,7 +146,8 @@ export function Card({
       data-tone={tone}
       data-loading={String(loading)}
       className={cn(
-        "relative overflow-hidden rounded-[var(--star-radius-lg)] text-[var(--star-fg)]",
+        "relative rounded-[var(--star-radius-lg)] text-[var(--star-fg)]",
+        overflow === "visible" ? "overflow-visible" : "overflow-hidden",
         VARIANT_CLASS[variant],
         TONE_CLASS[tone],
         interactive && [

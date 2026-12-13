@@ -11,6 +11,13 @@ const options = [
 ];
 
 describe("Segmented", () => {
+  it("wrap 模式换行排布并关闭滑块指示器", () => {
+    const { container } = render(<Segmented options={options} wrap />);
+    const root = container.querySelector("[data-star-segmented]");
+    expect(root?.className).toContain("flex-wrap");
+    expect(container.querySelector("[data-star-segmented-indicator]")).toBeNull();
+  });
+
   it("默认选中第一个可用项，点击切换并回调", async () => {
     const onValueChange = vi.fn();
     render(<Segmented options={options} onValueChange={onValueChange} />);

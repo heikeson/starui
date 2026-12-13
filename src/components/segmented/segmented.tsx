@@ -42,6 +42,11 @@ export interface SegmentedProps
   size?: "sm" | "md" | "lg" | number;
   /** 撑满容器，各选项等分 */
   block?: boolean;
+  /**
+   * 选项多时换行排成多行网格（每行至少两项），标签完整展示不截断，默认 false 单行。
+   * 换行模式关闭滑块动画——绝对定位的滑块只能描述单行位置。
+   */
+  wrap?: boolean;
   /** 整体禁用 */
   disabled?: boolean;
   /** 选中块滑动动画，默认 true */
@@ -68,6 +73,7 @@ export function Segmented({
   onValueChange,
   size = "md",
   block = false,
+  wrap = false,
   disabled = false,
   animated = true,
   className,
@@ -152,13 +158,14 @@ export function Segmented({
       className={cn(
         "relative inline-flex items-center gap-1 rounded-[var(--star-radius-md)] bg-[var(--star-surface-2)] p-1",
         block ? "flex w-full" : "max-w-full",
+        wrap && "flex-wrap",
         disabled && "opacity-60",
         className,
       )}
       onKeyDown={handleKeyDown}
       {...props}
     >
-      {animated ? (
+      {animated && !wrap ? (
         <span
           aria-hidden="true"
           data-star-segmented-indicator=""
@@ -197,7 +204,9 @@ export function Segmented({
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]",
               "disabled:cursor-not-allowed disabled:text-[var(--star-fg-3)]",
               SIZE_CLASS[presetSize],
-              block && "flex-1",
+              block && !wrap && "flex-1",
+              // 换行模式：每行至少两项，标签可折行完整展示
+              wrap && "min-w-[calc(50%-0.25rem)] flex-1 whitespace-normal",
               selected
                 ? "text-[var(--star-fg)]"
                 : "text-[var(--star-fg-2)] hover:text-[var(--star-fg)]",
@@ -210,7 +219,7 @@ export function Segmented({
                 {option.icon}
               </span>
             ) : null}
-            <span className="truncate">{option.label}</span>
+            <span className={wrap ? "wrap-break-word" : "truncate"}>{option.label}</span>
           </button>
         );
       })}

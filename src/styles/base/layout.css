@@ -218,12 +218,23 @@
 }
 
 @container (max-width: 26rem) {
-  /* 纵向 Tabs：窄容器改为顶部横向标签栏，内容区恢复整行宽度 */
-  [data-star-tabs][data-orientation="vertical"] {
+  /* 纵向 Tabs 的窄容器降级，三态：
+     ① 默认自动——只有带内容面板（`[data-star-tabs-panel]`，即「侧栏 + 面板」两栏布局）才折回顶部标签栏；
+        纯导航的纵向 Tabs（只渲染 TabsList，如侧栏菜单）保持纵向列表，不会被挤成一行；
+     ② `data-responsive="true"` 强制降级（无面板也折回）；
+     ③ `data-responsive="false"` 强制不降级。 */
+  [data-star-tabs][data-orientation="vertical"]:not([data-responsive="false"]):is(
+      :has([data-star-tabs-panel]),
+      [data-responsive="true"]
+    ) {
     flex-direction: column;
   }
 
-  [data-star-tabs][data-orientation="vertical"] > [role="tablist"] {
+  [data-star-tabs][data-orientation="vertical"]:not([data-responsive="false"]):is(
+      :has([data-star-tabs-panel]),
+      [data-responsive="true"]
+    )
+    > [role="tablist"] {
     width: 100%;
     max-height: none;
     flex-direction: row;
@@ -233,7 +244,11 @@
     overscroll-behavior-x: contain;
   }
 
-  [data-star-tabs][data-orientation="vertical"] [role="tab"] {
+  [data-star-tabs][data-orientation="vertical"]:not([data-responsive="false"]):is(
+      :has([data-star-tabs-panel]),
+      [data-responsive="true"]
+    )
+    [role="tab"] {
     width: auto;
     justify-content: center;
   }

@@ -4,6 +4,11 @@ import userEvent from "@testing-library/user-event";
 import { Checkbox } from "./checkbox";
 
 describe("Checkbox", () => {
+  it("hitArea 撑开触控命中区", () => {
+    const { container } = render(<Checkbox hitArea aria-label="选择" />);
+    expect(container.querySelector("[data-star-checkbox]")?.className).toContain("after:-inset-[14px]");
+  });
+
   it("点击切换原生选中态", async () => {
     render(<Checkbox aria-label="同意条款" />);
     const control = screen.getByRole("checkbox", { name: "同意条款" });

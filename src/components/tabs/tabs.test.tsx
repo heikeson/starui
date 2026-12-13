@@ -19,6 +19,26 @@ function renderTabs() {
 }
 
 describe("Tabs", () => {
+  it("responsive 三态：不传自动（无属性）、true / false 分别写入 data-responsive", () => {
+    const tabs = () => document.querySelector("[data-star-tabs]");
+    const view = (responsive?: boolean) => (
+      <Tabs defaultValue="one" orientation="vertical" responsive={responsive}>
+        <TabsList aria-label="方向">
+          <TabsTrigger value="one">第一</TabsTrigger>
+        </TabsList>
+      </Tabs>
+    );
+
+    const { rerender } = render(view());
+    expect(tabs()).not.toHaveAttribute("data-responsive");
+
+    rerender(view(true));
+    expect(tabs()).toHaveAttribute("data-responsive", "true");
+
+    rerender(view(false));
+    expect(tabs()).toHaveAttribute("data-responsive", "false");
+  });
+
   it("size 传数字时按 px 写触发器高度", () => {
     render(
       <Tabs defaultValue="one" size={36}>

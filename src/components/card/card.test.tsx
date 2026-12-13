@@ -8,6 +8,11 @@ import { StylePackProvider } from "../theme-provider/style-pack-provider";
 import { ThemeProvider } from "../theme-provider/theme-provider";
 
 describe("Card", () => {
+  it("overflow=visible 时不裁切内容", () => {
+    const { container } = render(<Card overflow="visible">内容</Card>);
+    expect((container.firstElementChild as HTMLElement | null)?.className).toContain("overflow-visible");
+  });
+
   it("渲染内容与尺寸", () => {
     const { container } = render(<Card size="lg">内容</Card>);
     const card = container.firstElementChild as HTMLElement;

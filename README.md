@@ -3,7 +3,7 @@
 React 19 的组件库。令牌驱动、默认样式不含 Preflight、不绑定任意路由或状态库；Tailwind v4 可选。
 
 - **定位**：**自用**组件包，只服务作者自有项目（如 `blog-heikeson2026`），不追求替代任何通用组件库；要完整清单、官方文档与长期支持，请直接用[原项目](#实现来源与许可)。
-- **当前版本**：`0.14.0`（发布到 npm：`@heikeson/starui`）
+- **当前版本**：`0.14.1`（发布到 npm：`@heikeson/starui`）
 - **运行要求**：React ≥ 18.2；Tailwind CSS ≥ 4 仅在使用 `styles.css` 时需要
 - **产物体积**：根 ESM + CJS、100 个组件 ESM 子路径、15 套样式包子路径、类型声明、`styles.css` 与预编译的 `styles.standalone.css`
 
@@ -148,9 +148,9 @@ import { Calendar } from "@heikeson/starui/calendar";
 | `Image` | 加载淡入、失败槽位、尺寸预设 / 像素宽高、灯箱缩放拖拽、多图预览 | `src` `alt` `size` `width` `height` `variant` `ratio` `fallback` `zoom` `preview` `previewImages` `previewIndex` |
 | `ImageLightbox` | 独立灯箱：滚轮 / 按钮缩放、拖拽平移、双击切换、左右切图、焦点恢复 | `open` `onOpenChange` `src` `alt` `caption` `images` `index` `onIndexChange` |
 | `Title` | 三段排版 + 对齐 / 字重 / 截断 / 右侧槽位 | `title` `eyebrow` `description` `align` `weight` `truncate` `extra` |
-| `Card` | 5 外观（含 muted / dashed）× 3 内边距 × 6 语气，`flush` 去内边距，圆角与表面皮肤可编程 | `variant` `size` `tone` `flush` `header` `extra` `footer` `loading` `radius` `surface` |
+| `Card` | 5 外观（含 muted / dashed）× 3 内边距 × 6 语气，`flush` 去内边距，圆角与表面皮肤可编程 | `variant` `size` `tone` `flush` `overflow` `header` `extra` `footer` `loading` `radius` `surface` |
 | `Switch` | `role="switch"`，3 尺寸、加载、轨道文案 | `checked` `onCheckedChange` `size` `loading` `checkedChildren` `unCheckedChildren` |
-| `Tabs` | line / segmented / card × 3 尺寸 × 横纵方向 | `value` `defaultValue` `variant` `size` `orientation` `animated` |
+| `Tabs` | line / segmented / card × 3 尺寸 × 横纵方向；窄容器降级可关闭（纵向侧栏导航） | `value` `defaultValue` `variant` `size` `orientation` `animated` `responsive` |
 | `Dialog` | 原生 `<dialog>` + `showModal`；4 尺寸、语气、居中开关 | `open` `title` `size` `tone` `centered` `footer` |
 | `Toast` | Provider + `useToast()`，portal 渲染，4 语气语义图标 | `position` `max` `closable` `duration` `variant` |
 | `Skeleton` | 4 形态、重复数量、宽高覆盖、流光开关 | `variant` `count` `width` `height` `animated` |
@@ -177,7 +177,7 @@ import { Calendar } from "@heikeson/starui/calendar";
 | `Stagger` | fade-up / fade-in / scale 错峰入场 | `step` `delay` `offset` `blur` `variant` |
 | `ShimmerText` | shine / glow × 左右方向 | `duration` `highlight` `variant` `direction` |
 | `Typewriter` | type / delete 与 line / block 光标 | `text` `variant` `cursorStyle` `speed` `loop` |
-| `Checkbox` | 原生 input，半选 / 校验态 / 2 尺寸 / 说明槽位 | `indeterminate` `invalid` `size` `description` |
+| `Checkbox` | 原生 input，半选 / 校验态 / 2 尺寸 / 说明槽位 / 44px 命中区 | `indeterminate` `invalid` `size` `hitArea` `description` |
 | `RadioGroup` | 原生 radio，2 尺寸、dot / card、组级禁用 | `value` `onValueChange` `size` `variant` `disabled` |
 | `Rate` | 半星、自定义字符、可清空、键盘 | `value` `allowHalf` `character` `clearable` `readOnly` |
 | `Textarea` | 3 尺寸 × 4 状态 × 3 缩放，字数 / 自动撑高 | `size` `status` `resize` `showCount` `autoResize` |
@@ -191,7 +191,7 @@ import { Calendar } from "@heikeson/starui/calendar";
 | `BackTop` | 默认右下角，icon / progress 外观；默认 portal 到 `body`，不会被带 `container-type` 的祖先困住 | `threshold` `position` `variant` `target` `container` |
 | `ScrollArea` | 横 / 纵 / 双向细圆角滚动条，2 尺寸、边缘渐隐；高度默认随内容，`height` 固定、`maxHeight` 只封顶；内层无纵向位移时滚轮继续带动外层 | `orientation` `size` `fade` `height` `maxHeight` `contain` |
 | `Table` | 3 尺寸、斑马纹 / 边框 / 吸顶 / 表体滚动、选中行铺底、选择 / 排序 / 展开；工具栏与内置搜索、自定义行过滤、服务端分页总数；窄屏横向滚动且不阻断外层滚轮 | `columns` `size` `striped` `bordered` `stickyHeader` `maxHeight` `rowSelection` `sortable` `expandable` `toolbar` `searchable` `filterRow` `pagination` |
-| `Popover` | 锚定气泡，click / hover / focus、偏移 / 箭头 / 尺寸、窄屏视口回推；面板外壳可经 `bodyClassName` 换成宿主自有浮层规格（页眉下拉等） | `trigger` `offset` `arrow` `size` `side` `align` `collisionPadding` `bodyClassName` |
+| `Popover` | 锚定气泡，click / hover / focus、偏移 / 箭头 / 尺寸、窄屏视口回推；面板外壳可经 `bodyClassName` 换成宿主自有浮层规格（页眉下拉等），触发器 `bare` 外观交给宿主 | `trigger` `offset` `arrow` `size` `side` `align` `collisionPadding` `bodyClassName` `variant` |
 | `Drawer` | 四向抽屉，overlay / push，4 尺寸预设 | `side` `mode` `size` `mask` `dragToClose` |
 | `ThemeProvider` | 7 套配色、3 档圆角、表面样式包选择、令牌覆盖与多主题并联 | `tokens` `darkTokens` `palette` `design` `darkDesign` `shape` `surface` `stylePacks` `colorScheme` `scopes` `activeScope` |
 | `StylePackProvider` | 统一注册 / 注销 / 注入 `StarStylePack`（含包自带的颜色、圆角、字体、阴影、CSS 与图标字形），只加载显式导入并注册的包，并挂载 `OrnamentDefs`；`inject` 可进一步收窄 CSS | `packs` `registry` `inject` |
@@ -232,7 +232,7 @@ import { Calendar } from "@heikeson/starui/calendar";
 | `CommentList` | 扁平楼中楼：子孙按 rootId 平铺回根卡，含待审标记与加载更多 | `items` `renderAuthor` `renderActions` `loading` `empty` `hasMore` `loadingMore` `onLoadMore` `size` |
 | `IconButton` | 只放图标的按钮：30 / 38 / 44 三档、方形或正圆，`label` 自动写进 `aria-label` 与默认提示 | `icon` `label` `size` `shape` `tooltip` `tooltipSide` |
 | `Alert` | 行内提示条：5 种语气、左侧色条 + 低饱和小底、动作区、可关闭与通栏模式 | `tone` `title` `description` `icon` `action` `closable` `banner` `showBar` |
-| `Segmented` | 分段控件：radiogroup 语义、方向键循环选中、禁用项跳过、选中块滑动与等分模式 | `options` `value` `defaultValue` `onValueChange` `size` `block` `animated` |
+| `Segmented` | 分段控件：radiogroup 语义、方向键循环选中、禁用项跳过、选中块滑动与等分模式；`wrap` 多行网格完整展示长标签 | `options` `value` `defaultValue` `onValueChange` `size` `block` `wrap` `animated` |
 | `Steps` | 横向 / 纵向步骤条：`aria-current`、完成与出错态、只放行已到达步骤的点击 | `items` `current` `status` `direction` `size` `clickable` `onChange` |
 | `DotPattern` | SVG pattern 平铺点阵：间距 / 半径 / 位移 / 色调可调，支持渐隐与呼吸光晕 | `width` `height` `cx` `cy` `cr` `x` `y` `glow` `fade` `tone` |
 | `Lens` | 圆形放大镜：指针跟随、键盘方向键移动、固定镜片与倍数 / 尺寸可调 | `zoomFactor` `lensSize` `isStatic` `position` `defaultPosition` `disabled` `onActiveChange` |

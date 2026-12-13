@@ -4,6 +4,11 @@ import userEvent from "@testing-library/user-event";
 import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from "./popover";
 
 describe("Popover", () => {
+  it("触发器 variant=bare 去掉按钮外观", () => {
+    render(<Popover><PopoverTrigger variant="bare">打开</PopoverTrigger><PopoverContent>内容</PopoverContent></Popover>);
+    expect(screen.getByRole("button", { name: "打开" }).className).not.toContain("border-[var(--star-border-strong)]");
+  });
+
   it("bodyClassName 作用在面板本体，可覆盖库默认外观", () => {
     render(
       <Popover defaultOpen>

@@ -53,6 +53,12 @@ export interface TabsProps extends HTMLAttributes<HTMLDivElement> {
   size?: "sm" | "md" | "lg" | number;
   /** 方向，默认 horizontal */
   orientation?: "horizontal" | "vertical";
+  /**
+   * 纵向 Tabs 的窄容器降级（≤26rem 时折回顶部横向标签栏）：
+   * 不传为自动——只有带 `TabsContent` 面板的两栏布局才降级，纯导航（只渲染 TabsList）保持纵向列表；
+   * 传 `true` 强制降级，传 `false` 强制不降级。渲染为 `data-responsive`。
+   */
+  responsive?: boolean;
 }
 
 /**
@@ -69,6 +75,7 @@ export function Tabs({
   variant = "segmented",
   size = "md",
   orientation = "horizontal",
+  responsive,
   ...props
 }: TabsProps) {
   const [current, setCurrent] = useControllableState({
@@ -87,6 +94,7 @@ export function Tabs({
         data-variant={variant}
         data-size={String(size)}
         data-orientation={orientation}
+        data-responsive={responsive === undefined ? undefined : String(responsive)}
         className={cn(
           "flex min-h-0 gap-3",
           orientation === "vertical" ? "flex-row" : "flex-col",
