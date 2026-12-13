@@ -196,13 +196,16 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(function
   // 长按打开后的一小段时间内，同手势残留的 contextmenu 一律吞掉（防止原生菜单弹出）
   const suppressContextmenuUntilRef = useRef(0);
 
-  function openAt(position: Position) {
-    if (disabled) return;
-    previousFocusRef.current =
-      document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    setPosition(position);
-    setOpen(true);
-  }
+  const openAt = useCallback(
+    function openAt(position: Position) {
+      if (disabled) return;
+      previousFocusRef.current =
+        document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      setPosition(position);
+      setOpen(true);
+    },
+    [disabled, setOpen],
+  );
 
   const close = useCallback(
     (restore = restoreFocus) => {
@@ -364,7 +367,7 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(function
       document.removeEventListener("touchcancel", onTouchEnd);
       if (pressTimer !== null) window.clearTimeout(pressTimer);
     };
-  }, [mode, disabled, shouldOpen, longPress, longPressDelay]);
+  }, [mode, disabled, shouldOpen, longPress, longPressDelay, openAt]);
 
   useLayoutEffect(() => {
     if (!isOpen) return;

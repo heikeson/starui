@@ -23,6 +23,57 @@ const ITEMS: ContextMenuEntry[] = [
 ];
 
 describe("ContextMenu", () => {
+  it("global 模式：shouldOpen 放行才打开，未放行保留原生菜单", async () => {
+    render(
+      <div>
+        <div data-allow="1">可接管区域</div>
+        <div data-allow="0">普通区域</div>
+        <ContextMenu
+          mode="global"
+          items={ITEMS}
+          shouldOpen={(event) => (event.target as HTMLElement).dataset.allow === "1"}
+        />
+      </div>,
+    );
+
+    // 未命中：不渲染菜单（宿主保留浏览器原生菜单）
+    fireEvent(
+      screen.getByText("普通区域"),
+      new MouseEvent("contextmenu", { bubbles: true, clientX: 10, clientY: 10 }),
+    );
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+
+    // 命中：在指针附近打开
+    fireEvent(
+      screen.getByText("可接管区域"),
+      new MouseEvent("contextmenu", { bubbles: true, clientX: 100, clientY: 80 }),
+    );
+    const menu = await screen.findByRole("menu");
+    expect(menu.style.left).toBe("100px");
+    expect(menu.style.top).toBe("80px");
+  });
+
+  it("global 模式：renderHeader 顶栏插槽带分隔线，样式类可覆盖", async () => {
+    render(
+      <ContextMenu
+        mode="global"
+        items={ITEMS}
+        renderHeader={() => <div data-header="">顶栏图标行</div>}
+        separatorClassName="border-dashed"
+        itemClassName="text-ui"
+      />,
+    );
+    fireEvent(document, new MouseEvent("contextmenu", { bubbles: true }));
+    const menu = await screen.findByRole("menu");
+    expect(menu.querySelector("[data-header]")?.textContent).toBe("顶栏图标行");
+    // 顶栏后自动补分隔线 + 条目分隔线，全部带上宿主覆盖类
+    const separators = menu.querySelectorAll("[role='separator']");
+    expect(separators.length).toBeGreaterThanOrEqual(2);
+    separators.forEach((node) => expect(node).toHaveClass("border-dashed"));
+    // 条目配色类追加到每个 menuitem
+    expect(screen.getByRole("menuitem", { name: /重命名/ })).toHaveClass("text-ui");
+  });
+
   it("右键打开 body 下的菜单并回传选择", async () => {
     const onSelect = vi.fn();
     const onOpenChange = vi.fn();
