@@ -150,7 +150,7 @@ import { Calendar } from "@heikeson/starui/calendar";
 | `Title` | 三段排版 + 对齐 / 字重 / 截断 / 右侧槽位 | `title` `eyebrow` `description` `align` `weight` `truncate` `extra` |
 | `Card` | 5 外观（含 muted / dashed）× 3 内边距 × 6 语气，`flush` 去内边距，圆角与表面皮肤可编程 | `variant` `size` `tone` `flush` `overflow` `header` `extra` `footer` `loading` `radius` `surface` |
 | `Switch` | `role="switch"`，3 尺寸、加载、轨道文案 | `checked` `onCheckedChange` `size` `loading` `checkedChildren` `unCheckedChildren` |
-| `Tabs` | line / segmented / card × 3 尺寸 × 横纵方向；窄容器降级可关闭（纵向侧栏导航） | `value` `defaultValue` `variant` `size` `orientation` `animated` `responsive` |
+| `Tabs` | line / segmented / card / plain × 3 尺寸 × 横纵方向；plain 无外壳（导航列表），窄容器降级可关闭 | `value` `defaultValue` `variant` `size` `orientation` `animated` `responsive` |
 | `Dialog` | 原生 `<dialog>` + `showModal`；4 尺寸、语气、居中开关 | `open` `title` `size` `tone` `centered` `footer` |
 | `Toast` | Provider + `useToast()`，portal 渲染，4 语气语义图标 | `position` `max` `closable` `duration` `variant` |
 | `Skeleton` | 4 形态、重复数量、宽高覆盖、流光开关 | `variant` `count` `width` `height` `animated` |

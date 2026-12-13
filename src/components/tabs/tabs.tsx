@@ -20,7 +20,7 @@ interface TabsContextValue {
   setValue: (next: string) => void;
   baseId: string;
   animated: boolean;
-  variant: "line" | "segmented" | "card";
+  variant: "line" | "segmented" | "card" | "plain";
   size: "sm" | "md" | "lg" | number;
   orientation: "horizontal" | "vertical";
 }
@@ -47,8 +47,8 @@ export interface TabsProps extends HTMLAttributes<HTMLDivElement> {
   onValueChange?: (value: string) => void;
   /** 是否让选中指示块滑动，默认 true；传 false 时选中项直接换底色 */
   animated?: boolean;
-  /** 外观，默认 segmented */
-  variant?: "line" | "segmented" | "card";
+  /** 外观，默认 segmented；plain 无外壳（无边框 / 底色 / 内边距），选中项只铺轻底 */
+  variant?: "line" | "segmented" | "card" | "plain";
   /** 尺寸，默认 md；传数字按 px 高度自定义 */
   size?: "sm" | "md" | "lg" | number;
   /** 方向，默认 horizontal */
@@ -162,6 +162,7 @@ export function TabsList({
         variant === "segmented" && "rounded-[var(--star-radius-sm)] bg-[var(--star-surface-2)] p-1",
         variant === "card" && "rounded-[var(--star-radius-sm)] border border-[var(--star-border)] p-1",
         variant === "line" && "gap-3 border-b border-[var(--star-border)]",
+        variant === "plain" && "p-0 border-0 bg-transparent",
         size === "sm" && "text-xs",
         size === "lg" && "text-base",
         className,
@@ -220,6 +221,7 @@ export function TabsTrigger({ className, value, children, style, ...props }: Tab
         sizeClass,
         ctx.variant === "line" && "rounded-none",
         ctx.variant === "card" && "rounded-[var(--star-radius-sm)]",
+        ctx.variant === "plain" && "rounded-[var(--star-radius-sm)]",
         ctx.variant === "segmented" && "rounded-[var(--star-radius-sm)]",
         "transition-colors duration-[var(--star-duration)] ease-[var(--star-ease-standard)]",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]",
@@ -232,6 +234,8 @@ export function TabsTrigger({ className, value, children, style, ...props }: Tab
               ctx.variant === "line" && "border-b-2 border-[var(--star-primary)]",
               ctx.variant === "card" &&
                 "border border-[var(--star-border)] bg-[var(--star-surface)] shadow-[var(--star-shadow-raise)]",
+              // 无外壳变体：选中项只铺轻底，不再画边框与阴影
+              ctx.variant === "plain" && "bg-[var(--star-surface-2)]",
             )
           : "text-[var(--star-fg-3)] hover:text-[var(--star-fg)]",
         className,
@@ -248,7 +252,11 @@ export function TabsTrigger({ className, value, children, style, ...props }: Tab
           transition={reduce ? { duration: 0 } : SPRING_SOFT}
         />
       ) : null}
-      <span className="relative">{children as ReactNode}</span>
+      {/* children 容器：flex + nowrap 保证「图标 + 文字」同一行；
+          否则作为 flex item 会被压到内容宽，中文标签在 span 内折行（纵向侧栏导航曾出现图标在上、文字在下） */}
+      <span className="relative flex min-w-0 items-center gap-1.5 whitespace-nowrap">
+        {children as ReactNode}
+      </span>
     </button>
   );
 }

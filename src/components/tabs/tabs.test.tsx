@@ -19,6 +19,23 @@ function renderTabs() {
 }
 
 describe("Tabs", () => {
+  it("plain 变体：标签栏无外壳、选中项不带边框", () => {
+    const { container } = render(
+      <Tabs defaultValue="one" variant="plain">
+        <TabsList aria-label="无外壳">
+          <TabsTrigger value="one">第一</TabsTrigger>
+        </TabsList>
+        <TabsContent value="one">面板一</TabsContent>
+      </Tabs>,
+    );
+    const list = container.querySelector("[data-star-tabs-list]");
+    const tab = container.querySelector('[role="tab"]');
+    expect(list?.className).toContain("p-0");
+    expect(list?.className).not.toContain("border-[var(--star-border)]");
+    expect(tab?.className).toContain("bg-[var(--star-surface-2)]");
+    expect(tab?.className).not.toContain("shadow-[var(--star-shadow-raise)]");
+  });
+
   it("responsive 三态：不传自动（无属性）、true / false 分别写入 data-responsive", () => {
     const tabs = () => document.querySelector("[data-star-tabs]");
     const view = (responsive?: boolean) => (
