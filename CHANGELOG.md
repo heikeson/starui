@@ -2,6 +2,33 @@
 
 > 本文件只在发布版本（`chore(release)` 提交）时更新，非发版一律禁止修改；不设 `## [Unreleased]` 区块。版本号按语义化版本编号，格式遵循 Keep a Changelog 1.1.0。
 
+## [0.14.1] - 2026-12-12
+
+五个组件的用法局限修复：Tabs 纯导航在窄容器被强制横排、Segmented 多选项压缩截断、Card 固定裁切、Checkbox 命中区过小、Popover 触发器外观不可去掉。新增能力全部可选，默认行为不变。
+
+### 新增 Added
+
+- **Tabs 降级开关**：`Tabs` 新增可选 `responsive`。不传为自动——只有带 `TabsContent` 面板的纵向 Tabs 在 ≤26rem 容器里折回顶部横向标签栏，纯导航（只渲染 `TabsList`）保持纵向列表；`true` 强制降级，`false` 强制不降级。
+- **Segmented 换行**：新增 `wrap`，选项超出单行容量时排成多行网格、标签完整折行，滑块动画自动关闭（绝对定位滑块只描述单行位置）。
+- **Card 溢出控制**：新增 `overflow="hidden" | "visible"`，卡内浮层或滚动列表可溢出显示，不再被固定的圆角裁切。
+- **Checkbox 命中区**：新增 `hitArea`，视觉仍是 16px 方块，`::after` 把触控命中区扩到 ≥44×44。
+- **Popover 触发器外观**：新增触发器 `variant="default" | "bare"`，`bare` 去掉边框 / 圆角 / 底色 / 字重，外观交给宿主（如页眉导航项）。
+
+### 修复 Fixed
+
+- **窄侧栏纵向导航被强制横排**：原降级规则只判断 `data-orientation="vertical"`，纯导航 Tabs 在 190px 级侧栏里被折成一行横向标签并裁切（如个人中心左侧导航只剩前两项）。现在降级条件由 `:has([data-star-tabs-panel])` 决定，无面板的纵向导航不再受影响。
+
+### 升级与使用 Upgrading & Usage
+
+- **组件**：无需改动，全部为可选能力，需要时传对应 prop。升级命令 `npm install @heikeson/starui@0.14.1`。
+- **样式**：沿用 `styles.css` / `styles.standalone.css`，无新增令牌；`data-responsive` 与 `::after` 命中区随组件类生效。
+
+### 完整变更 Full Changelog
+
+**Full Changelog**: [v0.14.0...v0.14.1](../../compare/v0.14.0...v0.14.1)
+
+---
+
 ## [0.14.0] - 2026-12-12
 
 新增圆角槽位、分页链接形态、字体图标、打字机与软键盘适配钩子、浮层外壳定制，全部是可选能力，旧调用无需改动；唯一视觉变化是窄屏分页按钮放大到 44px。
