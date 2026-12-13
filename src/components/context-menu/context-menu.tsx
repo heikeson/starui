@@ -72,11 +72,16 @@ export interface ContextMenuRenderState {
 /** 右键菜单属性 */
 export interface ContextMenuProps
   extends Omit<HTMLAttributes<HTMLDivElement>, "onSelect" | "children"> {
+  /**
+   * 渲染模式：`trigger` 包裹触发区（默认）；`global` 监听整个文档的右键 / 长按，
+   * 在指针处打开，不需要触发区（适合全站右键菜单）。
+   */
+  mode?: "trigger" | "global";
   /** 菜单条目 */
   items: ContextMenuEntry[];
-  /** 触发区域 */
-  children: ReactNode;
-  /** 触发方式，默认 contextmenu；click 适合「更多操作」按钮 */
+  /** 触发区域；`mode="global"` 时不需要 */
+  children?: ReactNode;
+  /** 触发方式，默认 contextmenu；click 适合「更多操作」按钮（仅 trigger 模式） */
   trigger?: "contextmenu" | "click";
   /** 是否禁用 */
   disabled?: boolean;
@@ -112,6 +117,14 @@ export interface ContextMenuProps
   menuClassName?: string;
   /** 自定义菜单项内容 */
   renderItem?: (item: ContextMenuItem, state: ContextMenuRenderState) => ReactNode;
+  /** 菜单顶部插槽（`mode="global"` 常用：导航图标行）；库会在其后补一条分隔线 */
+  renderHeader?: () => ReactNode;
+  /** 分隔线类名覆盖（默认 1px 实线；宿主可改虚线 / 颜色） */
+  separatorClassName?: string;
+  /** 菜单项按钮类名追加（可覆盖默认 hover / 高亮配色） */
+  itemClassName?: string;
+  /** 全局模式：命中目标时才打开（返回 false 保留浏览器原生菜单，如输入框、后台路由） */
+  shouldOpen?: (event: Event) => boolean;
 }
 
 interface Position {
@@ -135,6 +148,7 @@ function isMenuItem(entry: ContextMenuEntry): entry is ContextMenuItem {
 export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(function ContextMenu(
   {
     className,
+    mode = "trigger",
     items,
     children,
     trigger = "contextmenu",
@@ -155,6 +169,10 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(function
     menuLabel = "上下文菜单",
     menuClassName,
     renderItem,
+    renderHeader,
+    separatorClassName,
+    itemClassName,
+    shouldOpen,
     ...props
   },
   ref,
@@ -175,6 +193,8 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(function
   const baseId = useId();
   const menuId = `${baseId}-menu`;
   const reduce = useReducedMotion();
+  // 长按打开后的一小段时间内，同手势残留的 contextmenu 一律吞掉（防止原生菜单弹出）
+  const suppressContextmenuUntilRef = useRef(0);
 
   function openAt(position: Position) {
     if (disabled) return;
@@ -280,6 +300,72 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(function
     };
   }, []);
 
+  // 全局模式：整篇文档监听右键与长按，在指针处打开；shouldOpen 返回 false 时保留浏览器原生菜单
+  useEffect(() => {
+    if (mode !== "global") return;
+    let pressTimer: number | null = null;
+    let origin: Position | null = null;
+    let moved = false;
+
+    function onContextMenu(event: MouseEvent) {
+      if (disabled) return;
+      if (Date.now() < suppressContextmenuUntilRef.current) {
+        event.preventDefault();
+        return;
+      }
+      if (shouldOpen && !shouldOpen(event)) return;
+      event.preventDefault();
+      openAt({ x: event.clientX, y: event.clientY });
+    }
+
+    function onTouchStart(event: TouchEvent) {
+      if (!longPress || disabled || event.touches.length !== 1) return;
+      if (shouldOpen && !shouldOpen(event)) return;
+      origin = { x: event.touches[0].clientX, y: event.touches[0].clientY };
+      moved = false;
+      pressTimer = window.setTimeout(() => {
+        pressTimer = null;
+        if (!origin || moved) return;
+        openAt(origin);
+        suppressContextmenuUntilRef.current = Date.now() + 700;
+      }, Math.max(0, longPressDelay));
+    }
+
+    function onTouchMove(event: TouchEvent) {
+      if (!origin || event.touches.length !== 1) return;
+      const touch = event.touches[0];
+      if (Math.hypot(touch.clientX - origin.x, touch.clientY - origin.y) > 10) {
+        moved = true;
+        if (pressTimer !== null) {
+          window.clearTimeout(pressTimer);
+          pressTimer = null;
+        }
+      }
+    }
+
+    function onTouchEnd() {
+      origin = null;
+      if (pressTimer !== null) {
+        window.clearTimeout(pressTimer);
+        pressTimer = null;
+      }
+    }
+
+    document.addEventListener("contextmenu", onContextMenu);
+    document.addEventListener("touchstart", onTouchStart, { passive: true });
+    document.addEventListener("touchmove", onTouchMove, { passive: true });
+    document.addEventListener("touchend", onTouchEnd);
+    document.addEventListener("touchcancel", onTouchEnd);
+    return () => {
+      document.removeEventListener("contextmenu", onContextMenu);
+      document.removeEventListener("touchstart", onTouchStart);
+      document.removeEventListener("touchmove", onTouchMove);
+      document.removeEventListener("touchend", onTouchEnd);
+      document.removeEventListener("touchcancel", onTouchEnd);
+      if (pressTimer !== null) window.clearTimeout(pressTimer);
+    };
+  }, [mode, disabled, shouldOpen, longPress, longPressDelay]);
+
   useLayoutEffect(() => {
     if (!isOpen) return;
     const menu = menuRef.current;
@@ -384,13 +470,22 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(function
                   menuClassName,
                 )}
               >
+                {renderHeader ? (
+                  <>
+                    {renderHeader()}
+                    <div
+                      role="separator"
+                      className={cn("my-1 h-px bg-[var(--star-border)]", separatorClassName)}
+                    />
+                  </>
+                ) : null}
                 {items.map((entry) => {
                   if (entry.type === "separator") {
                     return (
                       <div
                         key={entry.id}
                         role="separator"
-                        className="my-1 h-px bg-[var(--star-border)]"
+                        className={cn("my-1 h-px bg-[var(--star-border)]", separatorClassName)}
                       />
                     );
                   }
@@ -421,6 +516,7 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(function
                           ? "cursor-not-allowed text-[var(--star-fg-3)] opacity-55"
                           : "hover:bg-[var(--star-surface-2)] focus:bg-[var(--star-surface-2)]",
                         entry.danger && !entry.disabled && "text-[var(--star-danger)]",
+                        itemClassName,
                       )}
                     >
                       {renderItem ? (
@@ -449,6 +545,9 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(function
       </AnimatePresence>
     </ScopedPortal>
   );
+
+  // 全局模式：没有触发区，直接渲染菜单层
+  if (mode === "global") return menu;
 
   return (
     <>
