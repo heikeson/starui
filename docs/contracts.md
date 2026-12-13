@@ -55,6 +55,13 @@ import { Button, Card } from "@heikeson/starui";
 7. **外部链接来自数据时先过滤**：`Footer` 这类吃配置的组件只接受 `http(s)` / `mailto` / `tel` /
    绝对路径 / 锚点 / 相对路径，`javascript:`、`data:` 会被降级成按钮；自定义链接组件请复用
    根入口导出的 `isSafeHref`。
+8. **`IconButton` 角标的 DOM 层级**：带 `badge` 时角标由按钮外层的 `relative inline-flex`
+   容器承载，按钮本体（含材质包的 `overflow`）零改动；宿主把该容器当成一个整体布局，
+   不要假设角标是按钮的直接子节点，也不要用 `z-index` 从外面压它。
+9. **`ContextMenu` `mode="global"`**：库监听整篇文档的右键与长按并在指针处打开；
+   `shouldOpen` 返回 `false` 时不 `preventDefault`（浏览器原生菜单保留），长按打开后
+   700ms 内同手势残留的 `contextmenu` 会被吞掉。打开时焦点落在面板容器上、**不预设首项高亮**，
+   首次方向键才进入条目序列；选择与顶栏动作由宿主在回调里自行关闭（受控 `open` + `onOpenChange`）。
 
 完整主题、样式包与令牌说明见 [`theming.md`](./theming.md)；组件根节点与部件钩子见
 [`hooks.md`](./hooks.md)。
@@ -94,6 +101,11 @@ src/components/<name>/
 - 按钮配色槽位走 `--star-btn-bg` / `--star-btn-hover` / `--star-btn-fg` /
   `--star-btn-ring`；样式包自绘按钮填充时用 `var(--star-btn-bg, 默认值)` 与
   `var(--star-btn-fg, 默认值)`，即可自动跟随 `<Button color>` 的五个槽位。
+- 材质包给 `[data-star-button]` 等控件加 `position: relative` / `translate` / `transform`
+  时必须为宿主显式定位让位：定位类规则追加 `:not(.absolute):not(.fixed):not(.sticky)`，
+  位移（像素硬阴影等）只允许服务于包内视觉，不得覆盖宿主用于居中的 `translate`，
+  也不得对宿主属性用 `!important`。内置 liquid-glass / cel / pixel / sketch / tech
+  已按此约定落规则，新材质包照抄。
 - 自定义包使用 `defineStylePack()`；可通过 `StylePackRegistry` 注册、替换、注销。
 - 材质包只在被显式导入并注册后生效；`ThemeProvider` 不从根入口隐式注册全部内置包。
 - 每个 `ThemeProvider` 都是材质作用域边界；外层材质的后代规则不得穿过嵌套
