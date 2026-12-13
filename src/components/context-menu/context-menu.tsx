@@ -378,11 +378,9 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(function
 
   useEffect(() => {
     if (!isOpen) return;
-    const menu = menuRef.current;
-    const first = menu?.querySelector<HTMLElement>(
-      '[role="menuitem"]:not([aria-disabled="true"])',
-    );
-    first?.focus();
+    // 焦点给面板容器而不是第一项：打开时不预设高亮（首次方向键才进入条目序列），
+    // Esc / 外侧点击 / 滚动关闭的监听也依赖焦点在面板内
+    menuRef.current?.focus();
 
     function handlePointerDown(event: PointerEvent) {
       if (!closeOnOutsideClick) return;
@@ -452,6 +450,7 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(function
                 ref={menuRef}
                 id={menuId}
                 role="menu"
+                tabIndex={-1}
                 aria-label={menuLabel}
                 data-star-context-menu=""
                 data-star-scroll=""

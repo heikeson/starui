@@ -58,10 +58,15 @@ describe("ContextMenu", () => {
     fireEvent.keyDown(trigger, { key: "F10", shiftKey: true });
 
     const rename = await screen.findByRole("menuitem", { name: /重命名/ });
-    await waitFor(() => expect(rename).toHaveFocus());
+    // 打开时焦点落在面板容器上，不预设首项高亮；首次方向键才进入条目序列
+    await waitFor(() => expect(screen.getByRole("menu")).toHaveFocus());
+    expect(rename).not.toHaveFocus();
 
-    fireEvent.keyDown(rename, { key: "ArrowDown" });
-    expect(screen.getByRole("menuitem", { name: "删除" })).toHaveFocus();
+    fireEvent.keyDown(screen.getByRole("menu"), { key: "ArrowDown" });
+    expect(screen.getByRole("menuitem", { name: /重命名/ })).toHaveFocus();
+
+    fireEvent.keyDown(screen.getByRole("menuitem", { name: /重命名/ }), { key: "ArrowDown" });
+    expect(screen.getByRole("menuitem", { name: /删除/ })).toHaveFocus();
 
     fireEvent.keyDown(document.activeElement as HTMLElement, { key: "Escape" });
     await waitFor(() => expect(screen.queryByRole("menu")).not.toBeInTheDocument());
