@@ -72,7 +72,6 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
         ref={ref}
         type={type}
         data-star-icon-button=""
-        data-has-badge={badge ? "" : undefined}
         size="icon"
         aria-label={label}
         disabled={disabled}
@@ -92,23 +91,29 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
         >
           {icon}
         </span>
-        {badge ? (
-          // 角标锚在按钮右上角外沿；z-10 保证在材质包的玻璃伪元素之上，
-          // 带角标的按钮由材质包规则解除 overflow:hidden，避免越界部分被裁
-          <span
-            aria-hidden="true"
-            className="absolute -right-1 -top-1 z-10 grid min-w-4 place-items-center rounded-full bg-[var(--star-danger)] px-1 text-star-2xs font-medium leading-4 text-[var(--star-danger-fg)]"
-          >
-            {badge}
-          </span>
-        ) : null}
       </Button>
     );
 
-    if (tooltip === false) return button;
+    // 角标移出按钮本体：材质包会给按钮加 overflow:hidden / 层叠上下文（玻璃层），
+    // 放在按钮内的角标会被裁切或被玻璃层盖住；外层相对容器承载它，按钮外观零改动
+    const content = badge ? (
+      <span className="relative inline-flex shrink-0">
+        {button}
+        <span
+          aria-hidden="true"
+          className="absolute -right-1 -top-1 z-10 grid min-w-4 place-items-center rounded-full bg-[var(--star-danger)] px-1 text-star-2xs font-medium leading-4 text-[var(--star-danger-fg)]"
+        >
+          {badge}
+        </span>
+      </span>
+    ) : (
+      button
+    );
+
+    if (tooltip === false) return content;
     return (
       <Tooltip content={tooltip ?? label} side={tooltipSide}>
-        {button}
+        {content}
       </Tooltip>
     );
   },

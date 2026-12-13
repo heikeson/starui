@@ -509,10 +509,5 @@ export const sketchStylePack = defineStylePack({
     rotate: 0deg;
   }
 }
-
-/* 带角标的图标按钮：解除玻璃/材质层裁切，角标锚在按钮右上角外沿 */
-:where([data-star-surface="sketch"]) [data-star-button][data-has-badge] {
-  overflow: visible !important;
-}
 `,
 });
