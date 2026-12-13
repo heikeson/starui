@@ -2,6 +2,38 @@
 
 > 本文件只在发布版本（`chore(release)` 提交）时更新，非发版一律禁止修改；不设 `## [Unreleased]` 区块。版本号按语义化版本编号，格式遵循 Keep a Changelog 1.1.0。
 
+## [0.15.0] - 2026-12-13
+
+四个组件新增能力、一处材质包定位修复与三条契约补充，全部为可选能力，默认行为不变；升级无需改动现有调用。
+
+### 新增 Added
+
+- **Tabs 无外壳变体**：`TabsList` 新增 `variant="plain"`，去掉灰底外壳只留条目样式，适配个人中心侧栏这类「卡片里再套导航」的场景；触发器内容支持折行，长标签不再溢出。
+- **IconButton 角标**：新增 `badge`，数字 / 短文本渲染在按钮右上角外沿；角标由按钮外层的相对容器承载，材质包的 `overflow: hidden`（玻璃层）不再裁切角标。
+- **Toast 命令式调用**：根入口新增 `toast()`，任何客户端模块（store、工具函数）可直接弹提示，无需组件上下文；`ToastProvider` 未挂载时最多排队 10 条，挂载后按序补发。
+- **useTypewriter 多句队列**：新增 `texts`，播完一句、停顿、逐字删除后自动切下一句并循环（无需 `loop`），每轮播完各触发一次 `onComplete`。
+- **ContextMenu 全文档模式**：新增 `mode="global"`，监听整篇文档的右键与长按并在指针处打开，适配全站右键菜单；配套 `shouldOpen`（返回 false 保留浏览器原生菜单）、`renderHeader`（顶栏插槽，其后自动补分隔线）、`itemClassName` / `separatorClassName`（高亮配色与分隔线样式可覆盖）；长按打开后 700ms 内同手势残留的 `contextmenu` 自动吞掉。
+
+### 修复 Fixed
+
+- **材质包下按钮偏移**：liquid-glass / cel / pixel / sketch / tech 五包给按钮的定位与位移规则（`position: relative`、`translate: 4px 4px` 等）会覆盖宿主用于居中的 `translate: -50%`，导致悬浮按钮、Hero 向下按钮在材质下跑偏。现在这些规则统一追加 `:not(.absolute):not(.fixed):not(.sticky)` 为宿主显式定位让位，并去掉对宿主属性的 `!important`。
+- **ContextMenu 打开即高亮首项**：打开时焦点改为落在面板容器上，不预设首项高亮，首次按方向键才进入条目序列；Esc / 外侧点击 / 滚动关闭行为不变。
+
+### 变更 Changed
+
+- **契约文档补齐**：`docs/contracts.md` 新增三条——`IconButton` 角标的 DOM 层级约定、`ContextMenu` `mode="global"` 的接管与放行契约、材质包按钮位移 / 定位必须为宿主显式定位让位的约定（新材质包照抄内置五包写法）。
+
+### 升级与使用 Upgrading & Usage
+
+- **组件**：无需改动，新增能力全部可选。升级命令 `npm install @heikeson/starui@0.15.0`。
+- **样式**：无新增令牌；自绘材质包请对照 `docs/contracts.md` 的位移让位约定检查按钮规则。
+
+### 完整变更 Full Changelog
+
+**Full Changelog**: [v0.14.1...v0.15.0](../../compare/v0.14.1...v0.15.0)
+
+---
+
 ## [0.14.1] - 2026-12-12
 
 五个组件的用法局限修复：Tabs 纯导航在窄容器被强制横排、Segmented 多选项压缩截断、Card 固定裁切、Checkbox 命中区过小、Popover 触发器外观不可去掉。新增能力全部可选，默认行为不变。
