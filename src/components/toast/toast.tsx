@@ -100,6 +100,26 @@ export function useToast(): ToastContextValue {
   return ctx;
 }
 
+/** 模块级订阅：ToastProvider 挂载后接收命令式调用 */
+const toastSubscribers = new Set<(options: ToastOptions) => void>();
+/** Provider 未挂载时的排队（最多保留 10 条） */
+const pendingToasts: ToastOptions[] = [];
+
+/**
+ * 命令式提示：可在任何客户端模块（store、事件回调、工具函数）直接调用，
+ * 不依赖组件上下文；由当前挂载的 `ToastProvider` 渲染。
+ * Provider 尚未挂载时先排队，挂载后按顺序补发；没有 Provider 时静默丢弃（不会抛错）。
+ * @param options 与 useToast().toast 相同的参数
+ */
+export function toast(options: ToastOptions): void {
+  if (toastSubscribers.size === 0) {
+    pendingToasts.push(options);
+    if (pendingToasts.length > 10) pendingToasts.shift();
+    return;
+  }
+  toastSubscribers.forEach((subscriber) => subscriber(options));
+}
+
 /** 提供者属性 */
 export interface ToastProviderProps {
   /** 应用内容 */
@@ -171,6 +191,19 @@ export function ToastProvider({
     },
     [remove, max],
   );
+
+  // 命令式 toast() 的订阅：挂载即接收，卸载即注销；挂载时补发排队中的提示
+  useEffect(() => {
+    const subscriber = (options: ToastOptions) => toast(options);
+    toastSubscribers.add(subscriber);
+    while (pendingToasts.length > 0) {
+      const pending = pendingToasts.shift();
+      if (pending) toast(pending);
+    }
+    return () => {
+      toastSubscribers.delete(subscriber);
+    };
+  }, [toast]);
 
   const value = useMemo(() => ({ toast }), [toast]);
 

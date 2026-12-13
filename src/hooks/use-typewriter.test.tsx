@@ -13,8 +13,10 @@ function Probe({
   loop,
   pauseMs,
   deleteIntervalMs,
+  texts,
 }: {
   text: string;
+  texts?: string[];
   intervalMs: number;
   stepChars?: number;
   enabled?: boolean;
@@ -26,6 +28,7 @@ function Probe({
 }) {
   const state = useTypewriter({
     text,
+    texts,
     intervalMs,
     stepChars,
     enabled,
@@ -137,6 +140,33 @@ describe("useTypewriter", () => {
     tick(8);
     expect(getByTestId("out").textContent).toBe("ab");
     expect(onComplete).toHaveBeenCalledTimes(1);
+  });
+
+  it("texts 多句队列：播完自动删空并切下一句，循环轮播", () => {
+    vi.useFakeTimers();
+    const onComplete = vi.fn();
+    const { getByTestId } = render(
+      <Probe text="" texts={["ab", "cd"]} intervalMs={10} pauseMs={10} onComplete={onComplete} />,
+    );
+    const out = () => getByTestId("out").textContent;
+
+    function tickUntil(target: string, times = 16) {
+      for (let i = 0; i < times; i += 1) {
+        if (out() === target) return true;
+        tick(1);
+      }
+      return out() === target;
+    }
+
+    expect(tickUntil("ab")).toBe(true);
+    expect(onComplete).toHaveBeenCalled();
+    // 删空后切到第二句
+    expect(tickUntil("")).toBe(true);
+    expect(tickUntil("cd")).toBe(true);
+    expect(onComplete.mock.calls.length).toBeGreaterThanOrEqual(2);
+    // 第二句播完再循环回第一句
+    expect(tickUntil("")).toBe(true);
+    expect(tickUntil("ab")).toBe(true);
   });
 
   it("enabled 为假时直接显示全文且不触发 onComplete", () => {

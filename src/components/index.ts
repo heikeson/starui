@@ -34,7 +34,7 @@ export type {
   ConfirmTone,
 } from "./confirm-dialog";
 
-export { ToastProvider, useToast } from "./toast";
+export { toast, ToastProvider, useToast } from "./toast";
 export type { ToastOptions, ToastVariant, ToastProviderProps } from "./toast";
 
 export { Skeleton } from "./skeleton";

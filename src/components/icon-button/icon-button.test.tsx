@@ -10,6 +10,11 @@ const icon = (
 );
 
 describe("IconButton", () => {
+  it("badge 角标随图标渲染", () => {
+    const { container } = render(<IconButton label="通知" icon={icon} badge={3} />);
+    expect(container.textContent).toContain("3");
+  });
+
   it("把 label 写进 aria-label，并默认作为提示", () => {
     render(<IconButton label="新增" icon={icon} />);
 

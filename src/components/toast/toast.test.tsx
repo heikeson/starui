@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { ToastProvider, useToast, type ToastOptions } from "./toast";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { toast, ToastProvider, useToast, type ToastOptions } from "./toast";
 
 function App({ options }: { options: ToastOptions[] }) {
   const { toast } = useToast();
@@ -18,6 +18,18 @@ function Root(props: { options: ToastOptions[]; closable?: boolean; max?: number
 }
 
 describe("Toast", () => {
+  it("命令式 toast() 由已挂载的 Provider 渲染", async () => {
+    render(
+      <ToastProvider>
+        <span>内容</span>
+      </ToastProvider>,
+    );
+    act(() => {
+      toast({ title: "命令式提示" });
+    });
+    expect(await screen.findByText("命令式提示")).toBeInTheDocument();
+  });
+
   it("调用 useToast 后渲染标题与描述", () => {
     render(<Root options={[{ title: "保存成功", description: "已写入磁盘" }]} />);
     fireEvent.click(screen.getByRole("button", { name: "发提示" }));

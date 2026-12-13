@@ -342,14 +342,15 @@ export const liquidGlassStylePack = defineStylePack({
   letter-spacing: var(--star-glass-display-tracking);
 }
 
-/* 控件玻璃：更薄、更透，靠 1px 受光与内部折射层撑出厚度。 */
+/* 控件玻璃：更薄、更透，靠 1px 受光与内部折射层撑出厚度。
+   宿主用 absolute / fixed / sticky 自行定位的按钮不再强制 relative，否则会盖掉定位类。 */
 :where([data-star-surface="liquid-glass"])
-  [data-star-button]:not([data-type="text"]):not([data-type="link"]) {
+  [data-star-button]:not([data-type="text"]):not([data-type="link"]):not(.absolute):not(.fixed):not(.sticky) {
   position: relative;
   isolation: isolate;
   overflow: hidden;
   min-height: 44px;
-  transform: none !important;
+  transform: none;
   border: 1px solid var(--star-glass-edge);
   border-radius: var(--star-radius-full);
   background-color: color-mix(in srgb, var(--star-glass-tint) 72%, transparent);

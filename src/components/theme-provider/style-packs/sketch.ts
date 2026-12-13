@@ -347,7 +347,7 @@ export const sketchStylePack = defineStylePack({
 
 /* 按钮：虚线墨框 + 马克笔底 + 硬投影 */
 :where([data-star-surface="sketch"])
-  [data-star-button]:not([data-type="text"]):not([data-type="link"]) {
+  [data-star-button]:not([data-type="text"]):not([data-type="link"]):not(.absolute):not(.fixed):not(.sticky) {
   position: relative;
   border-width: 2px;
   border-style: dashed;

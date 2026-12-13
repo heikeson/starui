@@ -29,6 +29,8 @@ export interface IconButtonProps
   tooltip?: ReactNode | false;
   /** 提示出现方向，默认 top */
   tooltipSide?: "top" | "bottom" | "left" | "right";
+  /** 右上角角标：数字或短文本（如未读数）；传 0 / 空不渲染 */
+  badge?: ReactNode;
 }
 
 const BOX: Record<IconButtonSize, number> = { sm: 30, md: 38, lg: 44 };
@@ -54,6 +56,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
       shape = "square",
       tooltip,
       tooltipSide = "top",
+      badge,
       className,
       style,
       type = "default",
@@ -72,7 +75,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
         size="icon"
         aria-label={label}
         disabled={disabled}
-        className={cn("shrink-0 p-0", TEXT_SIZE[presetSize], className)}
+        className={cn("relative shrink-0 p-0", TEXT_SIZE[presetSize], className)}
         style={{
           width: box,
           height: box,
@@ -88,6 +91,14 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
         >
           {icon}
         </span>
+        {badge ? (
+          <span
+            aria-hidden="true"
+            className="absolute -right-1 -top-1 grid min-w-4 place-items-center rounded-full bg-[var(--star-danger)] px-1 text-star-2xs font-medium leading-4 text-[var(--star-danger-fg)]"
+          >
+            {badge}
+          </span>
+        ) : null}
       </Button>
     );
 

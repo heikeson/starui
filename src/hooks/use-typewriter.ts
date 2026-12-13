@@ -5,8 +5,13 @@ import { prefersReducedMotion } from "../lib/reduced-motion";
 
 /** useTypewriter 参数 */
 export interface UseTypewriterOptions {
-  /** 完整文本 */
-  text: string;
+  /** 单句文本；与 `texts` 二选一 */
+  text?: string;
+  /**
+   * 多句队列：播完一句、停顿、逐字删除后自动切下一句并循环（无需 `loop`）。
+   * 每轮播完都会触发一次 `onComplete`；优先于 `text`。
+   */
+  texts?: string[];
   /** 每次触发的间隔（毫秒，最小 1） */
   intervalMs: number;
   /** 每次触发的字数步进，默认 1 */
@@ -49,6 +54,7 @@ const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : us
  */
 export function useTypewriter({
   text,
+  texts,
   intervalMs,
   stepChars = 1,
   enabled = true,
@@ -58,7 +64,14 @@ export function useTypewriter({
   pauseMs = 1600,
   deleteIntervalMs,
 }: UseTypewriterOptions): TypewriterState {
-  const chars = useMemo(() => Array.from(text), [text]);
+  // 文案队列：texts 优先；单句时退化为一项。多句队列自动轮播，无需开 loop
+  const queue = useMemo(
+    () => (texts && texts.length > 0 ? texts : text !== undefined ? [text] : []),
+    [texts, text],
+  );
+  const [index, setIndex] = useState(0);
+  const current = queue[index] ?? "";
+  const chars = useMemo(() => Array.from(current), [current]);
   const total = chars.length;
   // 首屏与服务端输出保持一致：初始可见全文，进而在布局阶段（绘制前）归零重播
   const [visibleCount, setVisibleCount] = useState(total);
@@ -77,7 +90,7 @@ export function useTypewriter({
     setVisibleCount(playing ? 0 : total);
     // 重播 / 换文本 / 切循环时阶段一律回到打字；减弱动效下不进入循环删除
     setPhase("typing");
-  }, [enabled, total, text, intervalMs, stepChars, replayKey, loop]);
+  }, [enabled, total, current, intervalMs, stepChars, replayKey, loop, texts]);
 
   useEffect(() => {
     if (!enabled || phase !== "typing" || visibleCount >= total) return;
@@ -89,19 +102,20 @@ export function useTypewriter({
     return () => clearTimeout(timer);
   }, [enabled, phase, visibleCount, total, intervalMs, stepChars]);
 
-  // 本轮打满且开启循环：进入停顿阶段（减弱动效下不循环）
+  // 本轮打满且需要继续（开了 loop 或多句队列）：进入停顿阶段（减弱动效下不循环）
   useEffect(() => {
-    if (!loop || !enabled || total === 0 || phase !== "typing" || visibleCount < total) return;
+    if ((!loop && queue.length <= 1) || !enabled || total === 0 || phase !== "typing") return;
+    if (visibleCount < total) return;
     if (prefersReducedMotion()) return;
     setPhase("holding");
-  }, [loop, enabled, total, phase, visibleCount]);
+  }, [loop, queue.length, enabled, total, phase, visibleCount]);
 
   // 停顿结束：开始逐字删除
   useEffect(() => {
-    if (!loop || !enabled || phase !== "holding") return;
+    if ((!loop && queue.length <= 1) || !enabled || phase !== "holding") return;
     const timer = setTimeout(() => setPhase("deleting"), Math.max(0, pauseMs));
     return () => clearTimeout(timer);
-  }, [loop, enabled, phase, pauseMs]);
+  }, [loop, queue.length, enabled, phase, pauseMs]);
 
   // 删除阶段：逐字回退到空
   useEffect(() => {
@@ -113,11 +127,12 @@ export function useTypewriter({
     return () => clearTimeout(timer);
   }, [enabled, phase, visibleCount, stepChars, deleteIntervalMs, intervalMs]);
 
-  // 删空即回到打字阶段，进入下一轮
+  // 删空：多句队列切下一句，单句循环则重打同一句
   useEffect(() => {
     if (phase !== "deleting" || visibleCount > 0) return;
+    if (queue.length > 1) setIndex((prev) => (prev + 1) % queue.length);
     setPhase("typing");
-  }, [phase, visibleCount]);
+  }, [phase, visibleCount, queue.length]);
 
   useEffect(() => {
     const done = visibleCount >= total;

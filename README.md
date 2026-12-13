@@ -152,7 +152,7 @@ import { Calendar } from "@heikeson/starui/calendar";
 | `Switch` | `role="switch"`，3 尺寸、加载、轨道文案 | `checked` `onCheckedChange` `size` `loading` `checkedChildren` `unCheckedChildren` |
 | `Tabs` | line / segmented / card / plain × 3 尺寸 × 横纵方向；plain 无外壳（导航列表），窄容器降级可关闭 | `value` `defaultValue` `variant` `size` `orientation` `animated` `responsive` |
 | `Dialog` | 原生 `<dialog>` + `showModal`；4 尺寸、语气、居中开关 | `open` `title` `size` `tone` `centered` `footer` |
-| `Toast` | Provider + `useToast()`，portal 渲染，4 语气语义图标 | `position` `max` `closable` `duration` `variant` |
+| `Toast` | Provider + `useToast()`，另提供命令式 `toast()`（任意模块可调，未挂载时排队）；portal 渲染，4 语气语义图标 | `position` `max` `closable` `duration` `variant` |
 | `Skeleton` | 4 形态、重复数量、宽高覆盖、流光开关 | `variant` `count` `width` `height` `animated` |
 | `EmptyState` | default / inline / card 三版式，2 尺寸 | `title` `description` `variant` `size` `action` |
 | `Countdown` | 每秒刷新，text / blocks 与格式串 | `to` `format` `variant` `size` `onEnd` |
@@ -230,7 +230,7 @@ import { Calendar } from "@heikeson/starui/calendar";
 | `SharePanel` | 无遮罩分享弹层：桌面居中双栏（左海报 / 右内容）、窄屏贴底；链接行点击复制、渠道整宽品牌色按钮 | `open` `onOpenChange` `title` `description` `link` `onCopy` `linkLabel` `copiedLabel` `channels` `channelsLabel` `poster` `extra` `footer` `size` `closeOnEscape` `restoreFocus` |
 | `ChatList` / `ChatMessage` | 消息气泡与列表：角色对齐、流式光标、错误重试与条件吸底 | `role` `status` `avatar` `name` `time` `actions` `onRetry` `size` / `autoScroll` `maxHeight` `empty` `loading` `busy` |
 | `CommentList` | 扁平楼中楼：子孙按 rootId 平铺回根卡，含待审标记与加载更多 | `items` `renderAuthor` `renderActions` `loading` `empty` `hasMore` `loadingMore` `onLoadMore` `size` |
-| `IconButton` | 只放图标的按钮：30 / 38 / 44 三档、方形或正圆，`label` 自动写进 `aria-label` 与默认提示 | `icon` `label` `size` `shape` `tooltip` `tooltipSide` |
+| `IconButton` | 只放图标的按钮：30 / 38 / 44 三档、方形或正圆，`label` 自动写进 `aria-label` 与默认提示，右上角可挂角标 | `icon` `label` `size` `shape` `tooltip` `tooltipSide` `badge` |
 | `Alert` | 行内提示条：5 种语气、左侧色条 + 低饱和小底、动作区、可关闭与通栏模式 | `tone` `title` `description` `icon` `action` `closable` `banner` `showBar` |
 | `Segmented` | 分段控件：radiogroup 语义、方向键循环选中、禁用项跳过、选中块滑动与等分模式；`wrap` 多行网格完整展示长标签 | `options` `value` `defaultValue` `onValueChange` `size` `block` `wrap` `animated` |
 | `Steps` | 横向 / 纵向步骤条：`aria-current`、完成与出错态、只放行已到达步骤的点击 | `items` `current` `status` `direction` `size` `clickable` `onChange` |

@@ -357,7 +357,7 @@ html[data-star-surface-transition="replace"][data-star-surface-effect="tech"]::v
 
 /* 按钮：切角、等宽大写、按下位移 */
 :where([data-star-surface="tech"])
-  [data-star-button]:not([data-type="text"]):not([data-type="link"]) {
+  [data-star-button]:not([data-type="text"]):not([data-type="link"]):not(.absolute):not(.fixed):not(.sticky) {
   position: relative;
   border-color: color-mix(in srgb, var(--star-primary) 42%, var(--star-border-strong));
   border-radius: 0;

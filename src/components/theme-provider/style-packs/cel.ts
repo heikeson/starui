@@ -201,7 +201,7 @@ export const celStylePack = defineStylePack({
 
 /* 按钮：赤色平涂、3px 墨框、4px 硬影、hover 上浮、active 挤压 */
 :where([data-star-surface="cel"])
-  [data-star-button]:not([data-type="text"]):not([data-type="link"]) {
+  [data-star-button]:not([data-type="text"]):not([data-type="link"]):not(.absolute):not(.fixed):not(.sticky) {
   position: relative;
   overflow: hidden;
   border: 3px solid var(--star-cel-ink);
@@ -604,7 +604,7 @@ export const celStylePack = defineStylePack({
   }
 
   :where([data-star-surface="cel"])
-    [data-star-button]:not([data-type="text"]):not([data-type="link"]) {
+    [data-star-button]:not([data-type="text"]):not([data-type="link"]):not(.absolute):not(.fixed):not(.sticky) {
     box-shadow: none;
   }
 

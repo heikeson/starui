@@ -218,7 +218,7 @@ export const pixelStylePack = defineStylePack({
 }
 
 :where([data-star-surface="pixel"])
-  [data-star-button]:not([data-type="text"]):not([data-type="link"]) {
+  [data-star-button]:not([data-type="text"]):not([data-type="link"]):not(.absolute):not(.fixed):not(.sticky) {
   position: relative;
   border-width: 4px;
   border-color: var(--star-border);
