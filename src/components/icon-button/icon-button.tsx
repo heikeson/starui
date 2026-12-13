@@ -92,9 +92,11 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
           {icon}
         </span>
         {badge ? (
+          // 角标放在按钮内右上角：材质包会给按钮加 overflow:hidden（玻璃层），
+          // 越界的角标会被裁成斜块，所以不向外偏移
           <span
             aria-hidden="true"
-            className="absolute -right-1 -top-1 grid min-w-4 place-items-center rounded-full bg-[var(--star-danger)] px-1 text-star-2xs font-medium leading-4 text-[var(--star-danger-fg)]"
+            className="absolute right-0 top-0 grid min-w-4 place-items-center rounded-full bg-[var(--star-danger)] px-1 text-star-2xs font-medium leading-4 text-[var(--star-danger-fg)]"
           >
             {badge}
           </span>
