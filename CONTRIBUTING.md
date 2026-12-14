@@ -37,14 +37,17 @@ npm run verify    # typecheck + lint + test + build，提交前必跑
 
 ## 目录约定
 
-一个组件 = 一个目录，固定三个文件：
+一个组件 = 一个目录，包含三个代码文件与一份 API 语言包：
 
 ```
 src/components/<name>/
 ├─ <name>.tsx        # 实现，文件头必须有中文注释与说明
 ├─ <name>.test.tsx   # 至少覆盖默认渲染 / 主要交互
+├─ api.i18n.json     # 预览站 API 英文说明，不导出、不进库产物
 └─ index.ts          # 只做导出，不写逻辑
 ```
+
+`api.i18n.json` 按 `en -> Props 接口名 -> 字段名` 维护英文说明，由 `scripts/starui-api-plugin.ts` 合并进预览站 API 清单；不要从 `index.ts` 或 `src/components/index.ts` 导出它，也不要让组件代码 import 它。新增、改名或删除公开 Props 字段时同步更新该文件，`api-metadata.test.ts` 会校验中英文说明完整且英文不含中文。
 
 新增组件后，必须在 `src/components/index.ts` 里补导出，否则使用方拿不到。
 构建入口与预览 API 都会从这份公开 barrel 自动生成，不需要手工维护每个组件的子路径。

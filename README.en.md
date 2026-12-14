@@ -5,7 +5,7 @@
 A React 18.2+ component library. Token-driven, no Preflight in the default styles, not bound to any router or state library; Tailwind v4 is optional.
 
 - **Purpose**: a **personal** component package that only serves the author's own projects (such as `blog-heikeson2026`). It does not aim to replace any general-purpose component library; if you need a complete component list, official docs and long-term support, use the [original projects](#implementation-sources--license) directly.
-- **Current version**: `0.15.0` (published to npm as `@heikeson/starui`)
+- **Current version**: `0.16.0` (published to npm as `@heikeson/starui`)
 - **GitHub**: [heikeson/starui](https://github.com/heikeson/starui) · [Issues](https://github.com/heikeson/starui/issues)
 - **Requirements**: React ≥ 18.2; Tailwind CSS ≥ 4 is only needed when using `styles.css`
 - **Package contents**: root ESM + CJS, 100 per-component ESM subpaths, 15 style-pack subpaths, type declarations, `styles.css` and precompiled `styles.standalone.css`
@@ -431,6 +431,7 @@ Playground capabilities:
 - Left navigation grouped by Basic / Framework / Container / Interface / Data / Interaction / Form / Feedback / Motion / Layout / Overlay / Share / Social / Navigation / Theme; `/` focuses the search box, `Esc` clears it;
 - The main area shows one component at a time: page header + dotted preview stage + API / source inspector + prev/next navigation; anchors like `#button` identify the current component and browser back/forward follow them;
 - The top bar offers a GitHub repository link and switches among 7 presets / custom accent, light/dark theme and preview viewport (320 / 768 / 1024 / full width); theme and palette switches use a circular reveal that updates directly under reduced motion.
+- The top bar has a 中 / EN language toggle: interface copy, all 100 component demos, API field descriptions and style-pack names/descriptions switch language and persist to `localStorage`; each component directory keeps its English API copy in `api.i18n.json`, which never ships in the library output.
 - The “Component overview” home page covers on-demand entries, tokens, accessibility and the catalog; component pages derive the feature map from real Props automatically.
 - Static builds keep the catalog, source, API and theme switching without server routes; on narrow screens the API table becomes per-item cards instead of requiring horizontal drag.
 
@@ -540,7 +541,7 @@ This library is an original implementation; `LICENSE` is **pure MIT** with no Co
 - [Changelog](CHANGELOG.md)
 - [GitHub repository](https://github.com/heikeson/starui) · [Issues](https://github.com/heikeson/starui/issues)
 
-The npm package includes `README.md`, `CHANGELOG.md`, `LICENSE` and the usage, contract, hook, theming and deprecation docs under `docs/`; the playground, tests and requirement drafts are not published.
+The npm package includes `README.md`, `README.en.md`, `CHANGELOG.md`, `LICENSE` and the usage, contract, hook, theming and deprecation docs under `docs/`; the playground, tests and requirement drafts are not published.
 
 ### Local publish only
 

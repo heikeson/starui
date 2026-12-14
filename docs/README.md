@@ -17,6 +17,7 @@
 ## 其他
 
 - [根 README](../README.md)：组件总览、安装入口与完整能力说明。
+- [English README](../README.en.md)：英文版根 README。
 - [变更记录](../CHANGELOG.md)：每个版本的 Added / Changed / Fixed 与升级说明。
 - [MIT License](../LICENSE)。
 
@@ -27,6 +28,7 @@
 ├─ dist/                     # ESM / CJS / 类型 / 样式产物
 ├─ docs/                     # 使用文档与公开契约
 ├─ README.md
+├─ README.en.md
 ├─ CHANGELOG.md
 ├─ LICENSE
 └─ package.json

@@ -74,13 +74,16 @@ import { Button, Card } from "@heikeson/starui";
 src/components/<name>/
 ├─ <name>.tsx
 ├─ <name>.test.tsx
+├─ api.i18n.json
 └─ index.ts
 ```
+
+`api.i18n.json` 是预览站使用的 API 英文语言包，结构为 `en -> Props 接口名 -> 字段名 -> 说明`；它不是公开入口，不导出，也不会进入 `dist` 或 npm 包。
 
 新增或修改组件时必须同时处理：
 
 1. 在 `src/components/index.ts` 增加公开导出；否则不会进入包入口与预览 API。
-2. 每个公开 Props 字段写中文 JSDoc；`api-metadata.test.ts` 会检查说明完整性。
+2. 每个公开 Props 字段写中文 JSDoc，并在 `api.i18n.json` 的 `en` 下同步英文说明；`api-metadata.test.ts` 会检查中英文说明完整性，且英文说明不得残留中文。
 3. 根节点输出 `data-star-<component>`，可换肤部位输出稳定部件钩子。
    `hooks-contract.test.ts` 会逐个扫描公开组件目录，防止根钩子回退。
 4. 内部滚动区使用 `data-star-scroll` 或 `ScrollArea`；弹层处理点外、Esc、焦点归还。
@@ -107,6 +110,7 @@ src/components/<name>/
   也不得对宿主属性用 `!important`。内置 liquid-glass / cel / pixel / sketch / tech
   已按此约定落规则，新材质包照抄。
 - 自定义包使用 `defineStylePack()`；可通过 `StylePackRegistry` 注册、替换、注销。
+- 样式包元信息包含 `id / label / description`，以及可选的英文文案 `labelEn / descriptionEn`；预览站按当前语言选择，英文缺失时回落中文。
 - 材质包只在被显式导入并注册后生效；`ThemeProvider` 不从根入口隐式注册全部内置包。
 - 每个 `ThemeProvider` 都是材质作用域边界；外层材质的后代规则不得穿过嵌套
   `ThemeProvider`。实现由自动注入的 `@scope` 完成，样式包仍按
