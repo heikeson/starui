@@ -158,12 +158,31 @@ export const ThemeStudio = memo(function ThemeStudio({
     },
     ...visiblePacks.map((pack) => ({
       id: pack.id,
-      label: pack.label,
-      hint: pack.description ?? pack.id,
+      label: localizedPackLabel(pack),
+      hint: localizedPackHint(pack),
       pack,
     })),
   ];
   const hasBlueprint = visiblePacks.some((pack) => pack.id === blueprintStylePack.id);
+
+  /**
+   * 按当前语言取样式包名称；英文缺失时回落中文名称。
+   * @param pack 样式包元数据
+   * @returns 当前语言下的名称
+   */
+  function localizedPackLabel(pack: StarStylePack): string {
+    return isEn ? (pack.labelEn ?? pack.label) : pack.label;
+  }
+
+  /**
+   * 按当前语言取样式包一句话说明；英文或中文说明缺失时回落包 id。
+   * @param pack 样式包元数据
+   * @returns 当前语言下的说明
+   */
+  function localizedPackHint(pack: StarStylePack): string {
+    if (isEn) return pack.descriptionEn ?? pack.description ?? pack.id;
+    return pack.description ?? pack.id;
+  }
 
   function removePack(id: string) {
     unregister(id);
@@ -591,7 +610,7 @@ export const ThemeStudio = memo(function ThemeStudio({
                       >
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-[11px] font-medium">
-                            {pack.label}
+                            {localizedPackLabel(pack)}
                           </span>
                           <span className="block truncate font-mono text-[9px] text-[var(--star-fg-3)]">
                             {pack.id} · {pack.builtin ? t("内置", "Built-in") : t("自定义", "Custom")} ·{" "}
@@ -632,7 +651,7 @@ export const ThemeStudio = memo(function ThemeStudio({
                           type="button"
                           aria-label={t(
                             `移除 ${pack.label} 样式包`,
-                            `Remove ${pack.label} style pack`,
+                            `Remove ${localizedPackLabel(pack)} style pack`,
                           )}
                           onClick={() => removePack(pack.id)}
                           className="inline-flex size-6 shrink-0 items-center justify-center rounded-full text-[var(--star-fg-3)] transition-colors hover:bg-[var(--star-danger-soft)] hover:text-[var(--star-danger)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"

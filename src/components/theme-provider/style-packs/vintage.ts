@@ -14,7 +14,9 @@ export const vintageStylePack = defineStylePack({
   iconStyle: "vintage",
   icons: VINTAGE_MATERIAL_ICONS,
   label: "复古怀旧",
+  labelEn: "Vintage",
   description: "泛黄纸纹、棕褐油墨、衬线大写标题与邮戳标签",
+  descriptionEn: "Yellowed paper grain, sepia ink, serif uppercase titles and postmark tags",
   builtin: true,
   tone: "light",
   transition: {

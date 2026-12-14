@@ -7,7 +7,9 @@ import { defineStylePack } from "@heikeson/starui";
 export const blueprintStylePack = defineStylePack({
   id: "blueprint",
   label: "蓝图",
+  labelEn: "Blueprint",
   description: "自定义示例 · 工程网格",
+  descriptionEn: "Custom example · engineering grid",
   transition: { effect: "reveal", duration: 360, easing: "linear" },
   css: `
 :where([data-star-surface="blueprint"]) {

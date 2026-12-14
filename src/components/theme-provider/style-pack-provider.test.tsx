@@ -117,6 +117,10 @@ describe("StylePackProvider", () => {
     for (const pack of BUILTIN_STYLE_PACKS) {
       expect(["light", "dark", "both"], pack.id).toContain(pack.tone);
       expect(pack.css, pack.id).toBeTruthy();
+      expect(pack.labelEn, pack.id).toBeTruthy();
+      expect(pack.descriptionEn, pack.id).toBeTruthy();
+      expect(pack.labelEn, pack.id).not.toMatch(/[\u4e00-\u9fff]/);
+      expect(pack.descriptionEn, pack.id).not.toMatch(/[\u4e00-\u9fff]/);
     }
     expect(BUILTIN_STYLE_PACKS.find((pack) => pack.id === "macos")?.tone).toBe("dark");
     expect(BUILTIN_STYLE_PACKS.find((pack) => pack.id === "notion")?.tone).toBe("both");

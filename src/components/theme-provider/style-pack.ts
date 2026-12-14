@@ -41,8 +41,12 @@ export interface StarStylePack {
   id: string;
   /** 预览面板里的名称 */
   label: string;
+  /** 预览面板里的英文名称；未提供时回落到 `label` */
+  labelEn?: string;
   /** 预览面板里的一句话说明 */
   description?: string;
+  /** 预览面板里的英文说明；未提供时回落到 `description` */
+  descriptionEn?: string;
   /**
    * 支持的明暗模式：
    * - `both`：亮色与暗色都支持（有 darkDesign 或本身无色）

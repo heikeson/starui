@@ -182,7 +182,9 @@ export const liquidGlassStylePack = defineStylePack({
   iconStyle: "liquid-glass",
   icons: LIQUID_GLASS_MATERIAL_ICONS,
   label: "液态玻璃",
+  labelEn: "Liquid Glass",
   description: "水色光场、模糊折射面板、方向高光与液面扫过切换",
+  descriptionEn: "Aqua light fields, blurred refraction panels, directional highlights and liquid sweep transitions",
   builtin: true,
   tone: "both",
   transition: {

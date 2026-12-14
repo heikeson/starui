@@ -57,7 +57,9 @@ export const sketchStylePack = defineStylePack({
   iconStyle: "sketch",
   icons: SKETCH_MATERIAL_ICONS,
   label: "手绘涂鸦",
+  labelEn: "Hand-drawn Sketch",
   description: "纸纤维、胶带、咖啡渍与多色马克笔",
+  descriptionEn: "Paper fibers, tape, coffee stains and colorful markers",
   builtin: true,
   tone: "both",
   transition: {

@@ -13,7 +13,9 @@ export const organicStylePack = defineStylePack({
   iconStyle: "organic",
   icons: ORGANIC_MATERIAL_ICONS,
   label: "自然有机",
+  labelEn: "Organic",
   description: "暖米纸感、亚麻纤维、大圆角与 blob 标签",
+  descriptionEn: "Warm paper feel, linen fibers, large radii and blob tags",
   builtin: true,
   tone: "both",
   transition: {

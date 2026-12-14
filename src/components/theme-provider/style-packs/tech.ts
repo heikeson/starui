@@ -69,7 +69,9 @@ export const techStylePack = defineStylePack({
   iconStyle: "tech",
   icons: TECH_MATERIAL_ICONS,
   label: "科技",
+  labelEn: "Tech",
   description: "深空 HUD、双层网格、切角与扫描线",
+  descriptionEn: "Deep-space HUD, double grid, cut corners and scanlines",
   builtin: true,
   tone: "dark",
   transition: {

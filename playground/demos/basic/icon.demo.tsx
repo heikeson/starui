@@ -35,23 +35,6 @@ const demoIconPack = defineIconPack({
 const iconSizes = [14, 16, 18, 20, 24] as const;
 const iconTones = ["current", "primary", "muted", "info", "danger"] as const;
 const strokeWidths = [1.5, 1.8, 2] as const;
-const PACK_LABEL_EN: Record<string, string> = {
-  brutal: "Neo Brutalist",
-  cel: "Cel-shaded",
-  clay: "Claymorphism",
-  comic: "Comic",
-  geometric: "Geometric Bold",
-  "liquid-glass": "Liquid Glass",
-  macos: "macOS Frosted",
-  neumorphic: "Neumorphic",
-  notion: "Notion",
-  organic: "Organic",
-  pixel: "Pixel Art",
-  plain: "Plain",
-  tech: "Tech",
-  sketch: "Hand-drawn Sketch",
-  vintage: "Vintage",
-};
 
 /** 图标实验室：浏览内置字形，比较规格、自定义字形与材质图标表现。 */
 export function IconDemo() {
@@ -269,7 +252,7 @@ export function IconDemo() {
                       </Stack>
                       <Stack direction="column" gap="none" className="min-w-0">
                         <span className="truncate text-xs font-medium text-[var(--star-fg)]">
-                          {isEn ? (PACK_LABEL_EN[pack.id] ?? pack.label) : pack.label}
+                          {isEn ? (pack.labelEn ?? pack.label) : pack.label}
                         </span>
                         <span className="truncate font-mono text-[10px] text-[var(--star-fg-3)]">
                           {pack.id}

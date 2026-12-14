@@ -23,7 +23,9 @@ export const clayStylePack = defineStylePack({
   iconStyle: "clay",
   icons: CLAY_MATERIAL_ICONS,
   label: "粘土拟态",
+  labelEn: "Claymorphism",
   description: "粉彩粘土、32px 圆角、内外双阴影与弹簧按压",
+  descriptionEn: "Pastel clay, 32px radii, dual inner/outer shadows and springy press",
   builtin: true,
   tone: "light",
   transition: {
