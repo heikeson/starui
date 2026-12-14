@@ -238,6 +238,11 @@ import { Calendar } from "@heikeson/starui/calendar";
 | `Lens` | 圆形放大镜：指针跟随、键盘方向键移动、固定镜片与倍数 / 尺寸可调 | `zoomFactor` `lensSize` `isStatic` `position` `defaultPosition` `disabled` `onActiveChange` |
 | `DescriptionList` | `dl` / `dt` / `dd` 语义键值表：1–3 列、横纵版式、分隔线与跨列 | `items` `columns` `layout` `bordered` `size` `tabular` |
 | `Timeline` | 时间轴：时间列可放左右、语气节点、进行中呼吸点与反转排列 | `items` `timePosition` `size` `pending` `reverse` |
+| `LoadingOverlay` | 加载遮罩：覆盖父容器 / 全屏 / 内联三种形态，延迟出现与最短可见时长，可调遮罩透明度、背景模糊与阻塞 | `loading` `variant` `label` `description` `spinner` `opacity` `blur` `blocking` `delay` `minDuration` `animated` `role` |
+| `PageLoader` | 顶部加载进度条：假进度自动推进或受控 `progress`，完成后补到 100% 再淡出 | `loading` `progress` `height` `tone` `fixed` `finishDuration` `hideDelay` `animated` |
+| `PageTransition` | 页面切换过渡：fade / slide / scale / reveal，按 `pageKey` 访问历史推断前进后退方向 | `pageKey` `variant` `direction` `duration` `animated` `onEntered` `onExited` |
+| `SwapTransition` | 同位置内容切换过渡：fade / blur / scale / flip / slide，按 `value` 变化触发 | `value` `variant` `duration` `animated` |
+| `ThemeToggle` | 亮暗切换按钮：icon / switch / flip / eclipse / reveal / three 六种样式，支持点击处圆形揭幕 | `theme` `defaultTheme` `onThemeChange` `variant` `size` `reveal` `animated` `label` |
 
 ## A5 对齐口径
 

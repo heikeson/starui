@@ -6,6 +6,7 @@
 
 | 变量 | 用途 | 亮色 | 暗色 |
 |---|---|---|---|
+| `--star-font-sans` / `--star-font-mono` | 正文字体 / 等宽字体 | `Inter` / `Segoe UI` / `system-ui` 等 / `JetBrains Mono` / `Consolas` 等 | 同左 |
 | `--star-bg` | 页面底色 | `#fbfbfc` | `#121413` |
 | `--star-surface` | 卡片 / 输入框 | `#ffffff` | `#191c1b` |
 | `--star-surface-2` | 次级块 / 骨架 | `#f2f3f4` | `#212524` |
@@ -25,28 +26,38 @@
 | `--star-warning` | 警示 | `#8a6320` | `#d3a45e` |
 | `--star-info` | 信息 / 同步中 | `#2f6f8a` | `#82c4d8` |
 | `--star-info-soft` | 信息浅底 | `#e6f2f6` | `#15272d` |
+| `--star-danger-hover` / `--star-danger-fg` / `--star-danger-ring` / `--star-danger-soft` | 危险态悬停 / 文字 / 焦点环 / 浅底 | `#8f4233` / `#fff8f6` / `rgb(168 80 63 / 0.32)` / `#f7eae7` | `#e5a08f` / `#2b1d1a` / `rgb(217 138 122 / 0.32)` / `#2b1d1a` |
+| `--star-success-soft` / `--star-warning-soft` | 成功 / 警告浅底 | `#e6f0ea` / `#f5efe0` | `#16241d` / `#2a2318` |
 | `--star-success-hover` / `--star-success-fg` / `--star-success-ring` | 成功态悬停 / 文字 / 焦点环 | `#275a43` / `#f5fbf7` / `rgb(47 106 79 / 0.32)` | `#94d3b0` / `#06231a` / `rgb(127 192 155 / 0.32)` |
 | `--star-warning-hover` / `--star-warning-fg` / `--star-warning-ring` | 警告态悬停 / 文字 / 焦点环 | `#745317` / `#fdf8ee` / `rgb(138 99 32 / 0.32)` | `#e3b978` / `#2b1e08` / `rgb(211 164 94 / 0.32)` |
-| `--star-info-hover` / `--star-info-fg` | 信息态悬停 / 文字（`info-ring` 已有） | `#255a71` / `#f2fafc` | `#9ad3e4` / `#06222b` |
+| `--star-info-hover` / `--star-info-fg` | 信息态悬停 / 文字 | `#255a71` / `#f2fafc` | `#9ad3e4` / `#06222b` |
+| `--star-info-ring` | 信息态焦点环 | `rgb(47 111 138 / 0.3)` | `rgb(130 196 216 / 0.3)` |
 | `--star-overlay` | 遮罩 | `rgb(0 0 0 / 0.5)` | `rgb(0 0 0 / 0.62)` |
 | `--star-selection` | 文本选中 | 主色 20% | 主色 20% |
-| `--star-scrollbar-thumb` | 滚动条滑块 | 辅助文字 38% | 同左 |
-| `--star-space-1` ～ `8` | 8pt 间距阶梯 | 4 / 8 / 12 / 16 / 24 / 32 / 48 / 64px | 同左 |
-| `--star-content-prose/width/wide` | 内容宽度 | 42 / 68 / 90rem | 同左 |
-| `--star-shell-header/sidebar` | 应用框架尺寸 | 4 / 16rem | 同左 |
-| `--star-radius-sm/md/lg` | 控件 / 浮层 / 卡片 | 7 / 10 / 14px | 同左 |
+| `--star-scrollbar-size` / `--star-scrollbar-thumb` / `--star-scrollbar-thumb-hover` / `--star-scrollbar-track` | 滚动条尺寸 / 滑块 / 滑块悬停 / 轨道 | `8px` / 辅助文字 38% / 62% / `transparent` | 同左 |
+| `--star-space-1` / `--star-space-2` / `--star-space-3` / `--star-space-4` / `--star-space-6` / `--star-space-8` / `--star-space-12` / `--star-space-16` | 8pt 间距阶梯 | 4 / 8 / 12 / 16 / 24 / 32 / 48 / 64px | 同左 |
+| `--star-content-prose` / `--star-content-width` / `--star-content-wide` | 内容宽度 | 42 / 68 / 90rem | 同左 |
+| `--star-shell-header` / `--star-shell-sidebar` | 应用框架尺寸 | 4 / 16rem | 同左 |
+| `--star-radius-xs` / `--star-radius-sm` / `--star-radius-md` / `--star-radius-lg` / `--star-radius-full` | 细边 / 控件 / 浮层 / 卡片 / 胶囊 | 4 / 7 / 10 / 14px / 999px | 同左 |
 | `--star-shadow-raise` | 贴着表面的小凸起（开关滑块、标签指示块、提示气泡） | — | — |
 | `--star-shadow-card` | 卡片静置阴影 | — | — |
-| `--star-shadow-pop/float` | 浮层 / 浮起面板阴影 | — | — |
+| `--star-shadow-pop` / `--star-shadow-float` | 浮层 / 浮起面板阴影 | — | — |
 | `--star-sheen-rgb` / `--star-shade-rgb` | 中性高光 / 投影的通道值（流光、眩光、光标阴影、图片投影用 `rgb(var(--star-sheen-rgb) / …)`） | `255 255 255` / `0 0 0` | 同左 |
 | `--star-duration` | 标准过渡时长 | 180ms | 180ms |
-| `--star-duration-instant/fast/slow` | 退场 / 快速 / 缓慢档位 | 80 / 120 / 320ms | 同左 |
+| `--star-duration-instant` / `--star-duration-fast` / `--star-duration-slow` | 退场 / 快速 / 缓慢档位 | 80 / 120 / 320ms | 同左 |
 | `--star-spin-duration` | 转圈一圈的周期；它是循环速度，不走 duration 阶梯 | 900ms | 同左 |
 | `--star-breathe-duration` | 呼吸类无限动画周期：骨架、点阵、时间轴待办共用 | 4500ms | 同左 |
-| `--star-text-3xs/2xs/xs/base/2xl` | 9 / 10 / 11 / 13 / 26px 五档字号（`@theme` 映射为 `text-star-3xs` 等工具类；12 / 14 / 16 用 `text-xs` / `text-sm` / `text-base`） | 9 / 10 / 11 / 13 / 26px | 同左 |
+| `--star-text-3xs` / `--star-text-2xs` / `--star-text-xs` / `--star-text-base` / `--star-text-2xl` | 9 / 10 / 11 / 13 / 26px 五档字号（`@theme` 映射为 `text-star-3xs` 等工具类；12 / 14 / 16 用 `text-xs` / `text-sm` / `text-base`） | 9 / 10 / 11 / 13 / 26px | 同左 |
 | `--star-ease` | 标准缓动 | `cubic-bezier(.16,1,.3,1)` | 同左 |
 | `--star-state-hover` / `--star-state-press` | 交互状态层透明度（M3）：hover / 按下与焦点，供 `color-mix(in srgb, currentColor var(--star-state-hover), transparent)` 混色 | `8%` / `10%` | 同左 |
-| `--star-z-sticky ～ --star-z-cursor` | 层叠阶梯：吸顶 / 气泡 / 进度条 / 日历 / 门户 / 菜单 / 拖拽 / 提示 / 光标 | 20 / 40 / 60 / 65 / 70 / 75 / 80 / 90 / 100 | 同左 |
+| `--star-z-sticky` / `--star-z-popover` / `--star-z-progress` / `--star-z-picker` / `--star-z-overlay` / `--star-z-menu` / `--star-z-drag` / `--star-z-toast` / `--star-z-cursor` | 层叠阶梯：吸顶 / 气泡 / 进度条 / 日历 / 门户 / 菜单 / 拖拽 / 提示 / 光标 | 20 / 40 / 60 / 65 / 70 / 75 / 80 / 90 / 100 | 同左 |
+| `--star-card-pad` | 卡片默认内边距 | `1.25rem` | 同左 |
+| `--star-shimmer` | 骨架流光高光 | `rgb(255 255 255 / 0.6)` | `rgb(255 255 255 / 0.07)` |
+| `--star-theme-duration` | 亮暗切换圆形揭幕时长 | 520ms | 同左 |
+| `--star-code-bg` / `--star-code-fg` / `--star-code-muted` / `--star-code-border` | 代码块固定暗色面板：底色 / 前景 / 弱化文字 / 描边 | `#171b1a` / `#e9efec` / `#8b9691` / `#2b3330` | 同左 |
+| `--star-code-keyword` / `--star-code-string` / `--star-code-comment` / `--star-code-number` / `--star-code-tag` / `--star-code-highlight` | 代码语法高亮：关键字 / 字符串 / 注释 / 数字 / 标签 / 高亮底 | `#7cc7bf` / `#9acfac` / `#7f8d87` / `#e0bb77` / `#de998a` / `rgb(124 199 191 / 0.12)` | 同左 |
+| `--star-code-radius` / `--star-code-shadow` / `--star-code-font` | 代码块圆角 / 阴影 / 字体 | `var(--star-radius-lg)` / `var(--star-shadow-card)` / `var(--star-font-mono)` | 同左 |
+| `--star-code-scrollbar-thumb` / `--star-code-scrollbar-thumb-hover` | 代码块滚动条滑块 / 悬停 | `color-mix(in oklab, var(--star-code-fg) 26%, transparent)` / 48% | 同左 |
 
 上表的时长与曲线都能通过 `design.motion` 覆盖，数字按 ms（`breathe-duration` 也按 ms）。`ease*` 保持字符串原样。
 
