@@ -10,6 +10,8 @@ export interface ApiField {
   type: string;
   required: boolean;
   description?: string;
+  /** 组件目录 `api.i18n.json` 提供的英文说明 */
+  descriptionEn?: string;
   defaultValue?: string;
 }
 
@@ -224,6 +226,28 @@ function extractComponent(directory: string, fileName: string): ComponentApi | u
   };
 }
 
+/**
+ * 读取组件目录下可选的 `api.i18n.json` 英文语言包。
+ * 文件按语言分组，英文位于 `en` 下，再按 `Section -> 字段名 -> 说明` 组织。
+ * @param directory 组件目录 id
+ * @returns 英文说明映射；文件不存在时返回 undefined
+ */
+function readEnglishDescriptionPack(
+  directory: string,
+): Record<string, Record<string, string>> | undefined {
+  const filePath = join(COMPONENTS_DIR, directory, "api.i18n.json");
+  let text: string;
+  try {
+    text = readFileSync(filePath, "utf8");
+  } catch {
+    return undefined;
+  }
+  const parsed = JSON.parse(text) as {
+    en?: Record<string, Record<string, string>>;
+  };
+  return parsed.en;
+}
+
 /** 读取全部组件目录并生成 API 清单；也供测试校验覆盖率。 */
 export function buildApiManifest(): ApiManifest {
   const manifest: ApiManifest = {};
@@ -259,6 +283,16 @@ export function buildApiManifest(): ApiManifest {
       if (!api) continue;
       merged.sections.push(...api.sections);
       merged.nativeProps = merged.nativeProps || api.nativeProps;
+    }
+
+    const englishPack = readEnglishDescriptionPack(entry.name);
+    if (englishPack) {
+      for (const section of merged.sections) {
+        for (const field of section.fields) {
+          const descriptionEn = englishPack[section.name]?.[field.name];
+          if (typeof descriptionEn === "string") field.descriptionEn = descriptionEn;
+        }
+      }
     }
 
     if (merged.sections.length) manifest[entry.name] = merged;

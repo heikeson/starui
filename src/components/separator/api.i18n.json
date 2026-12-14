@@ -1,0 +1,10 @@
+{
+  "en": {
+    "SeparatorProps": {
+      "orientation": "Orientation: horizontal spans the full row, vertical fills the parent height",
+      "variant": "Line style",
+      "size": "Size: thin / standard",
+      "label": "Text at the center of a horizontal divider"
+    }
+  }
+}

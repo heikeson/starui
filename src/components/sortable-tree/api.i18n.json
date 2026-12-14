@@ -1,0 +1,33 @@
+{
+  "en": {
+    "SortableTreeProps": {
+      "items": "Initial tree; used when neither value nor defaultValue is set",
+      "value": "Controlled tree",
+      "defaultValue": "Initial tree for uncontrolled usage",
+      "onValueChange": "Tree change callback",
+      "expandedIds": "Controlled expanded nodes",
+      "defaultExpandedIds": "Initial expanded nodes for uncontrolled usage; all parent nodes are expanded by default",
+      "onExpandedChange": "Expanded nodes change callback",
+      "draggableLevels": "Levels where dragging may start, defaults to all levels",
+      "canDrag": "Further filters draggable nodes on top of the level whitelist",
+      "maxDepth": "Maximum nesting depth, defaults to 4",
+      "canDrop": "Custom predicate for whether a drop is allowed",
+      "handle": "Whether to show drag handles, defaults to true",
+      "indent": "Indent in pixels per level, defaults to 18",
+      "dragThreshold": "Pointer distance required to start dragging, defaults to 5",
+      "autoScroll": "Whether to enable edge auto-scroll, defaults to true",
+      "autoScrollSpeed": "Maximum auto-scroll pixels per frame, defaults to 16",
+      "previewWidth": "Maximum width of the drag preview, defaults to 360",
+      "expandOnDrop": "Whether to auto-expand after dropping into a node, defaults to true",
+      "renderDragPreview": "Custom drag preview content",
+      "getNodeLabel": "Custom node accessible name and default preview text",
+      "itemClassName": "Extra class name for rows",
+      "renderItem": "Custom row renderer",
+      "empty": "Content for an empty tree",
+      "ariaLabel": "Accessible name for the tree, defaults to \"Sortable tree\"",
+      "onDragStart": "Fires when dragging starts",
+      "onDrop": "Fires after a successful drop with the target, position, depth and full new tree",
+      "onDragEnd": "Fires when dragging ends"
+    }
+  }
+}

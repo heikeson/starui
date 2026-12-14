@@ -1,0 +1,35 @@
+{
+  "en": {
+    "ChartProps": {
+      "data": "Data rows",
+      "series": "Data series; pie uses only the first series for values",
+      "variant": "Chart type, defaults to line",
+      "xKey": "Category field, defaults to name",
+      "height": "Chart height, numbers are treated as pixels, defaults to 300",
+      "title": "Title slot",
+      "description": "Description below the title",
+      "legend": "Whether to show the legend, defaults to true",
+      "legendPosition": "Legend position, defaults to bottom",
+      "colors": "Custom color wheel, applied in order to series and pie slices",
+      "grid": "Whether to show the grid, defaults to true",
+      "tooltip": "Whether to show the tooltip, defaults to true",
+      "xAxis": "Whether to show the X axis, defaults to true",
+      "yAxis": "Whether to show the Y axis, defaults to true",
+      "stacked": "Whether series are stacked, applies to area / bar, defaults to false",
+      "curve": "Line / area curve type, defaults to monotone",
+      "dot": "Whether line / area charts show data points, defaults to false",
+      "areaOpacity": "Area fill opacity, defaults to 0.22",
+      "barRadius": "Bar corner radius, defaults to 6",
+      "horizontal": "Whether bars are laid out horizontally, bar only, defaults to false",
+      "donut": "Whether the pie is rendered as a donut, pie only, defaults to false",
+      "innerRadius": "Inner radius of the donut, donut only, defaults to 56",
+      "xTickFormatter": "X axis tick formatter",
+      "yTickFormatter": "Y axis tick formatter",
+      "valueFormatter": "Tooltip value formatter",
+      "empty": "Content shown when data is empty",
+      "loading": "Loading placeholder",
+      "animate": "Whether to play entrance and layout animations, defaults to true",
+      "ariaLabel": "Accessible name; falls back to the string title when omitted"
+    }
+  }
+}

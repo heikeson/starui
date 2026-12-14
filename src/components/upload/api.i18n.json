@@ -1,0 +1,19 @@
+{
+  "en": {
+    "UploadProps": {
+      "accept": "Accepted file types, same as `<input accept>`",
+      "multiple": "Allow selecting multiple files, defaults to `true`",
+      "maxSize": "Maximum size per file in MB",
+      "maxCount": "Maximum number of files",
+      "listType": "List layout, defaults to `text`",
+      "beforeUpload": "Validation before upload; return `false` to ignore the file",
+      "onFiles": "Callback with the selected files",
+      "status": "Overall status",
+      "disabled": "Disabled",
+      "title": "Primary copy",
+      "hint": "Secondary copy",
+      "animated": "Whether the drop zone gives a 1.01 scale feedback while dragging over, defaults to `false` (matches the existing look). Only affects the drop zone itself; the file list enter animation is not covered by this switch.",
+      "className": "Extra class name applied to the root"
+    }
+  }
+}

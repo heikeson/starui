@@ -1,0 +1,24 @@
+{
+  "en": {
+    "AvatarProps": {
+      "src": "Image URL; falls back to icon / text when loading fails (unless onError returns false)",
+      "alt": "Alternative text",
+      "size": "Preset step or any pixel diameter",
+      "shape": "Shape, defaults to circle; square uses an 8px corner radius",
+      "icon": "Placeholder icon, takes precedence over children",
+      "gap": "Spacing between text and edge (px), included in the scaling calculation, defaults to 4",
+      "status": "Online status at the bottom-right corner",
+      "badge": "Custom badge slot at the bottom-right corner, takes precedence over status",
+      "onError": "Image error callback; return false to prevent the fallback",
+      "children": "Text or icon"
+    },
+    "AvatarGroupProps": {
+      "children": "Members",
+      "maxCount": "Maximum number of avatars to show; extra ones collapse into +N (0 or omitted means no collapsing)",
+      "maxStyle": "Custom style for the collapsed node",
+      "size": "Passed down to members that do not specify a size explicitly",
+      "shape": "Passed down to members that do not specify a shape explicitly",
+      "gap": "Overlap spacing (px), defaults to 8"
+    }
+  }
+}

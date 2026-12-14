@@ -1,0 +1,22 @@
+{
+  "en": {
+    "FormDialogProps": {
+      "open": "Whether the dialog is open",
+      "onOpenChange": "Open state change callback",
+      "title": "Title",
+      "description": "Description",
+      "children": "Form content",
+      "footer": "Custom footer actions; when provided, the default buttons are not rendered",
+      "onSubmit": "Submit callback",
+      "submitText": "Submit button text, defaults to \"Save\"",
+      "cancelText": "Cancel button text, defaults to \"Cancel\"",
+      "loadingText": "Submitting button text, defaults to \"Submitting…\"",
+      "loading": "Submitting",
+      "submitDisabled": "Disable submission",
+      "submitShortcut": "Whether ⌘/Ctrl + Enter submits, defaults to true",
+      "tone": "Tone: danger for destructive forms, defaults to default",
+      "size": "Panel size, defaults to md",
+      "className": "Extra class name for the panel"
+    }
+  }
+}

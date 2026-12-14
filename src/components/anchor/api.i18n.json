@@ -1,0 +1,17 @@
+{
+  "en": {
+    "AnchorProps": {
+      "items": "Table of contents entries",
+      "activeId": "Controlled highlighted id",
+      "defaultActiveId": "Uncontrolled initial highlighted id",
+      "onActiveChange": "Callback when the highlighted item changes",
+      "offset": "Top offset reserved when scrolling to a target (px), defaults to 80",
+      "behavior": "Scroll behavior, defaults to smooth; forced to auto under reduced motion",
+      "indent": "Indentation per level (px), defaults to 12",
+      "observe": "Whether to track the current section with IntersectionObserver, defaults to true",
+      "label": "Accessible name of the table of contents, defaults to \"Table of contents\"",
+      "scrollContainer": "Scroll container selector; scrolls the window when omitted",
+      "renderItem": "Custom item content"
+    }
+  }
+}

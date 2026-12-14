@@ -1,0 +1,14 @@
+{
+  "en": {
+    "EmptyStateProps": {
+      "title": "Title",
+      "description": "Supplementary description",
+      "icon": "Icon, defaults to a dashed circle",
+      "action": "Action area, typically a single primary button",
+      "compact": "Compact mode: smaller padding, suited for use inside cards",
+      "variant": "Layout style, defaults to default",
+      "size": "Size, defaults to md",
+      "animated": "Whether to play an entrance animation on mount (fade in + 4px rise), defaults to true. Plays only once on first appearance; re-renders from data refreshes do not replay it."
+    }
+  }
+}

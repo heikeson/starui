@@ -1,0 +1,13 @@
+{
+  "en": {
+    "ShineBorderProps": {
+      "color": "Light band color, defaults to var(--star-primary)",
+      "duration": "Seconds per full rotation, defaults to 3",
+      "borderWidth": "Border width in px, defaults to 1",
+      "radius": "Corner radius; defaults to following --star-radius-lg",
+      "animated": "Whether to rotate the light band, defaults to true; when false it is a static gradient border",
+      "variant": "Light band shape, defaults to conic",
+      "children": "Content inside the border"
+    }
+  }
+}

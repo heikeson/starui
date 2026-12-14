@@ -1,0 +1,26 @@
+{
+  "en": {
+    "CommentListProps": {
+      "items": "Flattened comments; the order is the render order",
+      "comments": "Blog-side field name, equivalent to `items`; `items` wins when both are passed",
+      "config": "The fields below are passed in by the blog caller; the library does not consume them and only accepts them so host calls do not throw",
+      "currentUser": "Currently signed-in user",
+      "targetType": "Comment target type",
+      "targetId": "Comment target id",
+      "dateFormat": "Date format",
+      "sort": "Sort order",
+      "replyTo": "Comment being replied to",
+      "setReplyTo": "Update the comment being replied to",
+      "onSubmitted": "Callback after a successful submit",
+      "renderAuthor": "Custom author row (overrides the default avatar + name + badge)",
+      "renderActions": "Action area (reply / report / delete)",
+      "loading": "First-screen skeleton (3 rows)",
+      "empty": "Empty state, defaults to EmptyState inline",
+      "hasMore": "Whether another page is available",
+      "loadingMore": "Loading the next page",
+      "onLoadMore": "Load more callback",
+      "loadMoreLabel": "Load more label, defaults to the built-in load more text",
+      "size": "Spacing scale, defaults to md"
+    }
+  }
+}

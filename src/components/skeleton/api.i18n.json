@@ -1,0 +1,12 @@
+{
+  "en": {
+    "SkeletonProps": {
+      "variant": "Shape, defaults to rounded",
+      "shape": "Legacy name for the shape",
+      "count": "Repeat count, defaults to 1",
+      "width": "Width override",
+      "height": "Height override",
+      "animated": "Whether to play the shimmer animation, defaults to true"
+    }
+  }
+}

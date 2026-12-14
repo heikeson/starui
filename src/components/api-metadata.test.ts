@@ -29,6 +29,18 @@ describe("组件 API 清单", () => {
     }
   });
 
+  it("组件目录的 api.i18n.json 会合并为英文说明", () => {
+    for (const [directory, api] of Object.entries(manifest)) {
+      for (const section of api.sections) {
+        for (const field of section.fields) {
+          const key = `${directory}.${section.name}.${field.name}`;
+          expect(field.descriptionEn, key).toBeTruthy();
+          expect(field.descriptionEn, key).not.toMatch(/[\u4e00-\u9fff]/);
+        }
+      }
+    }
+  });
+
   it("Calendar / Select / 图表 / 排序与新布局组件的 API 已进入清单", () => {
     const calendar = manifest.calendar?.sections.find(
       (section) => section.name === "CalendarProps",

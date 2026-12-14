@@ -1,0 +1,10 @@
+{
+  "en": {
+    "SpotlightCardProps": {
+      "color": "Spotlight color, defaults to var(--star-primary)",
+      "radius": "Spotlight radius in px, defaults to 320",
+      "intensity": "Spotlight intensity, defaults to medium",
+      "animated": "Whether to enable the spotlight, defaults to true; when false it falls back to a plain card"
+    }
+  }
+}

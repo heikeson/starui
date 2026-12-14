@@ -1,0 +1,24 @@
+{
+  "en": {
+    "DrawerProps": {
+      "open": "Controlled open state",
+      "defaultOpen": "Initial state for uncontrolled use",
+      "onOpenChange": "Open state change callback",
+      "side": "Edge the drawer comes from, defaults to bottom",
+      "mode": "Overlay or push layout, defaults to overlay",
+      "mask": "Whether to show the mask, defaults to true",
+      "closeOnBackdrop": "Collapse when clicking outside the panel, defaults to true",
+      "closeOnEscape": "Allow collapsing with Esc, defaults to true",
+      "size": "Preset size or any width / height, defaults to md",
+      "title": "Title, recommended: the drawer needs an accessible name",
+      "description": "Description",
+      "showClose": "Close button in the top-right corner, defaults to true",
+      "footer": "Pinned bottom action area",
+      "dragToClose": "Allow dragging the handle / edge to collapse, defaults to true",
+      "dragThreshold": "Drag-to-close distance threshold (px), defaults to 96",
+      "animated": "Play enter / exit animations, defaults to true",
+      "className": "Extra class name for the panel",
+      "children": "Drawer content"
+    }
+  }
+}

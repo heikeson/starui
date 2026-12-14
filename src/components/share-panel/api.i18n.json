@@ -1,0 +1,28 @@
+{
+  "en": {
+    "SharePanelProps": {
+      "open": "Controlled open state",
+      "defaultOpen": "Initial state in uncontrolled mode",
+      "onOpenChange": "Open state change callback",
+      "onClose": "Close callback on the blog side; called when the panel closes, equivalent to `onOpenChange(false)`",
+      "title": "Panel title, defaults to \"Share poster\"",
+      "description": "One line of description below the title",
+      "link": "Shared link: clicking the whole row copies it without opening the soft keyboard; alias of `url` on the blog side",
+      "url": "Link field name on the blog side, equivalent to `link`; `link` wins when both are passed",
+      "onCopy": "Copy callback; uses navigator.clipboard internally when omitted",
+      "linkLabel": "Label above the link box, defaults to \"Click to copy link:\"",
+      "copiedLabel": "Copied confirmation text, defaults to \"Copied\"",
+      "channels": "Channel list (full-width stacked buttons)",
+      "channelsLabel": "Label above the channel area, defaults to \"Share to:\"",
+      "poster": "Left column slot: poster preview (two columns on desktop, stacked on top on narrow screens)",
+      "posterEnabled": "Whether to show the poster column, defaults to whether `poster` exists; the blog side passes false to hide it explicitly",
+      "onShared": "Called after any channel is clicked, for host analytics",
+      "extra": "Extra slot in the right column: download button, QR code and so on, below the channels",
+      "footer": "Fixed action area at the bottom of the panel",
+      "size": "Maximum desktop width step, defaults to md (48rem)",
+      "closeOnEscape": "Close on Esc, defaults to true",
+      "restoreFocus": "Return focus to the trigger element after closing, defaults to true",
+      "className": "Extra class name for the panel root node"
+    }
+  }
+}

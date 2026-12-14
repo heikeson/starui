@@ -1,0 +1,14 @@
+{
+  "en": {
+    "StaggerProps": {
+      "step": "Interval in milliseconds between adjacent items, defaults to 60",
+      "delay": "Overall start delay, defaults to 0",
+      "duration": "Transition duration per item, defaults to 360",
+      "offset": "Initial downward offset in px, defaults to 10",
+      "blur": "Initial blur in px, defaults to 0; 4 to 8 makes items rise out of blur at the cost of repainting every frame",
+      "once": "Play only on the first viewport entry, defaults to true",
+      "animated": "Whether to play the animation, defaults to true; when false content shows immediately",
+      "variant": "Entrance style, defaults to fade-up"
+    }
+  }
+}

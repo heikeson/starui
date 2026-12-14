@@ -1,0 +1,11 @@
+{
+  "en": {
+    "ShimmerTextProps": {
+      "duration": "Seconds per sweep, defaults to 2.4",
+      "highlight": "Highlight color, defaults to `--star-primary`",
+      "animated": "Whether to play the shimmer, defaults to true; when false it falls back to plain text",
+      "variant": "Appearance: one-way shine / glow",
+      "direction": "Sweep direction"
+    }
+  }
+}

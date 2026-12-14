@@ -1,0 +1,17 @@
+{
+  "en": {
+    "InputProps": {
+      "invalid": "Invalid state; equivalent to status=\"error\"",
+      "size": "Size, defaults to md; sm 32, md 40, lg 48; pass a number for a custom px height",
+      "status": "Status",
+      "prefix": "Leading content (icon / unit)",
+      "suffix": "Trailing content",
+      "addonBefore": "Leading addon outside the input box",
+      "addonAfter": "Trailing addon outside the input box",
+      "showCount": "Show character count; with maxLength shows x / max",
+      "clearable": "Show clear button",
+      "onClear": "Clear clicked",
+      "radius": "Corner radius slot: presets map to --star-radius-*, or any CSS length; defaults to --star-radius-sm"
+    }
+  }
+}

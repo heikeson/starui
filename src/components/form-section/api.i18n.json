@@ -1,0 +1,12 @@
+{
+  "en": {
+    "FormSectionProps": {
+      "title": "Section title",
+      "description": "Section description",
+      "extra": "Action area to the right of the title",
+      "variant": "Appearance: plain has no container, card uses a surface with border; defaults to plain",
+      "animated": "Whether to play the entrance animation, defaults to true; falls back to fade-in under reduced motion",
+      "children": "Section content"
+    }
+  }
+}

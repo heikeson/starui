@@ -1,0 +1,10 @@
+{
+  "en": {
+    "LoadingButtonProps": {
+      "loading": "Loading state",
+      "loadingLabel": "Loading text announced by screen readers",
+      "loadingText": "Visible text slot for the loading state",
+      "delay": "Anti-flicker delay in milliseconds, defaults to 0"
+    }
+  }
+}

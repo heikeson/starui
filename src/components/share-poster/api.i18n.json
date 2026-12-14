@@ -1,0 +1,32 @@
+{
+  "en": {
+    "SharePosterDownloadProps": {
+      "status": "Generation status; disabled unless ready, defaults to idle",
+      "state": "Blog-side state object or status value, equivalent to `status`",
+      "src": "Finished image URL; can be omitted when href is set",
+      "href": "Download URL; use either this or onDownload, and it can be omitted when src is set",
+      "fileName": "Download file name, defaults to poster.png",
+      "label": "Button label, defaults to \"Download poster\"",
+      "onDownload": "Renders a button when the callback is set; without it, renders a real link from href / src",
+      "className": "Extra class name"
+    },
+    "SharePosterProps": {
+      "src": "Finished image URL (blob URL / dataURL)",
+      "status": "Host generation status, defaults to idle; ready without src is treated as error",
+      "state": "Blog-side state object or status value, equivalent to `status`",
+      "aspect": "Aspect ratio, 0.8 = 4:5; must match the host canvas, defaults to 0.8",
+      "maxHeight": "Maximum preview height, defaults to 70dvh (not vh)",
+      "fileName": "Download file name, defaults to poster.png",
+      "href": "Download URL; can be omitted when src is set, since src is used internally",
+      "onDownload": "Renders a button instead when the callback is set; use either this or href",
+      "downloadLabel": "Download button label, defaults to \"Download poster\"",
+      "showDownload": "Whether to render the built-in download entry, defaults to true; usually turned off inside the right column of a share panel",
+      "renderingText": "Text for the rendering state, defaults to \"Generating poster...\"",
+      "retry": "Content for the error state, defaults to \"Generation failed, retry\"",
+      "label": "Alt text for the preview image, defaults to \"Share poster\"; alias of the blog-side `alt`",
+      "alt": "Blog-side alt text field, equivalent to `label`",
+      "radius": "Preview corner radius, defaults to --star-radius-md",
+      "className": "Extra class name for the root element"
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "en": {
+    "TimelineProps": {
+      "items": "List of nodes",
+      "timePosition": "Time column position, defaults to `start` (left)",
+      "size": "Size preset, defaults to `md`",
+      "pending": "Append an in-progress node at the end",
+      "reverse": "Reverse the order so the newest comes first",
+      "label": "Accessible name, defaults to \"Timeline\"",
+      "animated": "Whether the pending node plays its pulse animation, defaults to `true`. With `false` the dot stays still; it also stays still automatically when the system asks for reduced motion."
+    }
+  }
+}

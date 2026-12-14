@@ -1,0 +1,20 @@
+{
+  "en": {
+    "TabsProps": {
+      "value": "Controlled value",
+      "defaultValue": "Initial value when uncontrolled",
+      "onValueChange": "Callback fired when the value changes",
+      "animated": "Whether the active indicator slides, defaults to `true`; with `false` the active item simply swaps its background",
+      "variant": "Appearance, defaults to `segmented`; `plain` drops the shell (no border, background or padding) and only tints the selected item",
+      "size": "Size preset, defaults to `md`; pass a number for a custom px height",
+      "orientation": "Orientation, defaults to `horizontal`",
+      "responsive": "Narrow-container fallback for vertical tabs (at or below `26rem` they fold back into a top horizontal tab bar). Omitted means automatic: only the two-column layout with `TabsContent` panels falls back, while pure navigation (only rendering `TabsList`) stays a vertical list. `true` forces the fallback, `false` forces it off. Exposed as `data-responsive`."
+    },
+    "TabsTriggerProps": {
+      "value": "Identifier of the panel this trigger controls"
+    },
+    "TabsContentProps": {
+      "value": "Identifier of the trigger this panel belongs to"
+    }
+  }
+}

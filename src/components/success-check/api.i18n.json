@@ -1,0 +1,12 @@
+{
+  "en": {
+    "SuccessCheckProps": {
+      "size": "Size, defaults to md; pass a number for a custom px width and height",
+      "tone": "Tone color, defaults to success",
+      "variant": "Visual variant",
+      "label": "Accessible text / visible label",
+      "showLabel": "Show label",
+      "animated": "Whether to play the stroke drawing animation, defaults to true"
+    }
+  }
+}

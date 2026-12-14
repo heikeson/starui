@@ -1,0 +1,24 @@
+{
+  "en": {
+    "ChatListProps": {
+      "children": "Message nodes",
+      "autoScroll": "Stick to the bottom when new content is appended; stops when the user scrolls up manually and resumes on returning to the bottom, defaults to true",
+      "maxHeight": "Maximum list height; content scrolls internally beyond it, defaults to 60dvh",
+      "empty": "Empty state, defaults to EmptyState inline",
+      "loading": "Initial skeleton",
+      "busy": "Set to true while streaming: sets aria-busy on the container to avoid announcing every character"
+    },
+    "ChatMessageProps": {
+      "role": "Speaker role, defaults to assistant",
+      "status": "Message status, defaults to sent",
+      "avatar": "Avatar slot; falls back to an Avatar with the role's initial when omitted",
+      "name": "Speaker name",
+      "time": "Preformatted time (the library does not format time)",
+      "children": "Content slot (the host passes rendered nodes)",
+      "actions": "Action slot below the bubble (copy / regenerate)",
+      "onRetry": "Retry handler for the error state",
+      "retryLabel": "Retry label, defaults to \"Retry\"",
+      "size": "Bubble padding and font-size step, defaults to md"
+    }
+  }
+}

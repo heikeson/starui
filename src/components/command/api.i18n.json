@@ -1,0 +1,30 @@
+{
+  "en": {
+    "CommandProps": {
+      "items": "Items",
+      "query": "Controlled query",
+      "defaultQuery": "Initial query for uncontrolled use",
+      "onQueryChange": "Query change callback",
+      "onSelect": "Fires when any item is selected",
+      "placeholder": "Input placeholder",
+      "emptyText": "Text shown when nothing matches",
+      "label": "Accessible name for the list, defaults to the built-in command palette label",
+      "loading": "Loading state",
+      "loadingText": "Text shown while loading",
+      "filter": "Custom filter; returning false hides the item",
+      "shouldFilter": "Enable built-in filtering, defaults to true; pass false when searching asynchronously yourself",
+      "maxHeight": "Max list height, defaults to 20rem",
+      "renderItem": "Custom item content",
+      "footer": "Footer hint area",
+      "autoFocus": "Focus the input on mount / open",
+      "loop": "Wrap around when the arrow keys reach either end, defaults to false"
+    },
+    "CommandDialogProps": {
+      "open": "Whether the dialog is open",
+      "onOpenChange": "Open state change callback",
+      "title": "Dialog title, defaults to the built-in command palette label",
+      "description": "Dialog description",
+      "size": "Panel size, defaults to lg"
+    }
+  }
+}

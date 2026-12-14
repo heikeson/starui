@@ -1,0 +1,15 @@
+{
+  "en": {
+    "TypewriterProps": {
+      "text": "A single string, or multiple strings played in turn",
+      "speed": "Milliseconds per character, defaults to `55`",
+      "startDelay": "Wait before the first character, defaults to `0`",
+      "hold": "How long to pause once a segment finishes; also used between segments, defaults to `1200`",
+      "loop": "Whether multiple segments loop, defaults to `false`",
+      "cursor": "Whether to show the cursor, defaults to `true`",
+      "variant": "Playback mode: type out character by character, or delete character by character",
+      "cursorStyle": "Cursor shape",
+      "className": "Extra class name"
+    }
+  }
+}

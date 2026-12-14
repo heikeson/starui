@@ -1,0 +1,15 @@
+{
+  "en": {
+    "SegmentedProps": {
+      "options": "Option list",
+      "value": "Controlled value",
+      "defaultValue": "Initial value in uncontrolled mode, defaults to the first enabled option",
+      "onValueChange": "Selected value change callback",
+      "size": "Size, defaults to md; a number sets a custom height in px",
+      "block": "Fill the container with the options split evenly",
+      "wrap": "Wrap many options into a multi-row grid (at least two per row) with labels fully shown instead of truncated; defaults to false (single row). Wrap mode disables the slider animation because an absolutely positioned slider can only describe a single row.",
+      "disabled": "Disable the control as a whole",
+      "animated": "Sliding animation of the selected block, defaults to true"
+    }
+  }
+}

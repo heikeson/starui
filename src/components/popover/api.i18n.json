@@ -1,0 +1,24 @@
+{
+  "en": {
+    "PopoverProps": {
+      "open": "Controlled open state",
+      "defaultOpen": "Initial state in uncontrolled mode",
+      "onOpenChange": "Open state change callback",
+      "trigger": "Trigger mode, defaults to click",
+      "arrow": "Arrow",
+      "size": "Content size",
+      "children": "Popover content"
+    },
+    "PopoverTriggerProps": {
+      "variant": "Trigger appearance: the built-in button style by default (border plus hover background); `bare` removes the border / radius / background / font weight, keeping only the click and accessibility semantics so the host className owns the look (for example a header nav item)."
+    },
+    "PopoverContentProps": {
+      "side": "Side the panel opens to, defaults to bottom",
+      "align": "Alignment, defaults to center",
+      "animated": "Whether to play enter / exit animations, defaults to true",
+      "offset": "Distance from the trigger in px, defaults to 8",
+      "collisionPadding": "Minimum gap from the viewport edge in px, defaults to 12; pushes the panel back in on narrow screens",
+      "bodyClassName": "Class name for the floating shell (the panel itself), appended after the library default look: hosts can override radius / border / background / padding / shadow to restore their own overlay spec (such as a header dropdown panel). Keeps the default look when omitted. Note that `className` applies to the positioning layer, so do not mix the two."
+    }
+  }
+}

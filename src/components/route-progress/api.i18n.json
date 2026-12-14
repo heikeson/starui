@@ -1,0 +1,14 @@
+{
+  "en": {
+    "RouteProgressProps": {
+      "active": "The host sets it to true when navigation starts and false when it ends. When omitted, the component listens for same-origin link clicks and popstate itself, covering the blog side usage without props.",
+      "delay": "Milliseconds: fades in only when active lasts longer than this, so fast navigations served from the prefetch cache stay invisible; defaults to 100",
+      "height": "Bar height in px, defaults to 2",
+      "position": "Viewport edge to attach to, defaults to top",
+      "tone": "Tone color, defaults to primary",
+      "speed": "Milliseconds: time to grow from 0 to 90%, defaults to 8000 (the slow advance matching the site implementation)",
+      "zIndex": "Layer: defaults to var(--star-z-progress), already above sticky navigation; a number also works",
+      "className": "Extra class name for the root node"
+    }
+  }
+}

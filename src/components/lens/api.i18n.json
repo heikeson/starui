@@ -1,0 +1,16 @@
+{
+  "en": {
+    "LensProps": {
+      "children": "Content to magnify, usually a single image; it is rendered twice, so keep it purely presentational",
+      "zoomFactor": "Magnification factor, defaults to 1.6, clamped to a minimum of 1.05",
+      "lensSize": "Lens diameter, defaults to 180",
+      "isStatic": "Always show the lens, suited for fixed-position showcase effects",
+      "position": "Static or initial position",
+      "defaultPosition": "Default position when not hovering",
+      "disabled": "Whether disabled",
+      "onActiveChange": "Active state change callback",
+      "ariaLabel": "Accessible name, defaults to \"Magnifier area\"",
+      "duration": "Fade in/out duration in milliseconds, defaults to 160"
+    }
+  }
+}

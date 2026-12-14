@@ -1,0 +1,15 @@
+{
+  "en": {
+    "PageTransitionProps": {
+      "pageKey": "Current page identifier; a change triggers the switch animation. The component keeps its own stack of visited keys to decide whether this move is forward or backward.",
+      "variant": "Transition style, defaults to fade",
+      "direction": "Direction. When omitted it is inferred from the `pageKey` history: returning to a visited page counts as backward, otherwise forward. A passed value takes precedence.",
+      "duration": "Switch duration in milliseconds, defaults to 320",
+      "animated": "Whether to play animations, defaults to true",
+      "onEntered": "Called after the new page finishes entering, useful for analytics or focusing the title",
+      "onExited": "Called after the old page finishes exiting",
+      "className": "Extra class name for the container",
+      "children": "Page content"
+    }
+  }
+}

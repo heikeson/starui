@@ -1,0 +1,21 @@
+{
+  "en": {
+    "RadioGroupProps": {
+      "value": "Controlled value",
+      "defaultValue": "Initial value in uncontrolled mode",
+      "onValueChange": "Value change callback",
+      "name": "Form field name; generated internally when omitted",
+      "orientation": "Layout direction, defaults to vertical",
+      "size": "Size, defaults to md",
+      "variant": "Appearance: dot or card",
+      "disabled": "Disable the whole group",
+      "children": "Radio options",
+      "className": "Class name appended to the root node"
+    },
+    "RadioProps": {
+      "value": "Value of this option",
+      "label": "Label text",
+      "description": "Description"
+    }
+  }
+}

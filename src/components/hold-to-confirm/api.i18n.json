@@ -1,0 +1,16 @@
+{
+  "en": {
+    "HoldToConfirmProps": {
+      "onConfirm": "Fired after the hold duration completes",
+      "label": "Initial label",
+      "holdingLabel": "Label while holding",
+      "doneLabel": "Label at the moment of completion",
+      "duration": "Hold duration in milliseconds, defaults to 1200",
+      "disabled": "Disabled",
+      "variant": "Form: fill / ring; also accepts the legacy primary / danger tone values",
+      "tone": "Tone",
+      "size": "Size",
+      "className": "Extra class name"
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "en": {
+    "ButtonProps": {
+      "type": "Semantic type; takes precedence over the legacy `variant` prop",
+      "variant": "Legacy appearance name kept for compatibility",
+      "size": "Size preset, defaults to md; pass a number for a custom px height",
+      "radius": "Corner radius: sm / md / lg / full or any CSS value; defaults to the sm token",
+      "color": "Color: five slots primary / success / warning / danger / info that map to the current style pack's state colors, or any CSS color as a brand color (brand colors opt out of style-pack adaptation).",
+      "danger": "Danger action",
+      "block": "Stretch to fill the container",
+      "fullWidth": "Legacy name for filling the container",
+      "htmlType": "Native button type, defaults to button",
+      "icon": "Leading icon slot",
+      "loading": "Loading state",
+      "children": "Button content"
+    }
+  }
+}

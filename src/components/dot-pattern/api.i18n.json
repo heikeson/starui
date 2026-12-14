@@ -1,0 +1,16 @@
+{
+  "en": {
+    "DotPatternProps": {
+      "width": "Horizontal spacing, defaults to 16",
+      "height": "Vertical spacing, defaults to 16",
+      "cx": "Horizontal offset of the dot, defaults to 1",
+      "cy": "Vertical offset of the dot, defaults to 1",
+      "cr": "Dot radius, defaults to 1",
+      "x": "Horizontal offset of the whole layer, defaults to 0",
+      "y": "Vertical offset of the whole layer, defaults to 0",
+      "glow": "Breathing glow, off by default",
+      "fade": "Fade from center to edges, on by default",
+      "tone": "Color, defaults to default"
+    }
+  }
+}

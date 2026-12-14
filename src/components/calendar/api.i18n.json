@@ -1,0 +1,34 @@
+{
+  "en": {
+    "CalendarProps": {
+      "value": "Controlled selected date",
+      "defaultValue": "Uncontrolled selected date",
+      "onSelect": "Selection callback",
+      "month": "Controlled month",
+      "defaultMonth": "Uncontrolled initial month, defaults to the current month",
+      "onMonthChange": "Month change callback; used for syncing when month is controlled",
+      "showOutsideDays": "Whether to show days from adjacent months, defaults to true",
+      "mode": "Mode: by day or by month",
+      "size": "Size, defaults to md; lg renders the large calendar with event bars",
+      "disabledDate": "Dates to disable",
+      "events": "Events: supports both the legacy `YYYY-MM-DD` → ReactNode[] map and a structured event array",
+      "range": "Range highlight; visual only, does not write back to the selected value",
+      "onEventClick": "Event bar click handler",
+      "maxEventLanes": "Maximum number of event lanes per week in the large calendar, defaults to 3",
+      "className": "Extra class name appended to the root node"
+    },
+    "CalendarAgendaProps": {
+      "value": "Controlled selected date",
+      "defaultValue": "Uncontrolled selected date",
+      "onSelect": "Selection callback",
+      "month": "Controlled month",
+      "defaultMonth": "Uncontrolled initial month, defaults to the current month",
+      "onMonthChange": "Month change callback; used for syncing when month is controlled",
+      "events": "Events: same array or legacy Record structure as Calendar",
+      "onEventClick": "Event click callback",
+      "disabledDate": "Dates to disable; only blocks date selection and does not affect display of existing events",
+      "emptyText": "Placeholder text when there are no events",
+      "className": "Extra class name appended to the root node"
+    }
+  }
+}

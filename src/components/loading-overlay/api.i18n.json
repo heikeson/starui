@@ -1,0 +1,23 @@
+{
+  "en": {
+    "LoadingOverlayProps": {
+      "loading": "Whether to show; when false, plays the exit animation before unmounting",
+      "variant": "Form: cover parent container / cover viewport / inline placeholder, defaults to overlay",
+      "label": "Main text on the overlay, defaults to \"Loading\"",
+      "description": "Supplementary description below the main text",
+      "children": "Fully custom center content; when provided, label / description / spinner are ignored",
+      "spinner": "Whether to show the spinner, defaults to true",
+      "spinnerSize": "Spinner size, defaults to lg",
+      "opacity": "Overlay opacity (0–1), defaults to 0.72",
+      "blur": "Background blur (px), defaults to 0; when greater than 0, blurs the content underneath",
+      "blocking": "Whether the overlay blocks pointer events, defaults to true",
+      "onClick": "Callback when the overlay is clicked; the overlay is clickable only when provided",
+      "animated": "Whether to play entrance / exit animations, defaults to true",
+      "delay": "Entrance delay in milliseconds, defaults to 120; short tasks will not flash the overlay",
+      "minDuration": "Minimum visible duration in milliseconds, defaults to 300; avoids a brief flash",
+      "className": "Extra class name",
+      "backdropClassName": "Extra class name for the backdrop layer",
+      "role": "Accessible role, defaults to status; use alertdialog for full-screen blocking overlays"
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "en": {
+    "SelectProps": {
+      "options": "Options",
+      "value": "Controlled value; pass an array when multiple",
+      "defaultValue": "Initial value in uncontrolled mode",
+      "onValueChange": "Value change callback",
+      "placeholder": "Placeholder text when nothing is selected",
+      "size": "Size, defaults to md; a number sets a custom minimum height in px",
+      "status": "Status",
+      "multiple": "Multiple selection",
+      "searchable": "Searchable",
+      "clearable": "Clearable",
+      "disabled": "Disabled",
+      "label": "Accessible name",
+      "popup": "Popup mode, defaults to inline; portal mounts to body so scroll containers cannot clip it",
+      "placement": "Panel direction, only applies to portal, defaults to auto",
+      "matchTriggerWidth": "Whether the portal panel is at least as wide as the trigger, defaults to true",
+      "className": "Class name appended to the root node"
+    }
+  }
+}

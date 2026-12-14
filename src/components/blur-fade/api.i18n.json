@@ -1,0 +1,13 @@
+{
+  "en": {
+    "BlurFadeProps": {
+      "delay": "Delay (ms), defaults to 0",
+      "duration": "Duration (ms), defaults to 500",
+      "offset": "Initial offset (px), defaults to 12",
+      "blur": "Initial blur (px), defaults to 8",
+      "once": "Play only once, defaults to true",
+      "animated": "Whether to play the animation, defaults to true; when false, content is shown immediately",
+      "direction": "Entrance direction, defaults to up"
+    }
+  }
+}

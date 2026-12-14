@@ -145,7 +145,7 @@ export function DemoDetail({
           fields: section.fields.filter(
             (field) =>
               !apiKeyword ||
-              `${field.name} ${field.type} ${field.description ?? ""}`
+              `${field.name} ${field.type} ${field.description ?? ""} ${field.descriptionEn ?? ""}`
                 .toLowerCase()
                 .includes(apiKeyword),
           ),
@@ -164,6 +164,19 @@ export function DemoDetail({
    */
   function jumpTo(id: string) {
     document.getElementById(id)?.scrollIntoView({ block: "start", behavior: "smooth" });
+  }
+
+  /**
+   * 按当前语言取 API 字段说明；英文优先用组件语言包，未收录时回落中文原文。
+   * @param field 字段名与中英文说明
+   * @returns 当前语言下的字段说明
+   */
+  function fieldDescription(field: {
+    description?: string;
+    descriptionEn?: string;
+  }): string | undefined {
+    if (!isEn) return field.description;
+    return field.descriptionEn ?? field.description;
   }
 
   return (
@@ -499,9 +512,9 @@ export function DemoDetail({
                                   <code className="font-mono">{field.defaultValue}</code>
                                 </p>
                               ) : null}
-                              {field.description ? (
+                              {fieldDescription(field) ? (
                                 <p className="mt-1 text-[11px] leading-relaxed text-[var(--star-fg-2)]">
-                                  {field.description}
+                                  {fieldDescription(field)}
                                 </p>
                               ) : null}
                             </li>
@@ -587,7 +600,7 @@ export function DemoDetail({
                               )}
                             </td>
                             <td className="px-4 py-2.5 text-[11px] leading-relaxed text-[var(--star-fg-2)]">
-                              {field.description ?? "—"}
+                              {fieldDescription(field) ?? "—"}
                             </td>
                           </tr>
                         ))}

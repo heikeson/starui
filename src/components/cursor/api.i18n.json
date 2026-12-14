@@ -1,0 +1,11 @@
+{
+  "en": {
+    "CursorProps": {
+      "variant": "Shape, defaults to ring",
+      "size": "Size, defaults to md; pass a number for a custom px size",
+      "trail": "Trail, defaults to off",
+      "blendMode": "Blend mode",
+      "className": "Extra class name"
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "en": {
+    "ThemeProviderProps": {
+      "tokens": "Token overrides for light mode",
+      "darkTokens": "Token overrides for dark mode, applied within the `.dark` scope",
+      "palette": "Palette preset; custom `tokens` override variables with the same name",
+      "design": "Design tokens: radius, typography, shadows, motion and custom variables",
+      "darkDesign": "Extra design token overrides for dark mode",
+      "shape": "Radius style preset, defaults to `default`; `design.radius` overrides the preset",
+      "surface": "Surface style id; the registered style pack owns its tokens and rendering",
+      "stylePacks": "Style packs registered when using `ThemeProvider` on its own; only the packs you pass are loaded and applied",
+      "colorScheme": "Force light or dark; when omitted it follows the host's `.dark`",
+      "scopes": "Parallel theme scopes",
+      "activeScope": "Name of the active scope; defaults to the first one",
+      "children": "Content wrapped by the theme scope"
+    },
+    "SizeProviderProps": {
+      "sm": "Small control height",
+      "md": "Medium control height",
+      "lg": "Large control height",
+      "xl": "Extra-large control height",
+      "children": "Content wrapped by the scope"
+    },
+    "StylePackProviderProps": {
+      "packs": "Initial registration list; when omitted, no style pack is registered automatically",
+      "registry": "Custom registry; once passed, the caller owns the lifecycle",
+      "inject": "Only inject the CSS of these pack ids; the registry still keeps every pack so switching `surface` later works at any time. Omitted injects all registered packs; an empty array injects none. In production, pass the current `surface` to keep the bundle small.",
+      "children": "Subtree"
+    }
+  }
+}

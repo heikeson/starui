@@ -1,0 +1,12 @@
+{
+  "en": {
+    "TiltCardProps": {
+      "maxTilt": "Maximum tilt angle in degrees, defaults to `10`",
+      "perspective": "Perspective distance in px, defaults to `900`",
+      "scale": "Scale factor on hover, defaults to `1.02`",
+      "glare": "Whether to overlay a glare that follows the pointer, defaults to `true`",
+      "glareIntensity": "Glare strength, defaults to `medium`",
+      "animated": "Whether to animate the tilt, defaults to `true`"
+    }
+  }
+}

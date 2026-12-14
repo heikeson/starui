@@ -1,0 +1,17 @@
+{
+  "en": {
+    "PageHeaderProps": {
+      "title": "Main title",
+      "headingLevel": "Heading level, defaults to h1",
+      "eyebrow": "Small text above the title",
+      "breadcrumbs": "Breadcrumb slot above the title",
+      "description": "Supporting description",
+      "actions": "Action area on the right",
+      "meta": "Meta slot below the title",
+      "size": "Size, defaults to md",
+      "align": "Alignment, defaults to left",
+      "sticky": "Stick to the top with a blurred backdrop",
+      "bordered": "Bottom divider, defaults to false"
+    }
+  }
+}

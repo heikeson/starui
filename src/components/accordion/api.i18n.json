@@ -1,0 +1,16 @@
+{
+  "en": {
+    "AccordionProps": {
+      "type": "Single-open (default) or multiple-open",
+      "value": "Controlled expanded item(s)",
+      "defaultValue": "Uncontrolled initial expanded item(s)",
+      "onValueChange": "Callback when the expanded item(s) change",
+      "variant": "Appearance, defaults to separator",
+      "expandIconPosition": "Position of the expand icon, defaults to end",
+      "size": "Size, defaults to md"
+    },
+    "AccordionItemProps": {
+      "value": "Item identifier, associated with its trigger and content region"
+    }
+  }
+}

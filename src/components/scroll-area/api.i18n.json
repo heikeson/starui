@@ -1,0 +1,12 @@
+{
+  "en": {
+    "ScrollAreaProps": {
+      "orientation": "Scroll direction, defaults to vertical",
+      "height": "Fixed height. When omitted the height is automatic: the container is as tall as its content, and a vertical scrollbar appears only after `maxHeight` is exceeded.",
+      "maxHeight": "Maximum height, often written as `min(60vh, 24rem)`; it only caps the height and does not change the automatic sizing",
+      "contain": "Whether to stop scroll chaining to the outer container (`overscroll-contain`), defaults to false",
+      "size": "Scrollbar size, defaults to default",
+      "fade": "Fade at the edges"
+    }
+  }
+}

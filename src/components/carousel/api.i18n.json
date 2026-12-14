@@ -1,0 +1,18 @@
+{
+  "en": {
+    "CarouselProps": {
+      "children": "Slides",
+      "autoPlay": "Auto play, defaults to false",
+      "interval": "Auto-play interval (ms), defaults to 4000",
+      "loop": "Whether to return to the first slide after the last, defaults to true",
+      "showDots": "Whether to show dots, defaults to true",
+      "showArrows": "Whether to show arrows, defaults to true",
+      "effect": "Transition effect, defaults to slide",
+      "orientation": "Orientation, defaults to horizontal; vertical requires a fixed height on the root node",
+      "draggable": "Enable pointer dragging, defaults to false",
+      "animated": "Whether to play animations, defaults to true",
+      "label": "Accessible name",
+      "className": "Extra class name appended to the root node"
+    }
+  }
+}

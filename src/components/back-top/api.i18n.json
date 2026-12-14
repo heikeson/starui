@@ -1,0 +1,14 @@
+{
+  "en": {
+    "BackTopProps": {
+      "threshold": "Pixels scrolled before it appears, defaults to 240",
+      "target": "Custom scroll container; uses window when omitted",
+      "label": "Accessible name, defaults to \"Back to top\"",
+      "animated": "Whether to play entrance / exit animations, defaults to true",
+      "position": "Corner position, defaults to bottom-right",
+      "variant": "Appearance: icon only / circular progress",
+      "container": "Mount container, defaults to `document.body`. The overlay must be detached from ancestors with `container-type` / `transform`, otherwise `fixed` uses that ancestor as its containing block.",
+      "className": "Extra class name appended to the root node"
+    }
+  }
+}

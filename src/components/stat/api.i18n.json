@@ -1,0 +1,19 @@
+{
+  "en": {
+    "StatProps": {
+      "label": "Metric name",
+      "value": "Metric value",
+      "prefix": "Value prefix",
+      "suffix": "Value suffix",
+      "description": "Supporting description",
+      "delta": "Change text",
+      "trend": "Trend direction",
+      "trendTone": "Trend color; with auto, rising is success and falling is danger",
+      "tone": "Value tone, defaults to default",
+      "size": "Size, defaults to md",
+      "icon": "Icon slot in the top-right corner",
+      "bordered": "Render as a bordered card",
+      "loading": "Loading state holds the value width with a skeleton"
+    }
+  }
+}

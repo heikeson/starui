@@ -1,0 +1,21 @@
+{
+  "en": {
+    "QRCodeProps": {
+      "src": "URL of the generated image (dataURL or URL)",
+      "dataUrl": "Image field on the blog side, equivalent to `src`; `src` wins when both are passed",
+      "url": "Link field on the blog side, equivalent to `value`",
+      "state": "Status object or status value on the blog side; equivalent to `status`",
+      "onBack": "Renders a back button when provided (used by the blog side QR page)",
+      "status": "Generation status supplied by the host, defaults to idle; ready without src is treated as error",
+      "size": "Preset step or any pixel value, defaults to md (220)",
+      "value": "Raw text carried by the QR code, used for alt and the fallback copy-link action",
+      "label": "Optional caption above the image",
+      "fallback": "Failure slot; defaults to \"QR code generation failed\" plus a copy link",
+      "onRetry": "Shows a retry control in the failure slot when provided",
+      "retryLabel": "Retry control label, defaults to \"Retry\"",
+      "frame": "White background plus a 1px border, on by default: scanning needs a light background",
+      "radius": "Corner radius, defaults to --star-radius-sm",
+      "className": "Extra class name for the root node"
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "en": {
+    "FooterProps": {
+      "variant": "Layout, defaults to simple",
+      "divider": "Show dividers between the top and columns, defaults to true",
+      "copyright": "Copyright text",
+      "links": "Links for the simple variant",
+      "columns": "Columns for the multi-column variant",
+      "social": "Social links / icon slot",
+      "brand": "Brand or description slot"
+    }
+  }
+}

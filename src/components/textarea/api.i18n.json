@@ -1,0 +1,13 @@
+{
+  "en": {
+    "TextareaProps": {
+      "invalid": "Validation error state",
+      "status": "Status",
+      "size": "Size preset, defaults to `md`; pass a number for a custom px minimum height",
+      "resize": "Resize behavior, defaults to `vertical`",
+      "showCount": "Show character count",
+      "autoResize": "Grow automatically with content",
+      "radius": "Corner radius slot: a preset mapping to `--star-radius-*`, or any CSS length; defaults to `--star-radius-sm`"
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "en": {
+    "PageLoaderProps": {
+      "loading": "Whether loading; the finish animation runs when it turns from true to false",
+      "progress": "Current progress from 0 to 1; when omitted, a fake progress advances automatically and holds at 0.9 until finished",
+      "height": "Height in px, defaults to 2",
+      "tone": "Tone, defaults to primary",
+      "fixed": "Pin to the top of the viewport, defaults to true; false positions it absolutely inside the nearest positioned ancestor",
+      "finishDuration": "Time to fill to 100% in milliseconds, defaults to 240",
+      "hideDelay": "Fade-out duration in milliseconds, defaults to 200",
+      "animated": "Whether to play animations, defaults to true",
+      "className": "Extra class name"
+    }
+  }
+}

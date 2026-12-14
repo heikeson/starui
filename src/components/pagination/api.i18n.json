@@ -1,0 +1,24 @@
+{
+  "en": {
+    "PaginationProps": {
+      "total": "Total number of items",
+      "pageSize": "Items per page, defaults to 10",
+      "page": "Controlled page number (1-based)",
+      "totalPages": "Set the page count directly; takes precedence over the total / pageSize conversion when provided",
+      "defaultPage": "Initial page in uncontrolled mode, defaults to 1",
+      "onPageChange": "Page change callback",
+      "hrefBuilder": "Link mode: when provided, page numbers and previous / next render as `<a href>` (works without JS and can be crawled) and onPageChange is no longer called",
+      "siblings": "Number of pages kept on each side of the current page, defaults to 1",
+      "showPrevNext": "Whether to show previous / next, defaults to true",
+      "compact": "Compact mode: only previous / page numbers / next",
+      "showPageSize": "Show the items-per-page selector",
+      "pageSizeOptions": "Items-per-page candidates, defaults to 10 / 20 / 50",
+      "onPageSizeChange": "Items-per-page change callback",
+      "showJumper": "Show the jump-to-page input",
+      "simple": "Simple mode: previous / current page / next",
+      "hideOnSinglePage": "Hide when there is only one page",
+      "align": "Alignment",
+      "className": "Class name appended to the root node"
+    }
+  }
+}

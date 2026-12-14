@@ -1,0 +1,11 @@
+{
+  "en": {
+    "TimeProps": {
+      "value": "Timestamp, `Date`, or a string parseable by dayjs",
+      "format": "Display format, defaults to `relative`",
+      "live": "Auto-refresh relative time, defaults to `false`",
+      "interval": "Refresh interval in seconds, defaults to `60`",
+      "title": "Show the absolute time on hover, defaults to `true`"
+    }
+  }
+}

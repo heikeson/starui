@@ -1,0 +1,9 @@
+{
+  "en": {
+    "BackgroundProps": {
+      "pattern": "Pattern, defaults to dot",
+      "density": "Density, defaults to medium",
+      "fade": "Fade, defaults to none"
+    }
+  }
+}

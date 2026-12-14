@@ -1,0 +1,14 @@
+{
+  "en": {
+    "ToolbarProps": {
+      "orientation": "Orientation, defaults to `horizontal`",
+      "size": "Size preset, defaults to `md`",
+      "variant": "Appearance, defaults to `plain`",
+      "sticky": "Stick to the top",
+      "wrap": "Wrap when space runs out; wins over `scrollable` when both are on",
+      "scrollable": "Allow scrolling in a single row, defaults to `true`",
+      "label": "Accessible name",
+      "children": "Toolbar items"
+    }
+  }
+}

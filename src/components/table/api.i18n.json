@@ -1,0 +1,29 @@
+{
+  "en": {
+    "TableProps": {
+      "columns": "Column definitions",
+      "dataSource": "Row data",
+      "rowKey": "Row key; falls back to the row index",
+      "pagination": "Client-side pagination; pass `false` to disable, defaults to `false`",
+      "loading": "Loading state",
+      "empty": "Placeholder shown when there is no data",
+      "size": "Size preset, defaults to `md`",
+      "striped": "Zebra striping",
+      "rowMotion": "Row enter animation: newly added and first-render rows fade in and rise 4px; off by default",
+      "bordered": "Show vertical borders",
+      "stickyHeader": "Sticky table header",
+      "maxHeight": "Maximum body height; overflow scrolls inside the table (use with `stickyHeader`)",
+      "rowSelection": "Row selection",
+      "sortable": "Enable sortable columns globally",
+      "expandable": "Expandable rows",
+      "toolbar": "Toolbar content rendered above the table",
+      "searchable": "Show the built-in search box",
+      "searchPlaceholder": "Search box placeholder, defaults to \"Search…\"",
+      "searchValue": "Controlled search term",
+      "defaultSearchValue": "Initial search term when uncontrolled",
+      "onSearchChange": "Callback fired when the search term changes",
+      "filterRow": "Custom row filter; without it, rows match when any string or number field contains the query",
+      "className": "Extra class name applied to the table root"
+    }
+  }
+}

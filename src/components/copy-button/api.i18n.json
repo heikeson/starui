@@ -1,0 +1,13 @@
+{
+  "en": {
+    "CopyButtonProps": {
+      "text": "Text to write to the clipboard",
+      "label": "Default label",
+      "copiedLabel": "Success label",
+      "failedLabel": "Failure label",
+      "resetAfter": "Milliseconds to keep the success state, defaults to 1600",
+      "duration": "Milliseconds to keep the success state; takes precedence over resetAfter",
+      "compact": "Compact mode: drops the minimum width, suited to inline code lines or toolbars"
+    }
+  }
+}

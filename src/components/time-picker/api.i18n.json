@@ -1,0 +1,27 @@
+{
+  "en": {
+    "TimePickerProps": {
+      "format": "Format: `HH:mm` or `HH:mm:ss`",
+      "step": "Minute step",
+      "size": "Size preset; pass a number for a custom px height",
+      "value": "Controlled value",
+      "defaultValue": "Initial value when uncontrolled",
+      "onValueChange": "Callback fired when the value changes",
+      "clearable": "Clearable, defaults to `true`",
+      "disabled": "Disabled",
+      "placeholder": "Placeholder",
+      "infiniteScroll": "Loop the time columns, off by default",
+      "label": "Accessible name",
+      "className": "Extra class name applied to the root"
+    },
+    "TimeColumnProps": {
+      "label": "Column name, also used as the accessible group label",
+      "values": "Available values",
+      "value": "Current value",
+      "onChange": "Selection callback",
+      "itemHeight": "Height of a single item",
+      "columnHeight": "Visible height of the column",
+      "infinite": "Whether to scroll infinitely, defaults to `false`"
+    }
+  }
+}

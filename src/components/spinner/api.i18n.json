@@ -1,0 +1,11 @@
+{
+  "en": {
+    "SpinnerProps": {
+      "size": "Size; pass a number for a custom px width and height",
+      "tone": "Color tone",
+      "label": "Accessible text / optional visible label; an empty string marks it as purely decorative",
+      "showLabel": "Show label to the right of the icon",
+      "animated": "Whether to spin, defaults to true. When false it holds the starting angle, for cases where loading is already conveyed elsewhere."
+    }
+  }
+}

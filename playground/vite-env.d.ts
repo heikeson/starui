@@ -10,6 +10,7 @@ declare module "virtual:star-api" {
     type: string;
     required: boolean;
     description?: string;
+    descriptionEn?: string;
     defaultValue?: string;
   }
 

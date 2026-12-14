@@ -1,0 +1,16 @@
+{
+  "en": {
+    "TitleProps": {
+      "title": "Title text",
+      "eyebrow": "Small text above the title (category / number)",
+      "description": "Description below the title",
+      "as": "Semantic heading level, defaults to `h2`",
+      "size": "Size preset, defaults to `md`",
+      "align": "Alignment, defaults to `left`",
+      "weight": "Font weight, defaults to `semibold`",
+      "truncate": "Truncate to a single line",
+      "extra": "Slot on the right side of the title",
+      "divider": "Thin divider line at the bottom"
+    }
+  }
+}

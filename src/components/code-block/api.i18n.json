@@ -1,0 +1,22 @@
+{
+  "en": {
+    "CodeBlockProps": {
+      "code": "Source code",
+      "language": "Language, defaults to tsx",
+      "theme": "Theme, defaults to dark; auto follows the host `.dark` / `data-theme` and the system preference",
+      "lineNumbers": "Show line numbers, defaults to true",
+      "wrap": "Wrap long lines, defaults to true; pass false to scroll horizontally instead",
+      "copyable": "Show the copy button, defaults to true",
+      "highlight": "Line numbers to highlight (1-based)",
+      "maxHeight": "Max height, defaults to `24rem`; this only caps the box, so the container shrinks to fit shorter content and a vertical scrollbar appears on overflow. Pass `false` for no cap and a height driven purely by content.",
+      "title": "File name or title",
+      "codeStyle": "Code style pack id, or a mapping by light/dark and surface theme: `{ light, dark, surface: { sketch: \"sketch\" } }`. Priority: surface theme mapping > current light/dark > theme default (paper / midnight)."
+    },
+    "CodeStyleProviderProps": {
+      "packs": "Initial pack list; every built-in code style pack is used when omitted",
+      "registry": "Custom registry; once provided, its lifecycle is managed externally",
+      "inject": "Only inject the CSS of these pack ids; the registry still keeps every pack",
+      "children": "Subtree"
+    }
+  }
+}

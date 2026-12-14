@@ -1,0 +1,20 @@
+{
+  "en": {
+    "SortableBoardProps": {
+      "columns": "Board columns and their initial items",
+      "value": "Controlled order",
+      "defaultValue": "Initial order for uncontrolled usage",
+      "onValueChange": "Order change callback; it may fire twice in a row when moving across columns, so always apply the latest value",
+      "disabled": "Disable all dragging, defaults to false",
+      "itemClassName": "Extra class name for items",
+      "columnClassName": "Extra class name for columns",
+      "renderItem": "Custom item renderer",
+      "empty": "Content for an empty column",
+      "canMove": "Whether an item may move from one column to another, defaults to allowing all moves",
+      "ariaLabel": "Accessible name for the board, defaults to \"Cross-column sortable board\"",
+      "columnWidth": "Column width; defaults to min(18rem, calc(100vw - 2.5rem)), adapting on narrow screens while staying stable on wide ones",
+      "showCount": "Whether to show the count in column headers, defaults to true",
+      "highlightDropTarget": "Whether to highlight the column under the pointer while dragging, defaults to true"
+    }
+  }
+}

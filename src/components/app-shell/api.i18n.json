@@ -1,0 +1,21 @@
+{
+  "en": {
+    "AppShellProps": {
+      "header": "Header slot",
+      "sidebar": "Sidebar slot; no column is reserved when omitted",
+      "footer": "Footer slot",
+      "sidebarPlacement": "Sidebar placement, defaults to left",
+      "sidebarWidth": "Sidebar width, defaults to the value of --star-shell-sidebar",
+      "headerHeight": "Header height, defaults to the value of --star-shell-header",
+      "headerSticky": "Sticky header, defaults to true",
+      "sidebarSticky": "Sticky sidebar, defaults to true",
+      "mobileSidebar": "Sidebar layout in narrow containers, defaults to stack; navigation sidebars can use row to collapse into a top bar",
+      "contentWidth": "Maximum width of the main content, defaults to content",
+      "contentPadding": "Padding of the main content, defaults to md",
+      "contentClassName": "Extra class name for the main content",
+      "sidebarClassName": "Extra class name for the sidebar",
+      "footerClassName": "Extra class name for the footer",
+      "sidebarLabel": "Accessible name of the sidebar, defaults to \"Sidebar navigation\""
+    }
+  }
+}

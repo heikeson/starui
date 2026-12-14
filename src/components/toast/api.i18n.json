@@ -1,0 +1,11 @@
+{
+  "en": {
+    "ToastProviderProps": {
+      "children": "Application content",
+      "position": "Placement",
+      "animated": "Whether to play the enter / exit animation, defaults to `true`",
+      "max": "How many toasts are shown at once, defaults to `3`",
+      "closable": "Show the close button by default"
+    }
+  }
+}

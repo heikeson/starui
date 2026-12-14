@@ -1,0 +1,14 @@
+{
+  "en": {
+    "StepsProps": {
+      "items": "Step list",
+      "current": "Index of the current step, starting at 0",
+      "status": "Tone of the current step: in progress / error, defaults to process",
+      "direction": "Direction, defaults to horizontal",
+      "size": "Size, defaults to md",
+      "clickable": "Allow clicking steps already reached",
+      "onChange": "Fires when a step is clicked",
+      "label": "Accessible name, defaults to \"Steps\""
+    }
+  }
+}

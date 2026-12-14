@@ -1,0 +1,16 @@
+{
+  "en": {
+    "AlertProps": {
+      "tone": "Tone, defaults to info; danger / warning automatically switch to alert semantics (`role=\"alert\"`)",
+      "title": "Primary text",
+      "description": "Supplementary description",
+      "icon": "Custom icon; pass false to hide it",
+      "action": "Action area on the right",
+      "closable": "Show the close button",
+      "onClose": "Close callback; the alert does not hide itself, so visibility must be controlled externally",
+      "banner": "Full-width banner mode: removes the corner radius and left/right borders, for page-top announcements",
+      "showBar": "Semantic color bar on the left, shown by default",
+      "animated": "Entrance animation, defaults to true"
+    }
+  }
+}

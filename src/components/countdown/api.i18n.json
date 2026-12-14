@@ -1,0 +1,13 @@
+{
+  "en": {
+    "CountdownProps": {
+      "to": "Target time: a timestamp (ms) or a Date",
+      "showDays": "Whether to show days, defaults to true",
+      "onEnd": "Fires only once when the countdown reaches zero",
+      "format": "Format string: DD / HH / mm / ss; a function can also be passed for full customization",
+      "variant": "Layout, defaults to text",
+      "size": "Size, defaults to md",
+      "className": "Class name appended to the root node"
+    }
+  }
+}

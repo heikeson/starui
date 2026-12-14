@@ -1,0 +1,33 @@
+{
+  "en": {
+    "FormProps": {
+      "form": "Form state used for shared status messaging",
+      "layout": "Layout, defaults to vertical",
+      "labelAlign": "Label alignment, defaults to right",
+      "labelWidth": "Label width",
+      "status": "Overall status",
+      "requiredMark": "Required mark: true shows *, optional shows an \"Optional\" marker for non-required fields",
+      "validateTrigger": "Validation trigger, defaults to onSubmit",
+      "onSubmit": "Submit callback fired after validation passes"
+    },
+    "FormItemProps": {
+      "name": "Field name",
+      "label": "Label",
+      "required": "Required",
+      "status": "Field status; errors take precedence",
+      "help": "Help text",
+      "extra": "Extra description",
+      "rule": "Field rule",
+      "validate": "Custom validation",
+      "children": "Control, or a render function that receives the field props"
+    },
+    "FormFieldRenderProps": {
+      "id": "Field id for use with label.htmlFor",
+      "value": "Current field value",
+      "error": "Current error message",
+      "invalid": "Whether validation failed",
+      "onChange": "Write back value changes",
+      "onBlur": "Trigger validation on blur"
+    }
+  }
+}

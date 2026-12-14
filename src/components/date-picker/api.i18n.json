@@ -1,0 +1,19 @@
+{
+  "en": {
+    "DatePickerProps": {
+      "mode": "Mode, defaults to date",
+      "size": "Size, defaults to medium; pass a number for a custom px height",
+      "value": "Controlled value",
+      "defaultValue": "Initial value for uncontrolled use",
+      "onValueChange": "Value change callback",
+      "format": "dayjs format, defaults to YYYY-MM-DD",
+      "allowClear": "Clearable, defaults to true",
+      "disabled": "Disabled",
+      "placeholder": "Placeholder",
+      "disabledDate": "Disabled dates",
+      "footer": "Custom footer content; the built-in today / clear actions are shown when omitted",
+      "label": "Accessible name",
+      "className": "Class name appended to the root node"
+    }
+  }
+}

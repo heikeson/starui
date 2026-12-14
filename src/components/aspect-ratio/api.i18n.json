@@ -1,0 +1,12 @@
+{
+  "en": {
+    "AspectRatioProps": {
+      "ratio": "Width / height; a number is used directly as the ratio, or pass a string like \"16 / 9\", defaults to 1",
+      "radius": "Corner radius; none by default",
+      "maxHeight": "Maximum height",
+      "minHeight": "Minimum height",
+      "clip": "Clip overflowing content, defaults to true",
+      "children": "Child content"
+    }
+  }
+}

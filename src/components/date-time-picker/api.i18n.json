@@ -1,0 +1,19 @@
+{
+  "en": {
+    "DateTimePickerProps": {
+      "value": "Controlled value",
+      "defaultValue": "Initial value for uncontrolled use",
+      "onValueChange": "Value change callback",
+      "format": "dayjs format; a seconds column appears when the format includes ss",
+      "minuteStep": "Minute step",
+      "size": "Size, defaults to medium; pass a number for a custom px height",
+      "allowClear": "Clearable, defaults to true",
+      "disabled": "Disabled",
+      "placeholder": "Placeholder",
+      "infiniteScroll": "Loop the time columns while scrolling, off by default",
+      "disabledDate": "Disabled dates",
+      "label": "Accessible name",
+      "className": "Class name appended to the root node"
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "en": {
+    "SortableProps": {
+      "items": "All items",
+      "value": "Controlled order",
+      "defaultValue": "Initial order for uncontrolled usage",
+      "onValueChange": "Order change callback; the second argument is the items reordered to match",
+      "orientation": "Layout direction, defaults to vertical",
+      "dragBoundary": "Pointer drag boundary, defaults to \"container\". With \"container\", dragging stays inside the visible Sortable list container; with \"none\", dragging stays free with no container bounds.",
+      "disabled": "Disable all dragging, defaults to false",
+      "gap": "Spacing between items, defaults to 8px",
+      "handle": "Whether to show drag handles, defaults to true",
+      "itemClassName": "Extra class name for items",
+      "renderItem": "Custom item renderer",
+      "empty": "Content for an empty list",
+      "ariaLabel": "Accessible name for the list, defaults to \"Sortable list\"",
+      "onDragStart": "Fires when an item starts being dragged",
+      "onDragEnd": "Fires when an item stops being dragged"
+    }
+  }
+}

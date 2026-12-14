@@ -1,0 +1,13 @@
+{
+  "en": {
+    "GridProps": {
+      "columns": "Fixed column count, defaults to 2, range 1–12",
+      "minColumnWidth": "Minimum column width for auto-fill; when provided, takes precedence over columns",
+      "gap": "Row and column gap, defaults to md",
+      "align": "Cross-axis alignment, defaults to stretch",
+      "dense": "Allow dense packing to backfill gaps",
+      "as": "Element to render as, defaults to div",
+      "children": "Child elements"
+    }
+  }
+}

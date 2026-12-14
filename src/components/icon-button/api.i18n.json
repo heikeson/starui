@@ -1,0 +1,13 @@
+{
+  "en": {
+    "IconButtonProps": {
+      "icon": "Icon content; a single svg is recommended",
+      "label": "Accessible name; also used as the default tooltip text",
+      "size": "Size, defaults to md; pass a number for a custom px width and height",
+      "shape": "Shape: rounded square / circle, defaults to square",
+      "tooltip": "Hover tooltip; pass false to disable, or pass content to replace the default label",
+      "tooltipSide": "Tooltip placement, defaults to top",
+      "badge": "Top-right badge: a number or short text (e.g. unread count); pass 0 or empty to hide"
+    }
+  }
+}

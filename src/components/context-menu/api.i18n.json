@@ -1,0 +1,31 @@
+{
+  "en": {
+    "ContextMenuProps": {
+      "mode": "Render mode: `trigger` wraps a trigger area (default); `global` listens for right-click / long-press across the whole document and opens at the pointer, with no trigger area needed (suited to a site-wide context menu).",
+      "items": "Menu items",
+      "children": "Trigger area; not needed when `mode=\"global\"`",
+      "trigger": "Trigger type, defaults to contextmenu; click suits a more-actions button (trigger mode only)",
+      "disabled": "Whether the menu is disabled",
+      "open": "Controlled open state",
+      "defaultOpen": "Initial state for uncontrolled use",
+      "onOpenChange": "Open state change callback",
+      "onSelect": "Fires when any menu item is selected",
+      "closeOnSelect": "Close after a selection, defaults to true",
+      "closeOnOutsideClick": "Close when clicking outside the menu, defaults to true",
+      "closeOnEscape": "Close on Esc, defaults to true",
+      "restoreFocus": "Return focus on close, defaults to true",
+      "offset": "Panel offset from the trigger (px), defaults to 6",
+      "boundaryPadding": "Minimum distance from the viewport edge (px), defaults to 8",
+      "focusable": "Whether the trigger area is reachable with Tab, defaults to true",
+      "longPress": "Open the menu on touch long-press, defaults to true; replaces right-click on mobile",
+      "longPressDelay": "Long-press duration (ms), defaults to 450",
+      "menuLabel": "Accessible name for the menu, defaults to the built-in context menu label",
+      "menuClassName": "Extra class name for the menu panel",
+      "renderItem": "Custom menu item content",
+      "renderHeader": "Slot above the menu items (commonly a navigation icon row in `mode=\"global\"`); the library appends a separator after it",
+      "separatorClassName": "Separator class name override (1px solid by default; the host can switch to dashed or change the color)",
+      "itemClassName": "Extra class name for item buttons (can override the default hover / active colors)",
+      "shouldOpen": "Global mode: open only when the target matches (return false to keep the native browser menu, e.g. for inputs or admin routes)"
+    }
+  }
+}

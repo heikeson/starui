@@ -1,0 +1,25 @@
+{
+  "en": {
+    "DialogProps": {
+      "open": "Controlled open state",
+      "defaultOpen": "Initial state for uncontrolled use",
+      "onOpenChange": "Open state change callback (including closes via Esc)",
+      "title": "Title: gives the panel an accessible name; the header is not rendered when omitted, so `ariaLabel` must cover it",
+      "description": "Description",
+      "showClose": "Built-in close button in the top-right corner, defaults to true",
+      "footer": "Pinned bottom action area; buttons stay in place while long content scrolls",
+      "closeOnBackdrop": "Close when the backdrop is clicked, defaults to true",
+      "closeOnEscape": "Allow closing with Esc, defaults to true; when disabled, Esc does nothing",
+      "dragToClose": "Allow pull-down to close on narrow screens, defaults to true (the centered desktop layout shows no handle, so it never fires)",
+      "dragThreshold": "Pull-down close threshold (px), defaults to 96",
+      "animated": "Play enter / exit animations, defaults to true",
+      "ariaLabel": "Accessible name used when there is no title; ignored when `title` supplies the name",
+      "children": "Content",
+      "size": "Panel size, defaults to md",
+      "tone": "Semantic tone",
+      "role": "ARIA role, defaults to dialog; use alertdialog for irreversible confirmations so screen readers get an assertive announcement",
+      "centered": "Vertically centered, defaults to true; false aligns to the top",
+      "className": "Extra class name for the panel"
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "en": {
+    "ProgressProps": {
+      "value": "Current value (0 to max); out-of-range values are clamped",
+      "max": "Maximum value",
+      "label": "Accessible label",
+      "size": "Size, defaults to md",
+      "tone": "Tone",
+      "variant": "Shape, defaults to line",
+      "wave": "Shimmer wave",
+      "showInfo": "Show the value",
+      "infoFormat": "Value formatter",
+      "duration": "Transition duration in milliseconds"
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "en": {
+    "RateProps": {
+      "value": "Controlled rating",
+      "defaultValue": "Initial value in uncontrolled mode, defaults to 0",
+      "onValueChange": "Rating change callback",
+      "max": "Maximum number of stars, defaults to 5",
+      "readOnly": "Read-only",
+      "allowHalf": "Allow half stars",
+      "clearable": "Clicking the current rating again clears it",
+      "character": "Custom character",
+      "size": "Size, defaults to md; a number sets a custom icon size in px",
+      "label": "Accessible name, defaults to \"Rating\"",
+      "animated": "Whether to play a landing bounce once on selection, defaults to `false` (matching the existing look). When enabled, the clicked star scales to 1.28 and settles back; skipped automatically when the system requests reduced motion.",
+      "className": "Class name appended to the root node"
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "en": {
+    "BreadcrumbProps": {
+      "maxItems": "Maximum number of items to show; overflow collapses into …",
+      "size": "Size"
+    },
+    "BreadcrumbSeparatorProps": {
+      "children": "Custom separator content, defaults to a slash"
+    }
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "en": {
+    "ImageProps": {
+      "src": "Source URL",
+      "alt": "Alt text, also used as the lightbox name",
+      "width": "Width; numbers are in px, strings accept any CSS length",
+      "height": "Height; numbers are in px, strings accept any CSS length",
+      "size": "Common width preset; an explicit width takes precedence",
+      "fit": "Object fit, defaults to cover",
+      "preview": "Click to open an enlarged preview, defaults to false",
+      "previewCaption": "Caption shown in the lightbox; defaults to showing only alt",
+      "previewImages": "Collection of images for preview; when provided, the lightbox can switch left and right",
+      "previewIndex": "Starting index in the multi-image preview, defaults to 0",
+      "radius": "Corner radius, defaults to `--star-radius-lg`",
+      "variant": "Appearance: borderless / standard border / stamp-style double border",
+      "ratio": "Aspect ratio, e.g. `16 / 9`; applies when width/height are not provided",
+      "fallback": "Slot shown on failure",
+      "zoom": "Hover zoom scale, defaults to 1 (no zoom)",
+      "className": "Class name added to the image node"
+    },
+    "ImageLightboxProps": {
+      "open": "Whether open",
+      "onOpenChange": "Open state change callback",
+      "src": "Single image source; mutually exclusive with `images`",
+      "alt": "Single image caption and accessible name",
+      "caption": "Extra caption for a single image",
+      "images": "Image collection; takes precedence over `src`, enables prev/next switching when provided",
+      "index": "Controlled index",
+      "defaultIndex": "Uncontrolled initial index, defaults to 0",
+      "onIndexChange": "Image change callback",
+      "className": "Class name added to the lightbox root node"
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "en": {
+    "ConfirmDialogProps": {
+      "open": "Whether the dialog is open",
+      "onOpenChange": "Open state change callback",
+      "title": "Title",
+      "description": "Description",
+      "children": "Extra content, such as the list of affected items",
+      "icon": "Icon in the title area; a default icon is derived from the tone when omitted, pass false to hide it",
+      "confirmText": "Confirm button label, defaults to the built-in confirm text",
+      "cancelText": "Cancel button label, defaults to the built-in cancel text",
+      "loadingText": "Label shown on the confirm button while processing, defaults to the built-in processing text",
+      "tone": "Tone: danger applies to both the panel border and the confirm button, defaults to default",
+      "closeOnBackdrop": "Close when the backdrop is clicked, defaults to true; never responds while submitting",
+      "dragToClose": "Close by dragging down on narrow screens, defaults to true; disabled while submitting",
+      "loading": "Submitting",
+      "confirmDisabled": "Prevent confirmation",
+      "onConfirm": "Confirm callback"
+    },
+    "ConfirmProviderProps": {
+      "children": "Application content"
+    }
+  }
+}

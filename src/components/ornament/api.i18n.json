@@ -1,0 +1,16 @@
+{
+  "en": {
+    "OrnamentProps": {
+      "kind": "Shape, defaults to sparkle",
+      "placement": "Anchor position, defaults to top-right",
+      "size": "Size, defaults to md",
+      "rotate": "Rotation angle in degrees; defaults to a slight angle chosen per shape",
+      "color": "Custom color, defaults to currentColor",
+      "animated": "Whether to play the decorative animation; defaults to false and turns off automatically with reduced motion",
+      "children": "Decorative content; uses the built-in SVG when omitted"
+    },
+    "OrnamentDefsProps": {
+      "liquid": "Whether to render the liquid-glass refraction filter, defaults to true"
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "en": {
+    "LabelProps": {
+      "size": "Size, defaults to md",
+      "optional": "Show an \"Optional\" marker",
+      "tone": "Tone"
+    }
+  }
+}

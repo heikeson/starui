@@ -1,0 +1,15 @@
+{
+  "en": {
+    "StackProps": {
+      "direction": "Layout direction, defaults to column",
+      "gap": "Gap, defaults to md",
+      "align": "Cross-axis alignment, defaults to stretch",
+      "justify": "Main-axis distribution, defaults to start",
+      "wrap": "Allow wrapping",
+      "inline": "Use inline-flex",
+      "fullWidth": "Stretch to the full container width",
+      "as": "Rendered element, defaults to div",
+      "children": "Child elements"
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "en": {
+    "CardProps": {
+      "variant": "Appearance: default (with shadow), outline, ghost, muted, dashed",
+      "size": "Padding step, defaults to md",
+      "tone": "Semantic tone",
+      "radius": "Corner radius: sm / md / lg / full or any CSS value; defaults to the lg token",
+      "surface": "Surface skin: overrides the global surface and applies only to this card and its content; default means inherit",
+      "flush": "Removes padding so child elements control it; suitable for full-bleed covers or edge-to-edge images",
+      "overflow": "Content overflow: defaults to `hidden` so corner radius clips covers and full-bleed content; `visible` lets in-card overlays / horizontally scrolling lists overflow (e.g. a tab bar in a narrow sidebar).",
+      "interactive": "Clickable state: lifts on hover with a deeper shadow, and shows a focus ring on keyboard focus",
+      "header": "Header slot",
+      "footer": "Footer slot",
+      "extra": "Extra slot on the right side of the header",
+      "loading": "Loading state",
+      "children": "Card content"
+    }
+  }
+}

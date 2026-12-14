@@ -1,0 +1,12 @@
+{
+  "en": {
+    "SwapTransitionProps": {
+      "value": "Transition key; a change triggers the transition",
+      "variant": "Transition style, defaults to fade",
+      "duration": "Total transition duration in milliseconds, defaults to 180. Exit and enter share the time via `EXIT_SHARE`, and the total always equals this value.",
+      "animated": "Whether to play the animation, defaults to true",
+      "className": "Extra class name for the container",
+      "children": "Content"
+    }
+  }
+}

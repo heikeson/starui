@@ -1,0 +1,12 @@
+{
+  "en": {
+    "DescriptionListProps": {
+      "items": "Key/value entries",
+      "columns": "Number of columns, defaults to 1; falls back to a single column on narrow screens",
+      "layout": "Layout: label above the value or on the same row, defaults to horizontal",
+      "bordered": "Show separators, defaults to false",
+      "size": "Size, defaults to md",
+      "tabular": "Whether values use tabular figures, suited to amounts / times, defaults to false"
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "en": {
+    "SplitPaneProps": {
+      "value": "Controlled split ratio, clamped by min / max, in percent",
+      "defaultValue": "Initial ratio for uncontrolled usage, defaults to 50",
+      "onValueChange": "Fires on dragging or keyboard adjustment",
+      "onResizeStart": "Fires when a pointer drag starts",
+      "onResizeEnd": "Fires when a drag ends or a keyboard adjustment finishes",
+      "orientation": "Split direction, defaults to horizontal",
+      "min": "Minimum ratio of the first pane, defaults to 15",
+      "max": "Maximum ratio of the first pane, defaults to 85",
+      "step": "Keyboard step in percent, defaults to 2; Shift accelerates it 5x",
+      "resetValue": "Ratio restored by double-clicking the divider, defaults to 50",
+      "resetOnDoubleClick": "Whether double-click resets, defaults to true",
+      "resizable": "Whether dragging and keyboard adjustment are allowed, defaults to true",
+      "keyboardResizable": "Whether keyboard adjustment is allowed, defaults to true",
+      "disabled": "Disable all interaction, defaults to false",
+      "dividerSize": "Divider thickness in px, defaults to 10",
+      "showHandle": "Whether to show the grabber in the middle of the divider, defaults to true",
+      "handleContent": "Custom content in the middle of the divider",
+      "first": "Content of the first pane",
+      "second": "Content of the second pane",
+      "dividerLabel": "Accessible name for the divider, defaults to \"Resize panes\"",
+      "firstClassName": "Extra class name for the first pane",
+      "secondClassName": "Extra class name for the second pane",
+      "dividerClassName": "Extra class name for the divider"
+    },
+    "SplitPaneMobileProps": {
+      "first": "Content of the first pane",
+      "second": "Content of the second pane",
+      "firstLabel": "Label for the first pane, defaults to \"Files\"",
+      "secondLabel": "Label for the second pane, defaults to \"Preview\"",
+      "value": "Controlled active panel",
+      "defaultValue": "Initial panel for uncontrolled usage, defaults to first",
+      "onValueChange": "Fires when the panel changes",
+      "showTabs": "Whether to show the top tab bar, defaults to true",
+      "tabsLabel": "Accessible name for the tab bar, defaults to \"Switch split panels\"",
+      "firstClassName": "Extra class name for the first pane",
+      "secondClassName": "Extra class name for the second pane"
+    }
+  }
+}

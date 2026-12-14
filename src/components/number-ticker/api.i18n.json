@@ -1,0 +1,17 @@
+{
+  "en": {
+    "NumberTickerProps": {
+      "value": "Target value",
+      "defaultValue": "Starting value on first render, defaults to 0",
+      "duration": "Transition duration in milliseconds; pass 0 to jump straight to the value",
+      "decimals": "Number of decimal places",
+      "prefix": "Prefix, such as a currency symbol",
+      "suffix": "Suffix, such as a unit",
+      "locale": "Locale used for number formatting, defaults to zh-CN",
+      "format": "Format: plain decimal / percent / compact notation",
+      "size": "Font size, defaults to md",
+      "animated": "Whether to play the count-up animation; defaults to true, and false shows the target value immediately",
+      "easing": "Easing curve, defaults to `\"smooth\"` (cubic ease-out that approaches the target monotonically). `\"bounce\"` overshoots slightly at the end and settles back, which suits emphasis that the number changed."
+    }
+  }
+}

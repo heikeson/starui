@@ -1,0 +1,13 @@
+{
+  "en": {
+    "TooltipProps": {
+      "content": "Tooltip content",
+      "side": "Placement side",
+      "variant": "Appearance",
+      "arrow": "Arrow",
+      "maxWidth": "Maximum width, defaults to `14rem`",
+      "trigger": "Trigger mode, defaults to `hover`",
+      "touchHold": "How long the tooltip stays after a touch in ms, defaults to `1400`; only applies when `trigger=\"hover\"`"
+    }
+  }
+}
