@@ -1,7 +1,21 @@
 import { useState } from "react";
 import { Calendar, CalendarAgenda, Switch, type CalendarEvent } from "@heikeson/starui";
+import { useI18n } from "../../i18n";
 
-const WEEKDAY = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+const MONTHS_EN = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+];
 
 const dateKey = (date: Date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(
@@ -10,6 +24,16 @@ const dateKey = (date: Date) =>
 
 /** 日历：大月视图、跨天事件、区间高亮、紧凑月视图与年视图。 */
 export function CalendarDemo() {
+  const { t } = useI18n();
+  const weekday = [
+    t("周日", "Sun"),
+    t("周一", "Mon"),
+    t("周二", "Tue"),
+    t("周三", "Wed"),
+    t("周四", "Thu"),
+    t("周五", "Fri"),
+    t("周六", "Sat"),
+  ];
   const today = new Date();
   const [month, setMonth] = useState(
     new Date(today.getFullYear(), today.getMonth(), 1),
@@ -21,21 +45,21 @@ export function CalendarDemo() {
 
   const day = (date: number) => new Date(month.getFullYear(), month.getMonth(), date);
   const events: CalendarEvent[] = [
-    { id: "checkin", date: day(3), title: "09:30 每日签到", tone: "warning" },
-    { id: "island", date: day(6), title: "14:00 开荒新岛", tone: "success" },
+    { id: "checkin", date: day(3), title: t("09:30 每日签到", "09:30 Daily check-in"), tone: "warning" },
+    { id: "island", date: day(6), title: t("14:00 开荒新岛", "14:00 New island"), tone: "success" },
     {
       id: "harvest",
       date: day(13),
       end: day(16),
-      title: "海岛丰收祭",
+      title: t("海岛丰收祭", "Island Harvest Festival"),
       color: "var(--star-warning)",
     },
-    { id: "fishing", date: day(19), title: "钓鱼大赛", tone: "danger" },
-    { id: "fruit", date: day(24), title: "摘果子", tone: "success" },
-    { id: "flower", date: day(24), title: "浇花", tone: "warning" },
-    { id: "mail", date: day(24), title: "整理邮件", tone: "neutral" },
-    { id: "plan", date: day(24), title: "周计划", tone: "primary" },
-    { id: "release", date: day(28), title: "组件发布", tone: "primary" },
+    { id: "fishing", date: day(19), title: t("钓鱼大赛", "Fishing contest"), tone: "danger" },
+    { id: "fruit", date: day(24), title: t("摘果子", "Pick fruit"), tone: "success" },
+    { id: "flower", date: day(24), title: t("浇花", "Water flowers"), tone: "warning" },
+    { id: "mail", date: day(24), title: t("整理邮件", "Sort mail"), tone: "neutral" },
+    { id: "plan", date: day(24), title: t("周计划", "Weekly plan"), tone: "primary" },
+    { id: "release", date: day(28), title: t("组件发布", "Component release"), tone: "primary" },
   ];
   const range = showRange
     ? { start: day(14), end: day(20) }
@@ -92,7 +116,10 @@ export function CalendarDemo() {
             {String(picked.getDate()).padStart(2, "0")}
           </p>
           <p className="mt-1 text-xs text-[var(--star-fg-2)]">
-            {picked.getFullYear()} 年 {picked.getMonth() + 1} 月 · {WEEKDAY[picked.getDay()]}
+            {t(
+              `${picked.getFullYear()} 年 ${picked.getMonth() + 1} 月`,
+              `${MONTHS_EN[picked.getMonth()]} ${picked.getFullYear()}`,
+            )} · {weekday[picked.getDay()]}
           </p>
 
           <div className="mt-5 space-y-2 border-t border-[var(--star-border)] pt-4">
@@ -118,42 +145,46 @@ export function CalendarDemo() {
                 </div>
               ))
             ) : (
-              <p className="text-xs text-[var(--star-fg-3)]">今天没有安排。</p>
+              <p className="text-xs text-[var(--star-fg-3)]">{t("今天没有安排。", "Nothing scheduled today.")}</p>
             )}
           </div>
 
           <div className="mt-5 grid gap-2 border-t border-[var(--star-border)] pt-4 text-[10px] text-[var(--star-fg-3)]">
             <span className="flex items-center gap-2">
               <span className="size-3 rounded-full bg-[var(--star-primary)]" />
-              选中日期
+              {t("选中日期", "Selected date")}
             </span>
             <span className="flex items-center gap-2">
               <span className="size-3 rounded-full ring-1 ring-inset ring-[var(--star-primary)]/45" />
-              今天
+              {t("今天", "Today")}
             </span>
             <span className="flex items-center gap-2">
               <span className="h-2 w-4 rounded-full bg-[var(--star-warning)]/20" />
-              区间高亮
+              {t("区间高亮", "Range highlight")}
             </span>
           </div>
 
           <div className="mt-4 grid gap-3 border-t border-[var(--star-border)] pt-4">
             <span className="flex items-center justify-between gap-3">
               <span className="flex flex-col gap-0.5">
-                <span className="text-xs font-medium text-[var(--star-fg)]">显示区间</span>
-                <span className="text-[10px] text-[var(--star-fg-3)]">range 只做视觉高亮</span>
+                <span className="text-xs font-medium text-[var(--star-fg)]">{t("显示区间", "Show range")}</span>
+                <span className="text-[10px] text-[var(--star-fg-3)]">
+                  {t("range 只做视觉高亮", "range only highlights visually")}
+                </span>
               </span>
               <Switch
                 size="sm"
                 checked={showRange}
                 onCheckedChange={setShowRange}
-                aria-label="显示区间"
+                aria-label={t("显示区间", "Show range")}
               />
             </span>
             <span className="flex items-center justify-between gap-3">
               <span className="flex flex-col gap-0.5">
-                <span className="text-xs font-medium text-[var(--star-fg)]">禁用周日</span>
-                <span className="text-[10px] text-[var(--star-fg-3)]">disabledDate 示例</span>
+                <span className="text-xs font-medium text-[var(--star-fg)]">{t("禁用周日", "Disable Sundays")}</span>
+                <span className="text-[10px] text-[var(--star-fg-3)]">
+                  {t("disabledDate 示例", "disabledDate example")}
+                </span>
               </span>
               <Switch
                 size="sm"
@@ -164,7 +195,7 @@ export function CalendarDemo() {
                     setPicked(new Date(picked.getFullYear(), picked.getMonth(), picked.getDate() + 1));
                   }
                 }}
-                aria-label="禁用周日"
+                aria-label={t("禁用周日", "Disable Sundays")}
               />
             </span>
           </div>

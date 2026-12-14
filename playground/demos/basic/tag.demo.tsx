@@ -1,4 +1,5 @@
 import { Tag } from "@heikeson/starui";
+import { useI18n } from "../../i18n";
 
 const COLORS = [
   "primary",
@@ -17,10 +18,12 @@ const COLORS = [
 
 /** 标签：4 外观 × 3 尺寸（24/32/40）× 13 色板，另可点击、关闭、禁用。 */
 export function TagDemo() {
+  const { t } = useI18n();
+
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-2">
-        <Tag>soft（默认）</Tag>
+        <Tag>{t("soft（默认）", "soft (default)")}</Tag>
         <Tag variant="solid" color="primary">solid</Tag>
         <Tag variant="outlined" color="success">outlined</Tag>
         <Tag variant="dashed" color="warning">dashed</Tag>
@@ -46,17 +49,17 @@ export function TagDemo() {
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        <Tag color="#7c3aed">自定义 hex</Tag>
-        <Tag variant="outlined" color="#0ea5e9">自定义描边</Tag>
-        <Tag shape="rect">矩形</Tag>
-        <Tag shape="rect" variant="solid" color="primary" dot>带状态点</Tag>
-        <Tag shape="rect" variant="outlined" color="success" dot>在线</Tag>
-        <Tag onClick={() => {}}>可点击</Tag>
-        <Tag closable onClose={() => {}}>可移除</Tag>
+        <Tag color="#7c3aed">{t("自定义 hex", "Custom hex")}</Tag>
+        <Tag variant="outlined" color="#0ea5e9">{t("自定义描边", "Custom outline")}</Tag>
+        <Tag shape="rect">{t("矩形", "Rect")}</Tag>
+        <Tag shape="rect" variant="solid" color="primary" dot>{t("带状态点", "With dot")}</Tag>
+        <Tag shape="rect" variant="outlined" color="success" dot>{t("在线", "Online")}</Tag>
+        <Tag onClick={() => {}}>{t("可点击", "Clickable")}</Tag>
+        <Tag closable onClose={() => {}}>{t("可移除", "Closable")}</Tag>
         <Tag variant="solid" color="success" closable onClose={() => {}}>
-          上线成功
+          {t("上线成功", "Deployed")}
         </Tag>
-        <Tag disabled>禁用</Tag>
+        <Tag disabled>{t("禁用", "Disabled")}</Tag>
       </div>
     </div>
   );

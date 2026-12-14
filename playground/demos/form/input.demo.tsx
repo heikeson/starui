@@ -1,16 +1,18 @@
 import { useState } from "react";
 import { Input } from "@heikeson/starui";
+import { useI18n } from "../../i18n";
 
 /** 输入框：三档尺寸、前后缀、清除按钮与校验态。 */
 export function InputDemo() {
+  const { t } = useI18n();
   const [keyword, setKeyword] = useState("starui");
 
   return (
     <div className="flex w-full max-w-md flex-col gap-3">
-      <Input size="sm" placeholder="小号 · 32" />
-      <Input placeholder="中号 · 40" />
-      <Input size="lg" placeholder="大号 · 48" />
-      <Input size={36} placeholder="单实例 · size=36" />
+      <Input size="sm" placeholder={t("小号 · 32", "Small · 32")} />
+      <Input placeholder={t("中号 · 40", "Medium · 40")} />
+      <Input size="lg" placeholder={t("大号 · 48", "Large · 48")} />
+      <Input size={36} placeholder={t("单实例 · size=36", "One-off · size=36")} />
 
       <Input
         value={keyword}
@@ -23,20 +25,20 @@ export function InputDemo() {
             <path d="m16 16 4 4" strokeLinecap="round" />
           </svg>
         }
-        placeholder="搜索组件"
+        placeholder={t("搜索组件", "Search components")}
       />
 
-      <Input prefix={<span className="text-xs">¥</span>} suffix="元" placeholder="金额" />
-      <Input invalid defaultValue="格式不对" />
-      <Input status="success" defaultValue="校验通过" />
-      <Input status="warning" defaultValue="需要确认" />
+      <Input prefix={<span className="text-xs">¥</span>} suffix={t("元", "CNY")} placeholder={t("金额", "Amount")} />
+      <Input invalid defaultValue={t("格式不对", "Invalid format")} />
+      <Input status="success" defaultValue={t("校验通过", "Validated")} />
+      <Input status="warning" defaultValue={t("需要确认", "Needs confirmation")} />
       <div className="flex w-full">
-        <Input addonBefore="https://" placeholder="域名" />
+        <Input addonBefore="https://" placeholder={t("域名", "Domain")} />
       </div>
       <div className="flex w-full">
-        <Input addonAfter=".com" placeholder="站点名" />
+        <Input addonAfter=".com" placeholder={t("站点名", "Site name")} />
       </div>
-      <Input showCount maxLength={24} defaultValue="最多 24 个字符" />
+      <Input showCount maxLength={24} defaultValue={t("最多 24 个字符", "Up to 24 characters")} />
     </div>
   );
 }

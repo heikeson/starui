@@ -1,17 +1,31 @@
 import { BlurFade } from "@heikeson/starui";
-
-const STEPS = [
-  { title: "进入视口", desc: "IntersectionObserver 触发，once 默认只播一次。" },
-  { title: "模糊淡入", desc: "opacity、translateY、blur 三个属性一起过渡。" },
-  { title: "错峰", desc: "delay 逐条递增，列表入场才有节奏。" },
-  { title: "可关", desc: "系统要求减弱动效时直接显示，不做过渡。" },
-];
+import { useI18n } from "../../i18n";
 
 /** 模糊淡入：列表按 delay 错峰入场。 */
 export function BlurFadeDemo() {
+  const { t } = useI18n();
+  const steps = [
+    {
+      title: t("进入视口", "Enter viewport"),
+      desc: t("IntersectionObserver 触发，once 默认只播一次。", "IntersectionObserver triggers it; with once, it plays only once by default."),
+    },
+    {
+      title: t("模糊淡入", "Blur fade-in"),
+      desc: t("opacity、translateY、blur 三个属性一起过渡。", "opacity, translateY and blur transition together."),
+    },
+    {
+      title: t("错峰", "Stagger"),
+      desc: t("delay 逐条递增，列表入场才有节奏。", "delay increases per item so the list enters with rhythm."),
+    },
+    {
+      title: t("可关", "Optional"),
+      desc: t("系统要求减弱动效时直接显示，不做过渡。", "Shown immediately without transition when reduced motion is requested."),
+    },
+  ];
+
   return (
     <div className="flex flex-col gap-3">
-      {STEPS.map((step, index) => (
+      {steps.map((step, index) => (
         <BlurFade
           key={step.title}
           delay={index * 120}

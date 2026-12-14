@@ -1,15 +1,10 @@
 import { useState } from "react";
 import { Segmented } from "@heikeson/starui";
-
-const RANGE_OPTIONS = [
-  { value: "24h", label: "24 小时" },
-  { value: "7d", label: "7 天" },
-  { value: "30d", label: "30 天" },
-  { value: "90d", label: "90 天", disabled: true },
-];
+import { useI18n } from "../../i18n";
 
 /** 分段控件：受控、尺寸、图标与等分模式。 */
 export function SegmentedDemo() {
+  const { t } = useI18n();
   const [range, setRange] = useState("7d");
   const [view, setView] = useState("chart");
 
@@ -21,12 +16,21 @@ export function SegmentedDemo() {
             <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-[var(--star-fg-3)]">
               Controlled
             </p>
-            <h3 className="mt-1 text-sm font-semibold text-[var(--star-fg)]">统计区间</h3>
+            <h3 className="mt-1 text-sm font-semibold text-[var(--star-fg)]">{t("统计区间", "Date range")}</h3>
           </div>
-          <Segmented options={RANGE_OPTIONS} value={range} onValueChange={setRange} />
+          <Segmented
+            options={[
+              { value: "24h", label: t("24 小时", "24 hours") },
+              { value: "7d", label: t("7 天", "7 days") },
+              { value: "30d", label: t("30 天", "30 days") },
+              { value: "90d", label: t("90 天", "90 days"), disabled: true },
+            ]}
+            value={range}
+            onValueChange={setRange}
+          />
         </div>
         <p className="mt-4 text-xs text-[var(--star-fg-2)]">
-          当前选择：
+          {t("当前选择：", "Current selection: ")}
           <span className="ml-1 font-mono text-[var(--star-fg)]">{range}</span>
         </p>
       </div>
@@ -36,7 +40,7 @@ export function SegmentedDemo() {
           <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-[var(--star-fg-3)]">
             Icons
           </p>
-          <h3 className="mt-1 text-sm font-semibold text-[var(--star-fg)]">带图标的视图切换</h3>
+          <h3 className="mt-1 text-sm font-semibold text-[var(--star-fg)]">{t("带图标的视图切换", "View switch with icons")}</h3>
           <Segmented
             className="mt-4"
             value={view}
@@ -44,7 +48,7 @@ export function SegmentedDemo() {
             options={[
               {
                 value: "chart",
-                label: "图表",
+                label: t("图表", "Chart"),
                 icon: (
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
                     <path d="M4 19h16M7 16V9m5 7V5m5 11v-5" strokeLinecap="round" />
@@ -53,7 +57,7 @@ export function SegmentedDemo() {
               },
               {
                 value: "table",
-                label: "表格",
+                label: t("表格", "Table"),
                 icon: (
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
                     <rect x="4" y="5" width="16" height="14" rx="2" />
@@ -63,7 +67,7 @@ export function SegmentedDemo() {
               },
               {
                 value: "feed",
-                label: "动态",
+                label: t("动态", "Feed"),
                 icon: (
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
                     <path d="M6 7h12M6 12h12M6 17h8" strokeLinecap="round" />
@@ -72,31 +76,34 @@ export function SegmentedDemo() {
               },
             ]}
           />
-          <p className="mt-4 text-xs text-[var(--star-fg-2)]">当前视图：{view}</p>
+          <p className="mt-4 text-xs text-[var(--star-fg-2)]">
+            {t("当前视图：", "Current view: ")}
+            {view}
+          </p>
         </section>
 
         <section className="rounded-[var(--star-radius-lg)] border border-[var(--star-border)] bg-[var(--star-surface)] p-5 shadow-[var(--star-shadow-card)]">
           <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-[var(--star-fg-3)]">
             Sizes
           </p>
-          <h3 className="mt-1 text-sm font-semibold text-[var(--star-fg)]">三档尺寸与等分</h3>
+          <h3 className="mt-1 text-sm font-semibold text-[var(--star-fg)]">{t("三档尺寸与等分", "Three sizes and equal widths")}</h3>
           <div className="mt-4 flex flex-col gap-3">
             <Segmented
               size="sm"
               defaultValue="a"
               options={[
-                { value: "a", label: "小" },
-                { value: "b", label: "中" },
-                { value: "c", label: "大" },
+                { value: "a", label: t("小", "S") },
+                { value: "b", label: t("中", "M") },
+                { value: "c", label: t("大", "L") },
               ]}
             />
             <Segmented
               size="md"
               defaultValue="a"
               options={[
-                { value: "a", label: "日" },
-                { value: "b", label: "周" },
-                { value: "c", label: "月" },
+                { value: "a", label: t("日", "Day") },
+                { value: "b", label: t("周", "Week") },
+                { value: "c", label: t("月", "Month") },
               ]}
             />
             <Segmented
@@ -104,9 +111,9 @@ export function SegmentedDemo() {
               block
               defaultValue="a"
               options={[
-                { value: "a", label: "左栏" },
-                { value: "b", label: "双栏" },
-                { value: "c", label: "右栏" },
+                { value: "a", label: t("左栏", "Left") },
+                { value: "b", label: t("双栏", "Split") },
+                { value: "c", label: t("右栏", "Right") },
               ]}
             />
           </div>

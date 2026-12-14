@@ -1,17 +1,19 @@
 import { AspectRatio, Badge } from "@heikeson/starui";
-
-const RATIOS = [
-  { ratio: 16 / 9, label: "16 / 9", note: "视频封面" },
-  { ratio: 4 / 5, label: "4 / 5", note: "竖版海报" },
-  { ratio: 1, label: "1 / 1", note: "方形缩略图" },
-  { ratio: "21 / 9", label: "21 / 9", note: "超宽横幅" },
-] as const;
+import { useI18n } from "../../i18n";
 
 /** 宽高比容器：比例、圆角、高度约束和非裁切模式。 */
 export function AspectRatioDemo() {
+  const { t } = useI18n();
+  const ratios = [
+    { ratio: 16 / 9, label: "16 / 9", note: t("视频封面", "Video cover") },
+    { ratio: 4 / 5, label: "4 / 5", note: t("竖版海报", "Portrait poster") },
+    { ratio: 1, label: "1 / 1", note: t("方形缩略图", "Square thumbnail") },
+    { ratio: "21 / 9", label: "21 / 9", note: t("超宽横幅", "Ultra-wide banner") },
+  ] as const;
+
   return (
     <div className="pg-demo-grid w-full">
-      {RATIOS.map((item, index) => (
+      {ratios.map((item, index) => (
         <div
           key={String(item.ratio)}
           className="rounded-[var(--star-radius-lg)] border border-[var(--star-border)] bg-[var(--star-surface)] p-2"

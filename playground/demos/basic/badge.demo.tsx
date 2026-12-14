@@ -1,11 +1,14 @@
 import type { CSSProperties } from "react";
 import { Badge } from "@heikeson/starui";
+import { useI18n } from "../../i18n";
 
 const VARIANTS = ["neutral", "primary", "success", "warning", "danger", "info", "outline"] as const;
 const POSITIONS = ["top-left", "top-right", "bottom-left", "bottom-right"] as const;
 
 /** 徽标：语义、数值与四角挂载三种典型用法。 */
 export function BadgeDemo() {
+  const { t } = useI18n();
+
   return (
     <div className="flex w-full max-w-4xl flex-col gap-4">
       <section className="rounded-[var(--star-radius-lg)] border border-[var(--star-border)] bg-[var(--star-surface)] p-5 shadow-[var(--star-shadow-card)]">
@@ -14,7 +17,9 @@ export function BadgeDemo() {
             <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-[var(--star-fg-3)]">
               Semantic
             </p>
-            <h3 className="mt-1 text-sm font-semibold text-[var(--star-fg)]">语义标签</h3>
+            <h3 className="mt-1 text-sm font-semibold text-[var(--star-fg)]">
+              {t("语义标签", "Semantic labels")}
+            </h3>
           </div>
           <span className="text-[11px] text-[var(--star-fg-3)]">7 variants</span>
         </div>
@@ -26,11 +31,13 @@ export function BadgeDemo() {
           ))}
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[var(--star-border)] pt-4 text-sm text-[var(--star-fg-2)]">
-          <span className="mr-1 text-xs text-[var(--star-fg-3)]">部署状态</span>
-          <Badge variant="success">已上线</Badge>
-          <Badge variant="warning">灰度中</Badge>
-          <Badge variant="info">同步中</Badge>
-          <Badge variant="neutral">排队</Badge>
+          <span className="mr-1 text-xs text-[var(--star-fg-3)]">
+            {t("部署状态", "Deploy status")}
+          </span>
+          <Badge variant="success">{t("已上线", "Live")}</Badge>
+          <Badge variant="warning">{t("灰度中", "Canary")}</Badge>
+          <Badge variant="info">{t("同步中", "Syncing")}</Badge>
+          <Badge variant="neutral">{t("排队", "Queued")}</Badge>
         </div>
       </section>
 
@@ -39,18 +46,26 @@ export function BadgeDemo() {
           <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-[var(--star-fg-3)]">
             Counter
           </p>
-          <h3 className="mt-1 text-sm font-semibold text-[var(--star-fg)]">数值与圆点</h3>
+          <h3 className="mt-1 text-sm font-semibold text-[var(--star-fg)]">
+            {t("数值与圆点", "Counter & dot")}
+          </h3>
           <div className="mt-5 space-y-4">
             <div className="flex items-center justify-between gap-4">
-              <span className="text-xs text-[var(--star-fg-2)]">单数未读</span>
+              <span className="text-xs text-[var(--star-fg-2)]">
+                {t("单数未读", "Single unread")}
+              </span>
               <Badge count={8} variant="danger" className="h-6 min-w-6 px-2" />
             </div>
             <div className="flex items-center justify-between gap-4">
-              <span className="text-xs text-[var(--star-fg-2)]">超过上限</span>
+              <span className="text-xs text-[var(--star-fg-2)]">
+                {t("超过上限", "Over max")}
+              </span>
               <Badge count={128} max={99} variant="primary" className="h-6 min-w-6 px-2" />
             </div>
             <div className="flex items-center justify-between gap-4">
-              <span className="text-xs text-[var(--star-fg-2)]">仅有更新</span>
+              <span className="text-xs text-[var(--star-fg-2)]">
+                {t("仅有更新", "Update only")}
+              </span>
               <Badge dot variant="success" />
             </div>
           </div>
@@ -60,7 +75,9 @@ export function BadgeDemo() {
           <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-[var(--star-fg-3)]">
             Anchored
           </p>
-          <h3 className="mt-1 text-sm font-semibold text-[var(--star-fg)]">四角挂载</h3>
+          <h3 className="mt-1 text-sm font-semibold text-[var(--star-fg)]">
+            {t("四角挂载", "Corner positions")}
+          </h3>
           <div className="pg-demo-position-grid mt-5">
             {POSITIONS.map((position) => (
               <div key={position} className="flex flex-col items-center gap-2 p-1.5">

@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { Button, Cursor, type CursorSize, type CursorVariant } from "@heikeson/starui";
+import { useI18n } from "../../i18n";
 
 const VARIANTS: CursorVariant[] = ["dot", "ring", "underline", "crosshair"];
 const SIZES: CursorSize[] = ["sm", "md", "lg"];
 
 /** 自定义光标：4 种形态 × 3 档尺寸，可开拖尾与差值混合。 */
 export function CursorDemo() {
+  const { t } = useI18n();
   const [on, setOn] = useState(false);
   const [variant, setVariant] = useState<CursorVariant>("ring");
   const [size, setSize] = useState<CursorSize>("md");
@@ -25,7 +27,7 @@ export function CursorDemo() {
 
       <div className="flex flex-wrap items-center gap-2">
         <Button size="sm" type={on ? "primary" : "default"} onClick={() => setOn((value) => !value)}>
-          {on ? "关闭光标" : "开启光标"}
+          {on ? t("关闭光标", "Disable cursor") : t("开启光标", "Enable cursor")}
         </Button>
         {VARIANTS.map((item) => (
           <Button
@@ -51,19 +53,22 @@ export function CursorDemo() {
           </Button>
         ))}
         <Button size="sm" type={trail ? "primary" : "default"} onClick={() => setTrail((value) => !value)}>
-          拖尾
+          {t("拖尾", "Trail")}
         </Button>
         <Button
           size="sm"
           type={difference ? "primary" : "default"}
           onClick={() => setDifference((value) => !value)}
         >
-          差值混合
+          {t("差值混合", "Difference blend")}
         </Button>
       </div>
 
       <p className="text-xs leading-relaxed text-[var(--star-fg-3)]">
-        只叠加装饰层，不隐藏原生光标；触屏与减弱动效下自动不渲染。
+        {t(
+          "只叠加装饰层，不隐藏原生光标；触屏与减弱动效下自动不渲染。",
+          "Only adds a decorative layer without hiding the native cursor; automatically not rendered on touch devices or with reduced motion.",
+        )}
       </p>
     </div>
   );

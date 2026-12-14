@@ -1,18 +1,10 @@
 import { useState } from "react";
 import { Button, ThemeToggle, type ThemeToggleTheme, type ThemeToggleVariant } from "@heikeson/starui";
-
-/** 六种样式 */
-const VARIANTS: Array<{ id: ThemeToggleVariant; hint: string }> = [
-  { id: "icon", hint: "太阳 / 月亮互换，最省地方，适合顶栏" },
-  { id: "switch", hint: "滑块开关，两侧各一个图标" },
-  { id: "flip", hint: "整块沿 Y 轴翻转，正反两面各一个图标" },
-  { id: "eclipse", hint: "月亮滑进来盖住太阳，遮住即变暗" },
-  { id: "reveal", hint: "点击处圆形揭开，整页换色" },
-  { id: "three", hint: "亮色 / 跟随系统 / 暗色三态" },
-];
+import { useI18n } from "../../i18n";
 
 /** 亮暗切换：六种样式、尺寸与受控用法。 */
 export function ThemeToggleDemo() {
+  const { t } = useI18n();
   // 主演示：受控主题，由 demo 自己持有并写 html.dark
   const [theme, setTheme] = useState<ThemeToggleTheme>("light");
   const [variant, setVariant] = useState<ThemeToggleVariant>("icon");
@@ -27,13 +19,49 @@ export function ThemeToggleDemo() {
   const [eclipseTheme, setEclipseTheme] = useState<ThemeToggleTheme>("light");
   const [threeTheme, setThreeTheme] = useState<ThemeToggleTheme | "system">("light");
 
+  // 六种样式的说明文案，随语言切换重新构造
+  const variants: Array<{ id: ThemeToggleVariant; hint: string }> = [
+    {
+      id: "icon",
+      hint: t(
+        "太阳 / 月亮互换，最省地方，适合顶栏",
+        "Sun / moon swap, most compact, good for top bars",
+      ),
+    },
+    {
+      id: "switch",
+      hint: t("滑块开关，两侧各一个图标", "Slider switch with an icon on each side"),
+    },
+    {
+      id: "flip",
+      hint: t(
+        "整块沿 Y 轴翻转，正反两面各一个图标",
+        "The whole block flips along the Y axis, one icon on each face",
+      ),
+    },
+    {
+      id: "eclipse",
+      hint: t("月亮滑进来盖住太阳，遮住即变暗", "The moon slides over the sun; covered means dark"),
+    },
+    {
+      id: "reveal",
+      hint: t("点击处圆形揭开，整页换色", "Circular reveal from the click point, recolor the whole page"),
+    },
+    {
+      id: "three",
+      hint: t("亮色 / 跟随系统 / 暗色三态", "Three states: light / follow system / dark"),
+    },
+  ];
+
   return (
     <div className="flex flex-col gap-6">
       {/* 六种样式 */}
       <div className="flex flex-col gap-3">
-        <span className="text-sm font-semibold text-[var(--star-fg)]">六种样式</span>
+        <span className="text-sm font-semibold text-[var(--star-fg)]">
+          {t("六种样式", "Six variants")}
+        </span>
         <div className="flex flex-wrap items-center gap-2">
-          {VARIANTS.map((item) => (
+          {variants.map((item) => (
             <Button
               key={item.id}
               size="sm"
@@ -45,7 +73,7 @@ export function ThemeToggleDemo() {
           ))}
         </div>
         <span className="text-xs text-[var(--star-fg-3)]">
-          {VARIANTS.find((item) => item.id === variant)?.hint}
+          {variants.find((item) => item.id === variant)?.hint}
         </span>
 
         <div className="flex flex-wrap items-center gap-4 rounded-[var(--star-radius-md)] border border-[var(--star-border)] bg-[var(--star-surface)] p-4">
@@ -64,7 +92,10 @@ export function ThemeToggleDemo() {
             }}
           />
           <span className="text-xs text-[var(--star-fg-2)]">
-            当前主题：{theme}（受控，由 demo 持有状态）
+            {t(
+              `当前主题：${theme}（受控，由 demo 持有状态）`,
+              `Current theme: ${theme} (controlled, state held by the demo)`,
+            )}
           </span>
           <Button
             size="sm"
@@ -74,18 +105,27 @@ export function ThemeToggleDemo() {
               setTheme("light");
             }}
           >
-            复位为亮色
+            {t("复位为亮色", "Reset to light")}
           </Button>
         </div>
 
         {/* 揭幕单独演示：点一下，新主题从点击位置圆形铺开盖住整页 */}
         <div className="flex flex-col gap-2 rounded-[var(--star-radius-md)] border border-[var(--star-border)] bg-[var(--star-surface)] p-4">
-          <span className="text-sm font-semibold text-[var(--star-fg)]">圆形揭幕</span>
+          <span className="text-sm font-semibold text-[var(--star-fg)]">
+            {t("圆形揭幕", "Circular reveal")}
+          </span>
           <p className="text-xs leading-relaxed text-[var(--star-fg-3)]">
-            点下面的按钮：旧配色保持不动，新主题从<strong>你点击的那个位置</strong>
-            画一个圆铺满整页。用 <code>document.startViewTransition</code> 加{" "}
-            <code>clip-path: circle()</code> 实现，只合成快照、不逐元素过渡颜色。
-            浏览器不支持或系统要求减弱动效时自动退化为直接切换。
+            {t("点下面的按钮：旧配色保持不动，新主题从", "Click the button below: the old colors stay put while the new theme ")}
+            <strong>{t("你点击的那个位置", "from the exact spot you clicked")}</strong>
+            {t("画一个圆铺满整页。用 ", " draws a circle to fill the whole page. Built with ")}
+            <code>document.startViewTransition</code>
+            {" "}
+            {t("加 ", "plus ")}
+            <code>clip-path: circle()</code>
+            {t(
+              " 实现，只合成快照、不逐元素过渡颜色。浏览器不支持或系统要求减弱动效时自动退化为直接切换。",
+              " — it only composites snapshots instead of transitioning colors per element. Falls back to an instant switch when unsupported or when reduced motion is requested.",
+            )}
           </p>
           <div className="flex flex-wrap items-center gap-3">
             <ThemeToggle
@@ -101,7 +141,7 @@ export function ThemeToggleDemo() {
               }}
             />
             <span className="text-xs text-[var(--star-fg-2)]">
-              点它试试，注意圆心就在按钮上
+              {t("点它试试，注意圆心就在按钮上", "Try clicking it; notice the circle origin is right on the button")}
             </span>
           </div>
         </div>
@@ -109,7 +149,9 @@ export function ThemeToggleDemo() {
 
       {/* 尺寸 */}
       <div className="flex flex-col gap-3">
-        <span className="text-sm font-semibold text-[var(--star-fg)]">三种尺寸</span>
+        <span className="text-sm font-semibold text-[var(--star-fg)]">
+          {t("三种尺寸", "Three sizes")}
+        </span>
         <div className="flex flex-wrap items-end gap-5">
           <div className="flex flex-col items-center gap-1.5">
             <ThemeToggle size="sm" variant="icon" />
@@ -132,7 +174,9 @@ export function ThemeToggleDemo() {
         这里只演示控件自身的形态与切换动画，不写 html.dark，避免点一个整页变暗。
       */}
       <div className="flex flex-col gap-3">
-        <span className="text-sm font-semibold text-[var(--star-fg)]">一览</span>
+        <span className="text-sm font-semibold text-[var(--star-fg)]">
+          {t("一览", "Overview")}
+        </span>
         <div className="pg-demo-grid-xs">
           <div className="flex flex-col items-center gap-2 rounded-[var(--star-radius-sm)] border border-[var(--star-border)] bg-[var(--star-surface)] p-3">
             <ThemeToggle
@@ -204,17 +248,33 @@ export function ThemeToggleDemo() {
 
       {/* 契约说明 */}
       <div className="flex flex-col gap-2 rounded-[var(--star-radius-md)] border border-[var(--star-border)] bg-[var(--star-surface)] p-4">
-        <span className="text-sm font-semibold text-[var(--star-fg)]">主题由调用方持有</span>
+        <span className="text-sm font-semibold text-[var(--star-fg)]">
+          {t("主题由调用方持有", "Theme is owned by the caller")}
+        </span>
         <p className="text-xs leading-relaxed text-[var(--star-fg-2)]">
-          组件不往 DOM 写任何主题状态，只把新主题与点击原点抛给{" "}
-          <code>onThemeChange</code>。上面主演示里的{" "}
+          {t("组件不往 DOM 写任何主题状态，只把新主题与点击原点抛给", "The component writes no theme state to the DOM; it only passes the new theme and click origin to")}{" "}
+          <code>onThemeChange</code>
+          {t("。上面主演示里的", ". In the main demo above, ")}{" "}
           <code>document.documentElement.classList.toggle(&quot;dark&quot;, …)</code>{" "}
-          就是「调用方」在写——换成 next-themes 或 ThemeProvider 也是同样道理。
+          {t(
+            "就是「调用方」在写——换成 next-themes 或 ThemeProvider 也是同样道理。",
+            "is written by the “caller” — the same idea applies with next-themes or ThemeProvider.",
+          )}
         </p>
         <p className="text-xs leading-relaxed text-[var(--star-fg-3)]">
-          传 <code>reveal</code> 时组件会跑 <code>startViewTransition</code>
-          ，并在被包裹的那一帧里调回调，所以回调里必须<strong>同步</strong>写主题；
-          异步写会让新快照仍是旧配色。浏览器不支持或系统要求减弱动效时自动退化为直接切换。
+          {t("传 ", "When passing ")}
+          <code>reveal</code>
+          {t(" 时组件会跑 ", ", the component runs ")}
+          <code>startViewTransition</code>
+          {t(
+            "，并在被包裹的那一帧里调回调，所以回调里必须",
+            ", and invokes the callback inside the wrapped frame, so the callback must write the theme ",
+          )}
+          <strong>{t("同步", "synchronously")}</strong>
+          {t(
+            "写主题；异步写会让新快照仍是旧配色。浏览器不支持或系统要求减弱动效时自动退化为直接切换。",
+            "; writing asynchronously leaves the new snapshot with the old colors. Falls back to an instant switch when unsupported or when reduced motion is requested.",
+          )}
         </p>
       </div>
     </div>

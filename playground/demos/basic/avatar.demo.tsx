@@ -1,4 +1,5 @@
 import { Avatar } from "@heikeson/starui";
+import { useI18n } from "../../i18n";
 
 function avatarArt(from: string, to: string, hair: string, skin: string) {
   const svg = [
@@ -39,22 +40,30 @@ const SIZES = [
 
 /** 头像：尺寸、形状、状态 / 徽标与组折叠。 */
 export function AvatarDemo() {
+  const { t } = useI18n();
+
   return (
     <div className="pg-demo-grid w-full max-w-4xl">
       <section className="rounded-[var(--star-radius-lg)] border border-[var(--star-border)] bg-[var(--star-surface)] p-5 shadow-[var(--star-shadow-card)]">
         <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-[var(--star-fg-3)]">
           Size &amp; shape
         </p>
-        <h3 className="mt-1 text-sm font-semibold text-[var(--star-fg)]">尺寸与形状</h3>
+        <h3 className="mt-1 text-sm font-semibold text-[var(--star-fg)]">
+          {t("尺寸与形状", "Size & shape")}
+        </h3>
         <div className="mt-6 flex flex-wrap items-end gap-6">
           {SIZES.map(({ size, label }, index) => (
             <div key={label} className="flex flex-col items-center gap-2">
-              <Avatar size={size} src={PEOPLE[index]} alt={`头像 ${label}`} />
+              <Avatar
+                size={size}
+                src={PEOPLE[index]}
+                alt={t(`头像 ${label}`, `Avatar ${label}`)}
+              />
               <span className="text-[10px] tabular-nums text-[var(--star-fg-3)]">{label}px</span>
             </div>
           ))}
           <div className="flex flex-col items-center gap-2">
-            <Avatar size="large" shape="square" src={PEOPLE[4]} alt="方形头像" />
+            <Avatar size="large" shape="square" src={PEOPLE[4]} alt={t("方形头像", "Square avatar")} />
             <span className="text-[10px] text-[var(--star-fg-3)]">square</span>
           </div>
         </div>
@@ -64,11 +73,18 @@ export function AvatarDemo() {
         <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-[var(--star-fg-3)]">
           Status
         </p>
-        <h3 className="mt-1 text-sm font-semibold text-[var(--star-fg)]">状态与槽位</h3>
+        <h3 className="mt-1 text-sm font-semibold text-[var(--star-fg)]">
+          {t("状态与槽位", "Status & slots")}
+        </h3>
         <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-5">
           {(["online", "away", "busy", "offline"] as const).map((status, index) => (
             <div key={status} className="flex flex-col items-center gap-2 p-1.5">
-              <Avatar size="large" src={PEOPLE[index + 1]} status={status} alt={`${status} 状态`} />
+              <Avatar
+                size="large"
+                src={PEOPLE[index + 1]}
+                status={status}
+                alt={t(`${status} 状态`, `${status} status`)}
+              />
               <span className="text-[10px] text-[var(--star-fg-3)]">{status}</span>
             </div>
           ))}
@@ -76,7 +92,7 @@ export function AvatarDemo() {
             <Avatar
               size="large"
               src={PEOPLE[5]}
-              alt="会员头像"
+              alt={t("会员头像", "Member avatar")}
               badge={
                 <span className="rounded-full bg-[var(--star-warning)] px-1.5 py-0.5 text-[9px] font-semibold leading-none text-[var(--star-bg)]">
                   VIP
@@ -86,7 +102,7 @@ export function AvatarDemo() {
             <span className="text-[10px] text-[var(--star-fg-3)]">badge</span>
           </div>
           <div className="flex flex-col items-center gap-2 p-1.5">
-            <Avatar size="large" alt="张" />
+            <Avatar size="large" alt={t("张", "Z")} />
             <span className="text-[10px] text-[var(--star-fg-3)]">fallback</span>
           </div>
         </div>
@@ -98,19 +114,23 @@ export function AvatarDemo() {
             <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-[var(--star-fg-3)]">
               Group
             </p>
-            <h3 className="mt-1 text-sm font-semibold text-[var(--star-fg)]">头像组</h3>
+            <h3 className="mt-1 text-sm font-semibold text-[var(--star-fg)]">
+              {t("头像组", "Avatar group")}
+            </h3>
           </div>
           <span className="text-[11px] text-[var(--star-fg-3)]">gap 10 · maxCount 4</span>
         </div>
         <div className="mt-6 flex flex-wrap items-center justify-between gap-6">
           <Avatar.Group maxCount={4} gap={10} size="middle">
             {PEOPLE.map((src, index) => (
-              <Avatar key={index} src={src} alt={`成员 ${index + 1}`} />
+              <Avatar key={index} src={src} alt={t(`成员 ${index + 1}`, `Member ${index + 1}`)} />
             ))}
           </Avatar.Group>
           <p className="max-w-md text-xs leading-relaxed text-[var(--star-fg-3)]">
-            文字超宽时按可用宽度等比缩小；数字尺寸字号按「max(12, 直径 × 0.4)」换算。
-            组内 `size` 只下发给没有显式指定尺寸的成员。
+            {t(
+              "文字超宽时按可用宽度等比缩小；数字尺寸字号按「max(12, 直径 × 0.4)」换算。组内 `size` 只下发给没有显式指定尺寸的成员。",
+              "Wide text shrinks proportionally to the available width; numeric sizes compute font size as 「max(12, diameter × 0.4)」. A group's `size` only applies to members without an explicit size.",
+            )}
           </p>
         </div>
       </section>

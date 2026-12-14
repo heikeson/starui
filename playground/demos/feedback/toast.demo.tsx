@@ -1,7 +1,9 @@
 import { Button, useToast } from "@heikeson/starui";
+import { useI18n } from "../../i18n";
 
 /** 轻提示：Provider + useToast，portal 渲染到 body。 */
 export function ToastDemo() {
+  const { t } = useI18n();
   const { toast } = useToast();
 
   return (
@@ -10,64 +12,79 @@ export function ToastDemo() {
         <Button
           variant="secondary"
           onClick={() =>
-            toast({ title: "已保存草稿", description: "3 秒后自动同步到云端。" })
+            toast({
+              title: t("已保存草稿", "Draft saved"),
+              description: t(
+                "3 秒后自动同步到云端。",
+                "Will sync to the cloud automatically in 3 seconds.",
+              ),
+            })
           }
         >
-          信息提示
+          {t("信息提示", "Info toast")}
         </Button>
         <Button
           variant="secondary"
           onClick={() =>
             toast({
-              title: "发布成功",
-              description: "v0.1.1 已推送到 npm。",
+              title: t("发布成功", "Published successfully"),
+              description: t("v0.1.1 已推送到 npm。", "v0.1.1 has been pushed to npm."),
               variant: "success",
             })
           }
         >
-          成功提示
+          {t("成功提示", "Success toast")}
         </Button>
         <Button
           variant="secondary"
           onClick={() =>
             toast({
-              title: "同步失败",
-              description: "网络超时，请稍后重试。",
+              title: t("同步失败", "Sync failed"),
+              description: t("网络超时，请稍后重试。", "Network timed out, please try again later."),
               variant: "error",
             })
           }
         >
-          错误提示
+          {t("错误提示", "Error toast")}
         </Button>
         <Button
           variant="secondary"
           onClick={() =>
             toast({
-              title: "容量接近上限",
-              description: "warning 语气，1.8 秒后自动消失。",
+              title: t("容量接近上限", "Storage nearing limit"),
+              description: t(
+                "warning 语气，1.8 秒后自动消失。",
+                "Warning tone, disappears automatically after 1.8 seconds.",
+              ),
               variant: "warning",
               duration: 1800,
             })
           }
         >
-          警告提示
+          {t("警告提示", "Warning toast")}
         </Button>
         <Button
           variant="secondary"
           onClick={() =>
             toast({
-              title: "可手动关闭",
-              description: "closable=true，不自动消失。",
+              title: t("可手动关闭", "Manually dismissible"),
+              description: t(
+                "closable=true，不自动消失。",
+                "closable=true, does not disappear automatically.",
+              ),
               duration: 60 * 60 * 1000,
               closable: true,
             })
           }
         >
-          可关闭
+          {t("可关闭", "Closable")}
         </Button>
       </div>
       <p className="text-xs text-[var(--star-fg-3)]">
-        默认 4000ms 自动消失；duration / closable / max 均可按条或按 Provider 配置。
+        {t(
+          "默认 4000ms 自动消失；duration / closable / max 均可按条或按 Provider 配置。",
+          "Disappears automatically after 4000ms by default; duration / closable / max can be configured per toast or per Provider.",
+        )}
       </p>
     </div>
   );

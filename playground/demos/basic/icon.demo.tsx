@@ -12,6 +12,7 @@ import {
   Tag,
   useStylePacks,
 } from "@heikeson/starui";
+import { useI18n } from "../../i18n";
 
 const demoIconPack = defineIconPack({
   id: "demo-brand",
@@ -34,10 +35,28 @@ const demoIconPack = defineIconPack({
 const iconSizes = [14, 16, 18, 20, 24] as const;
 const iconTones = ["current", "primary", "muted", "info", "danger"] as const;
 const strokeWidths = [1.5, 1.8, 2] as const;
+const PACK_LABEL_EN: Record<string, string> = {
+  brutal: "Neo Brutalist",
+  cel: "Cel-shaded",
+  clay: "Claymorphism",
+  comic: "Comic",
+  geometric: "Geometric Bold",
+  "liquid-glass": "Liquid Glass",
+  macos: "macOS Frosted",
+  neumorphic: "Neumorphic",
+  notion: "Notion",
+  organic: "Organic",
+  pixel: "Pixel Art",
+  plain: "Plain",
+  tech: "Tech",
+  sketch: "Hand-drawn Sketch",
+  vintage: "Vintage",
+};
 
 /** 图标实验室：浏览内置字形，比较规格、自定义字形与材质图标表现。 */
 export function IconDemo() {
   const { packs } = useStylePacks();
+  const { t, isEn } = useI18n();
 
   return (
     <IconPackProvider packs={[demoIconPack]}>
@@ -46,12 +65,17 @@ export function IconDemo() {
             <CardHeader>
               <Stack align="center" justify="between" gap="sm" wrap>
                 <div>
-                  <CardTitle>图标目录</CardTitle>
+                  <CardTitle>{t("图标目录", "Icon catalog")}</CardTitle>
                   <p className="mt-1 text-xs text-[var(--star-fg-2)]">
-                    浏览所有内置 SVG 字形；尺寸随容器宽度自适应。
+                    {t(
+                      "浏览所有内置 SVG 字形；尺寸随容器宽度自适应。",
+                      "Browse all built-in SVG glyphs; sizes adapt to the container width.",
+                    )}
                   </p>
                 </div>
-                <Tag color="primary">{ICON_NAMES.length} 个字形</Tag>
+                <Tag color="primary">
+                  {t(`${ICON_NAMES.length} 个字形`, `${ICON_NAMES.length} glyphs`)}
+                </Tag>
               </Stack>
             </CardHeader>
             <CardContent>
@@ -74,8 +98,10 @@ export function IconDemo() {
             <div className="pg-demo-grid-four">
               <Card variant="outline" size="sm">
                 <CardHeader>
-                  <CardTitle>尺寸、色调与描边</CardTitle>
-                  <p className="text-xs text-[var(--star-fg-2)]">并排对照 Icon 的基础规格。</p>
+                  <CardTitle>{t("尺寸、色调与描边", "Size, tone & stroke")}</CardTitle>
+                  <p className="text-xs text-[var(--star-fg-2)]">
+                    {t("并排对照 Icon 的基础规格。", "Compare the basic Icon specs side by side.")}
+                  </p>
                 </CardHeader>
                 <CardContent>
                   <Stack direction="column" gap="md">
@@ -108,7 +134,7 @@ export function IconDemo() {
                           </span>
                         </Stack>
                       ))}
-                      <Tag color="slate">描边宽度</Tag>
+                      <Tag color="slate">{t("描边宽度", "Stroke width")}</Tag>
                     </div>
                   </Stack>
                 </CardContent>
@@ -116,8 +142,10 @@ export function IconDemo() {
 
               <Card variant="outline" size="sm">
                 <CardHeader>
-                  <CardTitle>动画状态</CardTitle>
-                  <p className="text-xs text-[var(--star-fg-2)]">旋转与静态状态并排对照。</p>
+                  <CardTitle>{t("动画状态", "Animation states")}</CardTitle>
+                  <p className="text-xs text-[var(--star-fg-2)]">
+                    {t("旋转与静态状态并排对照。", "Compare spinning and static states side by side.")}
+                  </p>
                 </CardHeader>
                 <CardContent>
                   <Stack align="center" gap="lg" wrap>
@@ -127,7 +155,7 @@ export function IconDemo() {
                     </Stack>
                     <Stack direction="column" align="center" gap="xs">
                       <Icon name="activity" size={24} />
-                      <Tag color="slate">静态</Tag>
+                      <Tag color="slate">{t("静态", "Static")}</Tag>
                     </Stack>
                   </Stack>
                 </CardContent>
@@ -135,46 +163,61 @@ export function IconDemo() {
 
               <Card variant="outline" size="sm">
                 <CardHeader>
-                  <CardTitle>自定义 SVG</CardTitle>
-                  <p className="text-xs text-[var(--star-fg-2)]">路径与组合图形直接传给 Icon。</p>
+                  <CardTitle>{t("自定义 SVG", "Custom SVG")}</CardTitle>
+                  <p className="text-xs text-[var(--star-fg-2)]">
+                    {t("路径与组合图形直接传给 Icon。", "Pass paths and composite shapes directly to Icon.")}
+                  </p>
                 </CardHeader>
                 <CardContent>
                   <Stack align="center" gap="lg" wrap>
                     <Stack direction="column" align="center" gap="xs">
-                      <Icon size={24} label="自定义加号">
+                      <Icon size={24} label={t("自定义加号", "Custom plus")}>
                         <path d="M12 3v18M3 12h18" />
                       </Icon>
-                      <span className="text-[10px] text-[var(--star-fg-3)]">路径</span>
+                      <span className="text-[10px] text-[var(--star-fg-3)]">{t("路径", "Path")}</span>
                     </Stack>
                     <Stack direction="column" align="center" gap="xs">
-                      <Icon size={24} label="自定义徽章">
+                      <Icon size={24} label={t("自定义徽章", "Custom badge")}>
                         <path d="M12 2.8 15 9l6.8 1-4.9 4.8 1.2 6.7-6.1-3.2-6.1 3.2 1.2-6.7-4.9-4.8L9 9l3-6.2Z" />
                         <circle cx="12" cy="12" r="2.2" />
                       </Icon>
-                      <span className="text-[10px] text-[var(--star-fg-3)]">组合</span>
+                      <span className="text-[10px] text-[var(--star-fg-3)]">
+                        {t("组合", "Composite")}
+                      </span>
                     </Stack>
                   </Stack>
                   <p className="mt-4 text-xs leading-relaxed text-[var(--star-fg-2)]">
-                    只提供 SVG 子节点，不需要另造一套图标组件。
+                    {t(
+                      "只提供 SVG 子节点，不需要另造一套图标组件。",
+                      "Just provide SVG children; no need to build another icon component.",
+                    )}
                   </p>
                 </CardContent>
               </Card>
 
               <Card variant="outline" size="sm">
                 <CardHeader>
-                  <CardTitle>自定义 Icon Pack</CardTitle>
+                  <CardTitle>{t("自定义 Icon Pack", "Custom Icon Pack")}</CardTitle>
                   <p className="text-xs text-[var(--star-fg-2)]">
-                    注册后通过 pack:name 读取字形。
+                    {t("注册后通过 pack:name 读取字形。", "Register a pack, then read glyphs via pack:name.")}
                   </p>
                 </CardHeader>
                 <CardContent>
                   <Stack align="center" gap="lg" wrap>
                     <Stack direction="column" align="center" gap="xs">
-                      <Icon name="demo-brand:logo" size={24} label="演示品牌标记" />
+                      <Icon
+                        name="demo-brand:logo"
+                        size={24}
+                        label={t("演示品牌标记", "Demo brand mark")}
+                      />
                       <span className="font-mono text-[10px] text-[var(--star-fg-3)]">logo</span>
                     </Stack>
                     <Stack direction="column" align="center" gap="xs">
-                      <Icon name="demo-brand:orbit" size={24} label="演示轨道图标" />
+                      <Icon
+                        name="demo-brand:orbit"
+                        size={24}
+                        label={t("演示轨道图标", "Demo orbit icon")}
+                      />
                       <span className="font-mono text-[10px] text-[var(--star-fg-3)]">orbit</span>
                     </Stack>
                     <Tag color="primary">demo-brand</Tag>
@@ -188,14 +231,19 @@ export function IconDemo() {
             <CardHeader>
               <Stack align="center" justify="between" gap="sm" wrap>
                 <div>
-                  <CardTitle>材质图标</CardTitle>
+                  <CardTitle>{t("材质图标", "Material icons")}</CardTitle>
                   <p className="mt-1 text-xs text-[var(--star-fg-2)]">
-                    每套内置材质都为全部字形提供专属图形，并在之上叠加
-                    data-star-icon-style 与材质 CSS 钩子控制描边、连接和滤镜。
+                    {t(
+                      "每套内置材质都为全部字形提供专属图形，并在之上叠加 data-star-icon-style 与材质 CSS 钩子控制描边、连接和滤镜。",
+                      "Each built-in material provides dedicated artwork for every glyph, layered with data-star-icon-style and material CSS hooks to control strokes, joins and filters.",
+                    )}
                   </p>
                 </div>
                 <Tag color="primary">
-                  {packs.length} × {ICON_NAMES.length} 字形
+                  {t(
+                    `${packs.length} × ${ICON_NAMES.length} 字形`,
+                    `${packs.length} × ${ICON_NAMES.length} glyphs`,
+                  )}
                 </Tag>
               </Stack>
             </CardHeader>
@@ -221,7 +269,7 @@ export function IconDemo() {
                       </Stack>
                       <Stack direction="column" gap="none" className="min-w-0">
                         <span className="truncate text-xs font-medium text-[var(--star-fg)]">
-                          {pack.label}
+                          {isEn ? (PACK_LABEL_EN[pack.id] ?? pack.label) : pack.label}
                         </span>
                         <span className="truncate font-mono text-[10px] text-[var(--star-fg-3)]">
                           {pack.id}

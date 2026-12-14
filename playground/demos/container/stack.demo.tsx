@@ -1,4 +1,5 @@
 import { Button, Stack } from "@heikeson/starui";
+import { useI18n } from "../../i18n";
 
 function Token({ children }: { children: React.ReactNode }) {
   return (
@@ -10,15 +11,20 @@ function Token({ children }: { children: React.ReactNode }) {
 
 /** 堆叠布局：方向、间距、对齐、分布与语义元素。 */
 export function StackDemo() {
+  const { t } = useI18n();
+  const inboxItems = [t("收件箱", "Inbox"), t("待办事项", "Todos"), t("已归档", "Archived")];
+  const directions = [t("北", "North"), t("东", "East"), t("南", "South"), t("西", "West")];
+  const navItems = [t("概览", "Overview"), t("活动", "Activity"), t("成员", "Members"), t("设置", "Settings")];
+
   return (
     <div className="pg-demo-grid w-full">
       <section className="rounded-[var(--star-radius-lg)] border border-[var(--star-border)] bg-[var(--star-surface)] p-5">
         <div className="mb-4 flex items-center justify-between gap-2">
-          <h3 className="text-sm font-semibold">纵向堆叠</h3>
+          <h3 className="text-sm font-semibold">{t("纵向堆叠", "Vertical stack")}</h3>
           <Token>direction=&quot;column&quot;</Token>
         </div>
         <Stack gap="sm">
-          {["收件箱", "待办事项", "已归档"].map((item, index) => (
+          {inboxItems.map((item, index) => (
             <div
               key={item}
               className="flex items-center justify-between gap-3 rounded-[var(--star-radius-md)] border border-[var(--star-border)] bg-[var(--star-surface-2)] px-3 py-2.5 text-xs"
@@ -36,17 +42,17 @@ export function StackDemo() {
 
       <section className="rounded-[var(--star-radius-lg)] border border-[var(--star-border)] bg-[var(--star-surface)] p-5">
         <div className="mb-4 flex items-center justify-between gap-2">
-          <h3 className="text-sm font-semibold">横向工具行</h3>
+          <h3 className="text-sm font-semibold">{t("横向工具行", "Horizontal toolbar")}</h3>
           <Token>justify=&quot;between&quot;</Token>
         </div>
         <Stack direction="row" gap="sm" align="center" justify="between" wrap>
           <Stack direction="row" gap="xs" align="center">
-            <Button size="sm">保存</Button>
-            <Button size="sm" variant="outline">预览</Button>
+            <Button size="sm">{t("保存", "Save")}</Button>
+            <Button size="sm" variant="outline">{t("预览", "Preview")}</Button>
           </Stack>
           <Stack direction="row" gap="xs" align="center">
             <span className="size-2 rounded-full bg-[var(--star-success)]" />
-            <span className="text-[11px] text-[var(--star-fg-3)]">已同步</span>
+            <span className="text-[11px] text-[var(--star-fg-3)]">{t("已同步", "Synced")}</span>
           </Stack>
         </Stack>
 
@@ -55,7 +61,7 @@ export function StackDemo() {
             No gap
           </p>
           <Stack direction="row" gap="none" className="overflow-hidden rounded-[var(--star-radius-sm)] border border-[var(--star-border)]">
-            {["北", "东", "南", "西"].map((item) => (
+            {directions.map((item) => (
               <span
                 key={item}
                 className="flex-1 border-r border-[var(--star-border)] bg-[var(--star-surface)] py-2 text-center text-xs last:border-r-0"
@@ -69,11 +75,20 @@ export function StackDemo() {
 
       <section className="rounded-[var(--star-radius-lg)] border border-[var(--star-border)] bg-[var(--star-surface)] p-5 [grid-column:1/-1]">
         <div className="mb-4 flex items-center justify-between gap-2">
-          <h3 className="text-sm font-semibold">自定义间距与语义容器</h3>
+          <h3 className="text-sm font-semibold">
+            {t("自定义间距与语义容器", "Custom gap & semantic container")}
+          </h3>
           <Token>as=&quot;nav&quot; · gap=&quot;13px&quot;</Token>
         </div>
-        <Stack as="nav" aria-label="自定义间距示例" direction="row" gap="13px" align="center" wrap>
-          {["概览", "活动", "成员", "设置"].map((item) => (
+        <Stack
+          as="nav"
+          aria-label={t("自定义间距示例", "Custom gap example")}
+          direction="row"
+          gap="13px"
+          align="center"
+          wrap
+        >
+          {navItems.map((item) => (
             <a
               key={item}
               href={`#${item}`}

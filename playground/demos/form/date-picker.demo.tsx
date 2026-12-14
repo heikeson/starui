@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { DatePicker } from "@heikeson/starui";
+import { useI18n } from "../../i18n";
 
 /** 日期选择：date / month / year / range 四模式，3 档尺寸、禁用日与 footer 槽位。 */
 export function DatePickerDemo() {
+  const { t } = useI18n();
   const [date, setDate] = useState<Date | undefined>(new Date());
   const [range, setRange] = useState<[Date, Date] | undefined>([
     new Date(),
@@ -16,14 +18,14 @@ export function DatePickerDemo() {
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center gap-2">
-        <DatePicker size="small" value={date} onValueChange={pickDate} label="小号日期" />
-        <DatePicker value={date} onValueChange={pickDate} label="中号日期" />
-        <DatePicker size="large" value={date} onValueChange={pickDate} label="大号日期" />
+        <DatePicker size="small" value={date} onValueChange={pickDate} label={t("小号日期", "Small date")} />
+        <DatePicker value={date} onValueChange={pickDate} label={t("中号日期", "Medium date")} />
+        <DatePicker size="large" value={date} onValueChange={pickDate} label={t("大号日期", "Large date")} />
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        <DatePicker mode="month" placeholder="选择月份" />
-        <DatePicker mode="year" placeholder="选择年份" />
+        <DatePicker mode="month" placeholder={t("选择月份", "Select month")} />
+        <DatePicker mode="year" placeholder={t("选择年份", "Select year")} />
         <DatePicker
           mode="range"
           value={range}
@@ -33,13 +35,17 @@ export function DatePickerDemo() {
 
       <div className="flex flex-wrap items-center gap-2">
         <DatePicker
-          placeholder="仅工作日"
+          placeholder={t("仅工作日", "Weekdays only")}
           disabledDate={(value) => value.getDay() === 0 || value.getDay() === 6}
         />
-        <DatePicker disabled placeholder="禁用" />
+        <DatePicker disabled placeholder={t("禁用", "Disabled")} />
         <DatePicker
-          placeholder="自定义 footer"
-          footer={<span className="text-xs text-[var(--star-fg-3)]">选择后立即回写</span>}
+          placeholder={t("自定义 footer", "Custom footer")}
+          footer={
+            <span className="text-xs text-[var(--star-fg-3)]">
+              {t("选择后立即回写", "Written back immediately on select")}
+            </span>
+          }
         />
       </div>
     </div>

@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { Button, SuccessCheck } from "@heikeson/starui";
+import { useI18n } from "../../i18n";
 
 /** 状态对勾：圆圈淡入 + 勾选描边，支持三档尺寸、失败语气与关闭动画。 */
 export function SuccessCheckDemo() {
+  const { t } = useI18n();
   const [replay, setReplay] = useState(0);
 
   return (
@@ -10,17 +12,22 @@ export function SuccessCheckDemo() {
       <div key={replay} className="flex flex-wrap items-center gap-6">
         <SuccessCheck size="sm" />
         <SuccessCheck />
-        <SuccessCheck size="lg" label="保存成功" />
-        <SuccessCheck tone="danger" label="校验失败" />
-        <SuccessCheck variant="cross" showLabel label="删除失败" />
-        <SuccessCheck variant="warning" showLabel label="需要确认" />
-        <SuccessCheck animated={false} label="静态对勾" />
+        <SuccessCheck size="lg" label={t("保存成功", "Saved successfully")} />
+        <SuccessCheck tone="danger" label={t("校验失败", "Validation failed")} />
+        <SuccessCheck variant="cross" showLabel label={t("删除失败", "Delete failed")} />
+        <SuccessCheck variant="warning" showLabel label={t("需要确认", "Confirmation needed")} />
+        <SuccessCheck animated={false} label={t("静态对勾", "Static check")} />
       </div>
       <div className="flex items-center gap-2">
         <Button size="sm" variant="outline" onClick={() => setReplay((value) => value + 1)}>
-          重播描边
+          {t("重播描边", "Replay stroke")}
         </Button>
-        <span className="text-xs text-[var(--star-fg-3)]">圆圈淡入 + 路径按 dashoffset 描出</span>
+        <span className="text-xs text-[var(--star-fg-3)]">
+          {t(
+            "圆圈淡入 + 路径按 dashoffset 描出",
+            "Circle fades in + path drawn via dashoffset",
+          )}
+        </span>
       </div>
     </div>
   );

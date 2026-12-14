@@ -1,4 +1,5 @@
 import { Image } from "@heikeson/starui";
+import { useI18n } from "../../i18n";
 
 function poster(from: string, to: string, sun: string, mountain: string, water: string) {
   const svg = [
@@ -30,13 +31,6 @@ const IMAGES = [
   poster("#304c5a", "#b1c8c6", "#e8e4c4", "#233a40", "#3b6065"),
 ] as const;
 
-const GALLERY = [
-  { src: IMAGES[0], alt: "山湖暮色", caption: "01 · 山湖暮色" },
-  { src: IMAGES[1], alt: "森林晨雾", caption: "02 · 森林晨雾" },
-  { src: IMAGES[2], alt: "峡谷公路", caption: "03 · 峡谷公路" },
-  { src: IMAGES[3], alt: "海岸晨光", caption: "04 · 海岸晨光" },
-] as const;
-
 const PRESETS = [
   { size: "xs" as const, label: "xs · 96" },
   { size: "sm" as const, label: "sm · 128" },
@@ -46,22 +40,51 @@ const PRESETS = [
 
 /** 图片：尺寸自定义、比例 / 边框、失败槽位与新灯箱。 */
 export function ImageDemo() {
+  const { t } = useI18n();
+  const gallery = [
+    {
+      src: IMAGES[0],
+      alt: t("山湖暮色", "Mountain lake at dusk"),
+      caption: t("01 · 山湖暮色", "01 · Mountain lake at dusk"),
+    },
+    {
+      src: IMAGES[1],
+      alt: t("森林晨雾", "Forest morning mist"),
+      caption: t("02 · 森林晨雾", "02 · Forest morning mist"),
+    },
+    {
+      src: IMAGES[2],
+      alt: t("峡谷公路", "Canyon road"),
+      caption: t("03 · 峡谷公路", "03 · Canyon road"),
+    },
+    {
+      src: IMAGES[3],
+      alt: t("海岸晨光", "Coast at dawn"),
+      caption: t("04 · 海岸晨光", "04 · Coast at dawn"),
+    },
+  ] as const;
+
   return (
     <div className="flex w-full max-w-4xl flex-col gap-4">
       <section className="pg-demo-grid">
         <figure className="rounded-[var(--star-radius-lg)] border border-[var(--star-border)] bg-[var(--star-surface)] p-3 shadow-[var(--star-shadow-card)]">
           <Image
             src={IMAGES[0]}
-            alt="山湖暮色"
+            alt={t("山湖暮色", "Mountain lake at dusk")}
             width="100%"
             height={260}
             preview
-            previewImages={GALLERY}
+            previewImages={gallery}
             previewIndex={0}
-            previewCaption="自定义 width / height，点击进入可缩放灯箱"
+            previewCaption={t(
+              "自定义 width / height，点击进入可缩放灯箱",
+              "Custom width / height; click to open the zoomable lightbox",
+            )}
           />
           <figcaption className="mt-3 flex items-center justify-between gap-3 px-1">
-            <span className="text-xs font-medium text-[var(--star-fg)]">山湖暮色</span>
+            <span className="text-xs font-medium text-[var(--star-fg)]">
+              {t("山湖暮色", "Mountain lake at dusk")}
+            </span>
             <span className="font-mono text-[10px] text-[var(--star-fg-3)]">100% × 260</span>
           </figcaption>
         </figure>
@@ -70,19 +93,21 @@ export function ImageDemo() {
           <figure className="rounded-[var(--star-radius-lg)] border border-[var(--star-border)] bg-[var(--star-surface)] p-3 shadow-[var(--star-shadow-card)]">
             <Image
               src={IMAGES[1]}
-              alt="森林晨雾"
+              alt={t("森林晨雾", "Forest morning mist")}
               width={168}
               height={112}
               preview
               variant="stamp"
               zoom={1.04}
             />
-            <figcaption className="mt-3 text-[10px] text-[var(--star-fg-3)]">印章边框 · 168 × 112</figcaption>
+            <figcaption className="mt-3 text-[10px] text-[var(--star-fg-3)]">
+              {t("印章边框 · 168 × 112", "Stamp frame · 168 × 112")}
+            </figcaption>
           </figure>
           <figure className="rounded-[var(--star-radius-lg)] border border-[var(--star-border)] bg-[var(--star-surface)] p-3 shadow-[var(--star-shadow-card)]">
             <Image
               src={IMAGES[2]}
-              alt="峡谷公路"
+              alt={t("峡谷公路", "Canyon road")}
               ratio="4 / 3"
               size="sm"
               variant="plain"
@@ -99,19 +124,26 @@ export function ImageDemo() {
             <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-[var(--star-fg-3)]">
               Gallery
             </p>
-            <h3 className="mt-1 text-sm font-semibold text-[var(--star-fg)]">灯箱多图切换</h3>
+            <h3 className="mt-1 text-sm font-semibold text-[var(--star-fg)]">
+              {t("灯箱多图切换", "Lightbox gallery")}
+            </h3>
           </div>
-          <span className="text-[11px] text-[var(--star-fg-3)]">点击任意一张，灯箱内 ← → 或按钮循环切换</span>
+          <span className="text-[11px] text-[var(--star-fg-3)]">
+            {t(
+              "点击任意一张，灯箱内 ← → 或按钮循环切换",
+              "Click any image; cycle in the lightbox with ← → or the buttons",
+            )}
+          </span>
         </div>
         <div className="pg-demo-grid-xs mt-5">
-          {GALLERY.map((item, index) => (
+          {gallery.map((item, index) => (
             <Image
               key={item.src}
               src={item.src}
               alt={item.alt}
               ratio="4 / 3"
               preview
-              previewImages={GALLERY}
+              previewImages={gallery}
               previewIndex={index}
               variant="frame"
               className="w-full"
@@ -126,9 +158,13 @@ export function ImageDemo() {
             <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-[var(--star-fg-3)]">
               Size presets
             </p>
-            <h3 className="mt-1 text-sm font-semibold text-[var(--star-fg)]">尺寸预设</h3>
+            <h3 className="mt-1 text-sm font-semibold text-[var(--star-fg)]">
+              {t("尺寸预设", "Size presets")}
+            </h3>
           </div>
-          <span className="text-[11px] text-[var(--star-fg-3)]">width / height / size 三者可组合</span>
+          <span className="text-[11px] text-[var(--star-fg-3)]">
+            {t("width / height / size 三者可组合", "width / height / size can be combined")}
+          </span>
         </div>
         <div className="mt-5 flex flex-wrap items-end gap-5">
           {PRESETS.map(({ size, label }, index) => (
@@ -146,7 +182,7 @@ export function ImageDemo() {
           <div className="flex flex-col items-center gap-2">
             <Image
               src={IMAGES[3]}
-              alt="自定义尺寸"
+              alt={t("自定义尺寸", "Custom size")}
               width={120}
               height={120}
               radius="var(--star-radius-full)"
@@ -158,16 +194,19 @@ export function ImageDemo() {
       </section>
 
       <section className="flex flex-wrap items-center gap-4 rounded-[var(--star-radius-lg)] border border-[var(--star-border)] bg-[var(--star-surface)] p-4 shadow-[var(--star-shadow-card)]">
-        <Image src="/not-exist.png" alt="加载失败的示例" width={96} height={72} />
+        <Image src="/not-exist.png" alt={t("加载失败的示例", "Failed to load example")} width={96} height={72} />
         <Image
           src="/not-exist.png"
-          alt="自定义失败占位"
+          alt={t("自定义失败占位", "Custom error fallback")}
           width={112}
           height={72}
-          fallback={<span className="text-xs">图片走丢了</span>}
+          fallback={<span className="text-xs">{t("图片走丢了", "Image not found")}</span>}
         />
         <p className="max-w-sm text-xs leading-relaxed text-[var(--star-fg-3)]">
-          失败态保留占位尺寸；灯箱内支持滚轮 / 按钮缩放、双击 1×↔2×、拖拽平移与 Esc 关闭。
+          {t(
+            "失败态保留占位尺寸；灯箱内支持滚轮 / 按钮缩放、双击 1×↔2×、拖拽平移与 Esc 关闭。",
+            "The error state keeps the placeholder size; the lightbox supports wheel / button zoom, double-click 1×↔2×, drag to pan and Esc to close.",
+          )}
         </p>
       </section>
     </div>

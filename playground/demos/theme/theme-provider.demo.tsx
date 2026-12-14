@@ -9,9 +9,11 @@ import {
   STAR_PALETTES,
   ThemeProvider,
 } from "@heikeson/starui";
+import { useI18n } from "../../i18n";
 
 /** 配色自定义：在子树根节点覆盖 --star-* 令牌，作用域内所有组件跟着换色。 */
 export function ThemeProviderDemo() {
+  const { t } = useI18n();
   const [activeScope, setActiveScope] = useState("violet");
 
   return (
@@ -29,16 +31,21 @@ export function ThemeProviderDemo() {
         <Card>
           <CardHeader>
             <div className="flex items-center justify-between gap-2">
-              <CardTitle>预设 + 局部覆盖</CardTitle>
+              <CardTitle>{t("预设 + 局部覆盖", "Preset + local overrides")}</CardTitle>
               <Badge variant="primary">palette + tokens</Badge>
             </div>
           </CardHeader>
           <CardContent className="flex flex-col gap-3 text-sm text-[var(--star-fg-2)]">
-            <p>palette 选靛蓝，再用 tokens 把主色微调到紫罗兰；覆盖项优先。</p>
+            <p>
+              {t(
+                "palette 选靛蓝，再用 tokens 把主色微调到紫罗兰；覆盖项优先。",
+                "Choose indigo via palette, then fine-tune the primary color to violet with tokens; overrides take precedence.",
+              )}
+            </p>
             <div className="flex gap-2">
-              <Button size="sm">主要操作</Button>
+              <Button size="sm">{t("主要操作", "Primary action")}</Button>
               <Button size="sm" variant="outline">
-                次要
+                {t("次要", "Secondary")}
               </Button>
             </div>
           </CardContent>
@@ -69,15 +76,22 @@ export function ThemeProviderDemo() {
           <Card>
             <CardHeader>
               <div className="flex items-center justify-between gap-2">
-                <CardTitle>并联主题</CardTitle>
+                <CardTitle>{t("并联主题", "Parallel themes")}</CardTitle>
                 <Badge variant="primary">activeScope={activeScope}</Badge>
               </div>
             </CardHeader>
             <CardContent className="flex flex-col gap-3 text-sm text-[var(--star-fg-2)]">
-              <p>scopes 一次注册多套预设，切换 activeScope 只改 data 属性。</p>
+              <p>
+                {t(
+                  "scopes 一次注册多套预设，切换 activeScope 只改 data 属性。",
+                  "scopes registers multiple presets at once; switching activeScope only changes a data attribute.",
+                )}
+              </p>
               <div className="flex gap-2">
-                <Button size="sm">主要操作</Button>
-                <Button size="sm" variant="outline">次要</Button>
+                <Button size="sm">{t("主要操作", "Primary action")}</Button>
+                <Button size="sm" variant="outline">
+                  {t("次要", "Secondary")}
+                </Button>
               </div>
             </CardContent>
           </Card>
@@ -92,16 +106,21 @@ export function ThemeProviderDemo() {
         <Card>
           <CardHeader>
             <div className="flex items-center justify-between gap-2">
-              <CardTitle>暗色 + 琥珀</CardTitle>
+              <CardTitle>{t("暗色 + 琥珀", "Dark + amber")}</CardTitle>
               <Badge variant="primary">colorScheme</Badge>
             </div>
           </CardHeader>
           <CardContent className="flex flex-col gap-3 text-sm text-[var(--star-fg-2)]">
-            <p>colorScheme=&quot;dark&quot; 加 .dark 类；darkTokens 只在暗色作用域生效。</p>
+            <p>
+              {t(
+                "colorScheme=\"dark\" 加 .dark 类；darkTokens 只在暗色作用域生效。",
+                "colorScheme=\"dark\" adds the .dark class; darkTokens only apply within the dark scope.",
+              )}
+            </p>
             <div className="flex gap-2">
-              <Button size="sm">主要操作</Button>
+              <Button size="sm">{t("主要操作", "Primary action")}</Button>
               <Button size="sm" variant="secondary">
-                次要
+                {t("次要", "Secondary")}
               </Button>
             </div>
           </CardContent>
@@ -114,10 +133,10 @@ export function ThemeProviderDemo() {
             <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-[var(--star-fg-3)]">
               Presets
             </p>
-            <p className="mt-1 text-sm font-semibold">内置配色</p>
+            <p className="mt-1 text-sm font-semibold">{t("内置配色", "Built-in palettes")}</p>
           </div>
           <span className="text-[10px] tabular-nums text-[var(--star-fg-3)]">
-            {STAR_PALETTES.length} 套
+            {t(`${STAR_PALETTES.length} 套`, `${STAR_PALETTES.length} palettes`)}
           </span>
         </div>
         <div className="grid gap-2 [grid-template-columns:repeat(auto-fit,minmax(5.5rem,1fr))]">

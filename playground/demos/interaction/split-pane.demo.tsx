@@ -6,6 +6,7 @@ import {
   SplitPaneMobile,
   Tag,
 } from "@heikeson/starui";
+import { useI18n } from "../../i18n";
 
 const FILES = [
   "tokens.css",
@@ -19,6 +20,7 @@ const FILES = [
 
 /** 可调整分栏：指针拖动、方向键、双击复位、横纵方向与比例回传。 */
 export function SplitPaneDemo() {
+  const { t } = useI18n();
   const [value, setValue] = useState(54);
   const [orientation, setOrientation] = useState<"horizontal" | "vertical">(
     "horizontal",
@@ -47,7 +49,7 @@ export function SplitPaneDemo() {
   const filePanel = (
     <div className="flex h-full min-h-0 flex-col bg-[var(--star-surface)]">
       <div className="shrink-0 border-b border-[var(--star-border)] px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--star-fg-3)]">
-        文件
+        {t("文件", "Files")}
       </div>
       <ScrollArea className="min-h-0 flex-1 p-2">{fileList}</ScrollArea>
     </div>
@@ -89,15 +91,17 @@ export function SplitPaneDemo() {
     <section className="w-full rounded-[var(--star-radius-lg)] border border-[var(--star-border)] bg-[var(--star-surface)] p-4 sm:p-5">
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h3 className="text-sm font-semibold">工作区</h3>
+          <h3 className="text-sm font-semibold">{t("工作区", "Workspace")}</h3>
           <p className="mt-1 text-[11px] leading-relaxed text-[var(--star-fg-3)]">
-            宽画布拖动分隔条或按方向键调整；窄画布自动切到 SplitPaneMobile，
-            用顶部标签切换两栏。
+            {t(
+              "宽画布拖动分隔条或按方向键调整；窄画布自动切到 SplitPaneMobile，用顶部标签切换两栏。",
+              "Drag the divider or use arrow keys on wide screens; narrow screens switch to SplitPaneMobile and toggle the two panes with the top tabs.",
+            )}
           </p>
         </div>
         <div className="pg-split-pane-controls flex flex-wrap items-center gap-2">
           <Tag size="small" color="primary">
-            {resizing ? "调整中 · " : ""}
+            {resizing ? t("调整中 · ", "Resizing · ") : ""}
             {value.toFixed(0)}% / {(100 - value).toFixed(0)}%
           </Tag>
           <Button
@@ -105,17 +109,17 @@ export function SplitPaneDemo() {
             size="sm"
             onClick={() => setOrientation("horizontal")}
           >
-            左右
+            {t("左右", "Side by side")}
           </Button>
           <Button
             type={orientation === "vertical" ? "primary" : "default"}
             size="sm"
             onClick={() => setOrientation("vertical")}
           >
-            上下
+            {t("上下", "Stacked")}
           </Button>
           <Button type="default" size="sm" onClick={() => setValue(50)}>
-            复位
+            {t("复位", "Reset")}
           </Button>
         </div>
       </div>
@@ -135,7 +139,7 @@ export function SplitPaneDemo() {
             max={75}
             dividerSize={12}
             resetValue={50}
-            dividerLabel="调整代码面板宽度"
+            dividerLabel={t("调整代码面板宽度", "Resize code panel width")}
             first={filePanel}
             second={codePanel}
           />
@@ -144,13 +148,16 @@ export function SplitPaneDemo() {
           className="pg-split-pane-mobile h-full bg-[var(--star-surface)]"
           first={mobileFilePanel}
           second={codePanel}
-          firstLabel="文件"
-          secondLabel="代码"
+          firstLabel={t("文件", "Files")}
+          secondLabel={t("代码", "Code")}
         />
       </div>
 
       <p className="pg-split-pane-controls mt-3 text-xs text-[var(--star-fg-3)]">
-        当前比例 {value.toFixed(1)}%，最近一次调整结束于 {lastResize.toFixed(1)}%。
+        {t(
+          `当前比例 ${value.toFixed(1)}%，最近一次调整结束于 ${lastResize.toFixed(1)}%。`,
+          `Current ratio ${value.toFixed(1)}%, last resize ended at ${lastResize.toFixed(1)}%.`,
+        )}
       </p>
     </section>
   );

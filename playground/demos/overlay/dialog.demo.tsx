@@ -1,39 +1,55 @@
 import { useState } from "react";
 import { Button, Dialog, DialogClose, Switch } from "@heikeson/starui";
 import type { DialogProps } from "@heikeson/starui";
-
-const RECORDS = [
-  "deploy-20261205-0931 · 成功 · 2m 14s",
-  "deploy-20261204-2210 · 成功 · 1m 58s",
-  "deploy-20261204-1502 · 失败 · 构建缓存缺失",
-  "deploy-20261203-2044 · 成功 · 3m 02s",
-  "deploy-20261203-1140 · 成功 · 1m 47s",
-];
+import { useI18n } from "../../i18n";
 
 /** 弹层：原生 dialog + showModal；固定头尾、正文滚动，窄屏贴底成抽屉。 */
 export function DialogDemo() {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [animated, setAnimated] = useState(true);
   const [size, setSize] = useState<NonNullable<DialogProps["size"]>>("md");
   const [tone, setTone] = useState<NonNullable<DialogProps["tone"]>>("danger");
   const [centered, setCentered] = useState(true);
 
+  const records = [
+    t("deploy-20261205-0931 · 成功 · 2m 14s", "deploy-20261205-0931 · Success · 2m 14s"),
+    t("deploy-20261204-2210 · 成功 · 1m 58s", "deploy-20261204-2210 · Success · 1m 58s"),
+    t(
+      "deploy-20261204-1502 · 失败 · 构建缓存缺失",
+      "deploy-20261204-1502 · Failed · Missing build cache",
+    ),
+    t("deploy-20261203-2044 · 成功 · 3m 02s", "deploy-20261203-2044 · Success · 3m 02s"),
+    t("deploy-20261203-1140 · 成功 · 1m 47s", "deploy-20261203-1140 · Success · 1m 47s"),
+  ];
+
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-3">
-        <Button onClick={() => setOpen(true)}>打开弹层</Button>
+        <Button onClick={() => setOpen(true)}>{t("打开弹层", "Open dialog")}</Button>
         <span className="flex items-center gap-2 text-xs text-[var(--star-fg-2)]">
           <Switch
             size="sm"
             checked={animated}
             onCheckedChange={setAnimated}
-            aria-label="播放动画"
+            aria-label={t("播放动画", "Play animation")}
           />
-          动画 {animated ? "开" : "关"}（animated={String(animated)}）
+          {t(
+            `动画 ${animated ? "开" : "关"}（animated=${String(animated)}）`,
+            `Animation ${animated ? "on" : "off"} (animated=${String(animated)})`,
+          )}
         </span>
         <span className="flex items-center gap-2 text-xs text-[var(--star-fg-2)]">
-          <Switch size="sm" checked={centered} onCheckedChange={setCentered} aria-label="垂直居中" />
-          居中 {centered ? "开" : "关"}
+          <Switch
+            size="sm"
+            checked={centered}
+            onCheckedChange={setCentered}
+            aria-label={t("垂直居中", "Vertically centered")}
+          />
+          {t(
+            `居中 ${centered ? "开" : "关"}`,
+            `Centered ${centered ? "on" : "off"}`,
+          )}
         </span>
       </div>
       <div className="flex flex-wrap items-center gap-2">
@@ -47,7 +63,10 @@ export function DialogDemo() {
         </Button>
       </div>
       <span className="text-xs text-[var(--star-fg-3)]">
-        Esc、点击遮罩、右上角 × 均可关闭；关闭时先播退场再 close()，遮罩与面板一起淡出。
+        {t(
+          "Esc、点击遮罩、右上角 × 均可关闭；关闭时先播退场再 close()，遮罩与面板一起淡出。",
+          "Esc, clicking the backdrop, or the top-right × all close it; closing plays an exit animation before close(), with backdrop and panel fading out together.",
+        )}
       </span>
 
       <Dialog
@@ -57,24 +76,32 @@ export function DialogDemo() {
         size={size}
         tone={tone}
         centered={centered}
-        title="删除这个项目？"
-        description="删除后 30 天内可在回收站恢复，之后不可找回。"
+        title={t("删除这个项目？", "Delete this project?")}
+        description={t(
+          "删除后 30 天内可在回收站恢复，之后不可找回。",
+          "It can be restored from the trash within 30 days; after that it is gone for good.",
+        )}
         footer={
           <>
-            <DialogClose onClick={() => setOpen(false)}>取消</DialogClose>
+            <DialogClose onClick={() => setOpen(false)}>{t("取消", "Cancel")}</DialogClose>
             <Button variant="danger" onClick={() => setOpen(false)}>
-              确认删除
+              {t("确认删除", "Confirm delete")}
             </Button>
           </>
         }
       >
         <div className="rounded-[var(--star-radius-sm)] border border-[var(--star-danger)] bg-[var(--star-danger-soft)] p-3 text-xs leading-relaxed text-[var(--star-danger)]">
-          将同时移除 12 条部署记录与全部构建缓存。
+          {t(
+            "将同时移除 12 条部署记录与全部构建缓存。",
+            "This will also remove 12 deployment records and all build caches.",
+          )}
         </div>
 
-        <p className="mt-4 text-xs font-medium text-[var(--star-fg-2)]">受影响的部署记录</p>
+        <p className="mt-4 text-xs font-medium text-[var(--star-fg-2)]">
+          {t("受影响的部署记录", "Affected deployments")}
+        </p>
         <ul className="mt-2 flex flex-col gap-1.5 text-xs leading-relaxed text-[var(--star-fg-2)]">
-          {RECORDS.map((record) => (
+          {records.map((record) => (
             <li
               key={record}
               className="rounded-[6px] border border-[var(--star-border)] bg-[var(--star-surface-2)] px-2.5 py-1.5 font-mono"
@@ -84,7 +111,10 @@ export function DialogDemo() {
           ))}
         </ul>
         <p className="mt-3 text-xs leading-relaxed text-[var(--star-fg-3)]">
-          正文可以继续滚，标题与底部按钮保持不动：长表单里「取消 / 确认」永远在拇指区。
+          {t(
+            "正文可以继续滚，标题与底部按钮保持不动：长表单里「取消 / 确认」永远在拇指区。",
+            "The body scrolls while the title and footer stay fixed: in long forms, Cancel / Confirm are always within thumb reach.",
+          )}
         </p>
       </Dialog>
     </div>
