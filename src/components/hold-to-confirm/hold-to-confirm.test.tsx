@@ -26,4 +26,16 @@ describe("HoldToConfirm", () => {
     expect(onConfirm).not.toHaveBeenCalled();
     expect(button).toHaveTextContent("按住删除");
   });
+
+  it("禁用时不触发确认回调并保持 idle 状态", () => {
+    const onConfirm = vi.fn();
+    render(<HoldToConfirm disabled duration={20} onConfirm={onConfirm} label="按住删除" />);
+    const button = screen.getByRole("button", { name: /按住删除/ });
+
+    expect(button).toBeDisabled();
+    fireEvent.keyDown(button, { key: "Enter" });
+
+    expect(onConfirm).not.toHaveBeenCalled();
+    expect(button).toHaveAttribute("data-state", "idle");
+  });
 });

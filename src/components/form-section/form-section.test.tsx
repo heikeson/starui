@@ -36,4 +36,14 @@ describe("FormSection", () => {
       "card",
     );
   });
+
+  it("默认 plain 外观并渲染标题", () => {
+    const { container } = render(<FormSection title="安全设置">内容</FormSection>);
+
+    expect(container.querySelector("[data-star-form-section]")).toHaveAttribute(
+      "data-variant",
+      "plain",
+    );
+    expect(screen.getByRole("heading", { name: "安全设置" })).toBeInTheDocument();
+  });
 });

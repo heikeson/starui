@@ -66,4 +66,20 @@ describe("Chart", () => {
     expect(screen.getByLabelText("图表加载中")).toBeInTheDocument();
     expect(screen.getByRole("img", { name: "图表" })).toHaveAttribute("aria-busy", "true");
   });
+
+  it("可关闭图例并使用自定义无障碍名称", () => {
+    render(
+      <LineChart
+        data={DATA}
+        series={SERIES}
+        xKey="month"
+        legend={false}
+        ariaLabel="流量走势"
+      />,
+    );
+
+    expect(screen.getByRole("img", { name: "流量走势" })).toBeInTheDocument();
+    expect(screen.queryByText("收入")).not.toBeInTheDocument();
+    expect(screen.queryByText("成本")).not.toBeInTheDocument();
+  });
 });

@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { LoadingButton } from "./loading-button";
 
 describe("LoadingButton", () => {
@@ -18,5 +18,21 @@ describe("LoadingButton", () => {
 
     expect(screen.getByRole("button")).toHaveTextContent("发布");
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+
+  it("加载中点击被拦截，并支持自定义加载文案与读屏名称", () => {
+    const onClick = vi.fn();
+    render(
+      <LoadingButton loading loadingText="正在发布" loadingLabel="发布中" onClick={onClick}>
+        发布
+      </LoadingButton>,
+    );
+    const button = screen.getByRole("button");
+
+    fireEvent.click(button);
+
+    expect(onClick).not.toHaveBeenCalled();
+    expect(screen.getByRole("status", { name: "发布中" })).toBeInTheDocument();
+    expect(screen.getByText("正在发布")).toBeVisible();
   });
 });

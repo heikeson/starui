@@ -30,4 +30,12 @@ describe("Upload", () => {
     expect(onFiles).not.toHaveBeenCalled();
     expect(screen.getByRole("alert")).toHaveTextContent("超过 1 MB");
   });
+
+  it("禁用时写出 disabled 状态且文件输入不可用", () => {
+    const { container } = render(<Upload disabled />);
+    const root = container.querySelector("[data-star-upload]");
+
+    expect(root).toHaveAttribute("data-status", "disabled");
+    expect(container.querySelector("input[type=file]")).toBeDisabled();
+  });
 });

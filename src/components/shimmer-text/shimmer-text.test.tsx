@@ -19,4 +19,17 @@ describe("ShimmerText", () => {
       "false",
     );
   });
+
+  it("支持 glow 形态、方向与自定义高光变量", () => {
+    const { container } = render(
+      <ShimmerText variant="glow" direction="right" highlight="rgb(1 2 3)">
+        加载中
+      </ShimmerText>,
+    );
+    const root = container.querySelector<HTMLElement>("[data-star-shimmer-text]");
+
+    expect(root).toHaveAttribute("data-variant", "glow");
+    expect(root).toHaveAttribute("data-direction", "right");
+    expect(root?.style.getPropertyValue("--star-shimmer-highlight")).toBe("rgb(1 2 3)");
+  });
 });

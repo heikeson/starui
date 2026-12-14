@@ -826,6 +826,20 @@ import { Button, SizeProvider } from "@heikeson/starui";
 高度；需要改这类外观请用 `className` 或对应的设计令牌。触控场景建议不低于
 44px；Input 在窄屏已自动抬到 44px。
 
+### 尺寸与圆角工具导出
+
+`size` 自定义相关的 `ControlSize`、`ControlSizePreset` 与以下函数从包根导出，供自定义控件复用同一套尺寸规则：
+
+| 导出 | 说明 |
+| --- | --- |
+| `ControlSizePreset` | `"sm" \| "md" \| "lg"` 三档预设 |
+| `ControlSize` | 预设档位或直接给 px 数字 |
+| `isCustomSize(size)` | 是否为有限正数尺寸 |
+| `customSizeStyle(size, property?)` | 生成行内 `height`（或 `minHeight`）样式；预设档位返回 `undefined` |
+| `customBoxStyle(size)` | 生成等宽高的正方形行内样式，图标类组件使用 |
+
+圆角槽位同理：`ControlRadius`（`"sm" | "md" | "lg" | "full"` 或任意 CSS 长度）与 `resolveControlRadius(radius)` 从包根导出；预设档位映射到 `--star-radius-*`，其余字符串原样透传。
+
 ## 暗色策略
 
 库不监听 `prefers-color-scheme`，避免和宿主的主题系统打架。二选一：

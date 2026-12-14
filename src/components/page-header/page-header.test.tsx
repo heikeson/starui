@@ -35,4 +35,13 @@ describe("PageHeader", () => {
     rerender(<PageHeader title={<><span>富文本</span>标题</>} align="center" />);
     expect(container.firstElementChild).toHaveAttribute("data-align", "center");
   });
+
+  it("支持三级标题与默认左对齐", () => {
+    const { container } = render(<PageHeader title="三级标题" headingLevel={3} />);
+    const header = container.firstElementChild as HTMLElement;
+
+    expect(screen.getByRole("heading", { level: 3, name: "三级标题" })).toBeVisible();
+    expect(header).toHaveAttribute("data-align", "left");
+    expect(header).not.toHaveClass("sticky");
+  });
 });

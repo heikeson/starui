@@ -18,4 +18,16 @@ describe("SuccessCheck", () => {
     expect(root).toHaveAttribute("data-tone", "danger");
     expect(root).toHaveAttribute("data-animated", "false");
   });
+
+  it("warning 形态使用警告语气并显示自定义标签", () => {
+    const { container } = render(
+      <SuccessCheck variant="warning" label="请检查" showLabel animated={false} />,
+    );
+    const root = container.querySelector("[data-star-success-check]");
+
+    expect(screen.getByRole("img", { name: "请检查" })).toBeInTheDocument();
+    expect(screen.getByText("请检查")).toBeVisible();
+    expect(root).toHaveAttribute("data-tone", "warning");
+    expect(root).toHaveAttribute("data-variant", "warning");
+  });
 });

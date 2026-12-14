@@ -197,4 +197,5 @@ npm run preview:serve   # 本地检查静态产物
 | experimental | `chat`、`comment-list`、`share-poster`、`hold-to-confirm`、`magnetic`、`sortable-board`、`lens` |
 
 - experimental 表示交互形态与细节可能随版本调整，升级前阅读 `CHANGELOG.md` 的「升级与使用」；它不表示弃用，也不改变导入路径或默认行为。
+- experimental 仍在 SemVer 公共 API 承诺内：公开导出、Props、子路径与 `data-star-*` 钩子的删除、改名或语义破坏仍按第六节走版本位；实验标注只提示交互形态与视觉细节可能调整。
 - 稳定度调整只更新本文档表格，不移动、不删除任何公开组件或入口。

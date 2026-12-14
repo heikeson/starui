@@ -16,4 +16,19 @@ describe("Title", () => {
 
     expect(screen.getByRole("heading", { name: "页面标题", level: 1 })).toBeVisible();
   });
+
+  it("支持居中、截断、底部分隔线与右侧插槽", () => {
+    const { container } = render(
+      <Title
+        title="章节标题"
+        align="center"
+        truncate
+        divider
+        extra={<button type="button">更多</button>}
+      />,
+    );
+
+    expect(screen.getByRole("button", { name: "更多" })).toBeVisible();
+    expect(container.querySelector("[data-star-title]")).toHaveAttribute("data-align", "center");
+  });
 });

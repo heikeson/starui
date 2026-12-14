@@ -29,4 +29,19 @@ describe("RadioGroup", () => {
     expect(screen.getByLabelText("选项 B")).toBeChecked();
     expect(screen.getByLabelText("选项 A")).not.toBeChecked();
   });
+
+  it("整组禁用时点击不触发回调且保持原值", async () => {
+    const onValueChange = vi.fn();
+    render(
+      <RadioGroup defaultValue="a" disabled onValueChange={onValueChange}>
+        <Radio value="a" label="选项 A" />
+        <Radio value="b" label="选项 B" />
+      </RadioGroup>,
+    );
+
+    await userEvent.click(screen.getByLabelText("选项 B"));
+
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(screen.getByLabelText("选项 A")).toBeChecked();
+  });
 });

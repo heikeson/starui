@@ -184,6 +184,17 @@
 | `transitionSurface({ apply, from, to, transition })` | 在整页新旧快照之间执行一次材质替换 | 材质状态、根节点属性和 React 更新必须进同一次同步提交；材质包需要据此拿到临时钩子做像素、扫描或擦除效果 |
 | `useSurfaceTransition({ surface, packs })` | 从目标材质包读取 `transition` 声明并调用 `transitionSurface`，同时返回 `isTransitioning` | 调用方无需重复查包、拼属性或自己写 `startViewTransition` |
 
+相关导出类型（均从包根导出）：
+
+- `UseControllableStateOptions`、`UseInViewOptions`
+- `UseDragDismissOptions`、`DragDismissState`
+- `UseSurfaceTransitionOptions`、`UseSurfaceTransitionChange`
+- `UseTypewriterOptions`、`TypewriterState`
+- `RevealOrigin`、`RevealThemeOptions`
+- `TransitionSurfaceOptions`
+
+`useBodyScrollLock` / `acquireBodyScrollLock` 与 `useVisualViewportFit` 没有额外的公开类型。
+
 揭幕在库里**只有一份实现**：`src/lib/reveal.ts` + `base/effects.css` 里
 `html[data-star-theme-reveal]::view-transition-*` 那组规则。`ThemeToggle` 的 `reveal`
 样式与调用方自己的主题 / 配色切换都调 `revealTheme`，不要另写 `startViewTransition`，

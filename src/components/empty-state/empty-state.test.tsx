@@ -18,4 +18,15 @@ describe("EmptyState", () => {
 
     expect(screen.getByText("暂无内容")).toBeVisible();
   });
+
+  it("card 版式与紧凑尺寸输出对应状态标记", () => {
+    const { container } = render(
+      <EmptyState variant="card" size="sm" compact animated={false} />,
+    );
+    const root = container.querySelector("[data-star-empty-state]");
+
+    expect(root).toHaveAttribute("data-variant", "card");
+    expect(root).toHaveAttribute("data-size", "sm");
+    expect(root).toHaveAttribute("data-animated", "false");
+  });
 });

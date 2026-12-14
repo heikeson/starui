@@ -24,4 +24,15 @@ describe("Typewriter", () => {
 
     expect(container.querySelector("[data-star-caret]")).not.toBeNull();
   });
+
+  it("cursor 为 false 时不渲染光标", () => {
+    vi.useFakeTimers();
+    const { container } = render(<Typewriter text="xy" speed={10} cursor={false} />);
+
+    expect(container.querySelector("[data-star-caret]")).toBeNull();
+    act(() => {
+      vi.advanceTimersByTime(100);
+    });
+    expect(container.textContent).toContain("xy");
+  });
 });
