@@ -186,3 +186,15 @@ npm run preview:serve   # 本地检查静态产物
 - 弃用与移除之间至少隔一个 `minor`；同版弃用、同版移除不算过渡。
 - 弃用当版在 CHANGELOG 记 `### 弃用 Deprecated`，移除当版记 `### 移除 Removed` 并附迁移示例。
 - 需要更强的现场提示时，对旧版本范围执行 `npm deprecate`，要求见 `CONTRIBUTING.md` 的「版本与发布」。
+
+## 七、组件稳定度
+
+稳定度只是文档标注，不改变 `src/components/index.ts` 的公开导出、`package.json#exports` 子路径与既有入口行为；所有组件继续按现行契约可用。
+
+| 稳定度 | 组件 |
+|---|---|
+| stable | 除下表 experimental 外的其余公开组件 |
+| experimental | `chat`、`comment-list`、`share-poster`、`hold-to-confirm`、`magnetic`、`sortable-board`、`lens` |
+
+- experimental 表示交互形态与细节可能随版本调整，升级前阅读 `CHANGELOG.md` 的「升级与使用」；它不表示弃用，也不改变导入路径或默认行为。
+- 稳定度调整只更新本文档表格，不移动、不删除任何公开组件或入口。

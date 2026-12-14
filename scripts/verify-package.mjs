@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { readPublicComponentNames, readStylePackNames } from "./library-manifest.mjs";
@@ -110,6 +110,111 @@ if (standaloneStyles.includes('@import "tailwindcss')) {
   failures.push("dist/styles.standalone.css 不应再依赖 Tailwind @import");
 }
 
+// 外部依赖与 tree-shaking 契约：防回退
+const tsupConfig = readFileSync(resolve(root, "tsup.config.ts"), "utf8");
+const externalBlock = tsupConfig.match(/external:\s*\[([\s\S]*?)\]/)?.[1] ?? "";
+const configuredExternals = new Set(
+  [...externalBlock.matchAll(/["']([^"']+)["']/g)].map((match) => match[1]),
+);
+const requiredExternals = [
+  "react",
+  "react-dom",
+  "react/jsx-runtime",
+  "react/jsx-dev-runtime",
+  "react-dom/client",
+  "motion",
+  "motion/react",
+  "dayjs",
+  "recharts",
+];
+for (const name of requiredExternals) {
+  if (!configuredExternals.has(name)) failures.push(`tsup external 缺少 ${name}`);
+}
+
+const autoExternals = ["clsx", "tailwind-merge", "class-variance-authority"];
+for (const name of autoExternals) {
+  if (!(name in (pkg.dependencies ?? {}))) {
+    failures.push(`package.json dependencies 缺少 ${name}`);
+  }
+}
+
+/**
+ * 列出目录内全部文件
+ * @param {string} dir 目录绝对路径
+ * @returns {string[]} 文件绝对路径列表
+ */
+function listFiles(dir) {
+  if (!existsSync(dir)) return [];
+  const files = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const target = resolve(dir, entry.name);
+    if (entry.isDirectory()) files.push(...listFiles(target));
+    else if (entry.isFile()) files.push(target);
+  }
+  return files;
+}
+
+/**
+ * 取裸模块说明符对应的包名（支持 scoped 包与子路径）
+ * @param {string} specifier 模块说明符
+ * @returns {string} 包名
+ */
+function packageRoot(specifier) {
+  if (!specifier.startsWith("@")) return specifier.split("/")[0];
+  return specifier.split("/").slice(0, 2).join("/");
+}
+
+const bareSpecifiers = new Set();
+for (const file of listFiles(resolve(root, "dist"))) {
+  if (!/\.(?:js|cjs)$/.test(file)) continue;
+  const code = readFileSync(file, "utf8");
+  for (const pattern of [
+    /^(?:import|export)\s+(?:[^;'"]*?\sfrom\s+)?['"]([^'"]+)['"]/gm,
+    /\brequire\(\s*['"]([^'"]+)['"]\s*\)/g,
+  ]) {
+    for (const match of code.matchAll(pattern)) {
+      const specifier = match[1];
+      if (!specifier.startsWith(".") && !specifier.startsWith("/")) {
+        bareSpecifiers.add(specifier);
+      }
+    }
+  }
+}
+
+const allowedRoots = new Set([
+  ...Object.keys(pkg.dependencies ?? {}),
+  ...Object.keys(pkg.peerDependencies ?? {}),
+]);
+for (const specifier of bareSpecifiers) {
+  if (!allowedRoots.has(packageRoot(specifier))) {
+    failures.push(`产物出现未声明的外部依赖：${specifier}`);
+  }
+}
+
+const expectedEmitted = [
+  "react",
+  "react-dom",
+  "react/jsx-runtime",
+  "motion/react",
+  "dayjs",
+  "recharts",
+  ...autoExternals,
+];
+for (const name of expectedEmitted) {
+  if (!bareSpecifiers.has(name)) {
+    failures.push(`产物未以裸模块导入 ${name}，可能已被内联`);
+  }
+}
+
+const sideEffects = pkg.sideEffects;
+if (
+  !Array.isArray(sideEffects) ||
+  sideEffects.length === 0 ||
+  !sideEffects.every((entry) => typeof entry === "string" && entry.endsWith(".css"))
+) {
+  failures.push("package.json sideEffects 只应列 CSS");
+}
+
 if (failures.length) {
   console.error(failures.join("\n"));
   process.exit(1);
@@ -137,6 +242,51 @@ for (const entry of ["index.js", "components/time/index.js", "components/time-pi
 if (failures.length) {
   console.error(failures.join("\n"));
   process.exit(1);
+}
+
+/**
+ * 计算目标文件或目录的字节数
+ * @param {string} target 文件或目录绝对路径
+ * @returns {number} 字节数；不存在时为 0
+ */
+function sizeOf(target) {
+  if (!existsSync(target)) return 0;
+  const stats = statSync(target);
+  if (stats.isFile()) return stats.size;
+  return readdirSync(target).reduce((sum, name) => sum + sizeOf(resolve(target, name)), 0);
+}
+
+/**
+ * 计算 dist 根级 JavaScript 文件总字节数
+ * @returns {number} 字节数
+ */
+function rootJsBytes() {
+  const distDir = resolve(root, "dist");
+  if (!existsSync(distDir)) return 0;
+  return readdirSync(distDir, { withFileTypes: true })
+    .filter((entry) => entry.isFile() && entry.name.endsWith(".js"))
+    .reduce((sum, entry) => sum + statSync(resolve(distDir, entry.name)).size, 0);
+}
+
+// 体积门禁：只告警不阻断发布，阈值随有意增长同步上调
+const sizeBudgets = [
+  {
+    label: "dist/index.cjs",
+    bytes: sizeOf(resolve(root, "dist/index.cjs")),
+    limit: 1_200_000,
+  },
+  {
+    label: "dist/styles.standalone.css",
+    bytes: sizeOf(resolve(root, "dist/styles.standalone.css")),
+    limit: 170_000,
+  },
+  { label: "根级 JS 总和", bytes: rootJsBytes(), limit: 1_900_000 },
+  { label: "dist 总和", bytes: sizeOf(resolve(root, "dist")), limit: 3_800_000 },
+];
+for (const { label, bytes, limit } of sizeBudgets) {
+  if (bytes > limit) {
+    console.warn(`体积超阈值（仅告警）：${label} ${bytes} > ${limit} 字节`);
+  }
 }
 
 console.log(

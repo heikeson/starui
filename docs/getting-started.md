@@ -150,6 +150,16 @@ import { Button, Card } from "@heikeson/starui";
   `import { pixelStylePack } from "@heikeson/starui/style-packs/pixel"` 后，将
   `pixelStylePack` 传给 `packs` 或调用 `register()`，该材质包的 CSS、令牌和 32 枚字形才进入应用。
 
+### 重依赖清单
+
+以下是会带入运行时重依赖的组件，选择子路径导入时可据此评估体积：
+
+| 依赖 | 引入它的组件 | 对宿主的影响 |
+|---|---|---|
+| `recharts` | 仅 `chart`（`AreaChart`/`BarChart`/`Chart`/`LineChart`/`PieChart`/`RadarChart`） | 走 `@heikeson/starui/chart` 子路径 + ESM tree-shaking，不用图表则不进最终 bundle |
+| `motion` | 25 个组件：`anchor`、`back-top`、`button`、`calendar`、`card`、`carousel`、`chart`、`command`、`context-menu`、`form-section`、`image`、`lens`、`page-transition`、`popover`、`qr-code`、`select`、`share-poster`、`sortable`、`sortable-board`、`split-pane`、`swap-transition`、`switch`、`tabs`、`theme-toggle`、`toast` | 覆盖面广，几乎无法避开 |
+| `dayjs` | `date-picker`、`date-time-picker`、`time`、`time-picker`、`src/lib/date.ts` | 插件与 locale 均为局部注册：`time.tsx` 用 `relativeTime` + `zh-cn`，`time-picker.tsx` 用 `customParseFormat`，入口层无全量注册 |
+
 ## 6. 服务端组件（RSC）注意
 
 带状态的组件（`Switch`、`Tabs`、`Dialog`、`Toast`、`Avatar`）文件首行有 `"use client"`，可以直接在 RSC 里作为客户端边界引入；纯展示组件（`Button`、`Card`、`Badge`、`Skeleton`、`Separator`、`Progress`）不带指令，可在服务端渲染。
