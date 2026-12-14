@@ -1,5 +1,7 @@
 # StarUI
 
+[English](./README.en.md)
+
 React 18.2+ 的组件库。令牌驱动、默认样式不含 Preflight、不绑定任意路由或状态库；Tailwind v4 可选。
 
 - **定位**：**自用**组件包，只服务作者自有项目（如 `blog-heikeson2026`），不追求替代任何通用组件库；需要完整组件清单、官方文档与长期支持时，请直接用[原项目](#实现来源与许可)。
@@ -544,7 +546,7 @@ starui/
 - [变更记录](CHANGELOG.md)
 - [GitHub 仓库](https://github.com/heikeson/starui) · [问题反馈](https://github.com/heikeson/starui/issues)
 
-npm 包会包含 `README.md`、`CHANGELOG.md`、`LICENSE` 与 `docs/` 下的使用、契约、钩子、主题与弃用文档；预览站、测试与需求草稿不随包发布。
+npm 包会包含 `README.md`、`README.en.md`、`CHANGELOG.md`、`LICENSE` 与 `docs/` 下的使用、契约、钩子、主题与弃用文档；预览站、测试与需求草稿不随包发布。
 
 ### 只在本地发
 

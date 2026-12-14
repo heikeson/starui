@@ -20,6 +20,7 @@ import { DemoDetail } from "./components/demo-detail";
 import { GuidePage } from "./components/guide-page";
 import { OverviewPage } from "./components/overview-page";
 import { Sidebar } from "./components/sidebar";
+import { useI18n } from "./i18n";
 import {
   ThemeStudio,
   customAccentCss,
@@ -66,6 +67,7 @@ const WorkbenchPage = memo(function WorkbenchPage({
   onClearQuery,
   onNavigate,
 }: WorkbenchPageProps) {
+  const { isEn, t } = useI18n();
   return (
     <main className="min-w-0 flex-1 px-[var(--pg-gutter)] pb-24 pt-8">
       {activeId === OVERVIEW_ID ? (
@@ -83,13 +85,16 @@ const WorkbenchPage = memo(function WorkbenchPage({
       ) : (
         <div className="flex flex-col items-start gap-4 rounded-[var(--star-radius-lg)] border border-dashed border-[var(--star-border-strong)] bg-[var(--star-surface)] px-6 py-16">
           <p className="text-sm font-medium text-[var(--star-fg)]">
-            没有匹配「{query.trim()}」的组件
+            {isEn ? `No components match "${query.trim()}"` : `没有匹配「${query.trim()}」的组件`}
           </p>
           <p className="max-w-sm text-xs leading-relaxed text-[var(--star-fg-2)]">
-            试试「按钮」「输入」「动效」这类关键词，或清空搜索后从左侧挑一个。
+            {t(
+              "试试「按钮」「输入」「动效」这类关键词，或清空搜索后从左侧挑一个。",
+              "Try keywords like “button”, “input” or “motion”, or clear the search and pick from the sidebar.",
+            )}
           </p>
           <Button variant="outline" size="sm" onClick={onClearQuery}>
-            清空搜索
+            {t("清空搜索", "Clear search")}
           </Button>
         </div>
       )}
@@ -185,6 +190,7 @@ function GitHubIcon() {
  */
 export function App() {
   const { packs } = useStylePacks();
+  const { t, isEn, toggleLang } = useI18n();
   const [theme, setTheme] = useState<ThemeToggleTheme>(readTheme);
   const [palette, setPalette] = useState<PaletteSelection>(readPalette);
   const [customAccent, setCustomAccent] = useState(readAccent);
@@ -305,7 +311,7 @@ export function App() {
   const visible = useMemo(() => {
     if (!keyword) return demos;
     return demos.filter((item) =>
-      `${item.name} ${item.id} ${item.summary}`.toLowerCase().includes(keyword),
+      `${item.name} ${item.id} ${item.summary} ${item.summaryEn}`.toLowerCase().includes(keyword),
     );
   }, [keyword]);
 
@@ -432,7 +438,7 @@ export function App() {
             <button
               type="button"
               onClick={() => setNavOpen(true)}
-              aria-label="打开组件导航"
+              aria-label={t("打开组件导航", "Open component navigation")}
               aria-expanded={navOpen}
               className="inline-flex size-8 shrink-0 items-center justify-center rounded-[8px] text-[var(--star-fg-2)] transition-colors hover:bg-[var(--star-surface-2)] hover:text-[var(--star-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)] lg:hidden"
             >
@@ -443,7 +449,7 @@ export function App() {
               <button
                 type="button"
                 onClick={() => navigate(OVERVIEW_ID)}
-                aria-label="返回 StarUI 组件概览"
+                aria-label={t("返回 StarUI 组件概览", "Back to StarUI overview")}
                 className="grid size-8 shrink-0 place-items-center rounded-[10px] bg-[var(--star-fg)] text-[13px] font-semibold text-[var(--star-bg)] transition-transform duration-[var(--star-duration)] hover:scale-[1.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
               >
                 S
@@ -451,21 +457,32 @@ export function App() {
               <span className="hidden min-w-0 flex-col leading-tight sm:flex">
                 <span className="truncate text-sm font-semibold text-[var(--star-fg)]">StarUI</span>
                 <span className="truncate text-[11px] tracking-wide text-[var(--star-fg-3)]">
-                  {import.meta.env.DEV ? "Playground · 组件预览" : "组件目录 · 预览站"}
+                  {import.meta.env.DEV
+                    ? t("Playground · 组件预览", "Playground · Component Preview")
+                    : t("组件目录 · 预览站", "Component Catalog · Preview")}
                 </span>
               </span>
             </div>
 
             <div className="ml-auto flex items-center gap-2">
               <span className="hidden text-[11px] tabular-nums text-[var(--star-fg-3)] xl:block">
-                {visible.length}/{demos.length} 个组件
+                {visible.length}/{demos.length} {t("个组件", "components")}
               </span>
+              <button
+                type="button"
+                onClick={toggleLang}
+                aria-label={isEn ? "Switch to Chinese" : "Switch to English"}
+                title={isEn ? "Switch to Chinese" : "切换到英文"}
+                className="inline-flex h-8 items-center rounded-[8px] border border-[var(--star-border)] bg-[var(--star-surface)] px-2.5 text-[11px] font-semibold text-[var(--star-fg-2)] transition-colors hover:bg-[var(--star-surface-2)] hover:text-[var(--star-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
+              >
+                {isEn ? "中" : "EN"}
+              </button>
               <a
                 href="https://github.com/heikeson/starui"
                 target="_blank"
                 rel="noreferrer"
-                aria-label="在 GitHub 查看 StarUI 源码"
-                title="GitHub 仓库"
+                aria-label={t("在 GitHub 查看 StarUI 源码", "View StarUI source on GitHub")}
+                title={t("GitHub 仓库", "GitHub repository")}
                 className="inline-flex h-8 items-center gap-1.5 rounded-[8px] border border-[var(--star-border)] bg-[var(--star-surface)] px-2.5 text-[11px] font-medium text-[var(--star-fg-2)] transition-colors hover:bg-[var(--star-surface-2)] hover:text-[var(--star-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
               >
                 <GitHubIcon />
@@ -530,7 +547,7 @@ export function App() {
             >
               <motion.button
                 type="button"
-                aria-label="关闭组件导航"
+                aria-label={t("关闭组件导航", "Close component navigation")}
                 onClick={() => setNavOpen(false)}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
@@ -550,11 +567,13 @@ export function App() {
                 className="pg-drawer absolute inset-y-0 left-0 flex flex-col border-r border-[var(--star-border)] bg-[var(--star-bg)] shadow-[var(--star-shadow-float)]"
               >
                 <div className="flex h-[var(--pg-header-h)] shrink-0 items-center justify-between border-b border-[var(--star-border)] px-4">
-                  <span className="text-sm font-semibold text-[var(--star-fg)]">组件导航</span>
+                  <span className="text-sm font-semibold text-[var(--star-fg)]">
+                    {t("组件导航", "Component navigation")}
+                  </span>
                   <button
                     type="button"
                     onClick={() => setNavOpen(false)}
-                    aria-label="关闭"
+                    aria-label={t("关闭", "Close")}
                     className="inline-flex size-7 items-center justify-center rounded-[8px] text-[var(--star-fg-3)] transition-colors hover:bg-[var(--star-surface-2)] hover:text-[var(--star-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
                   >
                     ×

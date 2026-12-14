@@ -10,6 +10,7 @@ import {
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import componentApis, { type ComponentApi } from "virtual:star-api";
 import componentExports from "virtual:star-exports";
+import { useI18n } from "../i18n";
 import { groupLabel, loadDemo, loadDemoCode, type DemoEntry } from "../registry";
 import { describeCapabilities } from "./component-capabilities";
 import type { ViewportId } from "./viewport-switch";
@@ -82,6 +83,7 @@ export function DemoDetail({
   next,
   onNavigate,
 }: DemoDetailProps) {
+  const { lang, isEn, t } = useI18n();
   const Demo = useMemo(() => lazy(() => loadDemo(entry)), [entry]);
   const [code, setCode] = useState<string | null>(null);
   const [codeLoading, setCodeLoading] = useState(false);
@@ -134,7 +136,7 @@ export function DemoDetail({
 
   const apiFieldCount =
     api?.sections.reduce((count, section) => count + section.fields.length, 0) ?? 0;
-  const capabilities = describeCapabilities(api);
+  const capabilities = describeCapabilities(api, lang);
   const apiKeyword = apiQuery.trim().toLowerCase();
   const filteredSections = api
     ? api.sections
@@ -170,29 +172,34 @@ export function DemoDetail({
         size="lg"
         headingLevel={1}
         breadcrumbs={
-          <nav aria-label="当前位置" className="flex items-center gap-2">
+          <nav aria-label={t("当前位置", "Breadcrumb")} className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => onNavigate("overview")}
-              title="返回组件概览"
+              title={t("返回组件概览", "Back to component overview")}
               className="rounded-full border border-[var(--star-border)] px-2.5 py-1 transition-colors hover:bg-[var(--star-surface-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
             >
-              {groupLabel(entry.group)}
+              {groupLabel(entry.group, lang)}
             </button>
             <span aria-hidden="true">/</span>
             <code className="font-mono">{entry.id}</code>
           </nav>
         }
         title={entry.name}
-        description={entry.summary}
+        description={isEn ? entry.summaryEn : entry.summary}
         meta={
           <>
             <span className="rounded-full border border-[var(--star-border)] px-2 py-0.5">
-              {lineCount === undefined ? "源码按需加载" : `${lineCount} 行源码`}
+              {lineCount === undefined
+                ? t("源码按需加载", "Source loaded on demand")
+                : t(`${lineCount} 行源码`, `${lineCount} lines`)}
             </span>
             {api ? (
               <span className="rounded-full border border-[var(--star-border)] px-2 py-0.5 tabular-nums">
-                {api.sections.length} 组 API · {apiFieldCount} 项
+                {t(
+                  `${api.sections.length} 组 API · ${apiFieldCount} 项`,
+                  `${api.sections.length} API groups · ${apiFieldCount} items`,
+                )}
               </span>
             ) : null}
             {import.meta.env.DEV ? (
@@ -201,7 +208,7 @@ export function DemoDetail({
                   aria-hidden="true"
                   className="size-1.5 rounded-full bg-[var(--star-success)]"
                 />
-                HMR 已连接
+                {t("HMR 已连接", "HMR connected")}
               </span>
             ) : (
               <span className="inline-flex items-center gap-1.5">
@@ -209,7 +216,7 @@ export function DemoDetail({
                   aria-hidden="true"
                   className="size-1.5 rounded-full bg-[var(--star-primary)]"
                 />
-                静态清单
+                {t("静态清单", "Static manifest")}
               </span>
             )}
           </>
@@ -217,16 +224,16 @@ export function DemoDetail({
       />
 
       <nav
-        aria-label="页内导航"
+        aria-label={t("页内导航", "On this page")}
         className="flex flex-wrap items-center gap-1.5 rounded-[var(--star-radius-md)] border border-[var(--star-border)] bg-[var(--star-surface-2)] px-2 py-1.5"
       >
         <span className="px-1 text-[10px] uppercase tracking-[0.14em] text-[var(--star-fg-3)]">
           Jump
         </span>
         {[
-          ["component-intro", "介绍"],
-          ["component-preview", "预览"],
-          ["component-inspector", "API / 源码"],
+          ["component-intro", t("介绍", "Intro")],
+          ["component-preview", t("预览", "Preview")],
+          ["component-inspector", t("API / 源码", "API / Source")],
         ].map(([id, label]) => (
           <button
             key={id}
@@ -238,7 +245,9 @@ export function DemoDetail({
           </button>
         ))}
         <span className="ml-auto hidden px-1 text-[10px] tabular-nums text-[var(--star-fg-3)] sm:block">
-          {api ? `${apiFieldCount} 项属性` : "API 待补"}
+          {api
+            ? t(`${apiFieldCount} 项属性`, `${apiFieldCount} props`)
+            : t("API 待补", "API pending")}
         </span>
       </nav>
 
@@ -255,16 +264,23 @@ export function DemoDetail({
             id="component-intro-heading"
             className="mt-1 text-base font-semibold text-[var(--star-fg)]"
           >
-            组件介绍
+            {t("组件介绍", "Component intro")}
           </h2>
           <p className="mt-2 break-words text-xs leading-relaxed text-[var(--star-fg-2)]">
-            {entry.summary}
+            {isEn ? entry.summaryEn : entry.summary}
           </p>
           <p className="mt-2 text-[11px] leading-relaxed text-[var(--star-fg-3)]">
-            属于「{groupLabel(entry.group)}」分组。
+            {isEn
+              ? `Part of the "${groupLabel(entry.group, lang)}" group. `
+              : `属于「${groupLabel(entry.group, lang)}」分组。`}
             {api
-              ? `当前公开 ${apiFieldCount} 项可编程属性，下面按语义归纳主要能力。`
-              : "预览、API 与源码使用同一份实现，补充 Props 后说明会自动出现。"}
+              ? isEn
+                ? `It exposes ${apiFieldCount} programmable props; the main capabilities are grouped below.`
+                : `当前公开 ${apiFieldCount} 项可编程属性，下面按语义归纳主要能力。`
+              : t(
+                  "预览、API 与源码使用同一份实现，补充 Props 后说明会自动出现。",
+                  "Preview, API and source share one implementation; the summary appears automatically once Props are documented.",
+                )}
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <code className="min-w-0 flex-1 break-all rounded-[var(--star-radius-xs)] bg-[var(--star-surface-2)] px-2 py-1 font-mono text-[11px] leading-5 text-[var(--star-fg-2)]">
@@ -272,9 +288,9 @@ export function DemoDetail({
             </code>
             <CopyButton
               text={importStatement(entry.id)}
-              label="复制"
-              copiedLabel="已复制"
-              failedLabel="失败"
+              label={t("复制", "Copy")}
+              copiedLabel={t("已复制", "Copied")}
+              failedLabel={t("失败", "Failed")}
               compact
               variant="ghost"
               size="sm"
@@ -286,7 +302,9 @@ export function DemoDetail({
           <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--star-fg-3)]">
             Feature Map
           </p>
-          <h2 className="mt-1 text-base font-semibold text-[var(--star-fg)]">功能概览</h2>
+          <h2 className="mt-1 text-base font-semibold text-[var(--star-fg)]">
+            {t("功能概览", "Feature map")}
+          </h2>
           {capabilities.length ? (
             <ul className="mt-3 flex flex-col gap-2">
               {capabilities.map((capability) => (
@@ -303,7 +321,10 @@ export function DemoDetail({
             </ul>
           ) : (
             <p className="mt-3 text-xs leading-relaxed text-[var(--star-fg-3)]">
-              该组件还没有可提取的 Props 类型。
+              {t(
+                "该组件还没有可提取的 Props 类型。",
+                "No extractable Props type has been found for this component yet.",
+              )}
             </p>
           )}
         </div>
@@ -311,7 +332,7 @@ export function DemoDetail({
 
       <section
         id="component-preview"
-        aria-label={`${entry.name} 预览`}
+        aria-label={t(`${entry.name} 预览`, `${entry.name} preview`)}
         className="scroll-mt-24 overflow-hidden rounded-[var(--star-radius-lg)] border border-[var(--star-border)] bg-[var(--star-surface)] shadow-[var(--star-shadow-card)]"
       >
         <div className="flex min-h-10 flex-wrap items-center gap-2 border-b border-[var(--star-border)] px-3 py-2">
@@ -328,7 +349,7 @@ export function DemoDetail({
           </code>
           <span className="ml-auto inline-flex items-center gap-1.5 text-[10px] tabular-nums text-[var(--star-fg-3)]">
             <span aria-hidden="true" className="size-1.5 rounded-full bg-[var(--star-primary)]" />
-            {viewport === "full" ? "全宽" : `${viewport}px`}
+            {viewport === "full" ? t("全宽", "Full width") : `${viewport}px`}
           </span>
         </div>
 
@@ -347,7 +368,7 @@ export function DemoDetail({
             <Suspense
               fallback={
                 <div className="px-6 py-16 text-center text-sm text-[var(--star-fg-3)]">
-                  正在加载预览…
+                  {t("正在加载预览…", "Loading preview…")}
                 </div>
               }
             >
@@ -359,7 +380,7 @@ export function DemoDetail({
 
       <section
         id="component-inspector"
-        aria-label={`${entry.name} 源码与 API`}
+        aria-label={t(`${entry.name} 源码与 API`, `${entry.name} source and API`)}
         className="scroll-mt-24 overflow-hidden rounded-[var(--star-radius-lg)] border border-[var(--star-border)] bg-[var(--star-surface)]"
       >
         <Tabs
@@ -377,7 +398,7 @@ export function DemoDetail({
                 Inspector
               </span>
               <span className="hidden text-[10px] text-[var(--star-fg-3)] sm:inline">
-                类型定义自动同步
+                {t("类型定义自动同步", "Types synced automatically")}
               </span>
             </div>
             <TabsList className="ml-auto max-sm:w-full border-0">
@@ -386,7 +407,7 @@ export function DemoDetail({
                 {api ? <span className="ml-1.5 tabular-nums text-[var(--star-fg-3)]">{apiFieldCount}</span> : null}
               </TabsTrigger>
               <TabsTrigger value="source">
-                源码
+                {t("源码", "Source")}
                 {lineCount !== undefined ? (
                   <span className="ml-1.5 tabular-nums text-[var(--star-fg-3)]">{lineCount}</span>
                 ) : null}
@@ -399,17 +420,22 @@ export function DemoDetail({
               <>
                 <div className="flex flex-wrap items-center gap-2 border-b border-[var(--star-border)] px-4 py-2">
                   <label className="relative flex h-8 min-w-0 flex-1 items-center sm:max-w-xs">
-                    <span className="sr-only">筛选 API 字段</span>
+                    <span className="sr-only">{t("筛选 API 字段", "Filter API fields")}</span>
                     <input
                       type="search"
                       value={apiQuery}
                       onChange={(event) => setApiQuery(event.target.value)}
-                      placeholder="筛选属性、类型或说明"
+                      placeholder={t("筛选属性、类型或说明", "Filter props, types or descriptions")}
                       className="h-8 w-full rounded-[var(--star-radius-sm)] border border-[var(--star-border)] bg-[var(--star-surface)] px-2.5 text-[11px] text-[var(--star-fg)] placeholder:text-[var(--star-fg-3)] focus-visible:border-[var(--star-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
                     />
                   </label>
                   <span className="text-[10px] tabular-nums text-[var(--star-fg-3)]">
-                    {apiKeyword ? `${filteredFieldCount} / ${apiFieldCount} 项` : `${apiFieldCount} 项`}
+                    {apiKeyword
+                      ? t(
+                          `${filteredFieldCount} / ${apiFieldCount} 项`,
+                          `${filteredFieldCount} / ${apiFieldCount} items`,
+                        )
+                      : t(`${apiFieldCount} 项`, `${apiFieldCount} items`)}
                   </span>
                   {apiKeyword ? (
                     <button
@@ -417,7 +443,7 @@ export function DemoDetail({
                       onClick={() => setApiQuery("")}
                       className="rounded-full px-2 py-0.5 text-[10px] text-[var(--star-fg-3)] transition-colors hover:bg-[var(--star-surface-2)] hover:text-[var(--star-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
                     >
-                      清空
+                      {t("清空", "Clear")}
                     </button>
                   ) : null}
                 </div>
@@ -435,7 +461,7 @@ export function DemoDetail({
                             {section.name}
                           </code>
                           <span className="text-[10px] tabular-nums text-[var(--star-fg-3)]">
-                            {section.fields.length} 项
+                            {t(`${section.fields.length} 项`, `${section.fields.length} items`)}
                           </span>
                           {section.inherits.length ? (
                             <span className="w-full break-words text-[10px] text-[var(--star-fg-3)]">
@@ -461,7 +487,7 @@ export function DemoDetail({
                                       : "bg-[var(--star-surface-2)] text-[var(--star-fg-3)]",
                                   )}
                                 >
-                                  {field.required ? "必填" : "可选"}
+                                  {field.required ? t("必填", "Required") : t("可选", "Optional")}
                                 </span>
                               </div>
                               <code className="mt-1.5 block break-words font-mono text-[10px] leading-relaxed text-[var(--star-fg-2)]">
@@ -469,7 +495,7 @@ export function DemoDetail({
                               </code>
                               {field.defaultValue ? (
                                 <p className="mt-1 break-words text-[10px] leading-relaxed text-[var(--star-fg-3)]">
-                                  默认{" "}
+                                  {t("默认", "Default")}{" "}
                                   <code className="font-mono">{field.defaultValue}</code>
                                 </p>
                               ) : null}
@@ -486,7 +512,10 @@ export function DemoDetail({
                     </div>
                   ) : (
                     <p className="text-[11px] leading-relaxed text-[var(--star-fg-3)]">
-                      没有匹配「{apiQuery.trim()}」的字段。
+                      {t(
+                        `没有匹配「${apiQuery.trim()}」的字段。`,
+                        `No fields match "${apiQuery.trim()}".`,
+                      )}
                     </p>
                   )}
                 </div>
@@ -498,11 +527,11 @@ export function DemoDetail({
                   <table className="w-full min-w-[46rem] border-collapse text-left text-xs">
                     <thead>
                       <tr className="sticky top-0 z-10 bg-[var(--star-surface-2)] text-[10px] uppercase tracking-[0.12em] text-[var(--star-fg-3)]">
-                        <th className="w-40 px-4 py-2 font-medium">属性</th>
-                        <th className="w-64 px-4 py-2 font-medium">类型</th>
-                        <th className="w-16 px-4 py-2 font-medium">必填</th>
-                        <th className="w-28 px-4 py-2 font-medium">默认</th>
-                        <th className="px-4 py-2 font-medium">说明</th>
+                        <th className="w-40 px-4 py-2 font-medium">{t("属性", "Prop")}</th>
+                        <th className="w-64 px-4 py-2 font-medium">{t("类型", "Type")}</th>
+                        <th className="w-16 px-4 py-2 font-medium">{t("必填", "Required")}</th>
+                        <th className="w-28 px-4 py-2 font-medium">{t("默认", "Default")}</th>
+                        <th className="px-4 py-2 font-medium">{t("说明", "Description")}</th>
                       </tr>
                     </thead>
                     {filteredSections.map((section) => (
@@ -545,7 +574,7 @@ export function DemoDetail({
                                     : "bg-[var(--star-surface-2)] text-[var(--star-fg-3)]",
                                 )}
                               >
-                                {field.required ? "是" : "否"}
+                                {field.required ? t("是", "Yes") : t("否", "No")}
                               </span>
                             </td>
                             <td className="px-4 py-2.5">
@@ -567,24 +596,43 @@ export function DemoDetail({
                   </table>
                   {filteredSections.length === 0 ? (
                     <p className="px-4 py-6 text-[11px] text-[var(--star-fg-3)]">
-                      没有匹配「{apiQuery.trim()}」的字段。
+                      {t(
+                        `没有匹配「${apiQuery.trim()}」的字段。`,
+                        `No fields match "${apiQuery.trim()}".`,
+                      )}
                     </p>
                   ) : null}
                 </div>
                 <p className="border-t border-[var(--star-border)] px-4 py-3 text-[10px] leading-relaxed text-[var(--star-fg-3)]">
                   {api.nativeProps
-                    ? "未列出的原生 DOM 属性会继续透传；表格内容由 TSX 类型定义自动生成。"
-                    : "表格内容由 TSX 类型定义自动生成；受控属性请与对应回调成对使用。"}
+                    ? t(
+                        "未列出的原生 DOM 属性会继续透传；表格内容由 TSX 类型定义自动生成。",
+                        "Unlisted native DOM attributes are forwarded; the table is generated from TSX types.",
+                      )
+                    : t(
+                        "表格内容由 TSX 类型定义自动生成；受控属性请与对应回调成对使用。",
+                        "The table is generated from TSX types; pair controlled props with their callbacks.",
+                      )}
                 </p>
               </>
             ) : (
               <div className="px-4 py-8">
                 <p className="text-xs font-medium text-[var(--star-fg-2)]">
-                  没有读到 <code className="font-mono">{entry.id}</code> 的 *Props 类型。
+                  {isEn ? (
+                    <>
+                      No *Props type was found for <code className="font-mono">{entry.id}</code>.
+                    </>
+                  ) : (
+                    <>
+                      没有读到 <code className="font-mono">{entry.id}</code> 的 *Props 类型。
+                    </>
+                  )}
                 </p>
                 <p className="mt-1 text-[11px] leading-relaxed text-[var(--star-fg-3)]">
-                  已尝试静态清单与实时接口。若源码刚新增 Props，请刷新页面；仍在运行旧 dev
-                  server 时重启一次即可重新生成清单。
+                  {t(
+                    "已尝试静态清单与实时接口。若源码刚新增 Props，请刷新页面；仍在运行旧 dev server 时重启一次即可重新生成清单。",
+                    "Both the static manifest and the live endpoint were checked. Refresh the page if Props were just added; restart an older dev server to regenerate the manifest.",
+                  )}
                 </p>
               </div>
             )}
@@ -598,9 +646,13 @@ export function DemoDetail({
               <CopyButton
                 text={code ?? ""}
                 disabled={!code}
-                label={codeLoading ? "读取中" : "复制源码"}
-                copiedLabel="已复制"
-                failedLabel="复制失败"
+                label={
+                  codeLoading
+                    ? t("读取中", "Loading")
+                    : t("复制源码", "Copy source")
+                }
+                copiedLabel={t("已复制", "Copied")}
+                failedLabel={t("复制失败", "Copy failed")}
                 compact
                 variant="ghost"
                 size="sm"
@@ -614,10 +666,16 @@ export function DemoDetail({
               <code>
                 {code ??
                   (codeLoading
-                    ? "正在加载源码…"
+                    ? t("正在加载源码…", "Loading source…")
                     : codeError
-                      ? "源码加载失败。重新打开源码标签可重试。"
-                      : "切换到源码标签后加载。")}
+                      ? t(
+                          "源码加载失败。重新打开源码标签可重试。",
+                          "Failed to load source. Reopen the Source tab to retry.",
+                        )
+                      : t(
+                          "切换到源码标签后加载。",
+                          "Loaded when the Source tab is opened.",
+                        ))}
               </code>
             </pre>
           </TabsContent>

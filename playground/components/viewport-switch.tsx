@@ -1,4 +1,5 @@
 import { cn } from "@heikeson/starui";
+import { useI18n } from "../i18n";
 
 /** 预览宽度档位：前三档为像素值，full 为不限宽 */
 export type ViewportId = "320" | "768" | "1024" | "full";
@@ -8,22 +9,23 @@ interface ViewportSwitchProps {
   onChange: (value: ViewportId) => void;
 }
 
-const OPTIONS: { value: ViewportId; label: string; title: string }[] = [
-  { value: "320", label: "320", title: "窄屏 320px" },
-  { value: "768", label: "768", title: "平板 768px" },
-  { value: "1024", label: "1024", title: "桌面 1024px" },
-  { value: "full", label: "全宽", title: "撑满预览区" },
-];
-
 /** 视口切换：只改预览容器的 max-width，不缩放、不改 iframe */
 export function ViewportSwitch({ value, onChange }: ViewportSwitchProps) {
+  const { t } = useI18n();
+  const options: { value: ViewportId; label: string; title: string }[] = [
+    { value: "320", label: "320", title: t("窄屏 320px", "Narrow 320px") },
+    { value: "768", label: "768", title: t("平板 768px", "Tablet 768px") },
+    { value: "1024", label: "1024", title: t("桌面 1024px", "Desktop 1024px") },
+    { value: "full", label: t("全宽", "Full"), title: t("撑满预览区", "Fill preview area") },
+  ];
+
   return (
     <div
       role="group"
-      aria-label="预览视口宽度"
+      aria-label={t("预览视口宽度", "Preview viewport width")}
       className="hidden items-center gap-0.5 rounded-full border border-[var(--star-border)] bg-[var(--star-surface)] p-0.5 md:flex"
     >
-      {OPTIONS.map((option) => {
+      {options.map((option) => {
         const active = value === option.value;
         return (
           <button

@@ -6,6 +6,7 @@ import {
   StylePackProvider,
 } from "@heikeson/starui";
 import { App } from "./app";
+import { LanguageProvider } from "./i18n";
 import "./styles.css";
 
 const container = document.getElementById("root");
@@ -16,10 +17,12 @@ if (!container) {
 
 createRoot(container).render(
   <StrictMode>
-    <StylePackProvider packs={BUILTIN_STYLE_PACKS}>
-      <CodeStyleProvider>
-        <App />
-      </CodeStyleProvider>
-    </StylePackProvider>
+    <LanguageProvider>
+      <StylePackProvider packs={BUILTIN_STYLE_PACKS}>
+        <CodeStyleProvider>
+          <App />
+        </CodeStyleProvider>
+      </StylePackProvider>
+    </LanguageProvider>
   </StrictMode>,
 );

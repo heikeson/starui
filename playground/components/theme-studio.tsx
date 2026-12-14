@@ -15,6 +15,7 @@ import {
   cn,
 } from "@heikeson/starui";
 import { blueprintStylePack } from "../style-packs/blueprint";
+import { useI18n } from "../i18n";
 
 /** 预览页支持的配色选择 */
 export type PaletteSelection = StarPaletteName | "custom";
@@ -44,23 +45,26 @@ interface ThemeStudioProps {
   className?: string;
 }
 
-const SHAPE_META: Record<StarShape, { label: string; hint: string; preview: string }> = {
-  default: { label: "默认", hint: "7 / 10 / 14", preview: "10px" },
-  sharp: { label: "硬朗", hint: "3 / 5 / 7", preview: "5px" },
-  soft: { label: "柔和", hint: "10 / 14 / 20", preview: "14px" },
+const SHAPE_META: Record<
+  StarShape,
+  { label: string; labelEn: string; hint: string; preview: string }
+> = {
+  default: { label: "默认", labelEn: "Default", hint: "7 / 10 / 14", preview: "10px" },
+  sharp: { label: "硬朗", labelEn: "Sharp", hint: "3 / 5 / 7", preview: "5px" },
+  soft: { label: "柔和", labelEn: "Soft", hint: "10 / 14 / 20", preview: "14px" },
 };
 
 const PALETTE_META: Record<
   StarPaletteName,
-  { label: string; hint: string }
+  { label: string; labelEn: string; hint: string; hintEn: string }
 > = {
-  teal: { label: "青瓷", hint: "默认" },
-  indigo: { label: "靛蓝", hint: "冷静" },
-  amber: { label: "琥珀", hint: "温暖" },
-  rose: { label: "玫瑰", hint: "醒目" },
-  forest: { label: "森林", hint: "自然" },
-  ocean: { label: "海蓝", hint: "清爽" },
-  graphite: { label: "石墨", hint: "中性" },
+  teal: { label: "青瓷", labelEn: "Teal", hint: "默认", hintEn: "Default" },
+  indigo: { label: "靛蓝", labelEn: "Indigo", hint: "冷静", hintEn: "Calm" },
+  amber: { label: "琥珀", labelEn: "Amber", hint: "温暖", hintEn: "Warm" },
+  rose: { label: "玫瑰", labelEn: "Rose", hint: "醒目", hintEn: "Bold" },
+  forest: { label: "森林", labelEn: "Forest", hint: "自然", hintEn: "Natural" },
+  ocean: { label: "海蓝", labelEn: "Ocean", hint: "清爽", hintEn: "Fresh" },
+  graphite: { label: "石墨", labelEn: "Graphite", hint: "中性", hintEn: "Neutral" },
 };
 
 const HEX_PATTERN = /^#[0-9a-f]{6}$/i;
@@ -132,6 +136,7 @@ export const ThemeStudio = memo(function ThemeStudio({
   onOpenChange,
   className,
 }: ThemeStudioProps) {
+  const { isEn, t } = useI18n();
   const surfaceRef = useRef(surface);
   surfaceRef.current = surface;
   const onSurfaceChangeRef = useRef(onSurfaceChange);
@@ -145,7 +150,12 @@ export const ThemeStudio = memo(function ThemeStudio({
   const active = palette === "custom" ? undefined : PALETTE_META[palette];
   const visiblePacks = open ? packs : EMPTY_PACKS;
   const surfaceOptions = [
-    { id: "default", label: "默认", hint: "描边 + 轻投影", pack: undefined },
+    {
+      id: "default",
+      label: t("默认", "Default"),
+      hint: t("描边 + 轻投影", "Border + subtle shadow"),
+      pack: undefined,
+    },
     ...visiblePacks.map((pack) => ({
       id: pack.id,
       label: pack.label,
@@ -221,7 +231,7 @@ export const ThemeStudio = memo(function ThemeStudio({
       <button
         ref={triggerRef}
         type="button"
-        aria-label="配色方案"
+        aria-label={t("配色方案", "Color palette")}
         aria-expanded={open}
         aria-haspopup="dialog"
         aria-controls={open ? panelId : undefined}
@@ -246,7 +256,9 @@ export const ThemeStudio = memo(function ThemeStudio({
             className="size-3 rounded-full bg-[var(--star-primary)] ring-2 ring-[var(--star-primary-soft)]"
           />
         )}
-        <span className="hidden md:inline">{active?.label ?? "自定义"}</span>
+        <span className="hidden md:inline">
+          {active ? (isEn ? active.labelEn : active.label) : t("自定义", "Custom")}
+        </span>
         <span
           aria-hidden="true"
           className={cn(
@@ -263,7 +275,7 @@ export const ThemeStudio = memo(function ThemeStudio({
           <>
           <button
             type="button"
-            aria-label="关闭配色方案"
+            aria-label={t("关闭配色方案", "Close color palette")}
             aria-hidden="true"
             tabIndex={-1}
             className="fixed inset-0 z-40 cursor-default"
@@ -274,7 +286,7 @@ export const ThemeStudio = memo(function ThemeStudio({
             id={panelId}
             role="dialog"
             aria-modal="true"
-            aria-label="配色方案"
+            aria-label={t("配色方案", "Color palette")}
             tabIndex={-1}
             data-star-scroll=""
             onKeyDown={(event) => {
@@ -323,12 +335,14 @@ export const ThemeStudio = memo(function ThemeStudio({
                 <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-[var(--star-fg-3)]">
                   Palette
                 </p>
-                <p className="mt-1 text-sm font-semibold">选择组件配色</p>
+                <p className="mt-1 text-sm font-semibold">
+                  {t("选择组件配色", "Choose component palette")}
+                </p>
               </div>
               <button
                 type="button"
                 onClick={() => onOpenChange(false)}
-                aria-label="关闭"
+                aria-label={t("关闭", "Close")}
                 className="inline-flex size-7 items-center justify-center rounded-full text-[var(--star-fg-3)] transition-colors hover:bg-[var(--star-surface-2)] hover:text-[var(--star-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
               >
                 ×
@@ -366,9 +380,11 @@ export const ThemeStudio = memo(function ThemeStudio({
                         S
                       </span>
                       <span className="min-w-0">
-                        <span className="block truncate text-xs font-medium">{meta.label}</span>
+                        <span className="block truncate text-xs font-medium">
+                          {isEn ? meta.labelEn : meta.label}
+                        </span>
                         <span className="block truncate text-[9px] text-[var(--star-fg-3)]">
-                          {meta.hint}
+                          {isEn ? meta.hintEn : meta.hint}
                         </span>
                       </span>
                       {selected ? (
@@ -385,9 +401,12 @@ export const ThemeStudio = memo(function ThemeStudio({
             <div className="mt-3 border-t border-[var(--star-border)] pt-3">
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <p className="text-xs font-medium">自定义主色</p>
+                  <p className="text-xs font-medium">{t("自定义主色", "Custom accent")}</p>
                   <p className="mt-0.5 text-[9px] text-[var(--star-fg-3)]">
-                    自动生成亮暗、hover、soft 与焦点环
+                    {t(
+                      "自动生成亮暗、hover、soft 与焦点环",
+                      "Generates light/dark, hover, soft and focus ring automatically",
+                    )}
                   </p>
                 </div>
                 <div
@@ -401,7 +420,7 @@ export const ThemeStudio = memo(function ThemeStudio({
                   <input
                     type="color"
                     value={customAccent}
-                    aria-label="自定义主色"
+                    aria-label={t("自定义主色", "Custom accent")}
                     onChange={(event) => {
                       const color = normalizeAccent(event.target.value);
                       if (!color) return;
@@ -418,14 +437,17 @@ export const ThemeStudio = memo(function ThemeStudio({
 
             <div className="mt-3 border-t border-[var(--star-border)] pt-3">
               <div className="px-1">
-                <p className="text-xs font-medium">圆角风格</p>
+                <p className="text-xs font-medium">{t("圆角风格", "Corner shape")}</p>
                 <p className="mt-0.5 text-[9px] text-[var(--star-fg-3)]">
-                  预设值由样式包维护，也可以用 ThemeProvider 的 design.radius 覆盖
+                  {t(
+                    "预设值由样式包维护，也可以用 ThemeProvider 的 design.radius 覆盖",
+                    "Presets are maintained by style packs and can be overridden via ThemeProvider's design.radius",
+                  )}
                 </p>
               </div>
               <div
                 role="radiogroup"
-                aria-label="圆角风格"
+                aria-label={t("圆角风格", "Corner shape")}
                 className="mt-2 grid grid-cols-3 gap-1.5"
               >
                 {STAR_SHAPES.map((id) => {
@@ -452,7 +474,9 @@ export const ThemeStudio = memo(function ThemeStudio({
                         className="size-6 border border-[var(--star-border-strong)] bg-[var(--star-surface)]"
                         style={{ borderRadius: meta.preview }}
                       />
-                      <span className="text-[11px] font-medium">{meta.label}</span>
+                      <span className="text-[11px] font-medium">
+                        {isEn ? meta.labelEn : meta.label}
+                      </span>
                       <span className="text-[9px] tabular-nums text-[var(--star-fg-3)]">
                         {meta.hint}
                       </span>
@@ -464,14 +488,17 @@ export const ThemeStudio = memo(function ThemeStudio({
 
             <div className="mt-3 border-t border-[var(--star-border)] pt-3">
               <div className="px-1">
-                <p className="text-xs font-medium">表面风格</p>
+                <p className="text-xs font-medium">{t("表面风格", "Surface style")}</p>
                 <p className="mt-0.5 text-[9px] text-[var(--star-fg-3)]">
-                  样式包绘制纸纹、墨线、网格与角标，并接管对应组件的描边与圆角
+                  {t(
+                    "样式包绘制纸纹、墨线、网格与角标，并接管对应组件的描边与圆角",
+                    "Style packs draw paper, ink, grids and corner marks, and take over component borders and radii",
+                  )}
                 </p>
               </div>
               <div
                 role="radiogroup"
-                aria-label="表面风格"
+                aria-label={t("表面风格", "Surface style")}
                 className="mt-2 grid grid-cols-2 gap-1.5"
               >
                 {surfaceOptions.map((option) => {
@@ -536,18 +563,23 @@ export const ThemeStudio = memo(function ThemeStudio({
             <div className="mt-3 border-t border-[var(--star-border)] pt-3">
               <details className="group">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-2 rounded-[var(--star-radius-sm)] px-1 py-1 text-xs font-medium text-[var(--star-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)] [&::-webkit-details-marker]:hidden">
-                  <span>样式包管理 · {packs.length} 个</span>
+                  <span>
+                    {t(
+                      `样式包管理 · ${packs.length} 个`,
+                      `Style packs · ${packs.length}`,
+                    )}
+                  </span>
                   <span
                     aria-hidden="true"
                     className="text-[9px] font-normal text-[var(--star-fg-3)] group-open:hidden"
                   >
-                    展开
+                    {t("展开", "Expand")}
                   </span>
                   <span
                     aria-hidden="true"
                     className="hidden text-[9px] font-normal text-[var(--star-fg-3)] group-open:inline"
                   >
-                    收起
+                    {t("收起", "Collapse")}
                   </span>
                 </summary>
                 <div className="mt-2 space-y-1.5">
@@ -562,14 +594,23 @@ export const ThemeStudio = memo(function ThemeStudio({
                             {pack.label}
                           </span>
                           <span className="block truncate font-mono text-[9px] text-[var(--star-fg-3)]">
-                            {pack.id} · {pack.builtin ? "内置" : "自定义"} ·{" "}
+                            {pack.id} · {pack.builtin ? t("内置", "Built-in") : t("自定义", "Custom")} ·{" "}
                             <span
                               title={
                                 pack.tone === "dark"
-                                  ? "只提供暗色令牌，亮色模式下仍按暗色渲染"
+                                  ? t(
+                                      "只提供暗色令牌，亮色模式下仍按暗色渲染",
+                                      "Provides dark tokens only; still renders dark in light mode",
+                                    )
                                   : pack.tone === "light"
-                                    ? "只提供亮色令牌，暗色模式下仍按亮色渲染"
-                                    : "亮色与暗色各有独立令牌"
+                                    ? t(
+                                        "只提供亮色令牌，暗色模式下仍按亮色渲染",
+                                        "Provides light tokens only; still renders light in dark mode",
+                                      )
+                                    : t(
+                                        "亮色与暗色各有独立令牌",
+                                        "Separate tokens for light and dark",
+                                      )
                               }
                               className={
                                 pack.tone === "dark"
@@ -580,16 +621,19 @@ export const ThemeStudio = memo(function ThemeStudio({
                               }
                             >
                               {pack.tone === "dark"
-                                ? "暗色专用"
+                                ? t("暗色专用", "Dark only")
                                 : pack.tone === "light"
-                                  ? "亮色专用"
-                                  : "亮暗兼得"}
+                                  ? t("亮色专用", "Light only")
+                                  : t("亮暗兼得", "Light & dark")}
                             </span>
                           </span>
                         </span>
                         <button
                           type="button"
-                          aria-label={`移除 ${pack.label} 样式包`}
+                          aria-label={t(
+                            `移除 ${pack.label} 样式包`,
+                            `Remove ${pack.label} style pack`,
+                          )}
                           onClick={() => removePack(pack.id)}
                           className="inline-flex size-6 shrink-0 items-center justify-center rounded-full text-[var(--star-fg-3)] transition-colors hover:bg-[var(--star-danger-soft)] hover:text-[var(--star-danger)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
                         >
@@ -599,7 +643,10 @@ export const ThemeStudio = memo(function ThemeStudio({
                     ))
                   ) : (
                     <p className="px-1 py-2 text-[10px] text-[var(--star-fg-3)]">
-                      当前没有可用样式包，恢复内置后即可继续切换。
+                      {t(
+                        "当前没有可用样式包，恢复内置后即可继续切换。",
+                        "No style packs available; restore built-ins to switch again.",
+                      )}
                     </p>
                   )}
                 </div>
@@ -609,14 +656,14 @@ export const ThemeStudio = memo(function ThemeStudio({
                     onClick={restoreBuiltins}
                     className="rounded-[var(--star-radius-sm)] border border-[var(--star-border)] px-2 py-1 text-[10px] text-[var(--star-fg-2)] transition-colors hover:border-[var(--star-border-strong)] hover:bg-[var(--star-surface-2)] hover:text-[var(--star-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
                   >
-                    恢复内置
+                    {t("恢复内置", "Restore built-ins")}
                   </button>
                   <button
                     type="button"
                     onClick={toggleBlueprint}
                     className="rounded-[var(--star-radius-sm)] border border-dashed border-[var(--star-border-strong)] px-2 py-1 text-[10px] text-[var(--star-fg-2)] transition-colors hover:border-[var(--star-info)] hover:bg-[var(--star-info-soft)] hover:text-[var(--star-info)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
                   >
-                    {hasBlueprint ? "移除蓝图包" : "添加蓝图包"}
+                    {hasBlueprint ? t("移除蓝图包", "Remove blueprint pack") : t("添加蓝图包", "Add blueprint pack")}
                   </button>
                 </div>
               </details>
@@ -624,14 +671,19 @@ export const ThemeStudio = memo(function ThemeStudio({
 
             <div className="mt-3 flex items-center justify-between gap-2">
               <span className="text-[9px] text-[var(--star-fg-3)]">
-                {active ? `当前 · ${active.label}` : "当前 · 自定义"}
+                {active
+                  ? t(
+                      `当前 · ${active.label}`,
+                      `Current · ${active.labelEn}`,
+                    )
+                  : t("当前 · 自定义", "Current · Custom")}
               </span>
               <button
                 type="button"
                 onClick={(event) => select("teal", event)}
                 className="rounded-[var(--star-radius-sm)] px-2 py-1 text-[10px] text-[var(--star-fg-2)] transition-colors hover:bg-[var(--star-surface-2)] hover:text-[var(--star-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
               >
-                恢复默认配色
+                {t("恢复默认配色", "Reset to default palette")}
               </button>
             </div>
           </div>

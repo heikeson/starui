@@ -1,6 +1,7 @@
 import { memo, useEffect, useMemo, useState } from "react";
 import { cn } from "@heikeson/starui";
-import { demoGroups, demos, type DemoEntry } from "../registry";
+import { useI18n } from "../i18n";
+import { demoGroups, demos, groupHint, groupLabel, type DemoEntry } from "../registry";
 
 interface SidebarProps {
   /** 搜索关键词 */
@@ -86,6 +87,7 @@ export const Sidebar = memo(function Sidebar({
   visible,
   className,
 }: SidebarProps) {
+  const { t, lang, isEn } = useI18n();
   const keyword = query.trim().toLowerCase();
   const sections = useMemo(
     () =>
@@ -145,8 +147,8 @@ export const Sidebar = memo(function Sidebar({
             type="search"
             value={query}
             onChange={(event) => onQueryChange(event.target.value)}
-            placeholder="搜索组件"
-            aria-label="搜索组件"
+            placeholder={t("搜索组件", "Search components")}
+            aria-label={t("搜索组件", "Search components")}
             autoComplete="off"
             spellCheck={false}
             className={cn(
@@ -162,7 +164,7 @@ export const Sidebar = memo(function Sidebar({
             <button
               type="button"
               onClick={() => onQueryChange("")}
-              aria-label="清空搜索"
+              aria-label={t("清空搜索", "Clear search")}
               className="absolute right-1.5 top-1/2 inline-flex size-6 -translate-y-1/2 items-center justify-center rounded-full text-[var(--star-fg-3)] transition-colors hover:bg-[var(--star-surface-2)] hover:text-[var(--star-fg)]"
             >
               ×
@@ -176,7 +178,7 @@ export const Sidebar = memo(function Sidebar({
       </div>
 
       <nav
-        aria-label="组件导航"
+        aria-label={t("组件导航", "Component navigation")}
         data-star-scroll=""
         className="pg-scroll min-h-0 flex-1 overflow-y-auto px-2 py-4"
       >
@@ -200,8 +202,8 @@ export const Sidebar = memo(function Sidebar({
               activeId === "guide" ? "bg-[var(--star-primary)]" : "bg-transparent",
             )}
           />
-          <span>安装与使用</span>
-          <span className="ml-auto text-[10px] text-[var(--star-fg-3)]">指南</span>
+          <span>{t("安装与使用", "Install & usage")}</span>
+          <span className="ml-auto text-[10px] text-[var(--star-fg-3)]">{t("指南", "Guide")}</span>
         </button>
 
         <button
@@ -225,7 +227,7 @@ export const Sidebar = memo(function Sidebar({
               activeId === "overview" ? "bg-[var(--star-primary)]" : "bg-transparent",
             )}
           />
-          <span>组件概览</span>
+          <span>{t("组件概览", "Overview")}</span>
           <span className="ml-auto text-[10px] text-[var(--star-fg-3)]">
             {visible.length} / {demos.length}
           </span>
@@ -233,13 +235,18 @@ export const Sidebar = memo(function Sidebar({
 
         {sections.length === 0 ? (
           <p className="px-2 py-6 text-xs leading-relaxed text-[var(--star-fg-3)]">
-            没有匹配的组件，换个关键词试试。
+            {t("没有匹配的组件，换个关键词试试。", "No matching components. Try another keyword.")}
           </p>
         ) : (
           <div className="mt-3 flex flex-col gap-1">
             <div className="mb-1 flex items-center justify-between px-2">
               <span className="text-[10px] text-[var(--star-fg-3)]">
-                {keyword ? `${visible.length} 个匹配` : `${sections.length} 组 · ${visible.length} 个`}
+                {keyword
+                  ? t(`${visible.length} 个匹配`, `${visible.length} matches`)
+                  : t(
+                      `${sections.length} 组 · ${visible.length} 个`,
+                      `${sections.length} groups · ${visible.length} items`,
+                    )}
               </span>
               {keyword ? null : (
                 <button
@@ -247,7 +254,7 @@ export const Sidebar = memo(function Sidebar({
                   onClick={toggleAll}
                   className="rounded px-1.5 py-0.5 text-[10px] text-[var(--star-fg-3)] transition-colors hover:bg-[var(--star-surface-2)] hover:text-[var(--star-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
                 >
-                  {allCollapsed ? "全部展开" : "全部收起"}
+                  {allCollapsed ? t("全部展开", "Expand all") : t("全部收起", "Collapse all")}
                 </button>
               )}
             </div>
@@ -260,7 +267,7 @@ export const Sidebar = memo(function Sidebar({
                     type="button"
                     onClick={() => toggleGroup(group.id)}
                     aria-expanded={open}
-                    title={group.hint}
+                    title={groupHint(group.id, lang)}
                     className={cn(
                       "group flex h-8 w-full items-center gap-1.5 rounded-[var(--star-radius-sm)] px-2 text-left",
                       "transition-colors duration-[var(--star-duration-fast)]",
@@ -274,7 +281,7 @@ export const Sidebar = memo(function Sidebar({
                       <ChevronIcon open={open} />
                     </span>
                     <span className="truncate text-[11px] font-semibold uppercase tracking-[0.12em]">
-                      {group.label}
+                      {groupLabel(group.id, lang)}
                     </span>
                     <span className="ml-auto shrink-0 text-[10px] tabular-nums text-[var(--star-fg-3)]">
                       {items.length}
@@ -315,7 +322,7 @@ export const Sidebar = memo(function Sidebar({
                               onClick={() => onNavigate(item.id)}
                               aria-current={active ? "page" : undefined}
                               tabIndex={open ? undefined : -1}
-                              title={item.summary}
+                              title={lang === "en" ? item.summaryEn : item.summary}
                               style={{
                                 transitionDelay: open
                                   ? `${20 + Math.min(index, 6) * 10}ms`
@@ -361,10 +368,19 @@ export const Sidebar = memo(function Sidebar({
 
       <div className="shrink-0 border-t border-[var(--star-border)] px-4 py-4 text-[11px] leading-relaxed text-[var(--star-fg-3)]">
         <p>
-          按 <kbd className="rounded border border-[var(--star-border)] px-1">/</kbd> 搜索，
-          <kbd className="ml-1 rounded border border-[var(--star-border)] px-1">Esc</kbd> 清空
+          {isEn ? (
+            <>
+              Press <kbd className="rounded border border-[var(--star-border)] px-1">/</kbd> to search,{" "}
+              <kbd className="rounded border border-[var(--star-border)] px-1">Esc</kbd> to clear
+            </>
+          ) : (
+            <>
+              按 <kbd className="rounded border border-[var(--star-border)] px-1">/</kbd> 搜索，
+              <kbd className="ml-1 rounded border border-[var(--star-border)] px-1">Esc</kbd> 清空
+            </>
+          )}
         </p>
-        <p>改 src 源码即时 HMR</p>
+        <p>{t("改 src 源码即时 HMR", "Instant HMR on src edits")}</p>
       </div>
     </div>
   );
