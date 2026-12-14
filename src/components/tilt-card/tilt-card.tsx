@@ -96,7 +96,7 @@ export function TiltCard({
       className={cn(
         "relative rounded-[var(--star-radius-lg)] border border-[var(--star-border)]",
         "bg-[var(--star-surface)] shadow-[var(--star-shadow-card)]",
-        "transition-transform duration-[var(--star-duration-slow)] ease-[var(--star-ease-spring)]",
+        "transition-transform duration-[var(--star-duration-slow)] ease-[var(--star-ease-out)]",
         "data-[tilted=true]:transition-none",
         className,
       )}

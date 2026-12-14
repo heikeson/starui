@@ -6,6 +6,8 @@ import {
   CardContent,
   CodeBlock,
   PageHeader,
+  STAR_PALETTES,
+  STAR_SURFACES,
 } from "@heikeson/starui";
 import { demoGroups, demos } from "../registry";
 import { taskEntries } from "./task-entries";
@@ -15,18 +17,21 @@ interface OverviewPageProps {
   onNavigate: (id: string) => void;
 }
 
+const GITHUB_URL = "https://github.com/heikeson/starui";
+const GITHUB_ISSUES_URL = "https://github.com/heikeson/starui/issues";
+const STYLE_PACK_COUNT = STAR_SURFACES.filter((name) => name !== "default").length;
+
 const capabilities = [
   {
     title: "按需入口",
     description:
       "根入口与组件子路径都能 tree-shake；样式分 Tailwind 与预编译两条入口，没装 Tailwind 也能直接用。",
-    meta: "83 组件子路径",
+    meta: `${demos.length} 组件子路径`,
   },
   {
     title: "令牌与样式包",
-    description:
-      "颜色、圆角、字体、阴影和动效都走 --star-*；7 套材质包可注册、替换或按需注入。",
-    meta: "14 令牌 × 亮暗",
+    description: `颜色、圆角、字体、阴影和动效都走 --star-*；${STYLE_PACK_COUNT} 套材质包可注册、替换或按需注入。`,
+    meta: "全量 --star-* 令牌",
   },
   {
     title: "行为与可访问性",
@@ -37,7 +42,7 @@ const capabilities = [
   {
     title: "文档不漂移",
     description:
-      "Inspector 直接读取 TSX Props；data-star-* 钩子和 API 表格都有自动化测试守卫。",
+      "API 表从 TSX Props 类型生成；data-star-* 钩子、包入口与契约都有自动化测试守卫。",
     meta: "API 自动同步",
   },
 ] as const;
@@ -108,7 +113,7 @@ export function OverviewPage({ onNavigate }: OverviewPageProps) {
           </span>
         }
         title="组件、令牌与可验证的交互契约"
-        description={`${demos.length} 个组件、7 套配色与 7 套材质包。预览站直接渲染源码，API 从类型定义生成，静态构建后仍保留完整组件目录。`}
+        description={`${demos.length} 个组件、${STAR_PALETTES.length} 套配色与 ${STYLE_PACK_COUNT} 套材质包。预览站呈现每个组件的真实 Demo、自动生成的 API 与源码，静态构建后仍保留完整组件目录。`}
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <Button size="sm" onClick={() => onNavigate("guide")}>
@@ -121,11 +126,19 @@ export function OverviewPage({ onNavigate }: OverviewPageProps) {
             >
               开始浏览
             </Button>
+            <a
+              href={GITHUB_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex h-8 items-center rounded-[var(--star-radius-sm)] border border-[var(--star-border-strong)] px-3 text-xs font-medium text-[var(--star-fg)] transition-colors hover:bg-[var(--star-surface-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
+            >
+              GitHub 仓库
+            </a>
           </div>
         }
         meta={
           <>
-            <Badge variant="success">React 19</Badge>
+            <Badge variant="success">React ≥ 18.2</Badge>
             <Badge variant="outline">Tailwind v4 可选</Badge>
             <Badge variant="neutral">ESM 子路径</Badge>
             <Badge variant="primary">静态可导出</Badge>
@@ -375,6 +388,38 @@ export function OverviewPage({ onNavigate }: OverviewPageProps) {
             ) : null}
           </div>
         )}
+      </section>
+
+      <section
+        aria-labelledby="overview-repo"
+        className="flex flex-col gap-3 rounded-[var(--star-radius-lg)] border border-[var(--star-border)] bg-[var(--star-surface)] px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5"
+      >
+        <div className="min-w-0">
+          <h2 id="overview-repo" className="text-sm font-semibold text-[var(--star-fg)]">
+            源码与反馈
+          </h2>
+          <p className="mt-1 text-xs leading-relaxed text-[var(--star-fg-2)]">
+            StarUI 使用 MIT 许可，源码、变更记录与问题反馈都在 GitHub。
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <a
+            href={GITHUB_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex h-8 items-center rounded-[var(--star-radius-sm)] border border-[var(--star-border-strong)] px-3 font-mono text-[11px] text-[var(--star-fg)] transition-colors hover:bg-[var(--star-surface-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
+          >
+            github.com/heikeson/starui
+          </a>
+          <a
+            href={GITHUB_ISSUES_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex h-8 items-center rounded-[var(--star-radius-sm)] border border-[var(--star-border-strong)] px-3 text-xs font-medium text-[var(--star-fg)] transition-colors hover:bg-[var(--star-surface-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
+          >
+            问题反馈
+          </a>
+        </div>
       </section>
     </article>
   );

@@ -1,6 +1,6 @@
 import { Marquee } from "@heikeson/starui";
 
-const TAGS = ["设计令牌", "0 依赖", "Tailwind v4", "React 19", "可控动画", "明暗双主题", "CSS 变量"];
+const TAGS = ["设计令牌", "0 依赖", "Tailwind v4", "React 18.2+", "可控动画", "明暗双主题", "CSS 变量"];
 
 /** 跑马灯：内容复制首尾相接，悬停暂停；上排横向、下排反向且关掉渐隐。 */
 export function MarqueeDemo() {

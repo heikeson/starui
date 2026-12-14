@@ -162,7 +162,7 @@ import { Button, Card } from "@heikeson/starui";
 
 ## 6. 服务端组件（RSC）注意
 
-带状态的组件（`Switch`、`Tabs`、`Dialog`、`Toast`、`Avatar`）文件首行有 `"use client"`，可以直接在 RSC 里作为客户端边界引入；纯展示组件（`Button`、`Card`、`Badge`、`Skeleton`、`Separator`、`Progress`）不带指令，可在服务端渲染。
+有交互或需要客户端运行的组件（`Switch`、`Tabs`、`Dialog`、`Toast`、`Avatar`、`Button`、`Card` 等）源码首行有 `"use client"`；发布产物里所有组件子路径入口由构建期统一补齐该指令，RSC 里可以直接作为客户端边界引入。`Badge`、`Skeleton`、`Separator`、`Progress` 等纯展示组件源码不带指令。根入口刻意不带指令，`cn`、`useControllableState` 这类工具仍可在服务端调用。
 
 需要交互时，把使用它们的那一层标 `"use client"`。
 

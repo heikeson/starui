@@ -409,6 +409,38 @@ export function GuidePage({ onNavigate }: GuidePageProps) {
           ))}
         </ul>
       </section>
+
+      <section
+        aria-labelledby="guide-repo"
+        className="flex flex-col gap-3 rounded-[var(--star-radius-lg)] border border-[var(--star-border)] bg-[var(--star-surface)] px-4 py-4 sm:px-5"
+      >
+        <div>
+          <h2 id="guide-repo" className="text-sm font-semibold text-[var(--star-fg)]">
+            源码、更新与反馈
+          </h2>
+          <p className="mt-1 text-xs leading-relaxed text-[var(--star-fg-2)]">
+            StarUI 使用 MIT 许可；源码、变更记录与问题反馈都在 GitHub：
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <a
+            href="https://github.com/heikeson/starui"
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex h-8 items-center rounded-[var(--star-radius-sm)] border border-[var(--star-border-strong)] px-3 font-mono text-[11px] text-[var(--star-fg)] transition-colors hover:bg-[var(--star-surface-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
+          >
+            github.com/heikeson/starui
+          </a>
+          <a
+            href="https://github.com/heikeson/starui/issues"
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex h-8 items-center rounded-[var(--star-radius-sm)] border border-[var(--star-border-strong)] px-3 text-xs font-medium text-[var(--star-fg)] transition-colors hover:bg-[var(--star-surface-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]"
+          >
+            问题反馈
+          </a>
+        </div>
+      </section>
     </article>
   );
 }

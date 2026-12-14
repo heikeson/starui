@@ -1,11 +1,12 @@
 # StarUI
 
-React 19 的组件库。令牌驱动、默认样式不含 Preflight、不绑定任意路由或状态库；Tailwind v4 可选。
+React 18.2+ 的组件库。令牌驱动、默认样式不含 Preflight、不绑定任意路由或状态库；Tailwind v4 可选。
 
-- **定位**：**自用**组件包，只服务作者自有项目（如 `blog-heikeson2026`），不追求替代任何通用组件库；要完整清单、官方文档与长期支持，请直接用[原项目](#实现来源与许可)。
+- **定位**：**自用**组件包，只服务作者自有项目（如 `blog-heikeson2026`），不追求替代任何通用组件库；需要完整组件清单、官方文档与长期支持时，请直接用[原项目](#实现来源与许可)。
 - **当前版本**：`0.15.0`（发布到 npm：`@heikeson/starui`）
+- **GitHub**：[heikeson/starui](https://github.com/heikeson/starui) · [问题反馈](https://github.com/heikeson/starui/issues)
 - **运行要求**：React ≥ 18.2；Tailwind CSS ≥ 4 仅在使用 `styles.css` 时需要
-- **产物体积**：根 ESM + CJS、100 个组件 ESM 子路径、15 套样式包子路径、类型声明、`styles.css` 与预编译的 `styles.standalone.css`
+- **产物内容**：根 ESM + CJS、100 个组件 ESM 子路径、15 套样式包子路径、类型声明、`styles.css` 与预编译的 `styles.standalone.css`
 
 ## 安装
 
@@ -424,13 +425,15 @@ npm run preview:serve   # 本地检查静态产物
 请先阅读 https://your-preview-host/skill.md，按里面的组件、样式入口和令牌约定实现。
 ```
 
+把示例地址换成实际部署的预览站域名；仓库内对应文件是 `playground/public/skill.md`。
+
 仓库内还有一份 `.agents/skills/starui-component-dev/SKILL.md`，只用于修改这个仓库本身。
 
 页面能力：
 
-- 左侧按「基础 / 框架 / 容器 / 界面 / 数据 / 交互 / 表单 / 反馈 / 动效 / 布局 / 浮层 / 导航 / 主题」分组导航，`/` 聚焦搜索框、`Esc` 清空；
+- 左侧按「基础 / 框架 / 容器 / 界面 / 数据 / 交互 / 表单 / 反馈 / 动效 / 布局 / 浮层 / 分享 / 互动 / 导航 / 主题」分组导航，`/` 聚焦搜索框、`Esc` 清空；
 - 主区一次只显示一个组件：页面头部 + 点阵预览舞台 + API / 源码检查区 + 前后翻阅，`#button` 这类锚点即当前组件，浏览器前进后退跟着走；
-- 顶栏切换 7 套预设 / 自定义主色、亮暗主题与预览视口（320 / 768 / 1024 / 全宽）；亮暗与配色切换使用径向揭幕，减弱动效时直接更新。
+- 顶栏提供 GitHub 仓库入口，并可切换 7 套预设 / 自定义主色、亮暗主题与预览视口（320 / 768 / 1024 / 全宽）；亮暗与配色切换使用径向揭幕，减弱动效时直接更新。
 - 首页「组件概览」介绍按需入口、令牌、可访问性与组件目录；组件页会从真实 Props 自动归纳功能概览。
 - 静态构建保留组件目录、源码、API 与主题切换，不需要服务端路由；API 表在窄屏改为逐项卡片，
   不要求横向拖动。
@@ -539,6 +542,7 @@ starui/
 - [仓库 Skill](.agents/skills/starui-component-dev/SKILL.md)
 - [贡献指南](CONTRIBUTING.md)
 - [变更记录](CHANGELOG.md)
+- [GitHub 仓库](https://github.com/heikeson/starui) · [问题反馈](https://github.com/heikeson/starui/issues)
 
 npm 包会包含 `README.md`、`CHANGELOG.md`、`LICENSE` 与 `docs/` 下的使用、契约、钩子、主题与弃用文档；预览站、测试与需求草稿不随包发布。
 

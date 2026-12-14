@@ -12,6 +12,9 @@ This file is published at `/skill.md` by the StarUI preview site.
 Use this skill when writing UI that imports from `@heikeson/starui`.
 The library is token-driven, React 18.2+, and Tailwind v4 is optional.
 
+- Repository: https://github.com/heikeson/starui
+- Issues: https://github.com/heikeson/starui/issues
+
 ## Read The Project First
 
 1. Read `package.json` and the global CSS entry before adding imports.
