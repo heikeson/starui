@@ -44,8 +44,9 @@ describe("Input", () => {
 
   it("宽度固定且高度 auto 时写行内宽高", () => {
     render(<Input width={200} height="auto" placeholder="宽高自定义" />);
-    const wrapper = screen.getByPlaceholderText("宽高自定义").parentElement;
-    expect(wrapper).toHaveStyle({ width: "200px", height: "auto" });
+    const input = screen.getByPlaceholderText("宽高自定义");
+    expect(input).toHaveStyle({ width: "200px", height: "auto" });
+    expect(input).toHaveClass("h-auto");
   });
 
   it("radius 槽位映射令牌或透传任意长度", () => {

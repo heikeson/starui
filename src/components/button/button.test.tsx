@@ -30,7 +30,7 @@ describe("Button", () => {
     );
     const button = screen.getByRole("button", { name: "保存" });
     expect(button).not.toHaveClass("h-auto");
-    expect(button).not.toHaveStyle({ height: "auto" });
+    expect(button.style.height).toBe("");
   });
 
   it("渲染子节点并响应点击", async () => {

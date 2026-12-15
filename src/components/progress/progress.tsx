@@ -133,7 +133,11 @@ export function Progress({
   }
 
   return (
-    <div className={cn("flex w-full items-center gap-2", className)} style={style} {...props}>
+    <div
+      className={cn("flex w-full items-center gap-2", className)}
+      style={styleWithDuration}
+      {...props}
+    >
       <div
         role="progressbar"
         aria-label={label}

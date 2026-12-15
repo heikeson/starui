@@ -46,7 +46,7 @@ export function controlExtentStyle(
     style.height = "auto";
   } else if (typeof height === "number" && Number.isFinite(height) && height > 0) {
     style.height = `${Math.round(height * 100) / 100}px`;
-  } else if (typeof height === "string" && height.trim()) {
+  } else if (typeof height === "string" && height.trim() && !isAutoExtent(height)) {
     style.height = height.trim();
   }
 

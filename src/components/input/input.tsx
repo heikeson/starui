@@ -206,11 +206,12 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
             "w-full rounded-[var(--star-radius-sm)] border bg-[var(--star-surface)] px-3",
             "transition-[border-color,box-shadow] duration-[var(--star-duration)] ease-[var(--star-ease-standard)]",
             "focus-visible:outline-none focus-visible:ring-2",
+            extent.heightAuto && "h-auto",
             "max-sm:h-11 max-sm:text-base",
             STATUS_BORDER[resolvedStatus],
             className,
           )}
-          style={{ ...sizeStyle, ...radiusStyle, ...style }}
+          style={{ ...sizeStyle, ...extent.style, ...radiusStyle, ...style }}
           onChange={handleChange}
           {...props}
         />

@@ -2,6 +2,29 @@
 
 > 本文件只在发布版本（`chore(release)` 提交）时更新，非发版一律禁止修改；不设 `## [Unreleased]` 区块。版本号按语义化版本编号，格式遵循 Keep a Changelog 1.1.0。
 
+## [0.17.1] - 2026-12-15
+
+修复 0.17.0 发布前校验发现的问题；0.17.0 未成功发布到 npm，直接安装 0.17.1 即可获得完整的 0.17.0 能力。
+
+### 修复 Fixed
+
+- **Progress 行内时长丢失**：`duration` 写回 `--star-progress-duration`，恢复传值生效。
+- **Input 原生形态宽度/高度失效**：无前后缀、无计数时不经过外层容器的 `<input>` 分支现在同样应用 `width` / `height`。
+- **宽高同时 auto 约束**：`width="auto"` 时 `height="auto"` 不再被写进行内样式，正确回落 `size` 档位。
+- **Windows 下 `npm test` 无法启动**：启动脚本统一盘符大小写，避免 Vitest 小写盘符路径加载出两份运行时实例。
+
+### 升级与使用 Upgrading & Usage
+
+- **安装**：`npm install @heikeson/starui@0.17.1`。
+- **视觉与兼容**：默认配色、代码块配色、Pagination 默认几何与 `Input` 宽高语义同 0.17.0；升级前请按 0.17.0 说明检查默认主题、分页与 `Input` 的 `width` / `height` 用法。
+- **回滚**：锁回 `0.16.0`。
+
+### 完整变更 Full Changelog
+
+**Full Changelog**: [v0.17.0...v0.17.1](../../compare/v0.17.0...v0.17.1)
+
+---
+
 ## [0.17.0] - 2026-12-15
 
 默认配色与分页几何更新，同时为常用控件补齐可编程宽高和数字尺寸。升级前请检查默认视觉；新增的 `width` / `height` 不传时仍按原 `size` 档位渲染。
