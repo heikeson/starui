@@ -5,11 +5,12 @@
       "defaultTheme": "Initial theme when uncontrolled, defaults to `light`",
       "onThemeChange": "Theme change callback; `system` only appears with the `three` style",
       "variant": "Button style, defaults to `icon`",
-      "size": "Size preset, defaults to `md`",
+      "size": "Preset size or any pixel button side length, defaults to `md`",
       "reveal": "Whether to run a full-page circular reveal on switch. Requires browser support for View Transitions, and the component never writes `html.dark` itself: the caller applies the theme in `onThemeChange`, while the component only computes the origin. Defaults to `false` to avoid fighting the host's transition strategy.",
       "animated": "Whether to play the animation, defaults to `true`",
       "label": "Accessible name, defaults to \"Toggle theme\"",
-      "className": "Extra class name"
+      "className": "Extra class name",
+      "style": "Inline styles appended to the button"
     }
   }
 }

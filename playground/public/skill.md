@@ -304,7 +304,9 @@ screens with labelled tabs.
 ## Styling Contract
 
 - Use `var(--star-*)` tokens; do not hard-code colors, radii, or shadows.
-- For one-off geometry, prefer props such as `radius`, `size`, `variant`,
+- For one-off geometry, prefer props such as `radius`, `size`, `width`, `height`, `variant`.
+  `width` / `height` accept px numbers or CSS lengths; `height="auto"` requires an explicit
+  non-auto width, and width and height must not both be `auto`.
   `tone`, `surface`, `gap`, and `align`.
 - `Button` and `Card` accept `radius="sm" | "md" | "lg" | "full"` or any CSS
   length. Prefer the preset so the value follows the active style pack.

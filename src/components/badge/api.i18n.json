@@ -4,6 +4,7 @@
       "count": "Number; replaces children when provided",
       "max": "Numeric cap; values above it display as max+, defaults to 99",
       "dot": "Show only a dot",
+      "size": "Custom height in pixels; for dots this is the side length; falls back to the 20px preset",
       "position": "Corner position when attached to the parent container as an accessory",
       "animated": "Whether to play a subtle entrance animation once, defaults to true"
     }

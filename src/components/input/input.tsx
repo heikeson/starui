@@ -10,7 +10,11 @@ import {
 } from "react";
 import { cn } from "../../lib/cn";
 import { resolveControlRadius, type ControlRadius } from "../../lib/control-radius";
-import { customSizeStyle } from "../../lib/control-size";
+import {
+  controlExtentStyle,
+  customSizeStyle,
+  type ControlExtent,
+} from "../../lib/control-size";
 import { CloseGlyph } from "../icon/glyphs";
 
 /** 输入框尺寸 */
@@ -20,11 +24,16 @@ export type InputSize = "sm" | "md" | "lg";
 export type InputStatus = "default" | "success" | "warning" | "error";
 
 /** 输入框属性 */
-export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "size" | "prefix"> {
+export interface InputProps
+  extends Omit<InputHTMLAttributes<HTMLInputElement>, "size" | "width" | "height" | "prefix"> {
   /** 校验失败态；等价于 status="error" */
   invalid?: boolean;
   /** 尺寸，默认 md；sm 32、md 40、lg 48；传数字按 px 高度自定义 */
   size?: InputSize | number;
+  /** 宽度：数字 px、任意 CSS 长度或 auto；默认撑满可用宽度 */
+  width?: ControlExtent;
+  /** 高度：数字 px、任意 CSS 长度或 auto；默认由 size 决定；宽度为 auto 时不能传 auto */
+  height?: ControlExtent;
   /** 状态 */
   status?: InputStatus;
   /** 前置内容（图标 / 单位） */
@@ -69,6 +78,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
     className,
     invalid = false,
     size = "md",
+    width,
+    height,
     status,
     prefix,
     suffix,
@@ -103,6 +114,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   };
   const presetSize = typeof size === "number" ? "md" : size;
   const sizeStyle = customSizeStyle(size);
+  const extent = controlExtentStyle(width, height);
   // 圆角槽位走内联样式覆盖 rounded 类；带附加区时由外层统一接管圆角，不在内层覆盖
   const radiusStyle = !addonBefore && !addonAfter && radius
     ? { borderRadius: resolveControlRadius(radius) }
@@ -125,11 +137,12 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
         "focus-within:ring-2",
         "has-[input:disabled]:cursor-not-allowed has-[input:disabled]:opacity-60",
         SIZE_CLASS[presetSize],
+        extent.heightAuto && "h-auto",
         STATUS_BORDER[resolvedStatus],
         "max-sm:h-11",
         !prefix && !suffix && !showClear && !showCount && className,
       )}
-      style={radiusStyle ? { ...sizeStyle, ...radiusStyle } : sizeStyle}
+      style={{ ...sizeStyle, ...extent.style, ...radiusStyle }}
     >
       {prefix ? (
         <span aria-hidden="true" className="shrink-0 text-[var(--star-fg-3)]">

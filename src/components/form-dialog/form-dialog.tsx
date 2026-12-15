@@ -9,7 +9,7 @@
 
 import { useEffect, type ReactNode } from "react";
 import { Button } from "../button";
-import { Dialog } from "../dialog";
+import { Dialog, type DialogSize } from "../dialog";
 import { LoadingButton } from "../loading-button";
 
 /** 表单弹窗属性 */
@@ -42,8 +42,8 @@ export interface FormDialogProps {
   submitShortcut?: boolean;
   /** 语气：danger 用于删除类表单，默认 default */
   tone?: "default" | "danger";
-  /** 面板尺寸，默认 md */
-  size?: "sm" | "md" | "lg" | "full";
+  /** 面板尺寸：预设档位或任意 px 宽度，默认 md */
+  size?: DialogSize;
   /** 面板额外类名 */
   className?: string;
 }

@@ -41,45 +41,45 @@
   --star-shell-header: 4rem;
   --star-shell-sidebar: 16rem;
 
-  /* 表面与文字 */
-  --star-bg: #fbfbfc;
+  /* 表面与文字：冷调青灰中性色，贴近参考站的干净白底 */
+  --star-bg: #ffffff;
   --star-surface: #ffffff;
-  --star-surface-2: #f2f3f4;
-  --star-surface-3: #e9eaec;
-  --star-border: #e6e7e9;
-  --star-border-strong: #d5d7da;
-  --star-fg: #1a1c1e;
-  --star-fg-2: #585c61;
-  --star-fg-3: #676c72;
+  --star-surface-2: #f2f5f5;
+  --star-surface-3: #e7eded;
+  --star-border: #e2e8e8;
+  --star-border-strong: #cdd8d7;
+  --star-fg: #111718;
+  --star-fg-2: #485558;
+  --star-fg-3: #657377;
 
-  /* 主色 */
-  --star-primary: #1f6f6b;
-  --star-primary-hover: #185c59;
-  --star-primary-fg: #f7fffe;
-  --star-primary-soft: #e8f2f0;
-  --star-ring: rgb(31 111 107 / 0.35);
+  /* 主色：高饱和青绿 */
+  --star-primary: #00857c;
+  --star-primary-hover: #006e67;
+  --star-primary-fg: #ffffff;
+  --star-primary-soft: #d6f7f3;
+  --star-ring: rgb(0 133 124 / 0.38);
 
   /* 状态色 */
-  --star-danger: #a8503f;
-  --star-danger-hover: #8f4233;
-  --star-danger-fg: #fff8f6;
-  --star-success: #2f6a4f;
-  --star-warning: #8a6320;
-  --star-danger-ring: rgb(168 80 63 / 0.32);
-  --star-info: #2f6f8a;
-  --star-info-ring: rgb(47 111 138 / 0.3);
-  --star-success-soft: #e6f0ea;
-  --star-warning-soft: #f5efe0;
-  --star-danger-soft: #f7eae7;
-  --star-info-soft: #e6f2f6;
-  --star-success-hover: #275a43;
-  --star-success-fg: #f5fbf7;
-  --star-success-ring: rgb(47 106 79 / 0.32);
-  --star-warning-hover: #745317;
-  --star-warning-fg: #fdf8ee;
-  --star-warning-ring: rgb(138 99 32 / 0.32);
-  --star-info-hover: #255a71;
-  --star-info-fg: #f2fafc;
+  --star-danger: #dc372c;
+  --star-danger-hover: #b92a20;
+  --star-danger-fg: #ffffff;
+  --star-success: #0a855b;
+  --star-warning: #ad6403;
+  --star-danger-ring: rgb(220 55 44 / 0.34);
+  --star-info: #0b7aab;
+  --star-info-ring: rgb(11 122 171 / 0.32);
+  --star-success-soft: #e2f7ee;
+  --star-warning-soft: #fdf2dd;
+  --star-danger-soft: #fdeae8;
+  --star-info-soft: #e1f4fd;
+  --star-success-hover: #086b49;
+  --star-success-fg: #ffffff;
+  --star-success-ring: rgb(10 133 91 / 0.32);
+  --star-warning-hover: #8c5002;
+  --star-warning-fg: #ffffff;
+  --star-warning-ring: rgb(173 100 3 / 0.32);
+  --star-info-hover: #086289;
+  --star-info-fg: #ffffff;
 
   /* 阴影
      raise：贴着表面的小凸起（开关滑块、标签指示块、提示气泡）。
@@ -103,16 +103,16 @@
   --star-on-brand: #ffffff;
 
   /* 代码块：固定暗色面板，不随宿主明暗主题反色 */
-  --star-code-bg: #171b1a;
-  --star-code-fg: #e9efec;
-  --star-code-muted: #8b9691;
-  --star-code-border: #2b3330;
-  --star-code-keyword: #7cc7bf;
-  --star-code-string: #9acfac;
-  --star-code-comment: #7f8d87;
-  --star-code-number: #e0bb77;
-  --star-code-tag: #de998a;
-  --star-code-highlight: rgb(124 199 191 / 0.12);
+  --star-code-bg: #0f1213;
+  --star-code-fg: #e9eef0;
+  --star-code-muted: #8b9399;
+  --star-code-border: #252b2e;
+  --star-code-keyword: #3ae8d8;
+  --star-code-string: #5fe6a4;
+  --star-code-comment: #7c858b;
+  --star-code-number: #ffd166;
+  --star-code-tag: #ff857a;
+  --star-code-highlight: rgb(58 232 216 / 0.15);
   --star-code-radius: var(--star-radius-lg);
   --star-code-shadow: var(--star-shadow-card);
   --star-code-font: var(--star-font-mono);
@@ -202,42 +202,42 @@
 
 .dark,
 [data-theme="dark"] {
-  --star-bg: #121413;
-  --star-surface: #191c1b;
-  --star-surface-2: #212524;
-  --star-surface-3: #282d2b;
-  --star-border: #2b2f2e;
-  --star-border-strong: #3a3f3e;
-  --star-fg: #e9eae8;
-  --star-fg-2: #b4b8b5;
-  --star-fg-3: #9a9f9b;
+  --star-bg: #0a0c0d;
+  --star-surface: #121618;
+  --star-surface-2: #191e21;
+  --star-surface-3: #22282d;
+  --star-border: #262c31;
+  --star-border-strong: #3a4148;
+  --star-fg: #edf2f3;
+  --star-fg-2: #a9b6bb;
+  --star-fg-3: #8a989e;
 
-  --star-primary: #63b8b1;
-  --star-primary-hover: #79c7c0;
-  --star-primary-fg: #06211f;
-  --star-primary-soft: #1b2a29;
-  --star-ring: rgb(99 184 177 / 0.35);
+  --star-primary: #3ae8d8;
+  --star-primary-hover: #6ff0e4;
+  --star-primary-fg: #04201d;
+  --star-primary-soft: #0a2c29;
+  --star-ring: rgb(58 232 216 / 0.38);
 
-  --star-danger: #d98a7a;
-  --star-danger-hover: #e5a08f;
-  --star-danger-fg: #2b1d1a;
-  --star-success: #7fc09b;
-  --star-warning: #d3a45e;
-  --star-danger-ring: rgb(217 138 122 / 0.32);
-  --star-info: #82c4d8;
-  --star-info-ring: rgb(130 196 216 / 0.3);
-  --star-success-soft: #16241d;
-  --star-warning-soft: #2a2318;
-  --star-danger-soft: #2b1d1a;
-  --star-info-soft: #15272d;
-  --star-success-hover: #94d3b0;
-  --star-success-fg: #06231a;
-  --star-success-ring: rgb(127 192 155 / 0.32);
-  --star-warning-hover: #e3b978;
-  --star-warning-fg: #2b1e08;
-  --star-warning-ring: rgb(211 164 94 / 0.32);
-  --star-info-hover: #9ad3e4;
-  --star-info-fg: #06222b;
+  --star-danger: #ff7468;
+  --star-danger-hover: #ff958b;
+  --star-danger-fg: #2b0b08;
+  --star-success: #3ee6a4;
+  --star-warning: #ffc34d;
+  --star-danger-ring: rgb(255 116 104 / 0.36);
+  --star-info: #38c6f4;
+  --star-info-ring: rgb(56 198 244 / 0.34);
+  --star-success-soft: #0d2b20;
+  --star-warning-soft: #2c2211;
+  --star-danger-soft: #2e1311;
+  --star-info-soft: #0f2732;
+  --star-success-hover: #6cf0bd;
+  --star-success-fg: #032417;
+  --star-success-ring: rgb(62 230 164 / 0.34);
+  --star-warning-hover: #ffd37a;
+  --star-warning-fg: #2b1c04;
+  --star-warning-ring: rgb(255 195 77 / 0.34);
+  --star-info-hover: #6bd6f8;
+  --star-info-fg: #04202c;
 
   /* raise 在暗色下靠「更宽更软」而不是更黑，避免小元素上出现一圈硬边 */
   --star-shadow-raise: 0 1px 2px rgb(0 0 0 / 0.45), 0 2px 8px -2px rgb(0 0 0 / 0.5);
@@ -254,38 +254,38 @@
    `tokens` 仍具有更高优先级。默认的 teal 与 :root 保持同一组值。 */
 
 [data-star-palette="teal"] {
-  --star-bg: #fbfbfc;
+  --star-bg: #ffffff;
   --star-surface: #ffffff;
-  --star-surface-2: #f2f3f4;
-  --star-surface-3: #e9eaec;
-  --star-border: #e6e7e9;
-  --star-border-strong: #d5d7da;
-  --star-fg: #1a1c1e;
-  --star-fg-2: #585c61;
-  --star-fg-3: #676c72;
-  --star-primary: #1f6f6b;
-  --star-primary-hover: #185c59;
-  --star-primary-fg: #f7fffe;
-  --star-primary-soft: #e8f2f0;
-  --star-ring: rgb(31 111 107 / 0.35);
+  --star-surface-2: #f2f5f5;
+  --star-surface-3: #e7eded;
+  --star-border: #e2e8e8;
+  --star-border-strong: #cdd8d7;
+  --star-fg: #111718;
+  --star-fg-2: #485558;
+  --star-fg-3: #657377;
+  --star-primary: #00857c;
+  --star-primary-hover: #006e67;
+  --star-primary-fg: #ffffff;
+  --star-primary-soft: #d6f7f3;
+  --star-ring: rgb(0 133 124 / 0.38);
 }
 
 [data-star-palette="teal"].dark,
 [data-star-palette="teal"][data-theme="dark"] {
-  --star-bg: #121413;
-  --star-surface: #191c1b;
-  --star-surface-2: #212524;
-  --star-surface-3: #282d2b;
-  --star-border: #2b2f2e;
-  --star-border-strong: #3a3f3e;
-  --star-fg: #e9eae8;
-  --star-fg-2: #b4b8b5;
-  --star-fg-3: #9a9f9b;
-  --star-primary: #63b8b1;
-  --star-primary-hover: #79c7c0;
-  --star-primary-fg: #06211f;
-  --star-primary-soft: #1b2a29;
-  --star-ring: rgb(99 184 177 / 0.35);
+  --star-bg: #0a0c0d;
+  --star-surface: #121618;
+  --star-surface-2: #191e21;
+  --star-surface-3: #22282d;
+  --star-border: #262c31;
+  --star-border-strong: #3a4148;
+  --star-fg: #edf2f3;
+  --star-fg-2: #a9b6bb;
+  --star-fg-3: #8a989e;
+  --star-primary: #3ae8d8;
+  --star-primary-hover: #6ff0e4;
+  --star-primary-fg: #04201d;
+  --star-primary-soft: #0a2c29;
+  --star-ring: rgb(58 232 216 / 0.38);
 }
 
 [data-star-palette="indigo"] {

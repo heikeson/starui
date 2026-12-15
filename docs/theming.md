@@ -7,31 +7,31 @@
 | 变量 | 用途 | 亮色 | 暗色 |
 |---|---|---|---|
 | `--star-font-sans` / `--star-font-mono` | 正文字体 / 等宽字体 | `Inter` / `Segoe UI` / `system-ui` 等 / `JetBrains Mono` / `Consolas` 等 | 同左 |
-| `--star-bg` | 页面底色 | `#fbfbfc` | `#121413` |
-| `--star-surface` | 卡片 / 输入框 | `#ffffff` | `#191c1b` |
-| `--star-surface-2` | 次级块 / 骨架 | `#f2f3f4` | `#212524` |
-| `--star-surface-3` | 次级块 hover | `#e9eaec` | `#282d2b` |
+| `--star-bg` | 页面底色 | `#ffffff` | `#0a0c0d` |
+| `--star-surface` | 卡片 / 输入框 | `#ffffff` | `#121618` |
+| `--star-surface-2` | 次级块 / 骨架 | `#f2f5f5` | `#191e21` |
+| `--star-surface-3` | 次级块 hover | `#e7eded` | `#22282d` |
 | `--star-qr-surface` / `--star-qr-fg` / `--star-qr-fg-2` | 二维码等固定浅底面板的表面与文字，不随明暗反色 | `#ffffff` / `#1a1c1e` / `#585c61` | 同左 |
 | `--star-on-brand` | 品牌色底（分享渠道按钮等）上的文字色 | `#ffffff` | `#ffffff` |
-| `--star-border` | 装饰描边 | `#e6e7e9` | `#2b2f2e` |
-| `--star-border-strong` | 控件边界 | `#d5d7da` | `#3a3f3e` |
-| `--star-fg` | 主文字 | `#1a1c1e` | `#e9eae8` |
-| `--star-fg-2` | 次要文字 | `#585c61` | `#b4b8b5` |
-| `--star-fg-3` | 辅助文字 / 占位符 | `#676c72` | `#9a9f9b` |
-| `--star-primary` | 主色 | `#1f6f6b` | `#63b8b1` |
-| `--star-primary-fg` | 主色上的文字 | `#f7fffe` | `#06211f` |
-| `--star-primary-soft` | 主色浅底 | `#e8f2f0` | `#1b2a29` |
-| `--star-danger` | 危险 / 错误 | `#a8503f` | `#d98a7a` |
-| `--star-success` | 成功 | `#2f6a4f` | `#7fc09b` |
-| `--star-warning` | 警示 | `#8a6320` | `#d3a45e` |
-| `--star-info` | 信息 / 同步中 | `#2f6f8a` | `#82c4d8` |
-| `--star-info-soft` | 信息浅底 | `#e6f2f6` | `#15272d` |
-| `--star-danger-hover` / `--star-danger-fg` / `--star-danger-ring` / `--star-danger-soft` | 危险态悬停 / 文字 / 焦点环 / 浅底 | `#8f4233` / `#fff8f6` / `rgb(168 80 63 / 0.32)` / `#f7eae7` | `#e5a08f` / `#2b1d1a` / `rgb(217 138 122 / 0.32)` / `#2b1d1a` |
-| `--star-success-soft` / `--star-warning-soft` | 成功 / 警告浅底 | `#e6f0ea` / `#f5efe0` | `#16241d` / `#2a2318` |
-| `--star-success-hover` / `--star-success-fg` / `--star-success-ring` | 成功态悬停 / 文字 / 焦点环 | `#275a43` / `#f5fbf7` / `rgb(47 106 79 / 0.32)` | `#94d3b0` / `#06231a` / `rgb(127 192 155 / 0.32)` |
-| `--star-warning-hover` / `--star-warning-fg` / `--star-warning-ring` | 警告态悬停 / 文字 / 焦点环 | `#745317` / `#fdf8ee` / `rgb(138 99 32 / 0.32)` | `#e3b978` / `#2b1e08` / `rgb(211 164 94 / 0.32)` |
-| `--star-info-hover` / `--star-info-fg` | 信息态悬停 / 文字 | `#255a71` / `#f2fafc` | `#9ad3e4` / `#06222b` |
-| `--star-info-ring` | 信息态焦点环 | `rgb(47 111 138 / 0.3)` | `rgb(130 196 216 / 0.3)` |
+| `--star-border` | 装饰描边 | `#e2e8e8` | `#262c31` |
+| `--star-border-strong` | 控件边界 | `#cdd8d7` | `#3a4148` |
+| `--star-fg` | 主文字 | `#111718` | `#edf2f3` |
+| `--star-fg-2` | 次要文字 | `#485558` | `#a9b6bb` |
+| `--star-fg-3` | 辅助文字 / 占位符 | `#657377` | `#8a989e` |
+| `--star-primary` | 主色 | `#00857c` | `#3ae8d8` |
+| `--star-primary-fg` | 主色上的文字 | `#ffffff` | `#04201d` |
+| `--star-primary-soft` | 主色浅底 | `#d6f7f3` | `#0a2c29` |
+| `--star-danger` | 危险 / 错误 | `#dc372c` | `#ff7468` |
+| `--star-success` | 成功 | `#0a855b` | `#3ee6a4` |
+| `--star-warning` | 警示 | `#ad6403` | `#ffc34d` |
+| `--star-info` | 信息 / 同步中 | `#0b7aab` | `#38c6f4` |
+| `--star-info-soft` | 信息浅底 | `#e1f4fd` | `#0f2732` |
+| `--star-danger-hover` / `--star-danger-fg` / `--star-danger-ring` / `--star-danger-soft` | 危险态悬停 / 文字 / 焦点环 / 浅底 | `#b92a20` / `#ffffff` / `rgb(220 55 44 / 0.34)` / `#fdeae8` | `#ff958b` / `#2b0b08` / `rgb(255 116 104 / 0.36)` / `#2e1311` |
+| `--star-success-soft` / `--star-warning-soft` | 成功 / 警告浅底 | `#e2f7ee` / `#fdf2dd` | `#0d2b20` / `#2c2211` |
+| `--star-success-hover` / `--star-success-fg` / `--star-success-ring` | 成功态悬停 / 文字 / 焦点环 | `#086b49` / `#ffffff` / `rgb(10 133 91 / 0.32)` | `#6cf0bd` / `#032417` / `rgb(62 230 164 / 0.34)` |
+| `--star-warning-hover` / `--star-warning-fg` / `--star-warning-ring` | 警告态悬停 / 文字 / 焦点环 | `#8c5002` / `#ffffff` / `rgb(173 100 3 / 0.32)` | `#ffd37a` / `#2b1c04` / `rgb(255 195 77 / 0.34)` |
+| `--star-info-hover` / `--star-info-fg` | 信息态悬停 / 文字 | `#086289` / `#ffffff` | `#6bd6f8` / `#04202c` |
+| `--star-info-ring` | 信息态焦点环 | `rgb(11 122 171 / 0.32)` | `rgb(56 198 244 / 0.34)` |
 | `--star-overlay` | 遮罩 | `rgb(0 0 0 / 0.5)` | `rgb(0 0 0 / 0.62)` |
 | `--star-selection` | 文本选中 | 主色 20% | 主色 20% |
 | `--star-scrollbar-size` / `--star-scrollbar-thumb` / `--star-scrollbar-thumb-hover` / `--star-scrollbar-track` | 滚动条尺寸 / 滑块 / 滑块悬停 / 轨道 | `8px` / 辅助文字 38% / 62% / `transparent` | 同左 |
@@ -54,8 +54,8 @@
 | `--star-card-pad` | 卡片默认内边距 | `1.25rem` | 同左 |
 | `--star-shimmer` | 骨架流光高光 | `rgb(255 255 255 / 0.6)` | `rgb(255 255 255 / 0.07)` |
 | `--star-theme-duration` | 亮暗切换圆形揭幕时长 | 520ms | 同左 |
-| `--star-code-bg` / `--star-code-fg` / `--star-code-muted` / `--star-code-border` | 代码块固定暗色面板：底色 / 前景 / 弱化文字 / 描边 | `#171b1a` / `#e9efec` / `#8b9691` / `#2b3330` | 同左 |
-| `--star-code-keyword` / `--star-code-string` / `--star-code-comment` / `--star-code-number` / `--star-code-tag` / `--star-code-highlight` | 代码语法高亮：关键字 / 字符串 / 注释 / 数字 / 标签 / 高亮底 | `#7cc7bf` / `#9acfac` / `#7f8d87` / `#e0bb77` / `#de998a` / `rgb(124 199 191 / 0.12)` | 同左 |
+| `--star-code-bg` / `--star-code-fg` / `--star-code-muted` / `--star-code-border` | 代码块固定暗色面板：底色 / 前景 / 弱化文字 / 描边 | `#0f1213` / `#e9eef0` / `#8b9399` / `#252b2e` | 同左 |
+| `--star-code-keyword` / `--star-code-string` / `--star-code-comment` / `--star-code-number` / `--star-code-tag` / `--star-code-highlight` | 代码语法高亮：关键字 / 字符串 / 注释 / 数字 / 标签 / 高亮底 | `#3ae8d8` / `#5fe6a4` / `#7c858b` / `#ffd166` / `#ff857a` / `rgb(58 232 216 / 0.15)` | 同左 |
 | `--star-code-radius` / `--star-code-shadow` / `--star-code-font` | 代码块圆角 / 阴影 / 字体 | `var(--star-radius-lg)` / `var(--star-shadow-card)` / `var(--star-font-mono)` | 同左 |
 | `--star-code-scrollbar-thumb` / `--star-code-scrollbar-thumb-hover` | 代码块滚动条滑块 / 悬停 | `color-mix(in oklab, var(--star-code-fg) 26%, transparent)` / 48% | 同左 |
 
@@ -92,7 +92,7 @@
 
 | `palette` | 风格 | 亮色主色 | 暗色主色 |
 |---|---|---|---|
-| `teal` | 青瓷（默认） | `#1f6f6b` | `#63b8b1` |
+| `teal` | 青瓷（默认） | `#00857c` | `#3ae8d8` |
 | `indigo` | 靛蓝 | `#4f46e5` | `#9aa8ff` |
 | `amber` | 琥珀 | `#a16207` | `#e3b25d` |
 | `rose` | 玫瑰 | `#be185d` | `#f39ac2` |
@@ -640,7 +640,7 @@ const blueprintCode = defineCodeStylePack({
 
 | 内置代码样式 | 基调 | 效果 |
 |---|---|---|
-| `midnight` | 深色 | 默认墨绿面板，低饱和语法色 |
+| `midnight` | 深色 | 默认墨绿面板，高饱和青绿语法色 |
 | `paper` | 浅色 | 暖白纸面与柔和描边 |
 | `terminal` | 深色 | 黑底荧光绿、扫描线与等宽字 |
 | `sketch` | 浅色 | 暖纸纹、虚线墨框与马克笔高亮 |
@@ -796,7 +796,7 @@ import { Button, SizeProvider } from "@heikeson/starui";
 </ThemeProvider>;
 ```
 
-单实例自定义：带尺寸档位的组件都可以直接把 `size` 传成数字，只影响这一枚，
+单实例自定义：下表中的组件都可以直接把 `size` 传成数字，只影响这一枚，
 其余字号与内边距沿用默认档位。
 
 | 组件 | 单实例写法 | 作用 |
@@ -813,6 +813,17 @@ import { Button, SizeProvider } from "@heikeson/starui";
 | `DatePicker` / `TimePicker` / `DateTimePicker` | `<DatePicker size={44} />` | 触发器高度 |
 | `HoldToConfirm` | `<HoldToConfirm size={44} />` | 高度 |
 | `Avatar` / `Cursor` | `<Avatar size={48} />` / `<Cursor size={24} />` | 宽高 |
+| `Pagination` | `<Pagination size={40} total={238} />` | 页码按钮边长（箭头、省略号同步） |
+| `Badge` / `NotificationBadge` | `<Badge size={24} />` | 高度（圆点为边长） |
+| `Icon` | `<Icon size={22} />` | 宽高 |
+| `Checkbox` / `RadioGroup` | `<Checkbox size={20} />` / `<RadioGroup size={20}>` | 控件边长 |
+| `Switch` | `<Switch size={28} />` | 轨道高度（宽度按比例推导） |
+| `Progress` | `<Progress size={12} />` | 线条高度 / 圆环直径 |
+| `Steps` | `<Steps size={32} />` | 步骤圆点边长 |
+| `ThemeToggle` | `<ThemeToggle size={40} />` | 按钮边长 |
+| `Toolbar` | `<Toolbar size={14} />` | 字号与间距 |
+| `Image` / `QRCode` | `<Image size={200} />` / `<QRCode size={200} />` | 宽度 / 边长 |
+| `Title` / `Countdown` / `NumberTicker` | `<Title size={28} />` | 字号 |
 
 ```tsx
 <div className="flex items-center gap-3">
@@ -822,9 +833,25 @@ import { Button, SizeProvider } from "@heikeson/starui";
 </div>
 ```
 
-`Card` / `Title` / `Stat` 等排版型组件的 `size` 控制的是字号与密度，不接受 px
-高度；需要改这类外观请用 `className` 或对应的设计令牌。触控场景建议不低于
-44px；Input 在窄屏已自动抬到 44px。
+自定义尺寸只作用于当前实例，且预设档位仍然可用。显式传 px 时组件不再按窄屏自动放大触控区，
+调用方需要自行保证可点击区域；未传数字时仍遵循 44px 触控下限。排版型组件的 `size`
+同时支持档位与 px 字号，圆角和阴影继续走令牌。
+
+### 宽度与高度
+
+`Button` / `Tag` / `Input` 支持独立的 `width` 与 `height`：
+
+```tsx
+<Button width="auto" height={40}>由内容决定宽度</Button>
+<Button width={200} height="auto">固定宽、高度随内容</Button>
+<Input width="clamp(10rem, 30vw, 20rem)" height={44} />
+```
+
+- 数字按 px，字符串接受任意 CSS 长度；
+- `width` 默认 `auto`，`height` 默认跟随 `size`；
+- `height="auto"` 只在宽度显式非 auto 时生效；宽高同时 auto 会被拒绝，高度回落到 `size`，
+  避免二维尺寸完全由内容决定；
+- `height` 优先于 `size`。
 
 ### 尺寸与圆角工具导出
 
@@ -834,8 +861,11 @@ import { Button, SizeProvider } from "@heikeson/starui";
 | --- | --- |
 | `ControlSizePreset` | `"sm" \| "md" \| "lg"` 三档预设 |
 | `ControlSize` | 预设档位或直接给 px 数字 |
+| `ControlExtent` | 控件宽高：px 数字或任意 CSS 长度（含 `auto`） |
 | `isCustomSize(size)` | 是否为有限正数尺寸 |
+| `isAutoExtent(value)` | 是否为字符串 `auto` |
 | `customSizeStyle(size, property?)` | 生成行内 `height`（或 `minHeight`）样式；预设档位返回 `undefined` |
+| `controlExtentStyle(width, height)` | 生成宽高样式；宽度未显式或为 auto 时忽略高度 auto |
 | `customBoxStyle(size)` | 生成等宽高的正方形行内样式，图标类组件使用 |
 
 圆角槽位同理：`ControlRadius`（`"sm" | "md" | "lg" | "full"` 或任意 CSS 长度）与 `resolveControlRadius(radius)` 从包根导出；预设档位映射到 `--star-radius-*`，其余字符串原样透传。
@@ -881,4 +911,4 @@ const [theme, setTheme] = useState<"light" | "dark">("light");
 
 ## 对比度
 
-亮色下主文字 / 次文字 / 辅助文字对白底约为 16.5:1 / 6.7:1 / 5.3:1（沿用 gsblog 令牌的既有标注）。暗色与状态色的对比度尚未逐一实测，正式接入前建议用浏览器 DevTools 或 contrast 工具复核，尤其是 `--star-fg-3` 与状态色的小字号场景。
+亮色下主文字 / 次文字 / 辅助文字对白底约为 18.1:1 / 7.7:1 / 4.9:1；暗色下对 `#0a0c0d` 约为 17.4:1 / 9.4:1 / 6.6:1。亮色主色与四组状态色对白底均不低于 4.5:1，暗色主色与状态色对深底均高于 7:1；正式接入前仍建议用浏览器 DevTools 或 contrast 工具复核小字号场景。

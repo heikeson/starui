@@ -51,4 +51,12 @@ describe("Badge", () => {
 
     expect(screen.getByText("静态")).toHaveAttribute("data-animated", "false");
   });
+
+  it("size 传数字时按 px 自定义高度", () => {
+    render(<Badge size={24}>新</Badge>);
+
+    const badge = screen.getByText("新");
+    expect(badge).toHaveAttribute("data-size", "custom");
+    expect(badge).toHaveStyle({ height: "24px", minWidth: "24px" });
+  });
 });

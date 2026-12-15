@@ -58,9 +58,9 @@ export function posterArt(lang: Language = "zh"): string {
     `<stop offset="0" stop-color="#20343a"/><stop offset="1" stop-color="#0f1a1d"/>` +
     `</linearGradient></defs>` +
     `<rect width="800" height="1000" fill="url(#bg)"/>` +
-    `<circle cx="640" cy="220" r="180" fill="#1f6f6b" opacity="0.55"/>` +
-    `<circle cx="180" cy="780" r="220" fill="#2f6f8a" opacity="0.35"/>` +
-    `<rect x="80" y="120" width="120" height="6" rx="3" fill="#7cc7bf"/>` +
+    `<circle cx="640" cy="220" r="180" fill="#00857c" opacity="0.55"/>` +
+    `<circle cx="180" cy="780" r="220" fill="#0b7aab" opacity="0.35"/>` +
+    `<rect x="80" y="120" width="120" height="6" rx="3" fill="#3ae8d8"/>` +
     `<text x="80" y="260" fill="#f4f8f7" font-family="Inter, sans-serif" font-size="56" font-weight="700">StarUI</text>` +
     `<text x="80" y="320" fill="#b9c6c2" font-family="Inter, sans-serif" font-size="28">${subtitle}</text>` +
     `<text x="80" y="900" fill="#8ba09a" font-family="Inter, sans-serif" font-size="22">example.com</text>` +

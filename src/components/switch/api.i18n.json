@@ -4,7 +4,7 @@
       "checked": "Controlled checked state",
       "defaultChecked": "Initial value when uncontrolled",
       "onCheckedChange": "Callback fired when the checked state changes",
-      "size": "Size preset",
+      "size": "Preset size or any pixel track height, defaults to md",
       "loading": "Loading state: disables interaction and shows a spinner inside the thumb",
       "checkedChildren": "Label rendered inside the track when on",
       "unCheckedChildren": "Label rendered inside the track when off"

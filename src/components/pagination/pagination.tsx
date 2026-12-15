@@ -1,14 +1,18 @@
 "use client";
 
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { useControllableState } from "../../hooks";
 import { cn } from "../../lib/cn";
+import { isCustomSize } from "../../lib/control-size";
 import { clamp } from "../../lib/math";
 import { Input } from "../input";
 import { Select } from "../select";
 
 /** 页码项：数字或省略号 */
 export type PaginationItem = number | "ellipsis";
+
+/** 分页尺寸：预设档位或任意 px（页码按钮边长） */
+export type PaginationSize = "sm" | "md" | "lg" | number;
 
 /**
  * 生成页码序列：首尾常驻，当前页左右各留 `siblings` 个，中间断开处用省略号。
@@ -73,14 +77,25 @@ export interface PaginationProps {
   simple?: boolean;
   /** 只有一页时隐藏 */
   hideOnSinglePage?: boolean;
+  /** 尺寸：预设档位或任意 px 边长，默认 md（36px） */
+  size?: PaginationSize;
   /** 对齐 */
   align?: "left" | "center" | "right";
   /** 追加到根节点的类名 */
   className?: string;
 }
 
+const PRESET_SIZE = { sm: 32, md: 36, lg: 40 } as const;
+
 const BUTTON_BASE =
-  "inline-flex h-9 max-sm:h-11 max-sm:min-w-11 touch-manipulation items-center justify-center rounded-[var(--star-radius-sm)] px-2 text-sm tabular-nums transition-colors duration-[var(--star-duration)] ease-[var(--star-ease-standard)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]";
+  "inline-flex h-[var(--star-pagination-size)] min-w-[var(--star-pagination-size)] select-none touch-manipulation items-center justify-center rounded-[var(--star-radius-sm)] px-2 text-sm tabular-nums transition-colors duration-[var(--star-duration)] ease-[var(--star-ease-standard)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]";
+
+/** 上一页 / 下一页：固定方形触控区，与页码按钮保持同一节奏 */
+const ARROW_BUTTON_BASE = cn(BUTTON_BASE, "w-[var(--star-pagination-size)] px-0");
+
+/** 预设档位在窄屏保底 44px 触控区；显式 px 尺寸完全尊重调用方 */
+const TOUCH_CLASS = "max-sm:h-11 max-sm:min-w-11";
+const TOUCH_ARROW_CLASS = "max-sm:w-11";
 
 /**
  * 分页
@@ -106,6 +121,7 @@ export function Pagination({
   showJumper = false,
   simple = false,
   hideOnSinglePage = false,
+  size = "md",
   align = "left",
   className,
 }: PaginationProps) {
@@ -125,6 +141,13 @@ export function Pagination({
   const linkMode = typeof hrefBuilder === "function";
   const prevHref = linkMode && safePage > 1 ? hrefBuilder(safePage - 1) : undefined;
   const nextHref = linkMode && safePage < totalPages ? hrefBuilder(safePage + 1) : undefined;
+  const preset = typeof size === "number" ? undefined : size;
+  const sizePx = preset ? PRESET_SIZE[preset] : isCustomSize(size) ? size : PRESET_SIZE.md;
+  const rootStyle = { "--star-pagination-size": `${sizePx}px` } as CSSProperties;
+  const touchClass = preset ? TOUCH_CLASS : "";
+  const touchArrowClass = preset ? TOUCH_ARROW_CLASS : "";
+  const textClass = sizePx <= 32 ? "text-xs" : sizePx >= 44 ? "text-base" : "text-sm";
+  const iconPx = Math.max(14, Math.round(sizePx * 0.44));
   const navHoverClass =
     "text-[var(--star-fg-2)] hover:bg-[var(--star-surface-2)] hover:text-[var(--star-fg)]";
   const navDisabledClass = "pointer-events-none opacity-40 text-[var(--star-fg-2)]";
@@ -182,9 +205,11 @@ export function Pagination({
     <nav
       aria-label="分页"
       data-star-pagination=""
+      data-size={String(size)}
       data-simple={String(simple)}
+      style={rootStyle}
       className={cn(
-        "flex flex-wrap items-center gap-1",
+        "flex flex-wrap items-center gap-x-1 gap-y-2",
         align === "center" && "justify-center",
         align === "right" && "justify-end",
         className,
@@ -195,7 +220,7 @@ export function Pagination({
           <a
             href={prevHref}
             aria-label="上一页"
-            className={cn(BUTTON_BASE, navHoverClass)}
+            className={cn(ARROW_BUTTON_BASE, touchArrowClass, textClass, navHoverClass)}
           >
             <svg
               viewBox="0 0 24 24"
@@ -203,7 +228,8 @@ export function Pagination({
               stroke="currentColor"
               strokeWidth="1.8"
               aria-hidden="true"
-              className="size-4"
+              className="shrink-0"
+              style={{ width: iconPx, height: iconPx }}
             >
               <path d="m14 6-6 6 6 6" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
@@ -214,7 +240,7 @@ export function Pagination({
             aria-label="上一页"
             disabled={safePage <= 1}
             onClick={() => go(safePage - 1)}
-            className={cn(BUTTON_BASE, safePage > 1 ? navHoverClass : navDisabledClass)}
+            className={cn(ARROW_BUTTON_BASE, touchArrowClass, textClass, safePage > 1 ? navHoverClass : navDisabledClass)}
           >
             <svg
               viewBox="0 0 24 24"
@@ -222,7 +248,8 @@ export function Pagination({
               stroke="currentColor"
               strokeWidth="1.8"
               aria-hidden="true"
-              className="size-4"
+              className="shrink-0"
+              style={{ width: iconPx, height: iconPx }}
             >
               <path d="m14 6-6 6 6 6" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
@@ -231,7 +258,7 @@ export function Pagination({
       ) : null}
 
       {simple ? (
-        <span className="inline-flex h-9 items-center gap-1 px-2 text-sm tabular-nums text-[var(--star-fg-2)]">
+        <span className={cn("inline-flex select-none items-center justify-center gap-1 px-2 tabular-nums text-[var(--star-fg-2)]", "h-[var(--star-pagination-size)]", touchClass, textClass)}>
           <span className="font-medium text-[var(--star-fg)]">{safePage}</span>
           <span className="text-[var(--star-fg-3)]">/</span>
           <span>{totalPages}</span>
@@ -242,7 +269,9 @@ export function Pagination({
             aria-hidden="true"
             data-star-pagination-pill=""
             className={cn(
-              "pointer-events-none absolute top-0 h-9 rounded-[var(--star-radius-sm)] bg-[var(--star-primary)]",
+              "pointer-events-none absolute top-0 rounded-[var(--star-radius-sm)] bg-[var(--star-primary)]",
+              "h-[var(--star-pagination-size)]",
+              touchClass && "max-sm:h-11",
               "transition-[transform,width] duration-[var(--star-duration)] ease-[var(--star-ease-out)]",
               !pill.ready && "opacity-0",
             )}
@@ -253,7 +282,13 @@ export function Pagination({
               <span
                 key={`${baseId}-gap-${index}`}
                 aria-hidden="true"
-                className="inline-flex h-9 w-6 items-center justify-center text-sm text-[var(--star-fg-3)]"
+                className={cn(
+                  "inline-flex shrink-0 select-none items-center justify-center text-[var(--star-fg-3)]",
+                  "h-[var(--star-pagination-size)] w-[var(--star-pagination-size)]",
+                  touchClass,
+                  touchArrowClass,
+                  textClass,
+                )}
               >
                 …
               </span>
@@ -263,7 +298,7 @@ export function Pagination({
                 href={hrefBuilder(item)}
                 aria-label={`第 ${item} 页`}
                 aria-current={item === safePage ? "page" : undefined}
-                className={cn(BUTTON_BASE, itemClass(item === safePage))}
+                className={cn(BUTTON_BASE, touchClass, textClass, itemClass(item === safePage))}
               >
                 {item}
               </a>
@@ -274,7 +309,7 @@ export function Pagination({
                 aria-label={`第 ${item} 页`}
                 aria-current={item === safePage ? "page" : undefined}
                 onClick={() => go(item)}
-                className={cn(BUTTON_BASE, itemClass(item === safePage))}
+                className={cn(BUTTON_BASE, touchClass, textClass, itemClass(item === safePage))}
               >
                 {item}
               </button>
@@ -288,7 +323,7 @@ export function Pagination({
           <a
             href={nextHref}
             aria-label="下一页"
-            className={cn(BUTTON_BASE, navHoverClass)}
+            className={cn(ARROW_BUTTON_BASE, touchArrowClass, textClass, navHoverClass)}
           >
             <svg
               viewBox="0 0 24 24"
@@ -296,7 +331,8 @@ export function Pagination({
               stroke="currentColor"
               strokeWidth="1.8"
               aria-hidden="true"
-              className="size-4"
+              className="shrink-0"
+              style={{ width: iconPx, height: iconPx }}
             >
               <path d="m10 6 6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
@@ -307,7 +343,7 @@ export function Pagination({
             aria-label="下一页"
             disabled={safePage >= totalPages}
             onClick={() => go(safePage + 1)}
-            className={cn(BUTTON_BASE, safePage < totalPages ? navHoverClass : navDisabledClass)}
+            className={cn(ARROW_BUTTON_BASE, touchArrowClass, textClass, safePage < totalPages ? navHoverClass : navDisabledClass)}
           >
             <svg
               viewBox="0 0 24 24"
@@ -315,7 +351,8 @@ export function Pagination({
               stroke="currentColor"
               strokeWidth="1.8"
               aria-hidden="true"
-              className="size-4"
+              className="shrink-0"
+              style={{ width: iconPx, height: iconPx }}
             >
               <path d="m10 6 6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
@@ -324,29 +361,31 @@ export function Pagination({
       ) : null}
 
       {!compact && !simple && total > 0 ? (
-        <span className="ml-2 text-xs tabular-nums text-[var(--star-fg-3)]">共 {total} 条</span>
+        <span className="ml-2 whitespace-nowrap text-xs tabular-nums text-[var(--star-fg-3)]">
+          共 {total} 条
+        </span>
       ) : null}
 
       {showPageSize ? (
-        <span className="ml-2 flex items-center gap-1.5 text-xs text-[var(--star-fg-3)]">
+        <span className="ml-2 flex items-center gap-1.5 whitespace-nowrap text-xs text-[var(--star-fg-3)]">
           每页
           <Select
-            size="sm"
+            size={sizePx}
             label="每页条数"
             options={pageSizeOptions.map((size) => ({ value: String(size), label: String(size) }))}
             value={String(activePageSize)}
             onValueChange={changePageSize}
-            className="[&>button]:min-w-16"
+            className="[&>[data-star-select-trigger]]:min-w-16"
           />
           条
         </span>
       ) : null}
 
       {showJumper ? (
-        <span className="ml-2 flex items-center gap-1.5 text-xs text-[var(--star-fg-3)]">
+        <span className="ml-2 flex items-center gap-1.5 whitespace-nowrap text-xs text-[var(--star-fg-3)]">
           跳至
           <Input
-            size="sm"
+            size={sizePx}
             inputMode="numeric"
             aria-label="跳至页码"
             value={jumpValue}
@@ -354,7 +393,7 @@ export function Pagination({
             onKeyDown={(event) => {
               if (event.key === "Enter") jump();
             }}
-            className="h-8 w-14 px-2 text-center"
+            className="w-14 px-2 text-center"
           />
           页
         </span>

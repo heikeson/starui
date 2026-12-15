@@ -1,8 +1,9 @@
 import type { CSSProperties, HTMLAttributes } from "react";
 import { cn } from "../../lib/cn";
+import { isCustomSize } from "../../lib/control-size";
 
-/** 进度条尺寸 */
-export type ProgressSize = "sm" | "md" | "lg";
+/** 进度条尺寸：预设档位或任意 px（line 为条高，circle 为直径） */
+export type ProgressSize = "sm" | "md" | "lg" | number;
 
 /** 进度条语气 */
 export type ProgressTone = "primary" | "success" | "warning" | "danger" | "neutral";
@@ -18,7 +19,7 @@ export interface ProgressProps extends Omit<HTMLAttributes<HTMLDivElement>, "chi
   max?: number;
   /** 无障碍标签 */
   label?: string;
-  /** 尺寸，默认 md */
+  /** 尺寸：预设档位或任意 px，line 为条高、circle 为直径，默认 md */
   size?: ProgressSize;
   /** 语气 */
   tone?: ProgressTone;
@@ -42,13 +43,15 @@ const TONE_CLASS: Record<ProgressTone, string> = {
   neutral: "text-[var(--star-fg-2)]",
 };
 
-const LINE_SIZE: Record<ProgressSize, string> = {
+type ProgressPreset = Exclude<ProgressSize, number>;
+
+const LINE_SIZE: Record<ProgressPreset, string> = {
   sm: "h-1",
   md: "h-2",
   lg: "h-3",
 };
 
-const CIRCLE_SIZE: Record<ProgressSize, number> = {
+const CIRCLE_SIZE: Record<ProgressPreset, number> = {
   sm: 40,
   md: 56,
   lg: 72,
@@ -72,6 +75,7 @@ export function Progress({
   showInfo = false,
   infoFormat,
   duration = 320,
+  style,
   ...props
 }: ProgressProps) {
   const safeMax = max > 0 ? max : 100;
@@ -82,10 +86,15 @@ export function Progress({
    */
   const ariaValue = Math.min(safeMax, Math.max(0, value));
   const info = infoFormat ? infoFormat(value, safeMax) : `${Math.round(percent)}%`;
-  const style = { "--star-progress-duration": `${duration}ms` } as CSSProperties;
+  const styleWithDuration = {
+    "--star-progress-duration": `${duration}ms`,
+    ...style,
+  } as CSSProperties;
+  const customPx = isCustomSize(size) ? size : undefined;
+  const linearSize = customPx ? { height: `${customPx}px` } : undefined;
 
   if (variant === "circle") {
-    const px = CIRCLE_SIZE[size];
+    const px = customPx ?? CIRCLE_SIZE[size as ProgressPreset];
     const radius = 16;
     const circumference = 2 * Math.PI * radius;
     return (
@@ -100,7 +109,7 @@ export function Progress({
         data-tone={tone}
         data-size={size}
         className={cn("inline-flex flex-col items-center gap-1", TONE_CLASS[tone], className)}
-        style={style}
+        style={styleWithDuration}
         {...props}
       >
         <svg viewBox="0 0 40 40" width={px} height={px} className="-rotate-90">
@@ -137,9 +146,10 @@ export function Progress({
         data-size={size}
         data-wave={String(wave)}
         className={cn(
-          "relative w-full overflow-hidden rounded-[var(--star-radius-full)] bg-[var(--star-surface-2)]",
-          LINE_SIZE[size],
+          "relative w-full shrink-0 overflow-hidden rounded-[var(--star-radius-full)] bg-[var(--star-surface-2)]",
+          !customPx && LINE_SIZE[size as ProgressPreset],
         )}
+        style={linearSize}
       >
         <div
           className={cn(

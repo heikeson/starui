@@ -5,7 +5,7 @@
 A React 18.2+ component library. Token-driven, no Preflight in the default styles, not bound to any router or state library; Tailwind v4 is optional.
 
 - **Purpose**: a **personal** component package that only serves the author's own projects (such as `blog-heikeson2026`). It does not aim to replace any general-purpose component library; if you need a complete component list, official docs and long-term support, use the [original projects](#implementation-sources--license) directly.
-- **Current version**: `0.16.0` (published to npm as `@heikeson/starui`)
+- **Current version**: `0.17.0` (published to npm as `@heikeson/starui`)
 - **GitHub**: [heikeson/starui](https://github.com/heikeson/starui) · [Issues](https://github.com/heikeson/starui/issues)
 - **Requirements**: React ≥ 18.2; Tailwind CSS ≥ 4 is only needed when using `styles.css`
 - **Package contents**: root ESM + CJS, 100 per-component ESM subpaths, 15 style-pack subpaths, type declarations, `styles.css` and precompiled `styles.standalone.css`
@@ -140,10 +140,10 @@ import { Calendar } from "@heikeson/starui/calendar";
 
 | Component | Description | Key props |
 |---|---|---|
-| `Button` | 5 semantic types × 5 sizes; `danger` / `block` / `icon` / `loading` are independent; programmable radius | `type` `size` `danger` `block` `icon` `htmlType` `loading` `radius` |
-| `Input` | 3 sizes, 4 states, prefix / suffix / addons / character count / clearable | `size` `status` `prefix` `suffix` `addonBefore` `addonAfter` `showCount` `clearable` |
+| `Button` | 5 semantic types × 5 sizes; `danger` / `block` / `icon` / `loading` are independent; programmable radius, width and height | `type` `size` `width` `height` `danger` `block` `icon` `htmlType` `loading` `radius` |
+| `Input` | 3 sizes, 4 states, prefix / suffix / addons / character count / clearable; programmable width and height | `size` `width` `height` `status` `prefix` `suffix` `addonBefore` `addonAfter` `showCount` `clearable` |
 | `Badge` | 7 semantic badges + numeric cap / dot / four-corner attachments, subtle entrance | `variant` `count` `max` `dot` `position` `animated` |
-| `Tag` | 4 appearances × 3 sizes × 13 palettes, pill / rectangular shapes and status dot | `size` `variant` `shape` `dot` `color` `closable` `disabled` |
+| `Tag` | 4 appearances × 3 sizes × 13 palettes, pill / rectangular shapes and status dot; programmable width and height | `size` `width` `height` `variant` `shape` `dot` `color` `closable` `disabled` |
 | `Image` | Fade-in on load, failure slot, size presets / pixel width & height, lightbox zoom & drag, multi-image preview | `src` `alt` `size` `width` `height` `variant` `ratio` `fallback` `zoom` `preview` `previewImages` `previewIndex` |
 | `ImageLightbox` | Standalone lightbox: wheel / button zoom, drag pan, double-click switch, previous/next, focus restore | `open` `onOpenChange` `src` `alt` `caption` `images` `index` `onIndexChange` |
 | `Title` | Three-part typography + align / weight / truncation / right slot | `title` `eyebrow` `description` `align` `weight` `truncate` `extra` |

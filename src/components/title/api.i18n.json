@@ -5,7 +5,7 @@
       "eyebrow": "Small text above the title (category / number)",
       "description": "Description below the title",
       "as": "Semantic heading level, defaults to `h2`",
-      "size": "Size preset, defaults to `md`",
+      "size": "Preset size or any pixel title font size, defaults to `md`",
       "align": "Alignment, defaults to `left`",
       "weight": "Font weight, defaults to `semibold`",
       "truncate": "Truncate to a single line",

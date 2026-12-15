@@ -1,5 +1,6 @@
 import type { HTMLAttributes, ReactNode } from "react";
 import { cn } from "../../lib/cn";
+import { isCustomSize } from "../../lib/control-size";
 
 /** 标题属性 */
 export interface TitleProps extends Omit<HTMLAttributes<HTMLDivElement>, "title"> {
@@ -11,8 +12,8 @@ export interface TitleProps extends Omit<HTMLAttributes<HTMLDivElement>, "title"
   description?: ReactNode;
   /** 语义标题层级，默认 h2 */
   as?: "h1" | "h2" | "h3";
-  /** 尺寸，默认 md */
-  size?: "sm" | "md" | "lg";
+  /** 尺寸：预设档位或任意 px 标题字号，默认 md */
+  size?: "sm" | "md" | "lg" | number;
   /** 对齐，默认 left */
   align?: "left" | "center" | "right";
   /** 字重，默认 semibold */
@@ -25,7 +26,9 @@ export interface TitleProps extends Omit<HTMLAttributes<HTMLDivElement>, "title"
   divider?: boolean;
 }
 
-const SIZE_CLASS = {
+type TitlePreset = "sm" | "md" | "lg";
+
+const SIZE_CLASS: Record<TitlePreset, { title: string; eyebrow: string }> = {
   sm: { title: "text-base", eyebrow: "text-star-2xs" },
   md: { title: "text-lg", eyebrow: "text-star-xs" },
   lg: { title: "text-star-2xl", eyebrow: "text-xs" },
@@ -51,12 +54,20 @@ export function Title({
   extra,
   divider = false,
   children,
+  style,
   ...props
 }: TitleProps) {
+  const preset = typeof size === "number" ? undefined : size;
+  const titleStyle = isCustomSize(size) ? { fontSize: `${size}px` } : undefined;
+  const eyebrowStyle = isCustomSize(size)
+    ? { fontSize: `${Math.max(10, Math.round(size * 0.55))}px` }
+    : undefined;
   return (
     <div
       data-star-title=""
+      data-size={String(size)}
       data-align={align}
+      style={style}
       className={cn(
         "flex flex-col gap-1",
         align === "center" && "items-center text-center",
@@ -70,8 +81,9 @@ export function Title({
         <span
           className={cn(
             "font-medium uppercase tracking-[0.18em] text-[var(--star-fg-3)]",
-            SIZE_CLASS[size].eyebrow,
+            preset && SIZE_CLASS[preset].eyebrow,
           )}
+          style={eyebrowStyle}
         >
           {eyebrow}
         </span>
@@ -85,8 +97,9 @@ export function Title({
             weight === "medium" && "font-medium",
             weight === "semibold" && "font-semibold",
             truncate && "min-w-0 truncate",
-            SIZE_CLASS[size].title,
+            preset && SIZE_CLASS[preset].title,
           )}
+          style={titleStyle}
         >
           {title}
         </Tag>

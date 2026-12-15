@@ -1,6 +1,7 @@
 import type { HTMLAttributes } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
+import { customBoxStyle, customSizeStyle, isCustomSize } from "../../lib/control-size";
 
 /** 徽标位置 */
 export type BadgePosition = "top-right" | "top-left" | "bottom-right" | "bottom-left";
@@ -37,6 +38,8 @@ export type BadgeProps = HTMLAttributes<HTMLSpanElement> &
     max?: number;
     /** 只显示圆点 */
     dot?: boolean;
+    /** 任意 px 高度；圆点时为边长，不传则跟随 20px 预设 */
+    size?: number;
     /** 作为附件贴到父容器 */
     position?: BadgePosition;
     /** 是否播放一次轻微入场，默认 true */
@@ -71,29 +74,43 @@ export function Badge({
   count,
   max = 99,
   dot = false,
+  size,
   position,
   animated = true,
   children,
+  style,
   ...props
 }: BadgeProps) {
   const isDot = dot || count === 0;
   const text = count === undefined ? children : count > max ? `${max}+` : String(count);
+  const sizeStyle = isCustomSize(size)
+    ? isDot
+      ? customBoxStyle(size)
+      : {
+          ...customSizeStyle(size),
+          minWidth: `${size}px`,
+          fontSize: `${Math.max(10, Math.round(size * 0.55))}px`,
+        }
+    : undefined;
   return (
     <span
       data-star-badge=""
       data-star-badge-counter={count === undefined ? undefined : ""}
       data-star-motion=""
       data-dot={String(isDot)}
+      data-size={isCustomSize(size) ? "custom" : undefined}
       data-animated={String(animated)}
       className={cn(
         badgeVariants({ variant }),
         (count !== undefined || dot) && COUNTER_CLASS[variant ?? "neutral"],
-        !isDot && count !== undefined && "min-w-5 px-1.5",
-        isDot && "size-2 min-w-2 border-0 p-0 shadow-none",
+        !isDot && count !== undefined && !isCustomSize(size) && "min-w-5 px-1.5",
+        isDot && !isCustomSize(size) && "size-2 min-w-2 border-0 p-0 shadow-none",
+        isCustomSize(size) && "border-0 p-0 shadow-none",
         position && "z-10 ring-2 ring-[var(--star-badge-ring,var(--star-surface))]",
         position && POSITION_CLASS[position],
         className,
       )}
+      style={{ ...sizeStyle, ...style }}
       {...props}
     >
       {isDot ? <span className="sr-only">有更新</span> : text}

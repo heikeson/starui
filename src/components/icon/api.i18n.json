@@ -3,7 +3,7 @@
     "IconProps": {
       "name": "Built-in or registered icon name; custom packs can also use `pack:name`",
       "pack": "Registered icon pack to use; takes precedence over style-pack glyphs and built-in icons",
-      "size": "Size, defaults to 16",
+      "size": "Preset size or any pixel value, defaults to 16",
       "strokeWidth": "Stroke width, defaults to 1.8",
       "tone": "Tone color",
       "spin": "Spin",

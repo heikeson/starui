@@ -4,7 +4,7 @@
       "value": "Current value (0 to max); out-of-range values are clamped",
       "max": "Maximum value",
       "label": "Accessible label",
-      "size": "Size, defaults to md",
+      "size": "Preset size or any pixel value (bar height for line, diameter for circle), defaults to md",
       "tone": "Tone",
       "variant": "Shape, defaults to line",
       "wave": "Shimmer wave",

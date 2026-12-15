@@ -18,8 +18,8 @@ import { useBodyScrollLock } from "../../hooks/use-body-scroll-lock";
 import { EASE_OUT_FAST, REDUCED_FADE, SPRING_POP, SPRING_SOFT } from "../../lib/motion";
 import { CloseGlyph } from "../icon/glyphs";
 
-/** 图片尺寸预设 */
-export type ImageSize = "xs" | "sm" | "md" | "lg" | "xl" | "full";
+/** 图片尺寸预设，或直接给 px 宽度 */
+export type ImageSize = "xs" | "sm" | "md" | "lg" | "xl" | "full" | (number & {});
 
 /** 灯箱中的一张图片 */
 export interface ImageLightboxItem {
@@ -41,7 +41,7 @@ export interface ImageProps {
   width?: number | string;
   /** 高度；数字按 px，字符串可传任意 CSS 长度 */
   height?: number | string;
-  /** 常用宽度预设；显式 width 时以 width 为准 */
+  /** 常用宽度预设或任意 px 宽度；显式 width 时以 width 为准 */
   size?: ImageSize;
   /** 填充方式，默认 cover */
   fit?: "cover" | "contain";
@@ -549,7 +549,7 @@ export function Image({
   }, [src]);
 
   const frameStyle = {
-    width,
+    width: width ?? (typeof size === "number" ? `${size}px` : undefined),
     height,
     maxWidth: "100%",
     aspectRatio: !width && !height ? ratio : undefined,
@@ -606,7 +606,7 @@ export function Image({
 
   const frameClass = cn(
     "group/image relative overflow-hidden bg-[var(--star-surface-2)]",
-    size && !width && SIZE_CLASS[size],
+    size && typeof size !== "number" && !width && SIZE_CLASS[size],
     variant === "plain" && "border-0 shadow-none",
     variant === "frame" && "border border-[var(--star-border)] shadow-[var(--star-shadow-card)]",
     variant === "stamp" &&

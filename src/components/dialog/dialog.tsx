@@ -11,6 +11,7 @@ import {
 } from "react";
 import { useControllableState, useDragDismiss, useVisualViewportFit } from "../../hooks";
 import { cn } from "../../lib/cn";
+import { isCustomSize } from "../../lib/control-size";
 import { dragTransform } from "../../lib/drag";
 import { DURATION, EXIT_MARGIN } from "../../lib/motion";
 import { CloseGlyph } from "../icon/glyphs";
@@ -20,6 +21,9 @@ import { CloseGlyph } from "../icon/glyphs";
  * 定时器正好等 120ms 时，动画帧与计时器可能差半帧，收尾会被切掉。
  */
 const EXIT_MS = DURATION.fast + EXIT_MARGIN;
+
+/** 面板尺寸：预设档位或任意 px 宽度（仍受 92vw 限制） */
+export type DialogSize = "sm" | "md" | "lg" | "full" | number;
 
 /** 弹层属性 */
 export interface DialogProps {
@@ -51,8 +55,8 @@ export interface DialogProps {
   ariaLabel?: string;
   /** 内容 */
   children?: ReactNode;
-  /** 面板尺寸，默认 md */
-  size?: "sm" | "md" | "lg" | "full";
+  /** 面板尺寸：预设档位或任意 px 宽度，默认 md */
+  size?: DialogSize;
   /** 语义语气 */
   tone?: "default" | "danger";
   /** ARIA 角色，默认 dialog；不可逆确认用 alertdialog 让读屏强提醒 */
@@ -168,7 +172,7 @@ export function Dialog({
       data-state={isOpen ? "open" : "closed"}
       data-animated={String(animated)}
       data-dragging={String(dragging)}
-      data-size={size}
+      data-size={String(size)}
       data-tone={tone}
       data-centered={String(centered)}
       onCancel={(event) => {
@@ -197,9 +201,15 @@ export function Dialog({
       <div
         data-star-dialog-panel=""
         data-star-motion=""
-        style={dragStyle ? ({ ...dragStyle } as CSSProperties) : undefined}
+        style={
+          {
+            ...(isCustomSize(size) ? { "--star-dialog-width": `min(92vw, ${size}px)` } : {}),
+            ...dragStyle,
+          } as CSSProperties
+        }
         className={cn(
           "relative z-10 flex max-h-[min(85vh,var(--star-vvh,85vh))] flex-col overflow-hidden",
+          isCustomSize(size) && "w-[var(--star-dialog-width)]",
           size === "sm" && "w-[min(92vw,24rem)]",
           size === "md" && "w-[min(92vw,32rem)]",
           size === "lg" && "w-[min(92vw,48rem)]",

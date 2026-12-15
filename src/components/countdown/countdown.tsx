@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { cn } from "../../lib/cn";
 import { pad } from "../../lib/pad";
 
@@ -16,10 +16,12 @@ export interface CountdownProps {
   format?: string | ((remaining: Remaining) => ReactNode);
   /** 版式，默认 text */
   variant?: "text" | "blocks";
-  /** 尺寸，默认 md */
-  size?: "sm" | "md" | "lg";
+  /** 尺寸：预设档位或任意 px 字号，默认 md */
+  size?: "sm" | "md" | "lg" | number;
   /** 追加到根节点的类名 */
   className?: string;
+  /** 追加到根节点的内联样式 */
+  style?: CSSProperties;
 }
 
 /** 剩余时间拆分 */
@@ -63,6 +65,7 @@ export function Countdown({
   variant = "text",
   size = "md",
   className,
+  style,
 }: CountdownProps) {
   const target = typeof to === "number" ? to : to.getTime();
   // 初始值必须可预测：读 Date.now() 会让服务端与客户端首帧不一致（水合告警 + 数字跳变）
@@ -99,12 +102,20 @@ export function Countdown({
     return () => window.clearInterval(timer);
   }, [target]);
 
+  const sizeStyle = {
+    ...(typeof size === "number" && size > 0 ? { fontSize: `${size}px` } : {}),
+    ...style,
+  };
+  const sizeClass = typeof size === "number" ? "" : size === "sm" ? "text-sm" : size === "lg" ? "text-2xl" : "text-base";
+
   if (typeof format === "function") {
     return (
       <span
         role="timer"
         aria-live="off"
         data-star-countdown=""
+        data-size={String(size)}
+        style={sizeStyle}
         className={cn("tabular-nums", className)}
       >
         {format(remaining)}
@@ -123,6 +134,8 @@ export function Countdown({
         role="timer"
         aria-live="off"
         data-star-countdown=""
+        data-size={String(size)}
+        style={sizeStyle}
         className={cn("tabular-nums text-[var(--star-fg)]", className)}
       >
         {text}
@@ -130,7 +143,6 @@ export function Countdown({
     );
   }
 
-  const sizeClass = size === "sm" ? "text-sm" : size === "lg" ? "text-2xl" : "text-base";
   if (variant === "blocks") {
     const units = [
       ...(showDays && remaining.days > 0 ? [{ value: remaining.days, label: "天" }] : []),
@@ -143,6 +155,8 @@ export function Countdown({
         role="timer"
         aria-live="off"
         data-star-countdown=""
+        data-size={String(size)}
+        style={sizeStyle}
         className={cn("inline-flex items-end gap-1 tabular-nums", className)}
       >
         {units.map((unit, index) => (
@@ -172,6 +186,8 @@ export function Countdown({
       role="timer"
       aria-live="off"
       data-star-countdown=""
+      data-size={String(size)}
+      style={sizeStyle}
       className={cn("inline-flex items-baseline gap-1 tabular-nums text-[var(--star-fg)]", sizeClass, className)}
     >
       {showDays && remaining.days > 0 ? (

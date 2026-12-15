@@ -19,7 +19,7 @@ interface AccordionContextValue {
   toggle: (value: string) => void;
   variant: "bordered" | "ghost" | "separator";
   expandIconPosition: "start" | "end";
-  size: "sm" | "md";
+  size: "sm" | "md" | number;
 }
 
 interface AccordionItemContextValue {
@@ -66,8 +66,8 @@ export interface AccordionProps extends Omit<HTMLAttributes<HTMLDivElement>, "on
   variant?: "bordered" | "ghost" | "separator";
   /** 展开图标位置，默认 end */
   expandIconPosition?: "start" | "end";
-  /** 尺寸，默认 md */
-  size?: "sm" | "md";
+  /** 尺寸：预设档位或任意 px 字号，默认 md */
+  size?: "sm" | "md" | number;
 }
 
 /**
@@ -86,6 +86,7 @@ export function Accordion({
   size = "md",
   className,
   children,
+  style,
   ...props
 }: AccordionProps) {
   const [internal, setInternal] = useState<string[]>(defaultValue);
@@ -111,8 +112,9 @@ export function Accordion({
       <div
         data-star-accordion=""
         data-variant={variant}
-        data-size={size}
+        data-size={String(size)}
         data-icon-position={expandIconPosition}
+        style={typeof size === "number" ? { fontSize: `${size}px`, ...style } : style}
         className={cn(
           "flex flex-col",
           variant === "bordered" && "overflow-hidden rounded-[var(--star-radius-lg)] border border-[var(--star-border)] px-4",
@@ -207,7 +209,7 @@ export function AccordionTrigger({ className, children, ...props }: AccordionTri
       onClick={() => toggle(value)}
       className={cn(
         "flex w-full items-center gap-3 text-left font-medium text-[var(--star-fg)]",
-        size === "sm" ? "py-2 text-xs" : "py-3 text-sm",
+        size === "sm" ? "py-2 text-xs" : size === "md" ? "py-3 text-sm" : "py-3",
         expandIconPosition === "end" ? "justify-between" : "justify-start",
         "transition-colors duration-[var(--star-duration)] ease-[var(--star-ease-standard)]",
         "hover:text-[var(--star-primary)]",
@@ -261,7 +263,7 @@ export function AccordionContent({ className, children, ...props }: AccordionCon
           data-star-motion=""
           className={cn(
             "leading-relaxed text-[var(--star-fg-2)]",
-            size === "sm" ? "pb-2 text-xs" : "pb-3 text-sm",
+            size === "sm" ? "pb-2 text-xs" : size === "md" ? "pb-3 text-sm" : "pb-3",
             "transition-[opacity,transform] ease-[var(--star-ease-out)]",
             open
               ? "translate-y-0 opacity-100 duration-[var(--star-duration)]"

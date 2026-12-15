@@ -1,6 +1,6 @@
 import type { CSSProperties, HTMLAttributes, KeyboardEvent, MouseEvent, ReactNode } from "react";
 import { cn } from "../../lib/cn";
-import { customSizeStyle } from "../../lib/control-size";
+import { controlExtentStyle, customSizeStyle, type ControlExtent } from "../../lib/control-size";
 import { CloseGlyph } from "../icon/glyphs";
 
 /** 尺寸：24 / 32 / 40 高，字号 12 / 14 / 16 */
@@ -32,6 +32,10 @@ export type TagColor =
 export interface TagProps extends Omit<HTMLAttributes<HTMLSpanElement>, "onClick"> {
   /** 尺寸，默认 medium；传数字按 px 高度自定义 */
   size?: TagSize | number;
+  /** 宽度：数字 px、任意 CSS 长度或 auto；默认 auto（由内容决定） */
+  width?: ControlExtent;
+  /** 高度：数字 px、任意 CSS 长度或 auto；默认由 size 决定；宽度为 auto 时不能传 auto */
+  height?: ControlExtent;
   /** 外观，默认 soft */
   variant?: TagVariant;
   /** 形状，默认 pill */
@@ -90,6 +94,8 @@ const PALETTE: Record<Exclude<TagColor, "default">, string> = {
 export function Tag({
   className,
   size = "medium",
+  width,
+  height,
   variant = "soft",
   shape = "pill",
   dot = false,
@@ -105,6 +111,7 @@ export function Tag({
   const named = color !== "default" ? PALETTE[color as Exclude<TagColor, "default">] : undefined;
   const base = named ?? (color === "default" ? undefined : color);
   const presetSize = typeof size === "number" ? "medium" : size;
+  const extent = controlExtentStyle(width, height);
 
   const vars = {
     /** 基色：描边色，也是 outlined / dashed 的文字色 */
@@ -154,12 +161,13 @@ export function Tag({
       aria-disabled={disabled || undefined}
       onClick={interactive ? handleClick : undefined}
       onKeyDown={handleKeyDown}
-      style={{ ...vars, ...customSizeStyle(size), ...style }}
+      style={{ ...extent.style, ...vars, ...customSizeStyle(size), ...style }}
       className={cn(
         "inline-flex select-none items-center whitespace-nowrap border-[1.5px] font-semibold leading-none",
         shape === "pill" ? "rounded-[var(--star-radius-full)]" : "rounded-[var(--star-radius-sm)]",
         "transition-[background-color,border-color,color,transform,box-shadow] duration-[var(--star-duration)] ease-[var(--star-ease-standard)]",
         SIZE_CLASS[presetSize],
+        extent.heightAuto && "h-auto",
         variant === "solid" &&
           "border-[var(--tag-border)] bg-[var(--tag-bg)] text-[var(--tag-fg)]",
         variant === "soft" && "border-transparent bg-[var(--tag-bg)] text-[var(--tag-fg)]",

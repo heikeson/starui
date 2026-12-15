@@ -1,5 +1,6 @@
 import type { HTMLAttributes } from "react";
 import { cn } from "../../lib/cn";
+import { customBoxStyle, isCustomSize } from "../../lib/control-size";
 
 /** 角标位置：作为附件贴在容器右上 / 左上 / 右下 / 左下 */
 export type NotificationBadgePosition = "top-right" | "top-left" | "bottom-right" | "bottom-left";
@@ -16,8 +17,8 @@ export interface NotificationBadgeProps extends HTMLAttributes<HTMLSpanElement> 
   showZero?: boolean;
   /** 语气色，默认 danger */
   tone?: "primary" | "danger";
-  /** 尺寸，默认 md */
-  size?: "sm" | "md";
+  /** 尺寸：预设档位或任意 px 高度（圆点为边长），默认 md */
+  size?: "sm" | "md" | number;
   /** 外观 */
   variant?: "solid" | "outline";
   /** 作为附件贴到父容器上（父元素需 `relative`）；不传则按行内元素渲染 */
@@ -68,11 +69,21 @@ export function NotificationBadge({
   ring = false,
   label,
   animated = true,
+  style,
   ...props
 }: NotificationBadgeProps) {
   const isDot = dot || (count <= 0 && !showZero);
   const text = count > max ? `${max}+` : String(count);
   const ariaLabel = label ?? (isDot ? "有新通知" : `${text} 条未读`);
+  const sizeStyle = isCustomSize(size)
+    ? isDot
+      ? customBoxStyle(size)
+      : {
+          height: `${size}px`,
+          minWidth: `${size}px`,
+          fontSize: `${Math.max(9, Math.round(size * 0.55))}px`,
+        }
+    : undefined;
 
   return (
     <span
@@ -81,18 +92,27 @@ export function NotificationBadge({
       data-star-notification-badge=""
       data-star-motion=""
       data-tone={tone}
-      data-size={size}
+      data-size={String(size)}
       data-variant={variant}
       data-dot={String(isDot)}
       data-animated={String(animated)}
       className={cn(
         "inline-flex shrink-0 items-center justify-center rounded-[var(--star-radius-full)] text-star-xs font-semibold leading-none tabular-nums",
         variant === "solid" ? TONE_CLASS[tone] : OUTLINE_CLASS[tone],
-        isDot ? (size === "sm" ? "size-2" : "size-2.5") : size === "sm" ? "h-4 min-w-4 px-1 text-star-2xs" : "h-5 min-w-5 px-1.5",
+        !isCustomSize(size) &&
+          (isDot
+            ? size === "sm"
+              ? "size-2"
+              : "size-2.5"
+            : size === "sm"
+              ? "h-4 min-w-4 px-1 text-star-2xs"
+              : "h-5 min-w-5 px-1.5"),
+        isCustomSize(size) && "px-1",
         ring && "ring-2 ring-[var(--star-badge-ring,var(--star-bg))]",
         position && POSITION_CLASS[position],
         className,
       )}
+      style={{ ...sizeStyle, ...style }}
       {...props}
     >
       {isDot ? null : (

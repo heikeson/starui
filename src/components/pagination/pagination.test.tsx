@@ -86,4 +86,15 @@ describe("Pagination", () => {
 
     expect(screen.getByRole("link", { name: "第 7 页" })).toBeInTheDocument();
   });
+
+  it("size 传数字时页码按钮按 px 方形渲染", () => {
+    render(<Pagination total={120} size={44} />);
+
+    const nav = document.querySelector("[data-star-pagination]");
+    expect(nav).toHaveAttribute("data-size", "44");
+    expect(nav).toHaveStyle({ "--star-pagination-size": "44px" });
+    expect(screen.getByRole("button", { name: "第 1 页" })).toHaveClass(
+      "min-w-[var(--star-pagination-size)]",
+    );
+  });
 });

@@ -11,6 +11,28 @@ describe("Button", () => {
     expect(button).toHaveAttribute("data-size", "44");
   });
 
+  it("width 固定且 height=auto 时高度交给内容", () => {
+    render(
+      <Button width={200} height="auto">
+        保存
+      </Button>,
+    );
+    const button = screen.getByRole("button", { name: "保存" });
+    expect(button).toHaveStyle({ width: "200px", height: "auto" });
+    expect(button).toHaveClass("h-auto");
+  });
+
+  it("宽度为 auto 时忽略 height=auto，保留档位高度", () => {
+    render(
+      <Button width="auto" height="auto">
+        保存
+      </Button>,
+    );
+    const button = screen.getByRole("button", { name: "保存" });
+    expect(button).not.toHaveClass("h-auto");
+    expect(button).not.toHaveStyle({ height: "auto" });
+  });
+
   it("渲染子节点并响应点击", async () => {
     const onClick = vi.fn();
     render(<Button onClick={onClick}>保存</Button>);

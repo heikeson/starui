@@ -9,12 +9,16 @@ import {
   type ReactNode,
 } from "react";
 import { cn } from "../../lib/cn";
+import { customBoxStyle, isCustomSize } from "../../lib/control-size";
+
+/** 单选尺寸：预设档位或任意 px 边长 */
+export type RadioSize = "sm" | "md" | number;
 
 interface RadioGroupContextValue {
   name: string;
   value: string;
   setValue: (next: string) => void;
-  size: "sm" | "md";
+  size: RadioSize;
   variant: "dot" | "card";
   disabled: boolean;
 }
@@ -33,8 +37,8 @@ export interface RadioGroupProps {
   name?: string;
   /** 排列方向，默认 vertical */
   orientation?: "vertical" | "horizontal";
-  /** 尺寸，默认 md */
-  size?: "sm" | "md";
+  /** 尺寸：预设档位或任意 px 边长，默认 md */
+  size?: RadioSize;
   /** 外观：圆点或卡片 */
   variant?: "dot" | "card";
   /** 整组禁用 */
@@ -80,6 +84,7 @@ export function RadioGroup({
       <div
         role="radiogroup"
         data-star-radio-group=""
+        data-size={String(size)}
         aria-orientation={orientation}
         className={cn(
           "flex",
@@ -108,21 +113,26 @@ export interface RadioProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 
  * @param props 值、文案与原生 input 属性
  * @returns 单选项
  */
-export function Radio({ className, value, label, description, disabled, ...props }: RadioProps) {
+export function Radio({ className, value, label, description, disabled, style, ...props }: RadioProps) {
   const ctx = useContext(RadioGroupContext);
   if (!ctx) throw new Error("Radio 必须放在 <RadioGroup> 内部使用");
   const checked = ctx.value === value;
   const inputId = `${ctx.name}-${value}`;
   const isDisabled = Boolean(disabled || ctx.disabled);
-  const dotSize = ctx.size === "sm" ? "size-3.5" : "size-4";
+  const customBox = isCustomSize(ctx.size) ? customBoxStyle(ctx.size) : undefined;
+  const dotSize = !customBox && (ctx.size === "sm" ? "size-3.5" : "size-4");
+  const dotPx = isCustomSize(ctx.size) ? Math.max(6, Math.round(ctx.size * 0.5)) : 8;
+  const labelStyle = isCustomSize(ctx.size)
+    ? { fontSize: `${Math.max(12, Math.round(ctx.size * 0.875))}px`, ...style }
+    : style;
 
   return (
     <label
       htmlFor={inputId}
       data-star-radio=""
       className={cn(
-        "group inline-flex touch-manipulation items-center gap-2 text-[var(--star-fg)]",
-        ctx.size === "sm" ? "text-xs" : "text-sm",
+        "group inline-flex min-w-0 touch-manipulation items-center gap-2 text-[var(--star-fg)]",
+        !isCustomSize(ctx.size) && (ctx.size === "sm" ? "text-xs" : "text-sm"),
         ctx.variant === "card" &&
           cn(
             "w-full items-start rounded-[var(--star-radius-md)] border p-3 transition-colors",
@@ -133,8 +143,12 @@ export function Radio({ className, value, label, description, disabled, ...props
         isDisabled ? "cursor-not-allowed opacity-50" : "cursor-pointer",
         className,
       )}
+      style={labelStyle}
     >
-      <span className={cn("relative inline-flex shrink-0 items-center justify-center", dotSize, ctx.variant === "card" && "mt-0.5")}>
+      <span
+        className={cn("relative inline-flex shrink-0 items-center justify-center", dotSize, ctx.variant === "card" && "mt-0.5")}
+        style={customBox}
+      >
         <input
           id={inputId}
           type="radio"
@@ -150,6 +164,7 @@ export function Radio({ className, value, label, description, disabled, ...props
             "checked:border-[var(--star-primary)]",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--star-bg)]",
           )}
+          style={customBox}
           {...props}
         />
         <span
@@ -159,6 +174,7 @@ export function Radio({ className, value, label, description, disabled, ...props
             "transition-transform duration-[var(--star-duration)] ease-[var(--star-ease-out)]",
             "peer-checked:scale-100",
           )}
+          style={{ width: dotPx, height: dotPx }}
         />
       </span>
       {label || description ? (

@@ -5,7 +5,7 @@
       "alt": "Alt text, also used as the lightbox name",
       "width": "Width; numbers are in px, strings accept any CSS length",
       "height": "Height; numbers are in px, strings accept any CSS length",
-      "size": "Common width preset; an explicit width takes precedence",
+      "size": "Common width preset or any pixel width; an explicit width takes precedence",
       "fit": "Object fit, defaults to cover",
       "preview": "Click to open an enlarged preview, defaults to false",
       "previewCaption": "Caption shown in the lightbox; defaults to showing only alt",

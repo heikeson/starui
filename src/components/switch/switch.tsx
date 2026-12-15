@@ -4,6 +4,7 @@ import { forwardRef, type ReactNode } from "react";
 import { motion, useReducedMotion, type HTMLMotionProps } from "motion/react";
 import { useControllableState } from "../../hooks";
 import { cn } from "../../lib/cn";
+import { isCustomSize } from "../../lib/control-size";
 import { SPRING_SNAPPY } from "../../lib/motion";
 import { Spinner } from "../spinner";
 
@@ -15,8 +16,8 @@ export interface SwitchProps extends Omit<HTMLMotionProps<"button">, "onChange" 
   defaultChecked?: boolean;
   /** 选中态变化回调 */
   onCheckedChange?: (checked: boolean) => void;
-  /** 尺寸 */
-  size?: "sm" | "md" | "large";
+  /** 尺寸：预设档位或任意 px 轨道高度，默认 md */
+  size?: "sm" | "md" | "large" | number;
   /** 加载态：禁用交互并在滑块内显示转圈 */
   loading?: boolean;
   /** 开启时轨道内文案 */
@@ -56,6 +57,7 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(function Switch
     checkedChildren,
     unCheckedChildren,
     disabled,
+    style,
     ...props
   },
   ref,
@@ -66,6 +68,21 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(function Switch
     onChange: onCheckedChange,
   });
   const reduce = useReducedMotion();
+  /** 自定义尺寸按 md 的比例换算：轨道宽约 1.8 倍高，滑块比轨道矮 4px。 */
+  const customTrack = isCustomSize(size)
+    ? { height: size, width: Math.round(size * 1.8), knob: Math.max(10, size - 4) }
+    : undefined;
+  const preset = typeof size === "number" ? undefined : size;
+  const trackSize = customTrack?.knob;
+  const travel = customTrack
+    ? customTrack.width - customTrack.knob - 4
+    : preset
+      ? OFFSET[preset]
+      : OFFSET.md;
+  const trackStyle = customTrack
+    ? { height: customTrack.height, width: customTrack.width, ...style }
+    : style;
+  const knobStyle = trackSize ? { width: trackSize, height: trackSize } : undefined;
 
   return (
     <motion.button
@@ -89,10 +106,11 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(function Switch
         "transition-colors duration-[var(--star-duration)] ease-[var(--star-ease-standard)]",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--star-bg)]",
         "disabled:cursor-not-allowed disabled:opacity-50",
-        TRACK[size],
+        preset && TRACK[preset],
         on ? "bg-[var(--star-primary)]" : "bg-[var(--star-border-strong)]",
         className,
       )}
+      style={trackStyle}
       {...props}
     >
       <span
@@ -108,13 +126,14 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(function Switch
         aria-hidden="true"
         data-star-motion=""
         data-star-switch-thumb=""
-        animate={{ x: on ? OFFSET[size] : 2 }}
+        animate={{ x: on ? travel : 2 }}
         transition={reduce ? { duration: 0 } : SPRING_SNAPPY}
         className={cn(
           "pointer-events-none block rounded-full bg-white shadow-[var(--star-shadow-raise)]",
-          KNOB[size],
+          preset && KNOB[preset],
           "grid place-items-center text-[var(--star-primary)]",
         )}
+        style={knobStyle}
       >
         {loading ? <Spinner size="sm" label="" className="size-3" /> : null}
       </motion.span>

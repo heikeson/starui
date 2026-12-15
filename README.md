@@ -5,7 +5,7 @@
 React 18.2+ 的组件库。令牌驱动、默认样式不含 Preflight、不绑定任意路由或状态库；Tailwind v4 可选。
 
 - **定位**：**自用**组件包，只服务作者自有项目（如 `blog-heikeson2026`），不追求替代任何通用组件库；需要完整组件清单、官方文档与长期支持时，请直接用[原项目](#实现来源与许可)。
-- **当前版本**：`0.16.0`（发布到 npm：`@heikeson/starui`）
+- **当前版本**：`0.17.0`（发布到 npm：`@heikeson/starui`）
 - **GitHub**：[heikeson/starui](https://github.com/heikeson/starui) · [问题反馈](https://github.com/heikeson/starui/issues)
 - **运行要求**：React ≥ 18.2；Tailwind CSS ≥ 4 仅在使用 `styles.css` 时需要
 - **产物内容**：根 ESM + CJS、100 个组件 ESM 子路径、15 套样式包子路径、类型声明、`styles.css` 与预编译的 `styles.standalone.css`
@@ -144,10 +144,10 @@ import { Calendar } from "@heikeson/starui/calendar";
 
 | 组件 | 说明 | 关键 props |
 |---|---|---|
-| `Button` | 5 语义类型 × 5 尺寸，`danger` / `block` / `icon` / `loading` 独立，圆角可编程 | `type` `size` `danger` `block` `icon` `htmlType` `loading` `radius` |
-| `Input` | 3 尺寸、4 状态、前后缀 / 附加区 / 字数 / 清除 | `size` `status` `prefix` `suffix` `addonBefore` `addonAfter` `showCount` `clearable` |
+| `Button` | 5 语义类型 × 5 尺寸，`danger` / `block` / `icon` / `loading` 独立，圆角与宽高可编程 | `type` `size` `width` `height` `danger` `block` `icon` `htmlType` `loading` `radius` |
+| `Input` | 3 尺寸、4 状态、前后缀 / 附加区 / 字数 / 清除，宽高可编程 | `size` `width` `height` `status` `prefix` `suffix` `addonBefore` `addonAfter` `showCount` `clearable` |
 | `Badge` | 7 语义徽标 + 数字上限 / 圆点 / 四角附件，轻微入场 | `variant` `count` `max` `dot` `position` `animated` |
-| `Tag` | 4 外观 × 3 尺寸 × 13 色板，胶囊 / 矩形与状态点 | `size` `variant` `shape` `dot` `color` `closable` `disabled` |
+| `Tag` | 4 外观 × 3 尺寸 × 13 色板，胶囊 / 矩形与状态点，宽高可编程 | `size` `width` `height` `variant` `shape` `dot` `color` `closable` `disabled` |
 | `Image` | 加载淡入、失败槽位、尺寸预设 / 像素宽高、灯箱缩放拖拽、多图预览 | `src` `alt` `size` `width` `height` `variant` `ratio` `fallback` `zoom` `preview` `previewImages` `previewIndex` |
 | `ImageLightbox` | 独立灯箱：滚轮 / 按钮缩放、拖拽平移、双击切换、左右切图、焦点恢复 | `open` `onOpenChange` `src` `alt` `caption` `images` `index` `onIndexChange` |
 | `Title` | 三段排版 + 对齐 / 字重 / 截断 / 右侧槽位 | `title` `eyebrow` `description` `align` `weight` `truncate` `extra` |

@@ -48,8 +48,8 @@ export const ICON_NAMES = [
 /** 内置 SVG 图标名称 */
 export type IconName = (typeof ICON_NAMES)[number];
 
-/** 图标尺寸 */
-export type IconSize = 14 | 16 | 18 | 20 | 24;
+/** 图标尺寸：预设档位或任意 px */
+export type IconSize = 14 | 16 | 18 | 20 | 24 | (number & {});
 
 /** 图标语气 */
 export type IconTone = "current" | "primary" | "muted" | "danger" | "info";
@@ -60,7 +60,7 @@ export interface IconProps extends HTMLAttributes<HTMLSpanElement> {
   name?: IconName | `${string}:${string}` | (string & {});
   /** 指定注册图标包；优先级高于材质包字形与内置图标 */
   pack?: string;
-  /** 尺寸，默认 16 */
+  /** 尺寸：预设档位或任意 px，默认 16 */
   size?: IconSize;
   /** 线宽，默认 1.8 */
   strokeWidth?: 1.5 | 1.8 | 2;

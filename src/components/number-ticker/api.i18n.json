@@ -9,7 +9,7 @@
       "suffix": "Suffix, such as a unit",
       "locale": "Locale used for number formatting, defaults to zh-CN",
       "format": "Format: plain decimal / percent / compact notation",
-      "size": "Font size, defaults to md",
+      "size": "Preset size or any pixel font size, defaults to md",
       "animated": "Whether to play the count-up animation; defaults to true, and false shows the target value immediately",
       "easing": "Easing curve, defaults to `\"smooth\"` (cubic ease-out that approaches the target monotonically). `\"bounce\"` overshoots slightly at the end and settles back, which suits emphasis that the number changed."
     }

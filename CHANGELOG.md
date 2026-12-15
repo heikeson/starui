@@ -2,6 +2,42 @@
 
 > 本文件只在发布版本（`chore(release)` 提交）时更新，非发版一律禁止修改；不设 `## [Unreleased]` 区块。版本号按语义化版本编号，格式遵循 Keep a Changelog 1.1.0。
 
+## [0.17.0] - 2026-12-15
+
+默认配色与分页几何更新，同时为常用控件补齐可编程宽高和数字尺寸。升级前请检查默认视觉；新增的 `width` / `height` 不传时仍按原 `size` 档位渲染。
+
+### 新增 Added
+
+- **宽高自定义**：`Button` / `Tag` / `Input` 新增 `width` / `height`，支持 px 数字、任意 CSS 长度与 `auto`；`height` 优先于 `size`，宽度为 auto 时忽略 `height="auto"`，不允许宽高同时 auto；同步导出 `ControlExtent`、`controlExtentStyle` 与 `isAutoExtent`。
+- **数字尺寸扩展**：`Pagination` 新增 `size`；`Badge` / `NotificationBadge` / `Icon` / `Checkbox` / `RadioGroup` / `Switch` / `Progress` / `Steps` / `ThemeToggle` / `Toolbar` / `Title` / `Countdown` / `NumberTicker` / `Accordion` / `Breadcrumb` / `Label` / `Timeline` 支持数字尺寸；`Dialog` / `Command` / `FormDialog` 支持数字面板宽度。
+- **Pagination 方形页码**：页码、箭头、省略号统一为当前尺寸的方形，新增 `size` 与 `--star-pagination-size`。
+
+### 变更 Changed
+
+- **默认配色**：默认与 `teal` 令牌改为更鲜艳的青绿主色、冷调中性色和高饱和状态色，暗色改为近黑底；`CodeBlock` 的默认 `midnight` / `paper` 语法色同步。
+- **Pagination 默认几何**：默认页码按钮从“内容宽 × 36px”改为 36×36；每页条数选择器宽度修正为 64px。
+- **Input 宽高语义**：`Input` 的 `width` / `height` 现在是布局属性，原生同名属性不再透传给内层 `<input>`；需要原生尺寸时请改用 `style` 或自定义属性。
+- **尺寸类型扩展**：多个组件的 `size` 类型新增 `number`；普通调用无影响，对 `size` 做穷尽类型判断的消费方需要补 `number` 分支。
+
+### 修复 Fixed
+
+- **Pagination 挤压与撑宽**：页码按钮不再被文字压成窄条，箭头、省略号与页码共享同一方形尺寸；每页条数选择器的宽度覆盖重新指向真实触发器。
+- **控件内容挤压**：常用控件统一按档位/数字尺寸渲染，长内容只影响可配置宽度，不再隐式改变档位高度。
+
+### 升级与使用 Upgrading & Usage
+
+- **安装**：`npm install @heikeson/starui@0.17.0`。
+- **视觉检查**：默认色板、状态色、代码块配色与 Pagination 默认几何均有变化，升级后请检查使用默认主题与分页的页面。
+- **Input 宽高**：如果此前依赖原生 `width` / `height` 属性，请改用 `style={{ width, height }}` 或在业务层包一层容器。
+- **TypeScript**：若对组件 `size` 做穷尽判断，需要新增 `number` 分支；只使用预设档位的代码无需改动。
+- **回滚**：锁回 `0.16.0`；`width` / `height` / 新增数字尺寸在旧版不存在，回滚时同步移除这些用法。
+
+### 完整变更 Full Changelog
+
+**Full Changelog**: [v0.16.0...v0.17.0](../../compare/v0.16.0...v0.17.0)
+
+---
+
 ## [0.16.0] - 2026-12-15
 
 新增预览站中英双语、组件 API 英文语言包与样式包英文字段，全部为可选的仓库内或新增元信息，现有组件调用与默认行为不变；升级无需改动现有代码。

@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useState, type MouseEvent } from "react";
+import { useCallback, useEffect, useState, type CSSProperties, type MouseEvent } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { cn } from "../../lib/cn";
+import { isCustomSize } from "../../lib/control-size";
 import { useControllableState } from "../../hooks/use-controllable-state";
 import { EASE_OUT_FAST, SPRING_SNAPPY } from "../../lib/motion";
 import { revealOriginOf, revealTheme } from "../../lib/reveal";
@@ -45,8 +46,8 @@ export interface ThemeToggleProps {
   onThemeChange?: (theme: ThemeToggleTheme | "system", origin: ThemeToggleOrigin) => void;
   /** 按钮样式，默认 icon */
   variant?: ThemeToggleVariant;
-  /** 尺寸，默认 md */
-  size?: "sm" | "md" | "lg";
+  /** 尺寸：预设档位或任意 px 按钮边长，默认 md */
+  size?: "sm" | "md" | "lg" | number;
   /**
    * 是否在切换时做整页圆形揭幕。
    * 需要浏览器支持 View Transitions，且组件本身不写 `html.dark`——
@@ -60,6 +61,8 @@ export interface ThemeToggleProps {
   label?: string;
   /** 额外类名 */
   className?: string;
+  /** 追加到按钮的内联样式 */
+  style?: CSSProperties;
 }
 
 /** 尺寸到按钮边长与图标边长 */
@@ -145,6 +148,7 @@ export function ThemeToggle({
   animated = true,
   label = "切换主题",
   className,
+  style,
 }: ThemeToggleProps) {
   const reduce = useReducedMotion() ?? false;
   const motionOn = animated && !reduce;
@@ -196,8 +200,13 @@ export function ThemeToggle({
     return revealOriginOf(event);
   }
 
-  const dims = SIZE[size];
+  const customPx = isCustomSize(size) ? size : undefined;
+  const preset = typeof size === "number" ? undefined : size;
+  const dims = customPx
+    ? { box: "", icon: "", travel: Math.max(14, Math.round(customPx * 0.78)) }
+    : SIZE[preset ?? "md"];
   const iconClass = dims.icon;
+  const boxStyle = customPx ? { width: customPx, height: customPx, ...style } : style;
 
   /** `three` 样式的三态顺序 */
   const threeStates: Array<{ value: ThemeToggleTheme | "system"; text: string }> = [
@@ -214,7 +223,7 @@ export function ThemeToggle({
         data-star-motion=""
         data-theme={current}
         data-dark={String(dark)}
-        data-size={size}
+        data-size={String(size)}
         role="radiogroup"
         aria-label={label}
         className={cn(
@@ -235,13 +244,14 @@ export function ThemeToggle({
               onClick={(event) => commit(value, originOf(event))}
               className={cn(
                 "relative z-10 inline-flex items-center justify-center rounded-[var(--star-radius-full)] px-2",
-                dims.box,
+                !customPx && dims.box,
                 "transition-colors duration-[var(--star-duration-fast)] ease-[var(--star-ease-standard)]",
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]",
                 active
                   ? "text-[var(--star-fg)]"
                   : "text-[var(--star-fg-3)] hover:text-[var(--star-fg)]",
               )}
+              style={boxStyle}
             >
               {value === "light" ? (
                 <SunGlyph className={iconClass} />
@@ -272,7 +282,7 @@ export function ThemeToggle({
         data-star-motion=""
         data-theme={current}
         data-dark={String(dark)}
-        data-size={size}
+        data-size={String(size)}
         role="switch"
         aria-checked={dark}
         aria-label={label}
@@ -280,12 +290,12 @@ export function ThemeToggle({
         className={cn(
           "relative inline-flex shrink-0 items-center rounded-[var(--star-radius-full)]",
           "border border-[var(--star-border)] bg-[var(--star-surface-2)]",
-          dims.box,
+          !customPx && dims.box,
           "transition-colors duration-[var(--star-duration)] ease-[var(--star-ease-standard)]",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--star-bg)]",
           className,
         )}
-        style={{ width: `calc(${dims.travel}px * 2 + 4px)` }}
+        style={{ ...boxStyle, width: `calc(${dims.travel}px * 2 + 4px)` }}
       >
         <span
           aria-hidden="true"
@@ -322,19 +332,19 @@ export function ThemeToggle({
         data-star-motion=""
         data-theme={current}
         data-dark={String(dark)}
-        data-size={size}
+        data-size={String(size)}
         aria-label={label}
         aria-pressed={dark}
         onClick={toggle}
         className={cn(
           "relative inline-grid place-items-center rounded-[var(--star-radius-full)]",
           "border border-[var(--star-border)] bg-[var(--star-surface)] text-[var(--star-fg)]",
-          dims.box,
+          !customPx && dims.box,
           "transition-colors duration-[var(--star-duration)] ease-[var(--star-ease-standard)]",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--star-bg)]",
           className,
         )}
-        style={{ perspective: 300 }}
+        style={{ ...boxStyle, perspective: 300 }}
       >
         <motion.span
           aria-hidden="true"
@@ -367,18 +377,19 @@ export function ThemeToggle({
         data-star-motion=""
         data-theme={current}
         data-dark={String(dark)}
-        data-size={size}
+        data-size={String(size)}
         aria-label={label}
         aria-pressed={dark}
         onClick={toggle}
         className={cn(
           "relative inline-grid place-items-center overflow-hidden rounded-[var(--star-radius-full)]",
           "border border-[var(--star-border)] bg-[var(--star-surface)] text-[var(--star-fg)]",
-          dims.box,
+          !customPx && dims.box,
           "transition-colors duration-[var(--star-duration)] ease-[var(--star-ease-standard)]",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--star-bg)]",
           className,
         )}
+        style={boxStyle}
       >
         <SunGlyph className={iconClass} />
         {/* 月亮从上方滑进来盖住太阳：遮住的一刻就是变暗 */}
@@ -408,7 +419,7 @@ export function ThemeToggle({
       data-star-motion=""
       data-theme={current}
       data-dark={String(dark)}
-      data-size={size}
+      data-size={String(size)}
       data-reveal={String(reveal)}
       aria-label={label}
       aria-pressed={dark}
@@ -418,9 +429,10 @@ export function ThemeToggle({
         "border border-[var(--star-border)] bg-[var(--star-surface)] text-[var(--star-fg)]",
         "transition-colors duration-[var(--star-duration)] ease-[var(--star-ease-standard)]",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--star-bg)]",
-        dims.box,
+        !customPx && dims.box,
         className,
       )}
+      style={boxStyle}
     >
       {/* 两个图标各占一层，靠位移与旋转互换：只淡入淡出会显得「糊」在一起 */}
       <motion.span

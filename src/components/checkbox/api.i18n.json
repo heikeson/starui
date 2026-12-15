@@ -3,7 +3,7 @@
     "CheckboxProps": {
       "indeterminate": "Indeterminate state: only changes appearance and the native indeterminate property; checked logic is still controlled by checked",
       "invalid": "Invalid state",
-      "size": "Size, defaults to md",
+      "size": "Preset size or any pixel side length, defaults to md",
       "hitArea": "Expands the hit area to at least 44×44 (visually still a 16px square, expanded by a transparent ::after area); suited for list rows without a built-in label; defaults to false.",
       "description": "Description slot below the control"
     }

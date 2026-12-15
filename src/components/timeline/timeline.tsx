@@ -27,8 +27,8 @@ export interface TimelineProps
   items: TimelineItem[];
   /** 时间列位置，默认 start（左侧） */
   timePosition?: "start" | "end";
-  /** 尺寸，默认 md */
-  size?: "sm" | "md";
+  /** 尺寸：预设档位或任意 px 字号，默认 md */
+  size?: "sm" | "md" | number;
   /** 末尾追加一条进行中的节点 */
   pending?: ReactNode;
   /** 反向排列，用于最新在前 */
@@ -50,7 +50,7 @@ const DOT_TONE: Record<TimelineTone, string> = {
   danger: "border-[var(--star-danger)] bg-[var(--star-danger)] text-[var(--star-danger-fg)]",
 };
 
-const TIME_WIDTH = { sm: "3rem", md: "4.5rem" } as const;
+const TIME_WIDTH: Record<"sm" | "md", string> = { sm: "3rem", md: "4.5rem" } as const;
 
 /**
  * 时间轴
@@ -68,19 +68,23 @@ export function Timeline({
   label = "时间轴",
   animated = true,
   className,
+  style,
   ...props
 }: TimelineProps) {
   const list = reverse ? [...items].reverse() : items;
   const timeFirst = timePosition === "start";
-  const timeWidth = TIME_WIDTH[size];
+  const preset = typeof size === "number" ? undefined : size;
+  const timeWidth =
+    typeof size === "number" ? `${Math.round(size * 3)}px` : preset ? TIME_WIDTH[preset] : TIME_WIDTH.md;
 
   return (
     <ol
       aria-label={label}
       data-star-timeline=""
       data-star-motion=""
-      data-size={size}
+      data-size={String(size)}
       data-time-position={timePosition}
+      style={typeof size === "number" ? { fontSize: `${size}px`, ...style } : style}
       className={cn("flex w-full list-none flex-col", className)}
       {...props}
     >
@@ -94,7 +98,7 @@ export function Timeline({
             data-tone={item.tone ?? "default"}
             className={cn(
               "grid items-start gap-x-3",
-              size === "sm" ? "text-xs" : "text-sm",
+              preset ? (preset === "sm" ? "text-xs" : "text-sm") : undefined,
             )}
             style={{
               gridTemplateColumns: timeFirst
@@ -107,7 +111,7 @@ export function Timeline({
               className={cn(
                 "pt-0.5 leading-5 text-[var(--star-fg-3)] tabular-nums",
                 timeFirst ? "order-1 text-right" : "order-3 text-left",
-                size === "sm" ? "text-star-2xs" : "text-star-xs",
+                preset ? (preset === "sm" ? "text-star-2xs" : "text-star-xs") : undefined,
               )}
             >
               {item.time}
@@ -147,7 +151,7 @@ export function Timeline({
                 <p
                   className={cn(
                     "mt-0.5 leading-relaxed text-[var(--star-fg-2)]",
-                    size === "sm" ? "text-star-xs" : "text-xs",
+                    preset ? (preset === "sm" ? "text-star-xs" : "text-xs") : undefined,
                   )}
                 >
                   {item.description}

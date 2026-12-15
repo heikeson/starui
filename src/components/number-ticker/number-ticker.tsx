@@ -22,8 +22,8 @@ export interface NumberTickerProps extends Omit<HTMLAttributes<HTMLSpanElement>,
   locale?: string;
   /** 格式：普通小数 / 百分比 / 紧凑计数 */
   format?: "decimal" | "percent" | "compact";
-  /** 字号，默认 md */
-  size?: "sm" | "md" | "lg";
+  /** 字号：预设档位或任意 px，默认 md */
+  size?: "sm" | "md" | "lg" | number;
   /** 是否播放滚动动画，默认 true；传 false 时直接显示目标值 */
   animated?: boolean;
   /**
@@ -66,6 +66,7 @@ export function NumberTicker({
   animated = true,
   easing = "smooth",
   className,
+  style,
   ...props
 }: NumberTickerProps) {
   const [display, setDisplay] = useState(defaultValue);
@@ -124,13 +125,14 @@ export function NumberTicker({
     <span
       className={cn(
         "tabular-nums",
-        size === "sm" ? "text-sm" : size === "lg" ? "text-2xl" : "text-base",
+        typeof size !== "number" && (size === "sm" ? "text-sm" : size === "lg" ? "text-2xl" : "text-base"),
         className,
       )}
       data-star-number-ticker=""
       data-star-motion=""
       data-format={format}
-      data-size={size}
+      data-size={String(size)}
+      style={{ ...(typeof size === "number" && size > 0 ? { fontSize: `${size}px` } : {}), ...style }}
       {...props}
     >
       {prefix}

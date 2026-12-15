@@ -17,6 +17,7 @@
       "showJumper": "Show the jump-to-page input",
       "simple": "Simple mode: previous / current page / next",
       "hideOnSinglePage": "Hide when there is only one page",
+      "size": "Preset size or any pixel side length of page buttons, defaults to md (36px)",
       "align": "Alignment",
       "className": "Class name appended to the root node"
     }

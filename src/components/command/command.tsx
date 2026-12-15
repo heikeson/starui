@@ -21,7 +21,7 @@ import { LayoutGroup, motion, useReducedMotion } from "motion/react";
 import { useControllableState } from "../../hooks";
 import { cn } from "../../lib/cn";
 import { REDUCED_FADE, SPRING_SNAPPY } from "../../lib/motion";
-import { Dialog } from "../dialog";
+import { Dialog, type DialogSize } from "../dialog";
 import { Icon } from "../icon";
 import { Spinner } from "../spinner";
 
@@ -103,8 +103,8 @@ export interface CommandDialogProps extends Omit<CommandProps, "label" | "autoFo
   title?: string;
   /** 弹窗说明 */
   description?: string;
-  /** 面板尺寸，默认 lg */
-  size?: "sm" | "md" | "lg" | "full";
+  /** 面板尺寸：预设档位或任意 px 宽度，默认 lg */
+  size?: DialogSize;
 }
 
 function normalize(value: string): string {

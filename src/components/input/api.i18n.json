@@ -3,6 +3,8 @@
     "InputProps": {
       "invalid": "Invalid state; equivalent to status=\"error\"",
       "size": "Size, defaults to md; sm 32, md 40, lg 48; pass a number for a custom px height",
+      "width": "Width: px number, any CSS length, or auto; defaults to filling the available width",
+      "height": "Height: px number, any CSS length, or auto; defaults to the size token; auto is ignored when width is auto",
       "status": "Status",
       "prefix": "Leading content (icon / unit)",
       "suffix": "Trailing content",

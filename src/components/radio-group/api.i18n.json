@@ -6,7 +6,7 @@
       "onValueChange": "Value change callback",
       "name": "Form field name; generated internally when omitted",
       "orientation": "Layout direction, defaults to vertical",
-      "size": "Size, defaults to md",
+      "size": "Preset size or any pixel side length, defaults to md",
       "variant": "Appearance: dot or card",
       "disabled": "Disable the whole group",
       "children": "Radio options",

@@ -6,7 +6,7 @@
       "dot": "Force a small dot regardless of count",
       "showZero": "Whether to show the number \"0\" when count is 0, defaults to false (shows a dot)",
       "tone": "Tone color, defaults to danger",
-      "size": "Size, defaults to md",
+      "size": "Preset size or any pixel height (side length for dots), defaults to md",
       "variant": "Appearance",
       "position": "Attach to the parent container as a badge (parent needs `relative`); renders inline when omitted",
       "ring": "Outer ring border; color can be overridden with `--star-badge-ring`, defaults to the page background",

@@ -92,6 +92,9 @@ src/components/<name>/
 5. 受控 / 非受控使用 `value` + `defaultValue` + `onValueChange` 同组命名。
 6. 状态、空态、禁用、加载、窄屏与 reduced-motion 属于实现，不是 demo 装饰。
 7. 补 demo 与 `playground/registry.ts`；预览页是运行时验收面，不是可选附件。
+8. 尺寸属性分层：`size` 表示高度与字号/内边距档位；`width` / `height` 是独立覆盖层，
+   数字按 px、字符串按 CSS 长度；`height` 优先于 `size`，且 `height="auto"` 只在宽度
+   显式非 auto 时生效，不允许宽高同时 auto。新增控件沿用同一语义。
 
 稳定钩子的逐组件清单见 [`hooks.md`](./hooks.md)。
 

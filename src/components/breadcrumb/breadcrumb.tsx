@@ -12,7 +12,7 @@ import { cn } from "../../lib/cn";
 
 interface BreadcrumbContextValue {
   maxItems?: number;
-  size: "sm" | "md";
+  size: "sm" | "md" | number;
 }
 
 const BreadcrumbContext = createContext<BreadcrumbContextValue>({ size: "md" });
@@ -21,8 +21,8 @@ const BreadcrumbContext = createContext<BreadcrumbContextValue>({ size: "md" });
 export interface BreadcrumbProps extends HTMLAttributes<HTMLElement> {
   /** 最多显示项数，超出折叠为 … */
   maxItems?: number;
-  /** 尺寸 */
-  size?: "sm" | "md";
+  /** 尺寸：预设档位或任意 px 字号 */
+  size?: "sm" | "md" | number;
 }
 
 /**
@@ -30,13 +30,14 @@ export interface BreadcrumbProps extends HTMLAttributes<HTMLElement> {
  * @param props 原生 nav 属性、最大项数与尺寸
  * @returns nav 元素
  */
-export function Breadcrumb({ className, maxItems, size = "md", ...props }: BreadcrumbProps) {
+export function Breadcrumb({ className, maxItems, size = "md", style, ...props }: BreadcrumbProps) {
   return (
     <BreadcrumbContext.Provider value={{ maxItems, size }}>
       <nav
         aria-label="面包屑"
         data-star-breadcrumb=""
-        data-size={size}
+        data-size={String(size)}
+        style={typeof size === "number" ? { fontSize: `${size}px`, ...style } : style}
         className={cn(className)}
         {...props}
       />
@@ -64,7 +65,7 @@ export function BreadcrumbList({ className, children, ...props }: BreadcrumbList
     <ol
       className={cn(
         "flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[var(--star-fg-3)]",
-        size === "sm" ? "text-xs" : "text-sm",
+        size === "sm" ? "text-xs" : size === "md" ? "text-sm" : undefined,
         className,
       )}
       {...props}

@@ -4,7 +4,7 @@ import { forwardRef, type ReactNode } from "react";
 import { motion, useReducedMotion, type HTMLMotionProps } from "motion/react";
 import { cn } from "../../lib/cn";
 import { resolveControlRadius, type ControlRadius } from "../../lib/control-radius";
-import { customSizeStyle } from "../../lib/control-size";
+import { controlExtentStyle, customSizeStyle, type ControlExtent } from "../../lib/control-size";
 import { SPRING_SNAPPY } from "../../lib/motion";
 import { Spinner } from "../spinner";
 
@@ -115,6 +115,10 @@ export interface ButtonProps extends Omit<HTMLMotionProps<"button">, "children" 
   variant?: ButtonVariant;
   /** 尺寸，默认 md；传数字按 px 高度自定义 */
   size?: ButtonSize | number;
+  /** 宽度：数字 px、任意 CSS 长度或 auto；默认 auto（由内容决定） */
+  width?: ControlExtent;
+  /** 高度：数字 px、任意 CSS 长度或 auto；默认由 size 决定；宽度为 auto 时不能传 auto */
+  height?: ControlExtent;
   /** 圆角：sm / md / lg / full，或任意 CSS 值；默认跟随令牌 sm */
   radius?: ButtonRadius;
   /**
@@ -152,6 +156,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     type,
     variant,
     size = "md",
+    width,
+    height,
     radius,
     color,
     danger = false,
@@ -171,6 +177,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   const pressable = !disabled && !loading && !reduce;
   const dataType = type ?? (variant ? LEGACY_DATA_TYPE[variant] : "primary");
   const presetSize = typeof size === "number" ? "md" : size;
+  const extent = controlExtentStyle(width, height);
 
   // 槽位名走材质包令牌；其余字符串视为品牌色，直接内联并退出适配
   const slot = color && (BUTTON_COLOR_SLOTS as readonly string[]).includes(color) ? color : null;
@@ -199,6 +206,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       type={htmlType}
       className={cn(
         buttonVariants({ type, variant, size: presetSize, block, fullWidth, danger }),
+        extent.heightAuto && "h-auto",
         reduce && "active:brightness-[0.97]",
         brand && "hover:opacity-90",
         className,
@@ -207,6 +215,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       aria-busy={loading || undefined}
       style={{
         ...customSizeStyle(size),
+        ...extent.style,
         ...(radius ? { borderRadius: resolveControlRadius(radius) } : null),
         ...slotVars,
         ...primaryAlias,

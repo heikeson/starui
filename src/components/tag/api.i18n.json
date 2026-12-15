@@ -2,6 +2,8 @@
   "en": {
     "TagProps": {
       "size": "Size preset, defaults to `medium`; pass a number for a custom px height",
+      "width": "Width: px number, any CSS length, or auto; defaults to auto (content width)",
+      "height": "Height: px number, any CSS length, or auto; defaults to the size token; auto is ignored when width is auto",
       "variant": "Appearance, defaults to `soft`",
       "shape": "Shape, defaults to `pill`",
       "dot": "Leading status dot",

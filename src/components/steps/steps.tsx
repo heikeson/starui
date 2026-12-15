@@ -2,6 +2,7 @@
 
 import type { HTMLAttributes, ReactNode } from "react";
 import { cn } from "../../lib/cn";
+import { isCustomSize } from "../../lib/control-size";
 
 /** 单个步骤 */
 export interface StepItem {
@@ -31,8 +32,8 @@ export interface StepsProps extends Omit<HTMLAttributes<HTMLOListElement>, "onCh
   status?: StepsStatus;
   /** 方向，默认 horizontal */
   direction?: StepsDirection;
-  /** 尺寸，默认 md */
-  size?: "sm" | "md";
+  /** 尺寸：预设档位或任意 px 圆点边长，默认 md */
+  size?: "sm" | "md" | number;
   /** 允许点击已到达的步骤 */
   clickable?: boolean;
   /** 点击步骤回调 */
@@ -43,9 +44,14 @@ export interface StepsProps extends Omit<HTMLAttributes<HTMLOListElement>, "onCh
 
 type StepState = "wait" | "process" | "finish" | "error";
 
-const MARKER_SIZE = { sm: "size-6 text-star-xs", md: "size-7 text-xs" } as const;
-const TITLE_SIZE = { sm: "text-xs", md: "text-sm" } as const;
-const DESC_SIZE = { sm: "text-star-xs", md: "text-xs" } as const;
+type StepsPreset = "sm" | "md";
+
+const MARKER_SIZE: Record<StepsPreset, string> = {
+  sm: "size-6 text-star-xs",
+  md: "size-7 text-xs",
+} as const;
+const TITLE_SIZE: Record<StepsPreset, string> = { sm: "text-xs", md: "text-sm" } as const;
+const DESC_SIZE: Record<StepsPreset, string> = { sm: "text-star-xs", md: "text-xs" } as const;
 
 function stateOf(index: number, current: number, status: StepsStatus): StepState {
   if (index < current) return "finish";
@@ -65,9 +71,11 @@ function Marker({
 }: {
   index: number;
   state: StepState;
-  size: "sm" | "md";
+  size: StepsPreset | number;
   icon?: ReactNode;
 }) {
+  const customPx = isCustomSize(size) ? size : undefined;
+  const preset = typeof size === "number" ? undefined : size;
   return (
     <span
       aria-hidden="true"
@@ -75,7 +83,7 @@ function Marker({
       className={cn(
         "relative z-10 grid shrink-0 place-items-center rounded-[var(--star-radius-full)] border font-semibold tabular-nums",
         "transition-[background-color,border-color,color,box-shadow] duration-[var(--star-duration)] ease-[var(--star-ease-standard)]",
-        MARKER_SIZE[size],
+        preset && MARKER_SIZE[preset],
         state === "finish" &&
           "border-transparent bg-[var(--star-primary)] text-[var(--star-primary-fg)]",
         state === "process" &&
@@ -85,6 +93,11 @@ function Marker({
         state === "wait" &&
           "border-[var(--star-border-strong)] bg-[var(--star-surface)] text-[var(--star-fg-3)]",
       )}
+      style={
+        customPx
+          ? { width: customPx, height: customPx, fontSize: Math.max(10, Math.round(customPx * 0.45)) }
+          : undefined
+      }
     >
       {state === "finish" ? (
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" className="size-3.5">
@@ -121,6 +134,17 @@ export function Steps({
   ...props
 }: StepsProps) {
   const last = items.length - 1;
+  const preset = typeof size === "number" ? undefined : size;
+  const textSizeClass = preset
+    ? TITLE_SIZE[preset]
+    : isCustomSize(size) && size >= 32
+      ? "text-sm"
+      : "text-xs";
+  const descSizeClass = preset
+    ? DESC_SIZE[preset]
+    : isCustomSize(size) && size >= 32
+      ? "text-xs"
+      : "text-star-xs";
 
   return (
     <ol
@@ -128,7 +152,7 @@ export function Steps({
       data-star-steps=""
       data-star-motion=""
       data-direction={direction}
-      data-size={size}
+      data-size={String(size)}
       className={cn(
         "flex list-none",
         direction === "horizontal" ? "w-full" : "flex-col",
@@ -145,14 +169,14 @@ export function Steps({
             <span
               className={cn(
                 "block truncate font-medium",
-                TITLE_SIZE[size],
+                textSizeClass,
                 state === "wait" ? "text-[var(--star-fg-3)]" : "text-[var(--star-fg)]",
               )}
             >
               {item.title}
             </span>
             {item.description ? (
-              <span className={cn("mt-0.5 block text-[var(--star-fg-3)]", DESC_SIZE[size])}>
+              <span className={cn("mt-0.5 block text-[var(--star-fg-3)]", descSizeClass)}>
                 {item.description}
               </span>
             ) : null}

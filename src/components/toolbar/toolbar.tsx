@@ -6,21 +6,23 @@ import {
   type ReactNode,
 } from "react";
 import { cn } from "../../lib/cn";
+import { isCustomSize } from "../../lib/control-size";
 
 /** 工具栏方向 */
 export type ToolbarOrientation = "horizontal" | "vertical";
 
-/** 工具栏尺寸 */
-export type ToolbarSize = "sm" | "md" | "lg";
+/** 工具栏尺寸：预设档位或任意 px 字号 */
+export type ToolbarSize = "sm" | "md" | "lg" | number;
 
 /** 工具栏外观 */
 export type ToolbarVariant = "plain" | "soft" | "surface";
+
 
 /** 工具栏属性 */
 export interface ToolbarProps extends HTMLAttributes<HTMLDivElement> {
   /** 方向，默认 horizontal */
   orientation?: ToolbarOrientation;
-  /** 尺寸，默认 md */
+  /** 尺寸：预设档位或任意 px 字号，默认 md */
   size?: ToolbarSize;
   /** 外观，默认 plain */
   variant?: ToolbarVariant;
@@ -36,7 +38,7 @@ export interface ToolbarProps extends HTMLAttributes<HTMLDivElement> {
   children?: ReactNode;
 }
 
-const SIZE_CLASS: Record<ToolbarSize, string> = {
+const SIZE_CLASS: Record<Exclude<ToolbarSize, number>, string> = {
   sm: "gap-1 text-xs",
   md: "gap-1.5 text-sm",
   lg: "gap-2.5 text-base",
@@ -67,11 +69,16 @@ export const Toolbar = forwardRef<HTMLDivElement, ToolbarProps>(function Toolbar
     scrollable = true,
     label = "工具栏",
     children,
+    style,
     ...props
   },
   ref,
 ) {
   const horizontal = orientation === "horizontal";
+  const preset = typeof size === "number" ? undefined : size;
+  const sizeStyle = isCustomSize(size)
+    ? { fontSize: `${size}px`, gap: `${Math.max(2, Math.round(size * 0.18))}px` }
+    : undefined;
 
   return (
     <div
@@ -91,11 +98,12 @@ export const Toolbar = forwardRef<HTMLDivElement, ToolbarProps>(function Toolbar
         !wrap && horizontal && "overflow-x-auto overflow-y-clip",
         !wrap && !horizontal && "overflow-y-auto overflow-x-clip",
         wrap && "flex-wrap",
-        SIZE_CLASS[size],
+        preset && SIZE_CLASS[preset],
         VARIANT_CLASS[variant],
         sticky && "sticky top-0 z-[var(--star-z-sticky)] backdrop-blur-[12px]",
         className,
       )}
+      style={{ ...sizeStyle, ...style }}
       {...props}
     >
       {children}
