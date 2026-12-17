@@ -164,7 +164,7 @@ describe("组件 API 清单", () => {
       expect.arrayContaining(["size", "events", "range", "onEventClick", "maxEventLanes"]),
     );
     expect(select?.fields.map((field) => field.name)).toEqual(
-      expect.arrayContaining(["popup", "placement", "matchTriggerWidth"]),
+      expect.arrayContaining(["popup", "placement", "matchTriggerWidth", "portalContainer"]),
     );
     expect(popoverContent?.fields.map((field) => field.name)).toEqual(
       expect.arrayContaining(["side", "align", "offset", "collisionPadding"]),

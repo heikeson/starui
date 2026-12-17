@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button, Dialog, DialogClose, Switch } from "@heikeson/starui";
+import { Button, Dialog, DialogClose, Select, Switch } from "@heikeson/starui";
 import type { DialogProps } from "@heikeson/starui";
 import { useI18n } from "../../i18n";
 
@@ -21,6 +21,25 @@ export function DialogDemo() {
     ),
     t("deploy-20261203-2044 · 成功 · 3m 02s", "deploy-20261203-2044 · Success · 3m 02s"),
     t("deploy-20261203-1140 · 成功 · 1m 47s", "deploy-20261203-1140 · Success · 1m 47s"),
+    t("deploy-20261202-1815 · 成功 · 2m 31s", "deploy-20261202-1815 · Success · 2m 31s"),
+    t("deploy-20261202-0922 · 成功 · 1m 52s", "deploy-20261202-0922 · Success · 1m 52s"),
+    t("deploy-20261201-1640 · 失败 · 镜像拉取超时", "deploy-20261201-1640 · Failed · Image pull timeout"),
+    t("deploy-20261201-1008 · 成功 · 2m 05s", "deploy-20261201-1008 · Success · 2m 05s"),
+    t("deploy-20261130-2134 · 成功 · 1m 39s", "deploy-20261130-2134 · Success · 1m 39s"),
+    t("deploy-20261130-1412 · 失败 · 环境变量缺失", "deploy-20261130-1412 · Failed · Missing environment variable"),
+    t("deploy-20261129-1926 · 成功 · 2m 48s", "deploy-20261129-1926 · Success · 2m 48s"),
+  ];
+
+  const branches = [
+    { value: "main", label: t("main · 生产", "main · Production") },
+    { value: "release", label: t("release · 预发布", "release · Staging") },
+    { value: "hotfix", label: t("hotfix · 紧急修复", "hotfix · Hotfix") },
+  ];
+
+  const rollbackWindows = [
+    { value: "7", label: t("7 天", "7 days") },
+    { value: "30", label: t("30 天", "30 days") },
+    { value: "90", label: t("90 天", "90 days") },
   ];
 
   return (
@@ -116,6 +135,32 @@ export function DialogDemo() {
             "The body scrolls while the title and footer stay fixed: in long forms, Cancel / Confirm are always within thumb reach.",
           )}
         </p>
+
+        <div className="mt-4 flex flex-wrap gap-3">
+          <div className="flex min-w-[11rem] flex-1 flex-col gap-1">
+            <span className="text-xs font-medium text-[var(--star-fg-2)]">
+              {t("部署分支 · portal 挂到当前 dialog", "Deploy branch · portal inside dialog")}
+            </span>
+            <Select
+              popup="portal"
+              className="w-full"
+              options={branches}
+              defaultValue="main"
+              label={t("部署分支", "Deploy branch")}
+            />
+          </div>
+          <div className="flex min-w-[11rem] flex-1 flex-col gap-1">
+            <span className="text-xs font-medium text-[var(--star-fg-2)]">
+              {t("回滚窗口 · inline 自动翻转限高", "Rollback window · inline auto-flip")}
+            </span>
+            <Select
+              className="w-full"
+              options={rollbackWindows}
+              defaultValue="30"
+              label={t("回滚窗口", "Rollback window")}
+            />
+          </div>
+        </div>
       </Dialog>
     </div>
   );

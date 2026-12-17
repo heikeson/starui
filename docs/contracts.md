@@ -62,6 +62,9 @@ import { Button, Card } from "@heikeson/starui";
    `shouldOpen` 返回 `false` 时不 `preventDefault`（浏览器原生菜单保留），长按打开后
    700ms 内同手势残留的 `contextmenu` 会被吞掉。打开时焦点落在面板容器上、**不预设首项高亮**，
    首次方向键才进入条目序列；选择与顶栏动作由宿主在回调里自行关闭（受控 `open` + `onOpenChange`）。
+10. **弹层内的 portal 挂载**：`ScopedPortal` 默认优先进入最近的 Dialog 上下文或打开的 `<dialog>`，
+    找不到时回落到 `document.body`；`Select popup="portal"` 可用 `portalContainer` 显式指定挂载点。
+    Dialog 内的面板因此留在 top layer 中，不会被遮罩或 dialog 本身挡住。
 
 完整主题、样式包与令牌说明见 [`theming.md`](./theming.md)；组件根节点与部件钩子见
 [`hooks.md`](./hooks.md)。
@@ -87,8 +90,9 @@ src/components/<name>/
 3. 根节点输出 `data-star-<component>`，可换肤部位输出稳定部件钩子。
    `hooks-contract.test.ts` 会逐个扫描公开组件目录，防止根钩子回退。
 4. 内部滚动区使用 `data-star-scroll` 或 `ScrollArea`；弹层处理点外、Esc、焦点归还。
-   浮层（BackTop、Toast、Dialog 等）默认 portal 到 `body`；不要放进带 `container-type` / `transform`
-   的预览画布，否则 `position: fixed` 会以画布为包含块。
+   浮层（BackTop、Toast、Dialog 等）默认 portal 到 `body`，Dialog 内的 `ScopedPortal` 会挂到
+   当前打开的 `<dialog>`；不要放进带 `container-type` / `transform` 的预览画布，否则
+   `position: fixed` 会以画布为包含块。
 5. 受控 / 非受控使用 `value` + `defaultValue` + `onValueChange` 同组命名。
 6. 状态、空态、禁用、加载、窄屏与 reduced-motion 属于实现，不是 demo 装饰。
 7. 补 demo 与 `playground/registry.ts`；预览页是运行时验收面，不是可选附件。

@@ -187,7 +187,7 @@ import { Calendar } from "@heikeson/starui/calendar";
 | `Label` | 2 尺寸、可选标记、3 语气 | `size` `optional` `tone` `htmlFor` |
 | `Breadcrumb` | 路径导航，最大项数折叠、2 尺寸 | `maxItems` `size` |
 | `Pagination` | 首尾常驻 + 省略号，simple / 对齐 / 单页隐藏 | `total` `pageSize` `simple` `hideOnSinglePage` `align` |
-| `Select` | combobox + listbox，多选 / 搜索 / 清空 / 4 状态；内联或 portal 自动上翻 | `options` `value` `multiple` `searchable` `clearable` `status` `popup` `placement` |
+| `Select` | combobox + listbox，多选 / 搜索 / 清空 / 4 状态；内联自动翻转限高，portal 可挂到 Dialog 上下文或自定义容器 | `options` `value` `multiple` `searchable` `clearable` `status` `popup` `placement` `portalContainer` |
 | `Upload` | 拖拽 / 点选，数量 / 大小 / beforeUpload / 5 状态 | `accept` `maxCount` `listType` `beforeUpload` `status` |
 | `Calendar` | 紧凑 42 格、年视图、大月历；跨天事件条、区间高亮、事件点击与键盘导航；同目录 `CalendarAgenda` 提供窄屏议程 | `mode` `size` `disabledDate` `events` `range` `onEventClick` `maxEventLanes` |
 | `Carousel` | slide / fade × 横纵方向，拖拽与自动播放；悬停 / 聚焦暂停 | `effect` `orientation` `draggable` `autoPlay` `loop` |

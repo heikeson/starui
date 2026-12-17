@@ -254,9 +254,11 @@ compose the existing ones, not to copy their internals.
 
 These are the ones most often guessed wrong.
 
-**Select** — `popup="portal"` escapes a scrolling ancestor; `placement`
-auto-flips. Keep the default `inline` only when the trigger is not inside a
-clipped container.
+**Select** — the default `inline` popup flips up/down and caps its height to
+the nearest scrolling or clipping ancestor. `popup="portal"` mounts to the
+nearest Dialog context (staying inside the native `<dialog>` top layer) or
+`document.body`; pass `portalContainer` to choose an explicit mount node.
+`placement` sets the preferred direction.
 
 ```tsx
 <Select
@@ -457,7 +459,7 @@ once, which provides `filter: url(#star-liquid-refraction)` for glass packs.
 | Page overflows horizontally at 320px | A fixed-width child or unscoped table | Scroll inside the component; do not widen the document |
 | Right-click is the only path | No touch alternative | Add long-press or a visible menu button |
 | Animation feels broken | Reduced motion is on | Verify `prefers-reduced-motion`; this is expected |
-| Select panel opens off-screen | Inline popup near the viewport edge | Set `popup="portal"` and `placement="auto"` |
+| Select panel opens off-screen | Inline popup at a scroll edge or Dialog bottom | Inline now flips and caps to the clipping ancestor; use `popup="portal"` to mount inside the current Dialog or pass `portalContainer` |
 
 ## Accessibility Checklist
 

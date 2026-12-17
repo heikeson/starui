@@ -32,6 +32,8 @@ export interface PanelPosition {
   width: number;
   /** 面板最大高度（px）；空间足够且按内容策略时可省略 */
   maxHeight?: number;
+  /** 实际落在触发器上方还是下方 */
+  side: "top" | "bottom";
 }
 
 /** 锚定面板参数 */
@@ -68,6 +70,13 @@ export interface UseAnchoredPanelOptions {
   anchor?: "top" | "bottom";
   /** 窄屏断点：视口窄于它时改用铺满视口的面板 */
   narrowBreakpoint?: number;
+  /**
+   * 可视边界：
+   * - `viewport`：按视口计算（portal 面板默认）
+   * - `clipping`：与最近滚动 / 裁切祖先的可视区求交，供内联面板在滚动容器内翻转与限高
+   * - `dialog`：位于打开的 `<dialog>` 内时按 dialog 内裁切区计算，否则等同 `viewport`
+   */
+  boundary?: "viewport" | "clipping" | "dialog";
 }
 
 /**
@@ -90,6 +99,7 @@ export function useAnchoredPanel({
   maxHeightMode = "content",
   anchor = "top",
   narrowBreakpoint,
+  boundary = "viewport",
 }: UseAnchoredPanelOptions): PanelPosition | undefined {
   const [position, setPosition] = useState<PanelPosition>();
 
@@ -111,12 +121,45 @@ export function useAnchoredPanel({
           top: edge,
           width: viewport.width - edge * 2,
           maxHeight: viewport.height - edge * 2,
+          side: "bottom",
         });
         return;
       }
 
-      const trigger = triggerRef.current?.getBoundingClientRect();
-      if (!trigger) return;
+      const triggerEl = triggerRef.current;
+      const trigger = triggerEl?.getBoundingClientRect();
+      if (!trigger || !triggerEl) return;
+
+      // 内联面板需要知道滚动 / 裁切祖先实际留给面板的纵向空间；
+      // 零尺寸节点（jsdom / 尚未布局）不参与求交，避免把面板压成 0 高。
+      let boundsTop = 0;
+      let boundsBottom = viewport.height;
+      const clipToAncestors =
+        boundary === "clipping" ||
+        (boundary === "dialog" && triggerEl.closest("dialog[open]") !== null);
+      if (clipToAncestors) {
+        let node = triggerEl.parentElement;
+        while (node && node !== document.body && node !== document.documentElement) {
+          const style = window.getComputedStyle(node);
+          const overflowY = style.overflowY;
+          if (
+            overflowY === "auto" ||
+            overflowY === "scroll" ||
+            overflowY === "hidden" ||
+            overflowY === "clip"
+          ) {
+            const rect = node.getBoundingClientRect();
+            if (rect.height > 0) {
+              boundsTop = Math.max(boundsTop, rect.top);
+              boundsBottom = Math.min(boundsBottom, rect.bottom);
+            }
+          }
+          // 打开的 dialog 在 top layer，祖先的 overflow 不会再裁到它内部的面板
+          if (node.tagName === "DIALOG" && (node as HTMLDialogElement).open) break;
+          node = node.parentElement;
+        }
+      }
+      boundsBottom = Math.max(boundsTop, boundsBottom);
 
       const panelWidth = Math.min(
         typeof width === "number" ? width : width({ trigger, viewport }),
@@ -124,8 +167,8 @@ export function useAnchoredPanel({
       );
       const natural = panelRef.current?.scrollHeight ?? naturalHeight;
       const contentHeight = maxHeightCap ? Math.min(natural, maxHeightCap) : natural;
-      const below = viewport.height - trigger.bottom - gap - edge;
-      const above = trigger.top - gap - edge;
+      const below = boundsBottom - trigger.bottom - gap - edge;
+      const above = trigger.top - boundsTop - gap - edge;
       const threshold =
         flipThreshold === "content" ? contentHeight : Math.min(contentHeight, flipThreshold);
       const preferAbove =
@@ -134,6 +177,7 @@ export function useAnchoredPanel({
       const available = Math.max(minUsableHeight, side);
       const height = Math.min(contentHeight, available);
       const left = clamp(trigger.left, edge, viewport.width - panelWidth - edge);
+      const resolvedSide = preferAbove ? "top" : "bottom";
 
       // cap：下拉面板的选项会随搜索变化，高度上限恒定给出，避免打开时面板跟着跳
       const maxHeight =
@@ -148,15 +192,22 @@ export function useAnchoredPanel({
           left,
           width: panelWidth,
           maxHeight,
-          bottom: viewport.height - trigger.top + gap,
+          bottom: window.innerHeight - trigger.top + gap,
+          side: "top",
         });
         return;
       }
 
       const top = preferAbove
         ? trigger.top - gap - height
-        : Math.min(trigger.bottom + gap, viewport.height - edge - height);
-      setPosition({ left, top: Math.max(edge, top), width: panelWidth, maxHeight });
+        : Math.min(trigger.bottom + gap, boundsBottom - edge - height);
+      setPosition({
+        left,
+        top: Math.max(boundsTop + edge, top),
+        width: panelWidth,
+        maxHeight,
+        side: resolvedSide,
+      });
     }
 
     function queuePlace() {
@@ -199,6 +250,7 @@ export function useAnchoredPanel({
     maxHeightMode,
     anchor,
     narrowBreakpoint,
+    boundary,
   ]);
 
   return position;

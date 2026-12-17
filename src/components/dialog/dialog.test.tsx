@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Dialog } from "./dialog";
+import { Select } from "../select";
 
 describe("Dialog", () => {
   it("open 为 true 时以模态方式展开", () => {
@@ -144,5 +145,104 @@ describe("Dialog", () => {
     expect(dialog).toHaveAttribute("data-dragged", "true");
     expect(panel.style.transform).toBe("translateY(0px)");
     expect(panel.style.transition).toContain("var(--star-duration-fast)");
+  });
+
+  it("底部 Select 的 portal 面板挂到打开的 dialog 内并可选中", async () => {
+    function BottomSelect() {
+      const [branch, setBranch] = useState("main");
+      return (
+        <Dialog open title="部署设置" footer={<button type="button">保存</button>}>
+          <div style={{ minHeight: 240 }} />
+          <Select
+            popup="portal"
+            label="部署分支"
+            options={[
+              { value: "main", label: "主分支" },
+              { value: "dev", label: "联调" },
+            ]}
+            value={branch}
+            onValueChange={(next) => setBranch(next as string)}
+          />
+        </Dialog>
+      );
+    }
+
+    render(<BottomSelect />);
+    const trigger = screen.getByRole("combobox", { name: "部署分支" });
+    await userEvent.click(trigger);
+
+    const panel = screen.getByRole("listbox");
+    const host = panel.closest("[data-star-portal-scope]") as HTMLElement;
+    expect(host.parentElement).toBe(screen.getByRole("dialog"));
+    expect(panel.style.position).toBe("fixed");
+    expect(panel.className).toContain("z-[var(--star-z-overlay)]");
+
+    await userEvent.click(screen.getByRole("option", { name: "联调" }));
+    await waitFor(() => expect(screen.queryByRole("listbox")).toBeNull());
+    expect(trigger).toHaveFocus();
+  });
+
+  it("Dialog 内 Select 按 Esc 只收起面板并保持 dialog 打开", async () => {
+    render(
+      <Dialog open title="部署设置">
+        <Select
+          popup="portal"
+          label="部署分支"
+          options={[{ value: "main", label: "主分支" }]}
+        />
+      </Dialog>,
+    );
+    const trigger = screen.getByRole("combobox", { name: "部署分支" });
+    await userEvent.click(trigger);
+    expect(screen.getByRole("listbox")).toBeInTheDocument();
+
+    trigger.focus();
+    await userEvent.keyboard("{Escape}");
+
+    await waitFor(() => expect(screen.queryByRole("listbox")).toBeNull());
+    expect(screen.getByRole("dialog")).toHaveAttribute("open");
+    expect(trigger).toHaveFocus();
+  });
+
+  it("Dialog 内 Select 点击外部只收起面板，不关闭 dialog", async () => {
+    render(
+      <Dialog open title="部署设置">
+        <Select
+          popup="portal"
+          label="部署分支"
+          options={[{ value: "main", label: "主分支" }]}
+        />
+      </Dialog>,
+    );
+    await userEvent.click(screen.getByRole("combobox", { name: "部署分支" }));
+    expect(screen.getByRole("listbox")).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("heading", { name: "部署设置" }));
+
+    await waitFor(() => expect(screen.queryByRole("listbox")).toBeNull());
+    expect(screen.getByRole("dialog")).toHaveAttribute("open");
+  });
+
+  it("Dialog 内可搜索 Select 按 Esc 收起并归还焦点", async () => {
+    render(
+      <Dialog open title="部署设置">
+        <Select
+          popup="portal"
+          searchable
+          label="部署分支"
+          options={[{ value: "main", label: "主分支" }]}
+        />
+      </Dialog>,
+    );
+    const trigger = screen.getByRole("combobox", { name: "部署分支" });
+    await userEvent.click(trigger);
+    const search = await screen.findByRole("textbox", { name: "搜索选项" });
+    await waitFor(() => expect(search).toHaveFocus());
+
+    await userEvent.keyboard("{Escape}");
+
+    await waitFor(() => expect(screen.queryByRole("listbox")).toBeNull());
+    expect(screen.getByRole("dialog")).toHaveAttribute("open");
+    await waitFor(() => expect(trigger).toHaveFocus());
   });
 });

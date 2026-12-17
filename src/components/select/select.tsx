@@ -24,10 +24,10 @@ export type SelectStatus = "default" | "success" | "warning" | "error";
 /** 选择器尺寸 */
 export type SelectSize = "sm" | "md" | "lg";
 
-/** 弹出方式：内联在触发器下方，或 portal 到 body 并自动上下翻转 */
+/** 弹出方式：内联在触发器旁，或 portal 到 Dialog 上下文 / body 并自动上下翻转 */
 export type SelectPopup = "inline" | "portal";
 
-/** portal 面板方向；auto 会在下方空间不足时自动上翻 */
+/** 面板方向；auto 会按可视空间自动上下翻转 */
 export type SelectPlacement = "auto" | "top" | "bottom";
 
 /** 选择值 */
@@ -59,20 +59,22 @@ export interface SelectProps<V extends SelectValue = string> {
   disabled?: boolean;
   /** 无障碍名称 */
   label?: string;
-  /** 弹出方式，默认 inline；portal 会挂到 body，避免被滚动容器裁切 */
+  /** 弹出方式，默认 inline；portal 优先挂到 Dialog 上下文，否则挂到 body */
   popup?: SelectPopup;
-  /** 面板方向，仅 portal 生效，默认 auto */
+  /** 面板方向，默认 auto；上下空间不足时自动翻转 */
   placement?: SelectPlacement;
   /** portal 面板是否至少与触发器等宽，默认 true */
   matchTriggerWidth?: boolean;
+  /** portal 面板挂载点；不传时优先最近的 Dialog 上下文，其次打开的 dialog，最后 body */
+  portalContainer?: HTMLElement | null;
   /** 追加到根节点的类名 */
   className?: string;
 }
 
 const SIZE_CLASS: Record<SelectSize, string> = {
-  sm: "min-h-[var(--star-control-h-sm)] min-w-40 px-2.5 text-xs",
-  md: "min-h-[var(--star-control-h-md)] min-w-48 px-3 text-sm",
-  lg: "min-h-[var(--star-control-h-lg)] min-w-56 px-4 text-base",
+  sm: "min-h-[var(--star-control-h-sm)] px-2.5 text-xs",
+  md: "min-h-[var(--star-control-h-md)] px-3 text-sm",
+  lg: "min-h-[var(--star-control-h-lg)] px-4 text-base",
 };
 
 const STATUS_BORDER: Record<SelectStatus, string> = {
@@ -105,6 +107,7 @@ export function Select<V extends SelectValue = string>({
   popup = "inline",
   placement = "auto",
   matchTriggerWidth = true,
+  portalContainer,
   className,
 }: SelectProps<V>) {
   const presetSize = typeof size === "number" ? "md" : size;
@@ -123,33 +126,37 @@ export function Select<V extends SelectValue = string>({
   const triggerRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
+  const isPortal = popup === "portal";
   // 引用必须稳定：定位 effect 依赖它，换成内联函数会让每次渲染都重新测量
   const resolveWidth = useCallback(
     ({ trigger }: { trigger: DOMRect }) =>
-      Math.max(matchTriggerWidth ? trigger.width : 192, 160),
-    [matchTriggerWidth],
+      isPortal ? Math.max(matchTriggerWidth ? trigger.width : 192, 160) : trigger.width,
+    [isPortal, matchTriggerWidth],
   );
   const panelPosition = useAnchoredPanel({
-    open: open && popup === "portal",
+    open,
     triggerRef,
     panelRef,
     width: resolveWidth,
-    gap: 6,
-    naturalHeight: 320,
-    maxHeightCap: 320,
+    gap: isPortal ? 6 : 4,
+    edge: isPortal ? 12 : 4,
+    naturalHeight: isPortal ? 320 : 256,
+    maxHeightCap: isPortal ? 320 : 256,
     // 选项会随搜索变短变长，用内容高度判断翻转、恒定给出高度上限
     flipThreshold: "content",
     maxHeightMode: "cap",
     // 上翻时贴住触发器上边，避免面板高度变化时整体上下跳
     anchor: "bottom",
     placement,
+    boundary: isPortal ? "dialog" : "clipping",
+    minUsableHeight: isPortal ? 120 : 0,
   });
   // 关闭后定位会立即清空；退场动画还要再播 80ms，保留最后一次位置避免节点被藏掉
   const lastPositionRef = useRef<typeof panelPosition>(undefined);
   if (panelPosition) lastPositionRef.current = panelPosition;
   const shownPosition = panelPosition ?? lastPositionRef.current;
-  // anchor="bottom" 上翻时面板贴触发器上边，此时应由下往上进
-  const flipped = shownPosition?.bottom !== undefined;
+  // 上翻时面板贴触发器上边，此时应由下往上进
+  const flipped = shownPosition?.side === "top";
 
   const values = multiple
     ? Array.isArray(current)
@@ -242,7 +249,7 @@ export function Select<V extends SelectValue = string>({
       }
       transition={reduce ? REDUCED_FADE : SPRING_POP}
       style={
-        popup === "portal"
+        isPortal
           ? {
               position: "fixed",
               left: shownPosition?.left ?? 0,
@@ -253,13 +260,19 @@ export function Select<V extends SelectValue = string>({
               visibility: shownPosition ? "visible" : "hidden",
               transformOrigin: flipped ? "bottom center" : "top center",
             }
-          : { transformOrigin: "top center" }
+          : {
+              maxHeight: shownPosition?.maxHeight,
+              transformOrigin: flipped ? "bottom center" : "top center",
+            }
       }
       className={cn(
         "overflow-y-auto [scrollbar-gutter:stable]",
-        popup === "portal"
+        isPortal
           ? "z-[var(--star-z-overlay)]"
-          : "absolute left-0 top-full z-[var(--star-z-popover)] mt-1 max-h-64 w-full min-w-full",
+          : cn(
+              "absolute left-0 z-[var(--star-z-popover)] w-full min-w-full",
+              flipped ? "bottom-full mb-1" : "top-full mt-1",
+            ),
         "rounded-[var(--star-radius-md)] border border-[var(--star-border)] bg-[var(--star-surface)] p-1",
         "shadow-[var(--star-shadow-pop)]",
       )}
@@ -281,7 +294,11 @@ export function Select<V extends SelectValue = string>({
             if (event.key === "ArrowDown") move(1);
             if (event.key === "ArrowUp") move(-1);
             if (event.key === "Enter") commit(activeIndex);
-            if (event.key === "Escape") close(true);
+            if (event.key === "Escape") {
+              event.preventDefault();
+              event.stopPropagation();
+              close(true);
+            }
           }}
           className="mb-1 w-full rounded-[var(--star-radius-xs)] border border-[var(--star-border)] bg-[var(--star-surface)] px-2 py-1.5 text-sm outline-none focus:border-[var(--star-primary)]"
         />
@@ -328,7 +345,7 @@ export function Select<V extends SelectValue = string>({
     <div
       data-star-select=""
       data-select-root=""
-      className={cn("relative inline-flex flex-col gap-1", className)}
+      className={cn("relative flex w-full min-w-0 flex-col gap-1", className)}
     >
       <div
         ref={triggerRef}
@@ -356,7 +373,12 @@ export function Select<V extends SelectValue = string>({
             if (!open) setOpen(true);
             else move(event.key === "ArrowDown" ? 1 : -1);
           }
-          if (event.key === "Escape") close();
+          if (event.key === "Escape" && open) {
+            // 只收起 Select，别让原生 dialog 的 Esc 关闭动作一起触发
+            event.preventDefault();
+            event.stopPropagation();
+            close();
+          }
           if (event.key === "Enter" || event.key === " ") {
             event.preventDefault();
             if (open) commit(activeIndex);
@@ -367,7 +389,7 @@ export function Select<V extends SelectValue = string>({
           }
         }}
         className={cn(
-          "inline-flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--star-radius-sm)] border",
+          "flex w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-[var(--star-radius-sm)] border",
           "bg-[var(--star-surface)] text-[var(--star-fg)]",
           "transition-[border-color,box-shadow] duration-[var(--star-duration)] ease-[var(--star-ease-standard)]",
           "hover:border-[var(--star-fg-3)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]",
@@ -377,14 +399,19 @@ export function Select<V extends SelectValue = string>({
         )}
         style={sizeStyle}
       >
-        <span className="flex min-w-0 flex-1 flex-wrap items-center gap-1">
+        <span
+          className={cn(
+            "flex min-w-0 flex-1 items-center gap-1",
+            multiple && "flex-wrap",
+          )}
+        >
           {multiple && selected.length ? (
             selected.map((option) => (
               <span
                 key={option.value}
-                className="inline-flex max-w-32 items-center gap-1 rounded-[var(--star-radius-xs)] bg-[var(--star-primary-soft)] px-1.5 py-0.5 text-xs text-[var(--star-primary)]"
+                className="inline-flex max-w-full min-w-0 items-center gap-1 rounded-[var(--star-radius-xs)] bg-[var(--star-primary-soft)] px-1.5 py-0.5 text-xs text-[var(--star-primary)]"
               >
-                <span className="truncate">{option.label}</span>
+                <span className="min-w-0 truncate">{option.label}</span>
                 <span
                   role="button"
                   tabIndex={disabled ? -1 : 0}
@@ -407,7 +434,9 @@ export function Select<V extends SelectValue = string>({
               </span>
             ))
           ) : (
-            <span className={cn("truncate", !hasValue && "text-[var(--star-fg-3)]")}>{summary}</span>
+            <span className={cn("min-w-0 truncate", !hasValue && "text-[var(--star-fg-3)]")}>
+              {summary}
+            </span>
           )}
         </span>
         <span className="flex shrink-0 items-center gap-1">
@@ -448,12 +477,12 @@ export function Select<V extends SelectValue = string>({
         </span>
       </div>
 
-      {popup === "portal" ? (
-        <ScopedPortal>
+      {isPortal ? (
+        <ScopedPortal container={portalContainer}>
           <AnimatePresence>{open && shownPosition ? panel : null}</AnimatePresence>
         </ScopedPortal>
       ) : (
-        <AnimatePresence>{open ? panel : null}</AnimatePresence>
+        <AnimatePresence>{open && shownPosition ? panel : null}</AnimatePresence>
       )}
     </div>
   );

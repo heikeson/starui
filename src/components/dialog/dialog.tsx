@@ -1,9 +1,11 @@
 "use client";
 
 import {
+  useCallback,
   useEffect,
   useId,
   useRef,
+  useState,
   type ButtonHTMLAttributes,
   type CSSProperties,
   type HTMLAttributes,
@@ -15,6 +17,7 @@ import { isCustomSize } from "../../lib/control-size";
 import { dragTransform } from "../../lib/drag";
 import { DURATION, EXIT_MARGIN } from "../../lib/motion";
 import { CloseGlyph } from "../icon/glyphs";
+import { PortalContainerProvider } from "../portal";
 
 /**
  * 退场动画时长 + 一帧余量：CSS 是 `--star-duration-fast`（120ms），
@@ -103,7 +106,12 @@ export function Dialog({
     onChange: onOpenChange,
   });
   const ref = useRef<HTMLDialogElement>(null);
+  const [portalHost, setPortalHost] = useState<HTMLDialogElement | null>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
+  const setDialogRef = useCallback((node: HTMLDialogElement | null) => {
+    ref.current = node;
+    setPortalHost(node);
+  }, []);
   const baseId = useId();
   const titleId = `${baseId}-title`;
   const descriptionId = `${baseId}-description`;
@@ -164,7 +172,7 @@ export function Dialog({
 
   return (
     <dialog
-      ref={ref}
+      ref={setDialogRef}
       role={role}
       aria-labelledby={title ? titleId : undefined}
       aria-label={!title && ariaLabel ? ariaLabel : undefined}
@@ -190,6 +198,7 @@ export function Dialog({
         "max-sm:items-end max-sm:justify-items-center",
       )}
     >
+      <PortalContainerProvider container={portalHost}>
       <div
         data-star-mask=""
         data-star-motion=""
@@ -288,6 +297,7 @@ export function Dialog({
           </footer>
         ) : null}
       </div>
+      </PortalContainerProvider>
     </dialog>
   );
 }

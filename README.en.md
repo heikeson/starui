@@ -183,7 +183,7 @@ import { Calendar } from "@heikeson/starui/calendar";
 | `Label` | 2 sizes, optional marker, 3 tones | `size` `optional` `tone` `htmlFor` |
 | `Breadcrumb` | Path navigation, max-item folding, 2 sizes | `maxItems` `size` |
 | `Pagination` | First/last always visible + ellipsis, simple mode / alignment / hide on single page | `total` `pageSize` `simple` `hideOnSinglePage` `align` |
-| `Select` | combobox + listbox, multi-select / search / clear / 4 states; inline or portal with auto flip | `options` `value` `multiple` `searchable` `clearable` `status` `popup` `placement` |
+| `Select` | combobox + listbox, multi-select / search / clear / 4 states; inline auto-flips and caps height, portal mounts inside Dialog or a custom container | `options` `value` `multiple` `searchable` `clearable` `status` `popup` `placement` `portalContainer` |
 | `Upload` | Drag / click select, count / size / beforeUpload / 5 states | `accept` `maxCount` `listType` `beforeUpload` `status` |
 | `Calendar` | Compact 42-cell grid, year view, large month view; multi-day event bars, range highlight, event clicks and keyboard navigation; same-folder `CalendarAgenda` offers a narrow-screen agenda | `mode` `size` `disabledDate` `events` `range` `onEventClick` `maxEventLanes` |
 | `Carousel` | slide / fade × horizontal or vertical, drag and autoplay; pauses on hover / focus | `effect` `orientation` `draggable` `autoPlay` `loop` |

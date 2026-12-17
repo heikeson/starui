@@ -1,2 +1,9 @@
-export { ScopedPortal } from "./scoped-portal";
-export type { ScopedPortalProps } from "./scoped-portal";
+export {
+  PortalContainerProvider,
+  ScopedPortal,
+  usePortalContainer,
+} from "./scoped-portal";
+export type {
+  PortalContainerProviderProps,
+  ScopedPortalProps,
+} from "./scoped-portal";

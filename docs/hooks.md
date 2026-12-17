@@ -50,7 +50,7 @@
 | `data-star-ornament-svg` | 装饰图形槽位；可替换为自定义 SVG 或文字 | — |
 | `data-star-ornament-defs` | 零尺寸 SVG 定义层，由 `StylePackProvider` 自动挂载一次 | — |
 | `data-star-portal-anchor` | 作用域 portal 留在原位置的零尺寸锚点，可据此定位触发器 | — |
-| `data-star-portal-scope` | portal 宿主；复制最近的 `data-star-theme` / `data-star-surface` 作用域 | `data-star-theme`、`data-star-surface`、`data-star-palette`、`data-star-shape`、`data-theme` |
+| `data-star-portal-scope` | portal 宿主；复制最近的 `data-star-theme` / `data-star-surface` 作用域，Dialog 内优先挂到打开的 `<dialog>` | `data-star-theme`、`data-star-surface`、`data-star-palette`、`data-star-shape`、`data-theme` |
 
 ## 三、组件钩子清单
 

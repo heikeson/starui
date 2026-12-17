@@ -13,9 +13,10 @@
       "clearable": "Clearable",
       "disabled": "Disabled",
       "label": "Accessible name",
-      "popup": "Popup mode, defaults to inline; portal mounts to body so scroll containers cannot clip it",
-      "placement": "Panel direction, only applies to portal, defaults to auto",
+      "popup": "Popup mode, defaults to inline; portal mounts to the nearest Dialog context or body so scroll containers cannot clip it",
+      "placement": "Panel direction, defaults to auto; flips up or down based on available space",
       "matchTriggerWidth": "Whether the portal panel is at least as wide as the trigger, defaults to true",
+      "portalContainer": "Portal mount target; defaults to the nearest Dialog context, otherwise an open dialog or document.body",
       "className": "Class name appended to the root node"
     }
   }
