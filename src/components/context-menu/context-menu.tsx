@@ -183,6 +183,9 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(function
     onChange: onOpenChange,
   });
   const [position, setPosition] = useState<Position>({ x: 0, y: 0 });
+  /** 缩放原点跟着指针走：被视口边缘夹回时改到靠近指针的那条边 */
+  const [origin, setOrigin] = useState("left top");
+  const anchorRef = useRef<Position | null>(null);
   const triggerRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
@@ -201,6 +204,7 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(function
       if (disabled) return;
       previousFocusRef.current =
         document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      anchorRef.current = position;
       setPosition(position);
       setOpen(true);
     },
@@ -374,9 +378,11 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(function
     const menu = menuRef.current;
     if (!menu) return;
     const edge = Math.max(0, boundaryPadding);
-    const x = Math.max(edge, Math.min(position.x, window.innerWidth - menu.offsetWidth - edge));
-    const y = Math.max(edge, Math.min(position.y, window.innerHeight - menu.offsetHeight - edge));
+    const anchor = anchorRef.current ?? { x: position.x, y: position.y };
+    const x = Math.max(edge, Math.min(anchor.x, window.innerWidth - menu.offsetWidth - edge));
+    const y = Math.max(edge, Math.min(anchor.y, window.innerHeight - menu.offsetHeight - edge));
     if (x !== position.x || y !== position.y) setPosition({ x, y });
+    setOrigin(`${x < anchor.x ? "right" : "left"} ${y < anchor.y ? "bottom" : "top"}`);
   }, [isOpen, position.x, position.y, boundaryPadding]);
 
   useEffect(() => {
@@ -463,7 +469,7 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(function
                 exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.985, transition: EASE_IN_FAST }}
                 transition={reduce ? { duration: 0.08 } : SPRING_POP}
                 onKeyDown={handleMenuKeyDown}
-                style={{ left: position.x, top: position.y }}
+                style={{ left: position.x, top: position.y, transformOrigin: origin }}
                 className={cn(
                   "fixed z-[var(--star-z-menu)] min-w-48 max-w-[min(18rem,calc(100vw-1rem))] rounded-[var(--star-radius-md)]",
                   "max-h-[min(22rem,calc(100dvh-1rem))] overflow-y-auto border border-[var(--star-border)] bg-[var(--star-surface)] p-1 text-sm text-[var(--star-fg)]",

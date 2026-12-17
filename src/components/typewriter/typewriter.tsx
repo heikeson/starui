@@ -48,7 +48,9 @@ export function Typewriter({
   const segmentsKey = Array.isArray(text) ? text.join("\u0001") : text;
   // 渲染期读 matchMedia 会让 reduce 用户在服务端/客户端首帧不一致；挂载后再读
   const [reduce, setReduce] = useState(false);
-  const [segment, setSegment] = useState(0);
+  // 光标位置和文本 key 绑定：文本一换，当帧就回到第一段，不会停在已经不存在的段上
+  const [playhead, setPlayhead] = useState({ key: segmentsKey, segment: 0 });
+  const segment = playhead.key === segmentsKey ? playhead.segment : 0;
   const [typed, setTyped] = useState("");
   const timerRef = useRef<number | null>(null);
 
@@ -65,6 +67,8 @@ export function Typewriter({
     }
 
     const content = segments[segment] ?? "";
+    const isMulti = segments.length > 1;
+    const isLast = segment === segments.length - 1;
     if (variant === "delete") {
       let index = content.length;
       setTyped(content);
@@ -75,11 +79,14 @@ export function Typewriter({
           timerRef.current = window.setTimeout(erase, speed);
           return;
         }
-        if (segments.length > 1 || loop) {
-          timerRef.current = window.setTimeout(() => {
-            setSegment((current) => (current + 1) % segments.length);
-          }, hold);
-        }
+        if (!isMulti && !loop) return;
+        if (isMulti && isLast && !loop) return;
+        timerRef.current = window.setTimeout(() => {
+          setPlayhead((current) => {
+            const currentIndex = current.key === segmentsKey ? current.segment : 0;
+            return { key: segmentsKey, segment: (currentIndex + 1) % segments.length };
+          });
+        }, hold);
       }
       timerRef.current = window.setTimeout(erase, segment === 0 ? startDelay : 0);
       return () => {
@@ -98,13 +105,14 @@ export function Typewriter({
         return;
       }
       // 打完后等一会：多段就切下一段，单段按 loop 决定是否重播
-      const isMulti = segments.length > 1;
-      const isLast = segment === segments.length - 1;
       if (!isMulti && !loop) return;
       if (isMulti && isLast && !loop) return;
 
       timerRef.current = window.setTimeout(() => {
-        setSegment((current) => (current + 1) % segments.length);
+        setPlayhead((current) => {
+          const currentIndex = current.key === segmentsKey ? current.segment : 0;
+          return { key: segmentsKey, segment: (currentIndex + 1) % segments.length };
+        });
       }, hold);
     }
 

@@ -144,6 +144,12 @@ export function Select<V extends SelectValue = string>({
     anchor: "bottom",
     placement,
   });
+  // 关闭后定位会立即清空；退场动画还要再播 80ms，保留最后一次位置避免节点被藏掉
+  const lastPositionRef = useRef<typeof panelPosition>(undefined);
+  if (panelPosition) lastPositionRef.current = panelPosition;
+  const shownPosition = panelPosition ?? lastPositionRef.current;
+  // anchor="bottom" 上翻时面板贴触发器上边，此时应由下往上进
+  const flipped = shownPosition?.bottom !== undefined;
 
   const values = multiple
     ? Array.isArray(current)
@@ -222,7 +228,7 @@ export function Select<V extends SelectValue = string>({
       role="listbox"
       aria-label={label}
       aria-multiselectable={multiple || undefined}
-      initial={reduce ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.98 }}
+      initial={reduce ? { opacity: 0 } : { opacity: 0, y: flipped ? 4 : -4, scale: 0.98 }}
       animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
       exit={
         reduce
@@ -239,14 +245,15 @@ export function Select<V extends SelectValue = string>({
         popup === "portal"
           ? {
               position: "fixed",
-              left: panelPosition?.left ?? 0,
-              top: panelPosition?.top,
-              bottom: panelPosition?.bottom,
-              width: panelPosition?.width,
-              maxHeight: panelPosition?.maxHeight,
-              visibility: panelPosition ? "visible" : "hidden",
+              left: shownPosition?.left ?? 0,
+              top: shownPosition?.top,
+              bottom: shownPosition?.bottom,
+              width: shownPosition?.width,
+              maxHeight: shownPosition?.maxHeight,
+              visibility: shownPosition ? "visible" : "hidden",
+              transformOrigin: flipped ? "bottom center" : "top center",
             }
-          : undefined
+          : { transformOrigin: "top center" }
       }
       className={cn(
         "overflow-y-auto [scrollbar-gutter:stable]",
@@ -443,7 +450,7 @@ export function Select<V extends SelectValue = string>({
 
       {popup === "portal" ? (
         <ScopedPortal>
-          <AnimatePresence>{open ? panel : null}</AnimatePresence>
+          <AnimatePresence>{open && shownPosition ? panel : null}</AnimatePresence>
         </ScopedPortal>
       ) : (
         <AnimatePresence>{open ? panel : null}</AnimatePresence>

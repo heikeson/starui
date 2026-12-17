@@ -18,7 +18,7 @@ describe("BlurFade", () => {
 
     render(<BlurFade data-testid="fade">内容</BlurFade>);
 
-    expect(screen.getByTestId("fade")).toHaveStyle({ opacity: "1", filter: "blur(0px)" });
+    expect(screen.getByTestId("fade")).toHaveStyle({ opacity: "1", filter: "none" });
     window.matchMedia = original;
   });
 

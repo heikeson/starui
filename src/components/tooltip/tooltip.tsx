@@ -17,9 +17,10 @@ const SIDE_CLASS = {
   right: "left-full top-1/2 ml-2 -translate-y-1/2",
 } as const;
 
+/** 四个方向统一从贴近触发器的一侧探出，再落到与触发器相距 8px 的最终位置 */
 const SIDE_OFFSET = {
-  top: "-translate-y-1",
-  bottom: "translate-y-1",
+  top: "translate-y-1",
+  bottom: "-translate-y-1",
   left: "translate-x-1",
   right: "-translate-x-1",
 } as const;
@@ -140,7 +141,7 @@ export function Tooltip({
         // opacity-0 不会从无障碍树移除，收起时必须显式隐藏，否则提示文案会被当正文朗读
         aria-hidden={open ? undefined : true}
         className={cn(
-          "pointer-events-none absolute z-20 w-max",
+          "pointer-events-none absolute z-[var(--star-z-popover)] w-max",
           SIDE_CLASS[side],
           open ? "opacity-100" : "opacity-0",
         )}

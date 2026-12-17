@@ -44,4 +44,13 @@ describe("RadioGroup", () => {
     expect(onValueChange).not.toHaveBeenCalled();
     expect(screen.getByLabelText("选项 A")).toBeChecked();
   });
+
+  it("根节点带 data-star-motion 钩子，减弱动效可统一压平", () => {
+    render(
+      <RadioGroup>
+        <Radio value="a" label="选项 A" />
+      </RadioGroup>,
+    );
+    expect(screen.getByRole("radiogroup")).toHaveAttribute("data-star-motion");
+  });
 });

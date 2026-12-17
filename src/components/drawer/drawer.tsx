@@ -216,7 +216,7 @@ export function Drawer({
   // push 模式跟着文档流走，没有固定定位问题，ref 为空时钩子自动不生效
   useVisualViewportFit(ref, isOpen);
   const dragEnabled = dragToClose && mode === "overlay";
-  const { offset, dragging, handlers, consumeSkipExit, reset } = useDragDismiss({
+  const { offset, dragging, dragged, handlers, consumeSkipExit, reset } = useDragDismiss({
     side,
     enabled: dragEnabled,
     threshold: dragThreshold,
@@ -350,13 +350,14 @@ export function Drawer({
     />
   ) : null;
 
-  const dragStyle =
-    offset > 0 || dragging
-      ? {
-          transform: dragTransform(side, offset),
-          transition: dragging ? "none" : "transform 200ms var(--star-ease-out)",
-        }
-      : null;
+  const dragStyle = dragged
+    ? {
+        transform: dragTransform(side, offset),
+        transition: dragging || !animated
+          ? "none"
+          : "transform var(--star-duration-fast) var(--star-ease-out)",
+      }
+    : null;
 
   return (
     <dialog
@@ -372,6 +373,7 @@ export function Drawer({
       data-state={isOpen ? "open" : "closed"}
       data-animated={String(animated)}
       data-dragging={String(dragging)}
+      data-dragged={String(dragged)}
       onCancel={(event) => {
         if (!closeOnEscape) {
           event.preventDefault();

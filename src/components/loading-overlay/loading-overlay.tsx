@@ -198,7 +198,8 @@ export function LoadingOverlay({
   if (!mounted) return null;
 
   const show = visible || !animated || reduce;
-  const blockingPointer = blocking ? "pointer-events-auto" : "pointer-events-none";
+  // 退场期间已经不可交互，趁着淡出仍在的这 120ms 不能继续挡住下层点击
+  const blockingPointer = blocking && visible ? "pointer-events-auto" : "pointer-events-none";
   const describedBy = description ? descriptionId : undefined;
 
   const content = children ?? (

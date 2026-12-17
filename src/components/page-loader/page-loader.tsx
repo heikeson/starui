@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { cn } from "../../lib/cn";
 import { DURATION } from "../../lib/motion";
+import { prefersReducedMotion } from "../../lib/reduced-motion";
 
 /** 顶部进度条语气 */
 export type PageLoaderTone = "primary" | "neutral";
@@ -157,6 +158,13 @@ export function PageLoader({
 
     // 已经在收尾 / 淡出：不重新开始，避免 loading 反复抖动时把 100% 重置
     if (phaseNow === "completing" || phaseNow === "fading") return;
+
+    // 关掉动画或系统要求减弱动效时没有可见过渡，直接收起，不再空等两段定时器
+    if (!animated || prefersReducedMotion()) {
+      commitPhase("idle");
+      commitValue(0);
+      return;
+    }
 
     commitPhase("completing");
     commitValue(1);

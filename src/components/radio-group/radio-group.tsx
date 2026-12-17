@@ -84,6 +84,7 @@ export function RadioGroup({
       <div
         role="radiogroup"
         data-star-radio-group=""
+        data-star-motion=""
         data-size={String(size)}
         aria-orientation={orientation}
         className={cn(

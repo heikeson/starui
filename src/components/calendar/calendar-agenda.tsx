@@ -103,6 +103,7 @@ export function CalendarAgenda({
     <section
       aria-label="日历议程"
       data-star-calendar-agenda=""
+      data-star-motion=""
       className={cn(
         "flex w-full flex-col gap-4 rounded-[var(--star-radius-lg)] border border-[var(--star-border)] bg-[var(--star-surface)] p-4 shadow-[var(--star-shadow-card)]",
         className,

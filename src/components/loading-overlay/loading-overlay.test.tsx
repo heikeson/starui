@@ -96,6 +96,22 @@ describe("LoadingOverlay", () => {
     expect(screen.getByRole("status").className).toContain("pointer-events-none");
   });
 
+  it("退场期间不再拦截指针事件", () => {
+    vi.useFakeTimers();
+    try {
+      const { rerender } = render(
+        <LoadingOverlay loading delay={0} minDuration={0} />,
+      );
+      rerender(<LoadingOverlay loading={false} delay={0} minDuration={0} />);
+
+      const status = screen.queryByRole("status");
+      expect(status).not.toBeNull();
+      expect(status?.className).toContain("pointer-events-none");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("点击遮罩触发 onClick", async () => {
     const onClick = vi.fn();
     render(<LoadingOverlay loading delay={0} onClick={onClick} />);

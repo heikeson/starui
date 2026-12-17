@@ -94,6 +94,7 @@ describe("Popover", () => {
     const panel = screen.getByRole("dialog");
     expect(panel.style.left).toBe("50%");
     expect(panel.style.translate).toContain("-50%");
+    expect(panel.style.transformOrigin).toBe("center top");
     // Tailwind 的 -translate-x-1/2 会写 transform，和 motion 抢同一条属性
     expect(panel.className).not.toContain("-translate-x-1/2");
   });
@@ -108,7 +109,9 @@ describe("Popover", () => {
       </Popover>,
     );
 
-    expect(screen.getByRole("dialog").style.top).toBe("0px");
+    const panel = screen.getByRole("dialog");
+    expect(panel.style.top).toBe("0px");
+    expect(panel.style.transformOrigin).toBe("left top");
   });
 
   it("trigger=focus 打开后不再自我关闭，焦点仍在内容里", async () => {

@@ -97,4 +97,21 @@ describe("Pagination", () => {
       "min-w-[var(--star-pagination-size)]",
     );
   });
+
+  it("size 变化后高亮块按新尺寸重新测量", () => {
+    const leftSpy = vi.spyOn(HTMLElement.prototype, "offsetLeft", "get").mockReturnValue(72);
+    const widthSpy = vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(36);
+    try {
+      const { rerender } = render(<Pagination total={30} page={2} size="md" />);
+      const pill = document.querySelector<HTMLElement>("[data-star-pagination-pill]");
+      expect(pill?.style.width).toBe("36px");
+
+      widthSpy.mockReturnValue(40);
+      rerender(<Pagination total={30} page={2} size="lg" />);
+      expect(pill?.style.width).toBe("40px");
+    } finally {
+      leftSpy.mockRestore();
+      widthSpy.mockRestore();
+    }
+  });
 });

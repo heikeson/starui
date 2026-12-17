@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Dialog } from "./dialog";
 
@@ -122,5 +122,27 @@ describe("Dialog", () => {
     await waitFor(() =>
       expect(screen.getByRole("dialog", { hidden: true })).not.toHaveAttribute("open"),
     );
+  });
+
+  it("拖拽跟手，松手后保留 data-dragged，避免入场动画重播", () => {
+    const { container } = render(<Dialog open title="标题" dragThreshold={96} />);
+    const dialog = screen.getByRole("dialog");
+    const grabber = container.querySelector("[data-star-dialog-grabber]") as HTMLElement;
+    const panel = container.querySelector("[data-star-dialog-panel]") as HTMLElement;
+
+    // jsdom 没有 PointerEvent 构造器，用 MouseEvent 带上 clientX / clientY 派发同类型事件
+    fireEvent(grabber, new MouseEvent("pointerdown", { bubbles: true, clientX: 40, clientY: 10 }));
+    expect(dialog).toHaveAttribute("data-dragging", "true");
+    expect(dialog).toHaveAttribute("data-dragged", "true");
+
+    // 位移控制在阈值与甩动区间以内，验证回弹而不是关闭
+    fireEvent(grabber, new MouseEvent("pointermove", { bubbles: true, clientX: 40, clientY: 30 }));
+    expect(panel.style.transform).toBe("translateY(20px)");
+
+    fireEvent(grabber, new MouseEvent("pointerup", { bubbles: true, clientX: 40, clientY: 30 }));
+    expect(dialog).toHaveAttribute("data-dragging", "false");
+    expect(dialog).toHaveAttribute("data-dragged", "true");
+    expect(panel.style.transform).toBe("translateY(0px)");
+    expect(panel.style.transition).toContain("var(--star-duration-fast)");
   });
 });

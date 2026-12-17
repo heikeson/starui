@@ -26,8 +26,8 @@ export interface SwitchProps extends Omit<HTMLMotionProps<"button">, "onChange" 
   unCheckedChildren?: ReactNode;
 }
 
-/** 滑块位移：容器宽度 − 滑块宽度 − 两侧留白 */
-const OFFSET = { sm: 18, md: 22, large: 28 } as const;
+/** 滑块位移：容器宽度 − 滑块宽度 − 单侧留白（起点固定 2px，终点对称） */
+const OFFSET = { sm: 18, md: 22, large: 30 } as const;
 const TRACK = {
   sm: "h-5 w-9",
   md: "h-6 w-11",
@@ -75,7 +75,7 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(function Switch
   const preset = typeof size === "number" ? undefined : size;
   const trackSize = customTrack?.knob;
   const travel = customTrack
-    ? customTrack.width - customTrack.knob - 4
+    ? customTrack.width - customTrack.knob - 2
     : preset
       ? OFFSET[preset]
       : OFFSET.md;

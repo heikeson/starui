@@ -112,6 +112,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
       maxLength={maxLength}
       aria-invalid={resolvedStatus === "error" || undefined}
       data-star-textarea={showCount ? undefined : ""}
+      data-star-motion=""
       data-status={resolvedStatus}
       onChange={(event) => {
         onChange?.(event);
@@ -140,7 +141,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
   if (!showCount) return field;
 
   return (
-    <div data-star-textarea="" className={cn("flex w-full flex-col gap-1", className)}>
+    <div data-star-textarea="" data-star-motion="" className={cn("flex w-full flex-col gap-1", className)}>
       {field}
       <span className="self-end text-star-2xs tabular-nums text-[var(--star-fg-3)]">
         {String(value ?? "").length}

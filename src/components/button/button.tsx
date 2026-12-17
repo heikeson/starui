@@ -95,7 +95,8 @@ export function buttonVariants({
   return cn(
     "inline-flex select-none items-center justify-center gap-2 whitespace-nowrap font-medium",
     "rounded-[var(--star-radius-sm)] border",
-    "transition-[background-color,border-color,color,box-shadow,transform]",
+    // transform 交给 motion 的 whileTap 逐帧写；列进 CSS 过渡会让每帧再补一次 180ms 过渡，按压发黏
+    "transition-[background-color,border-color,color,box-shadow]",
     "duration-[var(--star-duration)] ease-[var(--star-ease-standard)]",
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-btn-ring,var(--star-ring))] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--star-bg)]",
     "disabled:pointer-events-none disabled:opacity-50",

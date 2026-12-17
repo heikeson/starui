@@ -68,17 +68,17 @@
 | `badge` | `data-star-badge` |
 | `background` | `data-star-background`、`data-star-background-layer` |
 | `blur-fade` | `data-star-blur-fade`、`data-star-motion` |
-| `breadcrumb` | `data-star-breadcrumb` |
+| `breadcrumb` | `data-star-breadcrumb`、`data-star-motion` |
 | `button` | `data-star-button`（另带 `data-type`、`data-size`、`data-danger`、`data-color`，品牌色另带 `data-color-value`） |
 | `calendar` | `data-star-calendar` |
-| `calendar`（议程） | `data-star-calendar-agenda` |
+| `calendar`（议程） | `data-star-calendar-agenda`、`data-star-motion` |
 | `card` | `data-star-card`、`data-star-card-header`、`data-star-card-header-main`、`data-star-card-title`、`data-star-card-description`、`data-star-card-extra`、`data-star-card-body`、`data-star-card-content`、`data-star-card-footer` |
 | `carousel` | `data-star-carousel`、`data-star-carousel-track` |
 | `chart` | `data-star-chart`、`data-star-chart-legend` |
 | `chat` | `data-star-chat`、`data-star-chat-list`、`data-star-chat-message`、`data-star-chat-message-meta`、`data-star-chat-message-bubble`、`data-star-chat-message-typing`、`data-star-chat-message-actions`、`data-star-caret`、`data-star-motion`、`data-star-scroll` |
 | `checkbox` | `data-star-checkbox`、`data-star-motion` |
-| `code-block` | `data-star-code-block`、`data-star-code-style`、`data-star-code-toolbar`、`data-star-code-title`、`data-star-code-copy`、`data-star-code-copy-button`、`data-star-code-scroll`、`data-star-code-pre`、`data-star-code-content`、`data-star-code-line`、`data-star-scroll`、`data-code-theme`、`data-code-theme-mode` |
-| `command` | `data-star-command`、`data-star-command-input-wrap`、`data-star-command-list`、`data-star-command-item`、`data-star-command-active`、`data-star-command-group`、`data-star-command-empty`、`data-star-command-loading`、`data-star-command-footer`、`data-star-scroll` |
+| `code-block` | `data-star-code-block`、`data-star-code-style`、`data-star-code-toolbar`、`data-star-code-title`、`data-star-code-copy`、`data-star-code-copy-button`、`data-star-code-scroll`、`data-star-code-pre`、`data-star-code-content`、`data-star-code-line`、`data-star-scroll`、`data-star-motion`、`data-code-theme`、`data-code-theme-mode` |
+| `command` | `data-star-command`、`data-star-command-input-wrap`、`data-star-command-list`、`data-star-command-item`、`data-star-command-active`、`data-star-command-group`、`data-star-command-empty`、`data-star-command-loading`、`data-star-command-footer`、`data-star-scroll`、`data-star-motion` |
 | `comment-list` | `data-star-comment-list`、`data-star-comment-list-item`、`data-star-comment-list-replies`、`data-star-comment-list-reply`、`data-star-comment-list-meta`、`data-star-comment-list-content`、`data-star-comment-list-actions`、`data-star-comment-list-badge`、`data-star-comment-list-time` |
 | `confirm-dialog` | `data-star-confirm-dialog`、`data-star-confirm-dialog-lead`、`data-star-confirm-dialog-icon` |
 | `context-menu` | `data-star-context-menu`、`data-star-context-menu-trigger`、`data-star-scroll` |
@@ -93,19 +93,19 @@
 | `dot-pattern` | `data-star-dot-pattern`、`data-star-dot-pattern-svg`、`data-star-dot-halo` |
 | `drawer` | `data-star-drawer`、`data-star-drawer-panel`、`data-star-drawer-close`、`data-star-drawer-grabber`、`data-star-drawer-dragband`、`data-star-drawer-push`、`data-star-mask`、`data-star-scroll` |
 | `empty-state` | `data-star-empty-state`、`data-star-motion` |
-| `footer` | `data-star-footer`、`data-star-footer-row`、`data-star-footer-columns` |
+| `footer` | `data-star-footer`、`data-star-footer-row`、`data-star-footer-columns`、`data-star-motion` |
 | `form` | `data-star-form`、`data-star-form-item` |
 | `form-dialog` | `data-star-form-dialog` |
 | `form-section` | `data-star-form-section`、`data-star-form-section-header`、`data-star-form-section-body` |
 | `grid` | `data-star-grid` |
-| `hold-to-confirm` | `data-star-hold-to-confirm` |
+| `hold-to-confirm` | `data-star-hold-to-confirm`、`data-star-motion` |
 | `icon` | `data-star-icon`、`data-star-motion`、`data-star-icon-name`、`data-star-icon-pack`、`data-star-icon-style`、`data-star-icon-source` |
 | `ornament` | `data-star-ornament`、`data-star-ornament-svg`、`data-star-ornament-defs` |
 | `icon-button` | `data-star-icon-button` |
 | `image` | `data-star-image`、`data-star-lightbox`、`data-star-lightbox-image`、`data-star-skeleton` |
-| `input` | `data-star-input`（另带 `data-size`） |
+| `input` | `data-star-input`、`data-star-motion`（另带 `data-size`） |
 | `label` | `data-star-label` |
-| `lens` | `data-star-lens`、`data-star-lens-zoom`、`data-star-lens-ring` |
+| `lens` | `data-star-lens`、`data-star-lens-zoom`、`data-star-lens-ring`、`data-star-motion` |
 | `loading-button` | `data-star-loading-button` |
 | `loading-overlay` | `data-star-loading-overlay`、`data-star-loading-overlay-backdrop`、`data-star-loading-overlay-panel`、`data-star-motion`（另带 `data-variant`、`data-visible`、`data-blocking`、`data-blurred`、`data-clickable`） |
 | `magnetic` | `data-star-magnetic`、`data-star-motion` |
@@ -115,15 +115,15 @@
 | `page-header` | `data-star-page-header`、`data-star-page-header-row`、`data-star-page-header-breadcrumbs`、`data-star-page-header-main`、`data-star-page-header-eyebrow`、`data-star-page-header-title`、`data-star-page-header-description`、`data-star-page-header-actions`、`data-star-page-header-meta` |
 | `page-loader` | `data-star-page-loader`、`data-star-page-loader-bar`、`data-star-motion`（另带 `data-phase`、`data-tone`、`data-fixed`、`data-animated`、`data-controlled`） |
 | `page-transition` | `data-star-page-transition`、`data-star-page-transition-current`、`data-star-page-transition-leaving`、`data-star-motion`（另带 `data-variant`、`data-direction`、`data-switching`、`data-animated`、`data-back`） |
-| `pagination` | `data-star-pagination`、`data-star-pagination-pill`（当前页高亮块，靠 `transform` 滑动） |
+| `pagination` | `data-star-pagination`、`data-star-pagination-pill`（当前页高亮块，靠 `transform` 滑动）、`data-star-motion` |
 | `popover` | `data-star-popover`、`data-star-popover-body`、`data-star-popover-scroll`、`data-star-popover-arrow`、`data-star-scroll` |
 | `progress` | `data-star-progress`、`data-star-motion` |
 | `qr-code` | `data-star-qr-code`、`data-star-qr-code-frame`、`data-star-qr-code-label`、`data-star-qr-code-image`、`data-star-qr-code-fallback`、`data-star-motion` |
-| `radio-group` | `data-star-radio-group`、`data-star-radio` |
+| `radio-group` | `data-star-radio-group`、`data-star-radio`、`data-star-motion` |
 | `rate` | `data-star-rate`、`data-star-rate-item`（单颗星，另带 `data-pop` 落点回弹标记） |
 | `route-progress` | `data-star-route-progress`、`data-star-motion`（另带 `data-state`、`data-position`、`data-tone`） |
 | `scroll-area` | `data-star-scroll`、`data-star-scroll-area` |
-| `segmented` | `data-star-segmented`、`data-star-segmented-indicator` |
+| `segmented` | `data-star-segmented`、`data-star-segmented-indicator`、`data-star-motion` |
 | `select` | `data-star-select`、`data-star-select-trigger`、`data-star-select-panel`、`data-star-select-option`、`data-star-scroll` |
 | `separator` | `data-star-separator` |
 | `share-panel` | `data-star-share-panel`、`data-star-share-panel-body`、`data-star-share-panel-poster`、`data-star-share-panel-link`、`data-star-share-panel-channels`、`data-star-share-panel-channel`、`data-star-share-panel-extra`、`data-star-scroll` |
@@ -135,8 +135,8 @@
 | `spotlight-card` | `data-star-spotlight-card`、`data-star-motion` |
 | `sortable` | `data-star-sortable`、`data-star-sortable-handle`、`data-star-scroll` |
 | `sortable-board` | `data-star-sortable-board`、`data-star-sortable-board-column`、`data-star-sortable-board-list`、`data-star-sortable-handle`、`data-star-scroll` |
-| `sortable-tree` | `data-star-sortable-tree`、`data-star-sortable-handle`、`data-star-tree-row`、`data-star-tree-ghost`、`data-star-tree-drop-line` |
-| `split-pane` | `data-star-split-pane`、`data-star-split-pane-first`、`data-star-split-pane-second`、`data-star-split-pane-divider`、`data-star-split-pane-handle` |
+| `sortable-tree` | `data-star-sortable-tree`、`data-star-sortable-handle`、`data-star-tree-row`、`data-star-tree-ghost`、`data-star-tree-drop-line`、`data-star-motion` |
+| `split-pane` | `data-star-split-pane`、`data-star-split-pane-first`、`data-star-split-pane-second`、`data-star-split-pane-divider`、`data-star-split-pane-handle`、`data-star-motion` |
 | `split-pane`（移动版） | `data-star-split-panel` |
 | `stack` | `data-star-stack` |
 | `stagger` | `data-star-stagger` |
@@ -149,11 +149,11 @@
 | `table` | `data-star-table`、`data-star-table-toolbar`、`data-star-table-result-count`、`data-star-table-scroll`、`data-star-table-element`、`data-star-table-head`、`data-star-table-body`、`data-star-table-row`、`data-star-table-th`、`data-star-table-td`、`data-star-table-check`、`data-star-table-expand`、`data-star-table-expand-row`、`data-star-sort-icon`、`data-star-scroll` |
 | `tabs` | `data-star-tabs`、`data-star-tabs-list`、`data-star-tabs-trigger`、`data-star-tabs-panel`、`data-star-tabs-content`、`data-star-tabs-indicator`、`data-star-scroll` |
 | `tag` | `data-star-tag`、`data-star-tag-dot`（另带 `data-variant` / `data-size` / `data-color`） |
-| `textarea` | `data-star-textarea` |
+| `textarea` | `data-star-textarea`、`data-star-motion` |
 | `theme-provider` | `data-star-theme`、`data-star-theme-provider`、`data-star-scope`、`data-star-palette`、`data-star-shape`、`data-star-surface`、`data-star-surface-boundary` |
 | `theme-provider`（组件根） | `data-star-theme-provider` |
 | `theme-toggle` | `data-star-theme-toggle`、`data-star-theme-toggle-thumb`、`data-star-motion`（另带 `data-variant`、`data-theme`、`data-dark`、`data-size`、`data-reveal`） |
-| `time-picker`（时间列） | `data-star-scroll`（另带 `data-time-column`） |
+| `time-picker`（时间列） | `data-star-scroll`、`data-star-motion`（另带 `data-time-column`） |
 | `time-picker` | `data-star-time-picker`、`data-star-picker-panel`、`data-star-scroll` |
 | `time` | `data-star-time` |
 | `timeline` | `data-star-timeline`、`data-star-timeline-item`、`data-star-timeline-axis`、`data-star-timeline-content`、`data-star-timeline-time`、`data-star-timeline-pending`、`data-star-timeline-dot`（待办呼吸点） |

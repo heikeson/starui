@@ -3,7 +3,7 @@
 import { Children, useEffect, useRef, useState, type ReactNode } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { cn } from "../../lib/cn";
-import { SPRING_SOFT } from "../../lib/motion";
+import { DURATION, SPRING_SOFT, timed } from "../../lib/motion";
 
 /** 轮播切换效果 */
 export type CarouselEffect = "slide" | "fade";
@@ -64,10 +64,14 @@ export function Carousel({
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const [dragging, setDragging] = useState(false);
+  const [dragOffset, setDragOffset] = useState(0);
+  const [slideSize, setSlideSize] = useState(0);
+  const rootRef = useRef<HTMLDivElement>(null);
   const dragStart = useRef<{ x: number; y: number } | null>(null);
   const suppressClick = useRef(false);
   const reduce = useReducedMotion();
   const total = slides.length;
+  const vertical = orientation === "vertical";
   const motionOn = animated && !reduce;
   const paused = hovered || focused || dragging;
 
@@ -86,14 +90,35 @@ export function Carousel({
     return () => window.clearInterval(timer);
   }, [autoPlay, paused, interval, loop, total, reduce]);
 
+  // 拖拽跟手需要知道单页像素尺寸；布局变化后重新量一次
+  useEffect(() => {
+    const node = rootRef.current;
+    if (!node) return;
+    const measure = () => setSlideSize(vertical ? node.clientHeight : node.clientWidth);
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [vertical]);
+
   if (!total) return null;
 
-  const vertical = orientation === "vertical";
+  const hasSize = slideSize > 0;
+  const trackPosition = -index * slideSize + dragOffset;
+  const trackTarget = hasSize
+    ? vertical
+      ? { y: trackPosition }
+      : { x: trackPosition }
+    : vertical
+      ? { y: `${-index * 100}%` }
+      : { x: `${-index * 100}%` };
   const arrowClass =
     "absolute z-10 inline-flex size-8 items-center justify-center rounded-full border border-[var(--star-border)] bg-[var(--star-surface)]/90 text-[var(--star-fg-2)] shadow-[var(--star-shadow-pop)] transition-[color,background-color,opacity] duration-[var(--star-duration)] opacity-60 group-hover:opacity-100 hover:text-[var(--star-fg)] focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]";
 
   return (
     <div
+      ref={rootRef}
       role="region"
       aria-roledescription="carousel"
       aria-label={label}
@@ -123,17 +148,29 @@ export function Carousel({
         if (event.button !== 0) return;
         if ((event.target as Element).closest("button")) return;
         dragStart.current = { x: event.clientX, y: event.clientY };
+        setDragOffset(0);
         setDragging(true);
         event.currentTarget.setPointerCapture?.(event.pointerId);
+      }}
+      onPointerMove={(event) => {
+        if (!draggable || !dragStart.current) return;
+        const raw = vertical
+          ? event.clientY - dragStart.current.y
+          : event.clientX - dragStart.current.x;
+        // 非循环模式在首尾继续拖时加阻尼，提示已经到头
+        const atEdge = !loop && ((index === 0 && raw > 0) || (index === total - 1 && raw < 0));
+        setDragOffset(atEdge ? raw * 0.3 : raw);
       }}
       onPointerUp={(event) => {
         if (!draggable || !dragStart.current) {
           setDragging(false);
+          setDragOffset(0);
           return;
         }
         const delta = vertical ? event.clientY - dragStart.current.y : event.clientX - dragStart.current.x;
         dragStart.current = null;
         setDragging(false);
+        setDragOffset(0);
         if (Math.abs(delta) > 8) suppressClick.current = true;
         if (Math.abs(delta) > 40) go(index + (delta < 0 ? 1 : -1));
       }}
@@ -141,6 +178,7 @@ export function Carousel({
         dragStart.current = null;
         suppressClick.current = false;
         setDragging(false);
+        setDragOffset(0);
       }}
       onClickCapture={(event) => {
         if (!draggable || !suppressClick.current) return;
@@ -169,7 +207,7 @@ export function Carousel({
               // 非活动页里的链接 / 按钮不该被 Tab 到，aria-hidden 单独拦不住焦点
               inert={slideIndex !== index || undefined}
               animate={{ opacity: slideIndex === index ? 1 : 0 }}
-              transition={motionOn ? { duration: 0.25 } : { duration: 0 }}
+              transition={motionOn ? timed(DURATION.base) : { duration: 0 }}
               className={cn(
                 "[grid-area:1/1]",
                 slideIndex !== index && "pointer-events-none",
@@ -183,8 +221,8 @@ export function Carousel({
         <motion.div
           data-star-carousel-track=""
           className={cn("flex", vertical && "h-full flex-col")}
-          animate={vertical ? { y: `${-index * 100}%` } : { x: `${-index * 100}%` }}
-          transition={motionOn ? SPRING_SOFT : { duration: 0 }}
+          animate={trackTarget}
+          transition={motionOn ? (dragging ? { duration: 0 } : SPRING_SOFT) : { duration: 0 }}
         >
           {slides.map((slide, slideIndex) => (
             <div

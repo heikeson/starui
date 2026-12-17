@@ -83,6 +83,7 @@ export function Footer({
   return (
     <footer
       data-star-footer=""
+      data-star-motion=""
       data-variant={variant}
       className={cn(
         "w-full bg-[var(--star-surface)] px-6 py-8 text-[var(--star-fg-2)]",

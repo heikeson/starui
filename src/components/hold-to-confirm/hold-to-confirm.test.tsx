@@ -12,6 +12,9 @@ describe("HoldToConfirm", () => {
 
     await waitFor(() => expect(onConfirm).toHaveBeenCalledTimes(1));
     expect(button).toHaveTextContent("已确认");
+    const fill = button.querySelector("span.absolute") as HTMLElement;
+    expect(fill.style.transform).toBe("scaleX(1)");
+    expect(fill.style.width).toBe("");
   });
 
   it("提前松手取消，不触发回调", async () => {

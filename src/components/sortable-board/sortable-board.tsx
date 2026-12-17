@@ -540,6 +540,7 @@ export const SortableBoard = forwardRef<HTMLDivElement, SortableBoardProps>(
                             clearDropTargets();
                           }}
                           whileDrag={reduce ? undefined : { scale: 1.015 }}
+                          transition={reduce ? { duration: 0 } : undefined}
                           className={cn(
                             "relative flex min-w-0 touch-none select-none items-center rounded-[var(--star-radius-md)]",
                             "border border-[var(--star-border)] bg-[var(--star-surface)] px-3 py-2.5 text-sm",

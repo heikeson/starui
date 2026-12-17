@@ -51,6 +51,26 @@ describe("ContextMenu", () => {
     const menu = await screen.findByRole("menu");
     expect(menu.style.left).toBe("100px");
     expect(menu.style.top).toBe("80px");
+    expect(menu.style.transformOrigin).toBe("left top");
+  });
+
+  it("靠近视口边缘被夹回时，缩放原点转向指针所在的一侧", async () => {
+    const widthSpy = vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(300);
+    const heightSpy = vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(200);
+    try {
+      render(<ContextMenu mode="global" items={ITEMS} />);
+      fireEvent(
+        document,
+        new MouseEvent("contextmenu", { bubbles: true, clientX: 1000, clientY: 700 }),
+      );
+      const menu = await screen.findByRole("menu");
+      expect(menu.style.left).toBe("716px");
+      expect(menu.style.top).toBe("560px");
+      expect(menu.style.transformOrigin).toBe("right bottom");
+    } finally {
+      widthSpy.mockRestore();
+      heightSpy.mockRestore();
+    }
   });
 
   it("global 模式：renderHeader 顶栏插槽带分隔线，样式类可覆盖", async () => {

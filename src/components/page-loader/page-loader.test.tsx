@@ -133,4 +133,53 @@ describe("PageLoader", () => {
       "false",
     );
   });
+
+  it("animated=false 时 loading 结束立即收起，不空等收尾定时器", () => {
+    const { rerender } = render(
+      <PageLoader loading progress={0.5} animated={false} finishDuration={400} hideDelay={400} />,
+    );
+    expect(screen.getByRole("progressbar")).toBeInTheDocument();
+
+    rerender(
+      <PageLoader
+        loading={false}
+        progress={0.5}
+        animated={false}
+        finishDuration={400}
+        hideDelay={400}
+      />,
+    );
+    expect(screen.queryByRole("progressbar")).toBeNull();
+  });
+
+  it("系统要求减弱动效时，loading 结束立即收起", () => {
+    const original = window.matchMedia;
+    window.matchMedia = ((query: string) => ({
+      matches: true,
+      media: query,
+      onchange: null,
+      addListener: () => {},
+      removeListener: () => {},
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      dispatchEvent: () => false,
+    })) as typeof window.matchMedia;
+
+    try {
+      const { rerender } = render(
+        <PageLoader loading progress={0.5} finishDuration={400} hideDelay={400} />,
+      );
+      rerender(
+        <PageLoader
+          loading={false}
+          progress={0.5}
+          finishDuration={400}
+          hideDelay={400}
+        />,
+      );
+      expect(screen.queryByRole("progressbar")).toBeNull();
+    } finally {
+      window.matchMedia = original;
+    }
+  });
 });

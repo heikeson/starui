@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Carousel } from "./carousel";
 
@@ -59,5 +59,21 @@ describe("Carousel", () => {
 
     expect(all[0]).not.toHaveAttribute("inert");
     expect(all[1]).toHaveAttribute("inert");
+  });
+
+  it("拖拽超过阈值翻页", () => {
+    const { container } = render(
+      <Carousel draggable>
+        <div>第一页</div>
+        <div>第二页</div>
+      </Carousel>,
+    );
+    const root = screen.getByRole("region", { name: "轮播" });
+
+    fireEvent(root, new MouseEvent("pointerdown", { bubbles: true, clientX: 200, clientY: 20 }));
+    fireEvent(root, new MouseEvent("pointermove", { bubbles: true, clientX: 160, clientY: 20 }));
+    fireEvent(root, new MouseEvent("pointerup", { bubbles: true, clientX: 130, clientY: 20 }));
+
+    expect(slides(container)[1]).toHaveAttribute("aria-hidden", "false");
   });
 });

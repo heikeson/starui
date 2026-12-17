@@ -129,6 +129,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   const control = (
     <div
       data-star-input=""
+      data-star-motion=""
       data-status={resolvedStatus}
       data-size={String(size)}
       className={cn(
@@ -199,6 +200,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
           maxLength={maxLength}
           aria-invalid={resolvedStatus === "error" || undefined}
           data-star-input=""
+          data-star-motion=""
           data-status={resolvedStatus}
           data-size={String(size)}
           className={cn(

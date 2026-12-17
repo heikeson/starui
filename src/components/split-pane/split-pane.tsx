@@ -238,6 +238,7 @@ export const SplitPane = forwardRef<HTMLDivElement, SplitPaneProps>(function Spl
         else if (ref) ref.current = node;
       }}
       data-star-split-pane=""
+      data-star-motion=""
       data-orientation={orientation}
       data-dragging={String(dragging)}
       data-disabled={String(!interactive)}
@@ -297,7 +298,7 @@ export const SplitPane = forwardRef<HTMLDivElement, SplitPaneProps>(function Spl
             aria-hidden="true"
             data-star-split-pane-handle=""
             className={cn(
-              "rounded-full bg-[var(--star-border-strong)] transition-[width,height,background-color] duration-[var(--star-duration)]",
+              "rounded-full bg-[var(--star-border-strong)] transition-colors duration-[var(--star-duration)]",
               horizontal ? "h-7 w-0.5" : "h-0.5 w-7",
               "group-hover:bg-[var(--star-primary)] group-focus-visible:bg-[var(--star-primary)]",
               dragging && "bg-[var(--star-primary)]",

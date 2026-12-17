@@ -8,6 +8,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { dragDelta, shouldCloseOnDrag, type DragPoint, type DragSide } from "../lib/drag";
+import { DURATION } from "../lib/motion";
 
 /** 拖拽收起参数 */
 export interface UseDragDismissOptions {
@@ -27,6 +28,8 @@ export interface DragDismissState {
   offset: number;
   /** 是否正在拖拽 */
   dragging: boolean;
+  /** 本轮打开后是否发生过拖拽；松手后保持为真，用来压住入场动画的重播 */
+  dragged: boolean;
   /** 三个指针事件处理器，挂到手柄 / 边缘拖拽带上 */
   handlers: {
     onPointerDown: (event: ReactPointerEvent<HTMLElement>) => void;
@@ -55,6 +58,7 @@ export function useDragDismiss({
 }: UseDragDismissOptions): DragDismissState {
   const [offset, setOffset] = useState(0);
   const [dragging, setDragging] = useState(false);
+  const [dragged, setDragged] = useState(false);
   const startRef = useRef<DragPoint | null>(null);
   const metricRef = useRef({ delta: 0, time: 0, velocity: 0 });
   const skipExitRef = useRef(false);
@@ -72,6 +76,7 @@ export function useDragDismiss({
     event.currentTarget.setPointerCapture?.(event.pointerId);
     startRef.current = { x: event.clientX, y: event.clientY };
     metricRef.current = { delta: 0, time: event.timeStamp, velocity: 0 };
+    setDragged(true);
     setDragging(true);
     setOffset(0);
   }
@@ -104,7 +109,7 @@ export function useDragDismiss({
         skipExitRef.current = true;
         onDismiss();
         setOffset(0);
-      }, 120);
+      }, DURATION.fast);
       return;
     }
 
@@ -125,6 +130,7 @@ export function useDragDismiss({
       timerRef.current = null;
     }
     startRef.current = null;
+    setDragged(false);
     setDragging(false);
     setOffset(0);
   }, []);
@@ -132,6 +138,7 @@ export function useDragDismiss({
   return {
     offset,
     dragging,
+    dragged,
     handlers: { onPointerDown, onPointerMove, onPointerUp, onPointerCancel: onPointerUp },
     consumeSkipExit,
     reset,

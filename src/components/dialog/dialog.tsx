@@ -108,7 +108,7 @@ export function Dialog({
   const titleId = `${baseId}-title`;
   const descriptionId = `${baseId}-description`;
 
-  const { offset, dragging, handlers, consumeSkipExit, reset } = useDragDismiss({
+  const { offset, dragging, dragged, handlers, consumeSkipExit, reset } = useDragDismiss({
     side: "bottom",
     enabled: dragToClose,
     threshold: dragThreshold,
@@ -152,13 +152,15 @@ export function Dialog({
     return () => el.removeEventListener("close", handleClose);
   }, [setIsOpen]);
 
-  const dragStyle =
-    offset > 0 || dragging
-      ? {
-          transform: dragTransform("bottom", offset),
-          transition: dragging ? "none" : "transform 200ms var(--star-ease-out)",
-        }
-      : null;
+  // 拖拽过就保留内联 transform：否则松手后 CSS 入场动画会重新挂上，从头重播
+  const dragStyle = dragged
+    ? {
+        transform: dragTransform("bottom", offset),
+        transition: dragging || !animated
+          ? "none"
+          : "transform var(--star-duration-fast) var(--star-ease-out)",
+      }
+    : null;
 
   return (
     <dialog
@@ -172,6 +174,7 @@ export function Dialog({
       data-state={isOpen ? "open" : "closed"}
       data-animated={String(animated)}
       data-dragging={String(dragging)}
+      data-dragged={String(dragged)}
       data-size={String(size)}
       data-tone={tone}
       data-centered={String(centered)}

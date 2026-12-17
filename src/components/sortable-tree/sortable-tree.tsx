@@ -760,6 +760,7 @@ export const SortableTree = forwardRef<HTMLDivElement, SortableTreeProps>(
       <div
         ref={ref}
         data-star-sortable-tree=""
+        data-star-motion=""
         data-dragging={String(Boolean(drag?.active))}
         className={cn("relative min-w-0", className)}
         {...props}

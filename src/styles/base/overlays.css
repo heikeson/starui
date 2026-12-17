@@ -162,8 +162,10 @@ dialog[data-star-dialog][data-state="closed"] [data-star-dialog-panel] {
   }
 }
 
-/* 拖拽期间取消入场动画的填充值，否则 `both` 会压住行内 transform */
-dialog[data-star-dialog][data-dragging="true"] [data-star-dialog-panel] {
+/* 拖拽过就取消入场动画的填充值，否则 `both` 会压住行内 transform；
+   松手后 data-dragged 仍保持为真，避免入场关键帧从头重播 */
+dialog[data-star-dialog][data-dragging="true"] [data-star-dialog-panel],
+dialog[data-star-dialog][data-dragged="true"] [data-star-dialog-panel] {
   animation: none;
 }
 
@@ -270,13 +272,14 @@ dialog[data-star-drawer][data-state="closed"][data-side="right"] [data-star-draw
   animation: star-drawer-out-right var(--star-duration-instant) var(--star-ease-in) forwards;
 }
 
-dialog[data-star-drawer][data-animated="false"] [data-star-drawer-panel],
+dialog[data-star-drawer][data-animated="false"][data-state] [data-star-drawer-panel],
 dialog[data-star-drawer][data-animated="false"] [data-star-mask] {
   animation: none;
 }
 
-/* 拖拽期间取消入场动画的填充值，否则 `both` 会压住行内 transform */
-dialog[data-star-drawer][data-dragging="true"] [data-star-drawer-panel] {
+/* 拖拽过就取消入场动画的填充值，否则 `both` 会压住行内 transform */
+dialog[data-star-drawer][data-state][data-dragging="true"] [data-star-drawer-panel],
+dialog[data-star-drawer][data-state][data-dragged="true"] [data-star-drawer-panel] {
   animation: none;
 }
 

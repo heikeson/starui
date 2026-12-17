@@ -36,6 +36,7 @@ export function Breadcrumb({ className, maxItems, size = "md", style, ...props }
       <nav
         aria-label="面包屑"
         data-star-breadcrumb=""
+        data-star-motion=""
         data-size={String(size)}
         style={typeof size === "number" ? { fontSize: `${size}px`, ...style } : style}
         className={cn(className)}

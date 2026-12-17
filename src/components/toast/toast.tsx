@@ -215,6 +215,8 @@ export function ToastProvider({
       : position === "bottom-center"
         ? `${insetBottom} left-1/2 -translate-x-1/2`
         : `${insetBottom} right-4`;
+  // 顶部位置从上方落下，底部位置从下方浮起
+  const enterY = position === "top-right" ? -12 : 12;
 
   return (
     <ToastContext.Provider value={value}>
@@ -247,15 +249,19 @@ export function ToastProvider({
                       VARIANT_CLASS[item.variant ?? "info"],
                     )}
                     initial={
-                      animated ? (reduce ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.96 }) : false
+                      animated
+                        ? reduce
+                          ? { opacity: 0 }
+                          : { opacity: 0, y: enterY, scale: 0.96 }
+                        : false
                     }
                     animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
                     exit={
                       animated
                         ? reduce
-                          ? { opacity: 0, transition: REDUCED_FADE }
+                          ? { opacity: 0, pointerEvents: "none", transition: REDUCED_FADE }
                           : { opacity: 0, scale: 0.99, pointerEvents: "none", transition: EASE_IN_FAST }
-                        : { opacity: 0, transition: { duration: 0 } }
+                        : { opacity: 0, pointerEvents: "none", transition: { duration: 0 } }
                     }
                     transition={animated ? (reduce ? REDUCED_FADE : SPRING_POP) : { duration: 0 }}
                   >

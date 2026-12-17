@@ -35,4 +35,42 @@ describe("Typewriter", () => {
     });
     expect(container.textContent).toContain("xy");
   });
+
+  it("多段文本 delete 模式且 loop=false 时，擦完最后一段就停住", () => {
+    vi.useFakeTimers();
+    const { container } = render(
+      <Typewriter text={["ab", "cd"]} variant="delete" speed={10} hold={20} loop={false} />,
+    );
+
+    act(() => {
+      vi.advanceTimersByTime(45);
+    });
+    expect(container.textContent).toBe("cd");
+
+    act(() => {
+      vi.advanceTimersByTime(200);
+    });
+    expect(container.textContent).toBe("");
+  });
+
+  it("text 变化后从头开始，不会停在已不存在的段上", () => {
+    vi.useFakeTimers();
+    const { container, rerender } = render(
+      <Typewriter text={["ab", "cd"]} speed={10} hold={20} />,
+    );
+
+    act(() => {
+      vi.advanceTimersByTime(50);
+    });
+    act(() => {
+      vi.advanceTimersByTime(30);
+    });
+    expect(container.textContent).toBe("cd");
+
+    rerender(<Typewriter text="xyz" speed={10} hold={20} />);
+    act(() => {
+      vi.advanceTimersByTime(40);
+    });
+    expect(container.textContent).toContain("xyz");
+  });
 });

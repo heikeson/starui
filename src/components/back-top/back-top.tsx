@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { ScopedPortal } from "../portal";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { cn } from "../../lib/cn";
-import { EASE_IN_FAST, SPRING_POP } from "../../lib/motion";
+import { EASE_IN_FAST, REDUCED_FADE, SPRING_POP } from "../../lib/motion";
 
 /** 回到顶部属性 */
 export interface BackTopProps {
@@ -100,12 +100,14 @@ export function BackTop({
           data-star-motion=""
           data-variant={variant}
           data-position={position}
-          initial={animated ? { opacity: 0, y: 10, scale: 0.94 } : false}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
+          initial={!animated ? false : reduce ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.94 }}
+          animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
           exit={
-            animated
-              ? { opacity: 0, scale: 0.96, pointerEvents: "none", transition: EASE_IN_FAST }
-              : { opacity: 0, transition: { duration: 0 } }
+            !animated
+              ? { opacity: 0, pointerEvents: "none", transition: { duration: 0 } }
+              : reduce
+                ? { opacity: 0, pointerEvents: "none", transition: REDUCED_FADE }
+                : { opacity: 0, scale: 0.96, pointerEvents: "none", transition: EASE_IN_FAST }
           }
           transition={animated && !reduce ? SPRING_POP : { duration: 0 }}
           className={cn(

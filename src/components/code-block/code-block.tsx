@@ -338,6 +338,7 @@ export function CodeBlock({
       <div
         ref={scopeRef}
         data-star-code-block=""
+        data-star-motion=""
         data-star-code-style={styleId}
         data-code-theme={packTheme}
         data-code-theme-mode={theme}

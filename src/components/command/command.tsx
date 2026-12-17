@@ -293,6 +293,7 @@ export function Command({
   return (
     <div
       data-star-command=""
+      data-star-motion=""
       className={cn(
         "flex w-full flex-col overflow-hidden rounded-[var(--star-radius-md)] border border-[var(--star-border)] bg-[var(--star-surface)] text-[var(--star-fg)]",
         className,

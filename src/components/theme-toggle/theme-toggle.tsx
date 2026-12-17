@@ -205,6 +205,8 @@ export function ThemeToggle({
   const dims = customPx
     ? { box: "", icon: "", travel: Math.max(14, Math.round(customPx * 0.78)) }
     : SIZE[preset ?? "md"];
+  // 滑块比行程小一圈：两侧各留 2px，不压住轨道边框（外宽 = 2 × 行程）
+  const knob = Math.max(10, dims.travel - 6);
   const iconClass = dims.icon;
   const boxStyle = customPx ? { width: customPx, height: customPx, ...style } : style;
 
@@ -295,7 +297,7 @@ export function ThemeToggle({
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--star-bg)]",
           className,
         )}
-        style={{ ...boxStyle, width: `calc(${dims.travel}px * 2 + 4px)` }}
+        style={{ ...boxStyle, width: `calc(${dims.travel}px * 2)` }}
       >
         <span
           aria-hidden="true"
@@ -311,8 +313,8 @@ export function ThemeToggle({
             "relative z-10 block rounded-[var(--star-radius-full)]",
             "bg-[var(--star-surface)] shadow-[var(--star-shadow-raise)]",
           )}
-          style={{ width: dims.travel, height: dims.travel }}
-          animate={{ x: dark ? dims.travel : 0 }}
+          style={{ width: knob, height: knob }}
+          animate={{ x: dark ? dims.travel + 2 : 2 }}
           transition={motionOn ? SPRING_SNAPPY : { duration: 0 }}
         >
           <span className="grid size-full place-items-center text-[var(--star-fg)]">

@@ -211,6 +211,21 @@ function alignmentStyle(
   return { top: "50%", translate: `${shift.x}px calc(-50% + ${shift.y}px)` };
 }
 
+/**
+ * 缩放入场时以贴近触发器的那条边为原点，避免面板从中心「胀开」。
+ * @param side 出现方向
+ * @param align 对齐方式
+ * @returns CSS transform-origin
+ */
+function originFor(side: PopoverSide, align: PopoverAlign): string {
+  const cross = align === "start" ? "left" : align === "end" ? "right" : "center";
+  if (side === "top" || side === "bottom") {
+    return `${cross} ${side === "bottom" ? "top" : "bottom"}`;
+  }
+  const along = align === "start" ? "top" : align === "end" ? "bottom" : "center";
+  return `${side === "left" ? "right" : "left"} ${along}`;
+}
+
 /** 气泡内容属性 */
 export interface PopoverContentProps extends HTMLAttributes<HTMLDivElement> {
   /** 出现方向，默认 bottom */
@@ -382,8 +397,9 @@ export function PopoverContent({
     };
   }, [open, setOpen, triggerId]);
 
-  // 从触发器那一侧推出来：bottom 面板先在下方 4px，再升到原位
+  // 从触发器那一侧推出来：bottom 面板先贴近触发器 4px，再落到原位
   const lift = side === "bottom" ? -4 : side === "top" ? 4 : 0;
+  const transformOrigin = originFor(side, align);
 
   // 窄屏不超出视口：宽度取 18rem 与「屏宽 − 1.5rem」的较小值
   const classes = cn(
@@ -468,7 +484,7 @@ export function PopoverContent({
         data-star-popover=""
         data-state="open"
         data-animated="false"
-        style={{ ...offsetStyle, ...style, ...positionStyle }}
+        style={{ ...offsetStyle, ...style, ...positionStyle, transformOrigin }}
         className={classes}
         {...callerProps}
         onBlur={handleBlur}
@@ -492,7 +508,7 @@ export function PopoverContent({
           data-star-popover=""
           data-state={open ? "open" : "closed"}
           data-animated="true"
-          style={{ ...offsetStyle, ...style, ...positionStyle }}
+          style={{ ...offsetStyle, ...style, ...positionStyle, transformOrigin }}
           className={classes}
           /* 减弱动效时只留淡入淡出：状态变化仍然可读，但不做位移与缩放 */
           initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: lift }}

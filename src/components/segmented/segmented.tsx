@@ -1,17 +1,17 @@
 "use client";
 
 import {
-  useCallback,
-  useLayoutEffect,
+  useId,
   useRef,
-  useState,
   type HTMLAttributes,
   type KeyboardEvent,
   type ReactNode,
 } from "react";
+import { motion, useReducedMotion } from "motion/react";
 import { useControllableState } from "../../hooks";
 import { cn } from "../../lib/cn";
 import { customSizeStyle } from "../../lib/control-size";
+import { SPRING_SOFT } from "../../lib/motion";
 
 /** 分段选项 */
 export interface SegmentedOption {
@@ -62,7 +62,7 @@ const SIZE_CLASS = {
 /**
  * 分段控件
  * 单行互斥选择，语义是 radiogroup：方向键在可用选项间移动并立即选中，
- * Home / End 跳到首尾。选中块用绝对定位的滑块承接，尺寸变化会重新测量。
+ * Home / End 跳到首尾。选中块由共享 layoutId 的滑块承接，切换时在按钮间弹簧滑动。
  * @param props 选项、当前值、尺寸与回调
  * @returns 分段控件
  */
@@ -89,28 +89,9 @@ export function Segmented({
     onChange: onValueChange,
   });
 
-  const listRef = useRef<HTMLDivElement>(null);
   const buttonRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const [indicator, setIndicator] = useState({ left: 0, width: 0 });
-
-  const measure = useCallback(() => {
-    const index = options.findIndex((option) => option.value === current);
-    const target = buttonRefs.current[index];
-    if (!target) return;
-    setIndicator({ left: target.offsetLeft, width: target.offsetWidth });
-  }, [current, options]);
-
-  useLayoutEffect(() => {
-    measure();
-  }, [measure, size, block]);
-
-  useLayoutEffect(() => {
-    const list = listRef.current;
-    if (!list || typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(measure);
-    observer.observe(list);
-    return () => observer.disconnect();
-  }, [measure]);
+  const reduce = useReducedMotion();
+  const indicatorLayoutId = useId();
 
   function move(from: number, direction: 1 | -1) {
     if (!options.length) return;
@@ -148,7 +129,6 @@ export function Segmented({
 
   return (
     <div
-      ref={listRef}
       role="radiogroup"
       aria-disabled={disabled || undefined}
       data-star-segmented=""
@@ -165,20 +145,6 @@ export function Segmented({
       onKeyDown={handleKeyDown}
       {...props}
     >
-      {animated && !wrap ? (
-        <span
-          aria-hidden="true"
-          data-star-segmented-indicator=""
-          className={cn(
-            "pointer-events-none absolute bottom-1 top-1 rounded-[var(--star-radius-sm)]",
-            "bg-[var(--star-surface)] shadow-[var(--star-shadow-card)]",
-            "transition-[left,width,opacity] duration-[var(--star-duration)] ease-[var(--star-ease-standard)]",
-            indicator.width === 0 && "opacity-0",
-          )}
-          style={{ left: indicator.left, width: indicator.width }}
-        />
-      ) : null}
-
       {options.map((option, index) => {
         const selected = option.value === current;
         const itemDisabled = disabled || option.disabled;
@@ -210,16 +176,32 @@ export function Segmented({
               selected
                 ? "text-[var(--star-fg)]"
                 : "text-[var(--star-fg-2)] hover:text-[var(--star-fg)]",
-              !animated && selected && "bg-[var(--star-surface)] shadow-[var(--star-shadow-card)]",
+              (!animated || wrap) &&
+                selected &&
+                "bg-[var(--star-surface)] shadow-[var(--star-shadow-card)]",
             )}
             style={sizeStyle}
           >
+            {animated && !wrap && selected ? (
+              <motion.span
+                aria-hidden="true"
+                data-star-segmented-indicator=""
+                layoutId={indicatorLayoutId}
+                className="pointer-events-none absolute inset-0 rounded-[var(--star-radius-sm)] bg-[var(--star-surface)] shadow-[var(--star-shadow-card)]"
+                transition={reduce ? { duration: 0 } : SPRING_SOFT}
+              />
+            ) : null}
             {option.icon ? (
-              <span aria-hidden="true" className="grid shrink-0 place-items-center [&>svg]:size-4">
+              <span
+                aria-hidden="true"
+                className="relative grid shrink-0 place-items-center [&>svg]:size-4"
+              >
                 {option.icon}
               </span>
             ) : null}
-            <span className={wrap ? "wrap-break-word" : "truncate"}>{option.label}</span>
+            <span className={cn("relative", wrap ? "wrap-break-word" : "truncate")}>
+              {option.label}
+            </span>
           </button>
         );
       })}

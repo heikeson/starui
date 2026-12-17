@@ -170,12 +170,12 @@ export function SwapTransition({
     setLockedHeight(previous);
     const frame = window.requestAnimationFrame(() => setLockedHeight(current));
     // 过渡结束后交回 auto，后续内容再长高就不会被旧像素值卡住
-    const timer = window.setTimeout(() => setLockedHeight(undefined), duration + EXIT_MARGIN);
+    const timer = window.setTimeout(() => setLockedHeight(undefined), enterMs + EXIT_MARGIN);
     return () => {
       window.cancelAnimationFrame(frame);
       window.clearTimeout(timer);
     };
-  }, [value, entered, motionOn, duration]);
+  }, [value, entered, motionOn, enterMs]);
 
   /** 退场结束、新内容已挂载 */
   const handleExitComplete = useCallback(() => {
@@ -225,7 +225,8 @@ export function SwapTransition({
               // 过渡期间裁掉溢出，旧内容不会露到新内容外面
               overflow: "hidden",
               transitionProperty: motionOn ? "height" : "none",
-              transitionDuration: `${motionOn ? duration : 0}ms`,
+              // 高度从新内容挂载（退场结束）才开始变，只跟进场这一段对齐
+              transitionDuration: `${motionOn ? enterMs : 0}ms`,
               transitionTimingFunction: "var(--star-ease-out)",
             }
           : null),

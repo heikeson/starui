@@ -20,13 +20,17 @@ describe("Segmented", () => {
 
   it("默认选中第一个可用项，点击切换并回调", async () => {
     const onValueChange = vi.fn();
-    render(<Segmented options={options} onValueChange={onValueChange} />);
+    const { container } = render(<Segmented options={options} onValueChange={onValueChange} />);
 
     const radios = screen.getAllByRole("radio");
     expect(radios[0]).toHaveAttribute("aria-checked", "true");
+    // 滑块挂在选中项内部，靠共享 layoutId 平滑滑动
+    expect(radios[0].querySelector("[data-star-segmented-indicator]")).not.toBeNull();
 
     await userEvent.click(radios[1]);
     expect(radios[1]).toHaveAttribute("aria-checked", "true");
+    expect(radios[1].querySelector("[data-star-segmented-indicator]")).not.toBeNull();
+    expect(container.querySelectorAll("[data-star-segmented-indicator]")).toHaveLength(1);
     expect(onValueChange).toHaveBeenCalledWith("week");
   });
 

@@ -2,6 +2,7 @@
 
 import { useRef, type HTMLAttributes, type PointerEvent } from "react";
 import { cn } from "../../lib/cn";
+import { prefersReducedMotion } from "../../lib/reduced-motion";
 
 /** 聚光卡片属性 */
 export interface SpotlightCardProps extends HTMLAttributes<HTMLDivElement> {
@@ -34,7 +35,7 @@ export function SpotlightCard({
 
   function handlePointerMove(event: PointerEvent<HTMLDivElement>) {
     const element = ref.current;
-    if (!element) return;
+    if (!element || !animated || prefersReducedMotion()) return;
     const rect = element.getBoundingClientRect();
     element.style.setProperty("--star-spot-x", `${(event.clientX - rect.left).toFixed(1)}px`);
     element.style.setProperty("--star-spot-y", `${(event.clientY - rect.top).toFixed(1)}px`);

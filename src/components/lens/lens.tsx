@@ -172,6 +172,7 @@ export function Lens({
       aria-label={ariaLabel}
       tabIndex={disabled ? -1 : 0}
       data-star-lens=""
+      data-star-motion=""
       data-active={String(visible)}
       data-disabled={String(disabled)}
       className={cn(
@@ -197,7 +198,7 @@ export function Lens({
         )}
         style={{
           opacity: visible ? 1 : 0,
-          transitionDuration: `${duration}ms`,
+          transitionDuration: reduce ? "0ms" : `${duration}ms`,
           clipPath: `circle(${radius}px at ${originX}px ${originY}px)`,
           WebkitClipPath: `circle(${radius}px at ${originX}px ${originY}px)`,
         }}
@@ -229,7 +230,7 @@ export function Lens({
           height: radius * 2,
           opacity: visible ? 1 : 0,
           transform: visible ? "scale(1)" : "scale(0.92)",
-          transitionDuration: `${duration}ms`,
+          transitionDuration: reduce ? "0ms" : `${duration}ms`,
         }}
       />
     </div>

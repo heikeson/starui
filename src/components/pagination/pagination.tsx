@@ -173,12 +173,19 @@ export function Pagination({
   // 页码变化、号码位数变化（1 → 10）都会改变按钮宽度，需要重量一次
   useLayoutEffect(() => {
     measurePill();
-  }, [measurePill, safePage, totalPages, siblings, compact]);
+  }, [measurePill, safePage, totalPages, siblings, compact, size]);
 
   useEffect(() => {
+    const node = pageListRef.current;
     window.addEventListener("resize", measurePill);
-    return () => window.removeEventListener("resize", measurePill);
-  }, [measurePill]);
+    const observer =
+      node && typeof ResizeObserver !== "undefined" ? new ResizeObserver(measurePill) : null;
+    if (node) observer?.observe(node);
+    return () => {
+      window.removeEventListener("resize", measurePill);
+      observer?.disconnect();
+    };
+  }, [measurePill, simple]);
 
   if (hideOnSinglePage && totalPages <= 1) return null;
   function go(next: number) {
@@ -205,6 +212,7 @@ export function Pagination({
     <nav
       aria-label="分页"
       data-star-pagination=""
+      data-star-motion=""
       data-size={String(size)}
       data-simple={String(simple)}
       style={rootStyle}
@@ -272,7 +280,8 @@ export function Pagination({
               "pointer-events-none absolute top-0 rounded-[var(--star-radius-sm)] bg-[var(--star-primary)]",
               "h-[var(--star-pagination-size)]",
               touchClass && "max-sm:h-11",
-              "transition-[transform,width] duration-[var(--star-duration)] ease-[var(--star-ease-out)]",
+              // 页码已统一为方形，宽度只在换尺寸时变化，不必每帧参与过渡
+              "transition-transform duration-[var(--star-duration)] ease-[var(--star-ease-out)]",
               !pill.ready && "opacity-0",
             )}
             style={{ transform: `translateX(${pill.x}px)`, width: pill.w }}

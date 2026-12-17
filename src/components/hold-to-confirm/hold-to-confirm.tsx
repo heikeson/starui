@@ -158,10 +158,11 @@ export function HoldToConfirm({
         }}
         onBlur={stop}
         data-star-hold-to-confirm=""
+        data-star-motion=""
         className={cn(
           "relative inline-flex select-none items-center justify-center gap-2 overflow-hidden rounded-[var(--star-radius-sm)]",
           "text-sm font-medium transition-[background-color,transform] duration-[var(--star-duration)] ease-[var(--star-ease)]",
-          "active:scale-[0.99]",
+          "motion-safe:active:scale-[0.99]",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--star-bg)]",
           "disabled:pointer-events-none disabled:opacity-50",
           sizeClass,
@@ -179,8 +180,8 @@ export function HoldToConfirm({
         {appearance === "fill" ? (
           <span
             aria-hidden="true"
-            className="absolute inset-y-0 left-0 bg-white/20 transition-[width] duration-75"
-            style={{ width: `${progress * 100}%` }}
+            className="absolute inset-y-0 left-0 w-full origin-left bg-white/20"
+            style={{ transform: `scaleX(${progress})` }}
           />
         ) : null}
         <span aria-hidden="true" className="relative inline-flex size-4 shrink-0 items-center justify-center">

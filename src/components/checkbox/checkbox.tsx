@@ -110,6 +110,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
   const control = (
     <span
       data-star-checkbox={description ? undefined : ""}
+      data-star-motion=""
       className={cn(
         "group relative inline-flex shrink-0 items-center justify-center",
         !customBox && (size === "sm" ? "size-3.5" : "size-4"),

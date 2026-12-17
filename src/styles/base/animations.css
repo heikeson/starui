@@ -466,4 +466,12 @@
     animation: none;
     opacity: 0.5;
   }
+
+  /* 流光文字：停掉扫光并还原成普通文字，不把文字留在透明渐变的某一帧 */
+  [data-star-shimmer-text],
+  [data-star-shimmer-text][data-variant="glow"] {
+    animation: none;
+    background-image: none;
+    -webkit-text-fill-color: currentColor;
+  }
 }

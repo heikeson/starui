@@ -81,7 +81,8 @@ export function BlurFade({
             : direction === "right"
               ? `inset(0 ${offset}px 0 0)`
               : "none",
-        filter: show ? "blur(0px)" : `blur(${blur}px)`,
+        // 结束时回到 none：blur(0px) 也会常驻一个滤镜层，并让 fixed 后代盯在这个节点上
+        filter: show || blur <= 0 ? "none" : `blur(${blur}px)`,
         ...style,
       }}
       {...props}
