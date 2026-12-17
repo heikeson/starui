@@ -438,6 +438,153 @@
   }
 }
 
+/* 音乐播放器：黑胶唱片旋转与播放均衡器；播放且开启动效时才运行 */
+@keyframes star-vinyl-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes star-eq-bounce {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(0.95);
+  }
+}
+
+[data-star-music-player] [data-star-music-player-disc] {
+  animation: star-vinyl-spin 14s linear infinite;
+  animation-play-state: paused;
+  will-change: transform;
+}
+
+[data-star-music-player][data-playing="true"][data-animated="true"]
+  [data-star-music-player-disc] {
+  animation-play-state: running;
+}
+
+[data-star-music-player-eq] {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 0.85em;
+}
+
+[data-star-music-player-eq] > span {
+  width: 2px;
+  border-radius: var(--star-radius-full);
+  background: currentColor;
+  transform: scaleY(0.4);
+  transform-origin: bottom;
+  animation: star-eq-bounce 900ms var(--star-ease-standard) infinite;
+  animation-play-state: paused;
+}
+
+[data-star-music-player-eq] > span:nth-child(1) {
+  height: 100%;
+  animation-delay: -300ms;
+}
+
+[data-star-music-player-eq] > span:nth-child(2) {
+  height: 70%;
+  animation-delay: -650ms;
+}
+
+[data-star-music-player-eq] > span:nth-child(3) {
+  height: 90%;
+  animation-delay: -120ms;
+}
+
+[data-star-music-player-eq] > span:nth-child(4) {
+  height: 60%;
+  animation-delay: -480ms;
+}
+
+[data-star-music-player][data-playing="true"][data-animated="true"]
+  [data-star-music-player-eq]
+  > span {
+  animation-play-state: running;
+}
+
+/* 曲目切换：封面与文字轻微上浮淡入 */
+@keyframes star-player-swap-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+[data-star-music-player][data-animated="true"] [data-star-music-player-swap] {
+  animation: star-player-swap-in var(--star-duration) var(--star-ease-out) both;
+}
+
+/* 胶囊展开态的三点动效：播放时依次跳动，暂停时保持静止 */
+@keyframes star-player-dot {
+  0%,
+  100% {
+    opacity: 0.4;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}
+
+[data-star-music-player-dots] {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 4px;
+}
+
+[data-star-music-player-dots] > span {
+  width: 4px;
+  height: 4px;
+  border-radius: var(--star-radius-full);
+  background: currentColor;
+  opacity: 0.45;
+  animation: star-player-dot 900ms var(--star-ease-standard) infinite;
+  animation-play-state: paused;
+}
+
+[data-star-music-player-dots] > span:nth-child(2) {
+  animation-delay: 140ms;
+}
+
+[data-star-music-player-dots] > span:nth-child(3) {
+  animation-delay: 280ms;
+}
+
+[data-star-music-player][data-playing="true"][data-animated="true"]
+  [data-star-music-player-dots]
+  > span {
+  animation-play-state: running;
+}
+
+/* 胶囊触发按钮播放时的呼吸光环 */
+@keyframes star-player-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.45;
+  }
+  100% {
+    transform: scale(1.08);
+    opacity: 0;
+  }
+}
+
+[data-star-music-player-pulse] {
+  animation: star-player-pulse 1.8s var(--star-ease-out) infinite;
+}
+
 /*
  * 减弱动效。
  *
@@ -473,5 +620,43 @@
     animation: none;
     background-image: none;
     -webkit-text-fill-color: currentColor;
+  }
+
+  /* 音乐播放器：唱片与均衡器都是无限循环，减弱动效时保持静止 */
+  [data-star-music-player] [data-star-music-player-disc],
+  [data-star-music-player][data-star-motion] [data-star-music-player-disc],
+  [data-star-music-player][data-playing="true"][data-animated="true"]
+    [data-star-music-player-disc] {
+    animation: none;
+  }
+
+  [data-star-music-player-eq] > span,
+  [data-star-music-player][data-star-motion] [data-star-music-player-eq] > span,
+  [data-star-music-player][data-playing="true"][data-animated="true"]
+    [data-star-music-player-eq]
+    > span {
+    animation: none;
+    transform: scaleY(0.55);
+  }
+
+  /* 胶囊三点与触发光环 */
+  [data-star-music-player-dots] > span,
+  [data-star-music-player][data-star-motion] [data-star-music-player-dots] > span,
+  [data-star-music-player][data-playing="true"][data-animated="true"]
+    [data-star-music-player-dots]
+    > span {
+    animation: none;
+    opacity: 0.6;
+    transform: none;
+  }
+
+  [data-star-music-player-pulse] {
+    animation: none;
+    opacity: 0.35;
+    transform: scale(1.12);
+  }
+
+  [data-star-music-player][data-animated="true"] [data-star-music-player-swap] {
+    animation: none;
   }
 }

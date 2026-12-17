@@ -101,4 +101,12 @@ export const taskEntries: TaskEntry[] = [
     descriptionEn: "Share panel combines QR and poster; comments and chat use flat data.",
     components: ["share-panel", "qr-code", "share-poster", "comment-list", "chat"],
   },
+  {
+    id: "music",
+    title: "做音乐播放器",
+    titleEn: "Build a music player",
+    description: "标准、紧凑、黑胶、歌单卡片与可展开悬浮胶囊五种样式，支持进度、音量、循环与播放列表。",
+    descriptionEn: "Default, compact, vinyl, playlist-card and expandable pill styles with progress, volume, loop and playlist controls.",
+    components: ["music-player", "scroll-area", "progress"],
+  },
 ];

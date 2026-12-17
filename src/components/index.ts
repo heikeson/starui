@@ -612,3 +612,12 @@ export type { ChatListProps, ChatMessageProps, ChatRole, ChatStatus } from "./ch
 
 export { CommentList } from "./comment-list";
 export type { CommentAuthor, CommentItem, CommentListProps } from "./comment-list";
+
+export { MusicPlayer } from "./music-player";
+export type {
+  MusicPlayerLoop,
+  MusicPlayerProps,
+  MusicPlayerSize,
+  MusicPlayerVariant,
+  MusicTrack,
+} from "./music-player";

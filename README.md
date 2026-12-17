@@ -8,7 +8,7 @@ React 18.2+ 的组件库。令牌驱动、默认样式不含 Preflight、不绑�
 - **当前版本**：`0.17.1`（发布到 npm：`@heikeson/starui`）
 - **GitHub**：[heikeson/starui](https://github.com/heikeson/starui) · [问题反馈](https://github.com/heikeson/starui/issues)
 - **运行要求**：React ≥ 18.2；Tailwind CSS ≥ 4 仅在使用 `styles.css` 时需要
-- **产物内容**：根 ESM + CJS、100 个组件 ESM 子路径、15 套样式包子路径、类型声明、`styles.css` 与预编译的 `styles.standalone.css`
+- **产物内容**：根 ESM + CJS、101 个组件 ESM 子路径、15 套样式包子路径、类型声明、`styles.css` 与预编译的 `styles.standalone.css`
 
 ## 安装
 
@@ -233,6 +233,7 @@ import { Calendar } from "@heikeson/starui/calendar";
 | `SharePanel` | 无遮罩分享弹层：桌面居中双栏（左海报 / 右内容）、窄屏贴底；链接行点击复制、渠道整宽品牌色按钮 | `open` `onOpenChange` `title` `description` `link` `onCopy` `linkLabel` `copiedLabel` `channels` `channelsLabel` `poster` `extra` `footer` `size` `closeOnEscape` `restoreFocus` |
 | `ChatList` / `ChatMessage` | 消息气泡与列表：角色对齐、流式光标、错误重试与条件吸底 | `role` `status` `avatar` `name` `time` `actions` `onRetry` `size` / `autoScroll` `maxHeight` `empty` `loading` `busy` |
 | `CommentList` | 扁平楼中楼：子孙按 rootId 平铺回根卡，含待审标记与加载更多 | `items` `renderAuthor` `renderActions` `loading` `empty` `hasMore` `loadingMore` `onLoadMore` `size` |
+| `MusicPlayer` | 五种样式（default / compact / vinyl / card / pill）的音乐播放器：悬浮胶囊可展开 / 收起并带三点动效与播放光环，曲目切换与播放列表展开有过渡动效；封面回退、进度与音量滑条支持指针与键盘、循环 / 随机、真实 `<audio>` 或按 `duration` 模拟推进 | `tracks` `variant` `size` `index` `playing` `progress` `volume` `muted` `loop` `shuffle` `playlistOpen` `showPlaylist` `expanded` `animated` |
 | `IconButton` | 只放图标的按钮：30 / 38 / 44 三档、方形或正圆，`label` 自动写进 `aria-label` 与默认提示，右上角可挂角标 | `icon` `label` `size` `shape` `tooltip` `tooltipSide` `badge` |
 | `Alert` | 行内提示条：5 种语气、左侧色条 + 低饱和小底、动作区、可关闭与通栏模式 | `tone` `title` `description` `icon` `action` `closable` `banner` `showBar` |
 | `Segmented` | 分段控件：radiogroup 语义、方向键循环选中、禁用项跳过、选中块滑动与等分模式；`wrap` 多行网格完整展示长标签 | `options` `value` `defaultValue` `onValueChange` `size` `block` `wrap` `animated` |
@@ -249,7 +250,7 @@ import { Calendar } from "@heikeson/starui/calendar";
 
 ## A5 对齐口径
 
-当前共 **100 个组件**。A5 指 **API、状态、行为、槽位、密度** 五维与参考库齐平，不是视觉复刻；颜色、字体、圆角与阴影继续只走 `--star-*` 令牌。
+当前共 **101 个组件**。A5 指 **API、状态、行为、槽位、密度** 五维与参考库齐平，不是视觉复刻；颜色、字体、圆角与阴影继续只走 `--star-*` 令牌。
 
 | 维度 | 本轮落地 |
 |---|---|
@@ -399,7 +400,7 @@ import { BlurFade, SpotlightCard, TiltCard } from "@heikeson/starui";
 
 ## 本地预览
 
-仓库自带组件预览站：左侧是 100 个组件的分组目录，`#overview` 提供使用方式与契约说明，
+仓库自带组件预览站：左侧是 101 个组件的分组目录，`#overview` 提供使用方式与契约说明，
 组件页同时展示组件介绍、功能概览、真实 demo、自动生成的 API 表与源码。
 
 ```bash
@@ -436,7 +437,7 @@ npm run preview:serve   # 本地检查静态产物
 - 左侧按「基础 / 框架 / 容器 / 界面 / 数据 / 交互 / 表单 / 反馈 / 动效 / 布局 / 浮层 / 分享 / 互动 / 导航 / 主题」分组导航，`/` 聚焦搜索框、`Esc` 清空；
 - 主区一次只显示一个组件：页面头部 + 点阵预览舞台 + API / 源码检查区 + 前后翻阅，`#button` 这类锚点即当前组件，浏览器前进后退跟着走；
 - 顶栏提供 GitHub 仓库入口，并可切换 7 套预设 / 自定义主色、亮暗主题与预览视口（320 / 768 / 1024 / 全宽）；亮暗与配色切换使用径向揭幕，减弱动效时直接更新。
-- 顶栏支持中 / EN 切换：界面、100 个组件 Demo 文案、API 字段说明与材质包名称说明随语言切换，选择会持久化到 `localStorage`；组件目录下的 `api.i18n.json` 负责英文 API 说明，不会进入库产物。
+- 顶栏支持中 / EN 切换：界面、101 个组件 Demo 文案、API 字段说明与材质包名称说明随语言切换，选择会持久化到 `localStorage`；组件目录下的 `api.i18n.json` 负责英文 API 说明，不会进入库产物。
 - 首页「组件概览」介绍按需入口、令牌、可访问性与组件目录；组件页会从真实 Props 自动归纳功能概览。
 - 静态构建保留组件目录、源码、API 与主题切换，不需要服务端路由；API 表在窄屏改为逐项卡片，
   不要求横向拖动。

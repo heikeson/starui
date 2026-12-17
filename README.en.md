@@ -8,7 +8,7 @@ A React 18.2+ component library. Token-driven, no Preflight in the default style
 - **Current version**: `0.17.1` (published to npm as `@heikeson/starui`)
 - **GitHub**: [heikeson/starui](https://github.com/heikeson/starui) · [Issues](https://github.com/heikeson/starui/issues)
 - **Requirements**: React ≥ 18.2; Tailwind CSS ≥ 4 is only needed when using `styles.css`
-- **Package contents**: root ESM + CJS, 100 per-component ESM subpaths, 15 style-pack subpaths, type declarations, `styles.css` and precompiled `styles.standalone.css`
+- **Package contents**: root ESM + CJS, 101 per-component ESM subpaths, 15 style-pack subpaths, type declarations, `styles.css` and precompiled `styles.standalone.css`
 
 ## Installation
 
@@ -229,6 +229,7 @@ import { Calendar } from "@heikeson/starui/calendar";
 | `SharePanel` | Maskless share sheet: centered two columns on desktop (poster left / content right), bottom sheet on narrow screens; clickable copy row, full-width brand-colored channel buttons | `open` `onOpenChange` `title` `description` `link` `onCopy` `linkLabel` `copiedLabel` `channels` `channelsLabel` `poster` `extra` `footer` `size` `closeOnEscape` `restoreFocus` |
 | `ChatList` / `ChatMessage` | Message bubbles and list: role alignment, streaming caret, retry on error and conditional scroll pinning | `role` `status` `avatar` `name` `time` `actions` `onRetry` `size` / `autoScroll` `maxHeight` `empty` `loading` `busy` |
 | `CommentList` | Flat threaded comments: descendants flattened under the root card by rootId, with pending marker and load more | `items` `renderAuthor` `renderActions` `loading` `empty` `hasMore` `loadingMore` `onLoadMore` `size` |
+| `MusicPlayer` | Five-style music player (default / compact / vinyl / card / pill): the floating pill expands and collapses with animated dots and a playing halo, plus track-swap and playlist expansion motion; cover fallback, pointer-and-keyboard progress and volume sliders, loop / shuffle, real `<audio>` or duration-based simulated progress | `tracks` `variant` `size` `index` `playing` `progress` `volume` `muted` `loop` `shuffle` `playlistOpen` `showPlaylist` `expanded` `animated` |
 | `IconButton` | Icon-only button: 30 / 38 / 44 presets, square or round, `label` fills `aria-label` and the default tooltip, optional top-right badge | `icon` `label` `size` `shape` `tooltip` `tooltipSide` `badge` |
 | `Alert` | Inline alert: 5 tones, left color bar + low-saturation tint, action area, dismissible and banner mode | `tone` `title` `description` `icon` `action` `closable` `banner` `showBar` |
 | `Segmented` | Segmented control: radiogroup semantics, arrow-key looping, skip disabled items, sliding thumb and equal-width mode; `wrap` shows long labels in a multi-row grid | `options` `value` `defaultValue` `onValueChange` `size` `block` `wrap` `animated` |
@@ -245,7 +246,7 @@ import { Calendar } from "@heikeson/starui/calendar";
 
 ## A5 alignment
 
-There are currently **100 components**. A5 means **API, state, behavior, slots, density** match the reference libraries on all five dimensions; it is not a visual copy. Colors, fonts, radii and shadows still use only `--star-*` tokens.
+There are currently **101 components**. A5 means **API, state, behavior, slots, density** match the reference libraries on all five dimensions; it is not a visual copy. Colors, fonts, radii and shadows still use only `--star-*` tokens.
 
 | Dimension | What landed this round |
 |---|---|
@@ -395,7 +396,7 @@ Key points:
 
 ## Local preview
 
-The repository includes a component playground: the left side is the grouped catalog of 100 components, `#overview` explains usage and contracts, and component pages show the intro, feature map, real demo, auto-generated API table and source.
+The repository includes a component playground: the left side is the grouped catalog of 101 components, `#overview` explains usage and contracts, and component pages show the intro, feature map, real demo, auto-generated API table and source.
 
 ```bash
 npm install
@@ -431,7 +432,7 @@ Playground capabilities:
 - Left navigation grouped by Basic / Framework / Container / Interface / Data / Interaction / Form / Feedback / Motion / Layout / Overlay / Share / Social / Navigation / Theme; `/` focuses the search box, `Esc` clears it;
 - The main area shows one component at a time: page header + dotted preview stage + API / source inspector + prev/next navigation; anchors like `#button` identify the current component and browser back/forward follow them;
 - The top bar offers a GitHub repository link and switches among 7 presets / custom accent, light/dark theme and preview viewport (320 / 768 / 1024 / full width); theme and palette switches use a circular reveal that updates directly under reduced motion.
-- The top bar has a 中 / EN language toggle: interface copy, all 100 component demos, API field descriptions and style-pack names/descriptions switch language and persist to `localStorage`; each component directory keeps its English API copy in `api.i18n.json`, which never ships in the library output.
+- The top bar has a 中 / EN language toggle: interface copy, all 101 component demos, API field descriptions and style-pack names/descriptions switch language and persist to `localStorage`; each component directory keeps its English API copy in `api.i18n.json`, which never ships in the library output.
 - The “Component overview” home page covers on-demand entries, tokens, accessibility and the catalog; component pages derive the feature map from real Props automatically.
 - Static builds keep the catalog, source, API and theme switching without server routes; on narrow screens the API table becomes per-item cards instead of requiring horizontal drag.
 

@@ -47,7 +47,7 @@ export const demoGroups = [
   { id: "layout", label: "布局", hint: "容器、滚动区、表格、轮播、点阵、背景、页脚与代码块", labelEn: "Layout", hintEn: "Containers, scroll area, table, carousel, dot/background patterns, footer and code block" },
   { id: "overlay", label: "浮层", hint: "弹层、确认弹窗、抽屉、气泡与提示", labelEn: "Overlay", hintEn: "Dialogs, confirm dialog, drawer, popover and tooltip" },
   { id: "share", label: "分享", hint: "二维码、海报与分享面板", labelEn: "Share", hintEn: "QR code, poster and share panel" },
-  { id: "social", label: "互动", hint: "对话消息与评论列表", labelEn: "Social", hintEn: "Chat messages and comment list" },
+  { id: "social", label: "互动", hint: "对话消息、评论列表与音乐播放器", labelEn: "Social", hintEn: "Chat messages, comment list and music player" },
   { id: "navigation", label: "导航", hint: "步骤条、分页、命令面板、锚点目录与回到顶部", labelEn: "Navigation", hintEn: "Steps, pagination, command palette, anchor toc and back to top" },
   { id: "theme", label: "主题", hint: "令牌覆盖与明暗", labelEn: "Theme", hintEn: "Token overrides and light/dark" },
 ] as const;
@@ -770,6 +770,13 @@ export const demos: DemoEntry[] = [
     group: "social",
     summary: "扁平楼中楼：子孙按 rootId 平铺回根卡，含待审标记与加载更多。",
     summaryEn: "Flat threaded comments: descendants flattened under root card by rootId, with pending marker and load more.",
+  },
+  {
+    id: "music-player",
+    name: "Music Player",
+    group: "social",
+    summary: "五种样式的音乐播放器：标准 / 紧凑 / 黑胶 / 歌单卡片 / 可展开悬浮胶囊，含曲目切换与列表展开动效。",
+    summaryEn: "Five music player styles — default, compact, vinyl, playlist card and an expandable floating pill — with track-swap and playlist motion.",
   },
 ];
 

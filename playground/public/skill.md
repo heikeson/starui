@@ -69,7 +69,7 @@ bun add @heikeson/starui
 
 ## Start By Task, Not By Alphabet
 
-The library has 100 directories. Do not scan the whole index for every request.
+The library has 101 directories. Do not scan the whole index for every request.
 Match the request to a task first, then open only those component pages.
 
 | The user wants | Start with | Then add |
@@ -82,6 +82,7 @@ Match the request to a task first, then open only those component pages.
 | Drag and drop | `sortable`, `sortable-board`, `sortable-tree` | `scroll-area` for long lists |
 | Navigation | `tabs`, `accordion`, `steps`, `pagination`, `back-top` | `breadcrumb`, `route-progress` |
 | Sharing and comments | `share-panel` | `qr-code`, `share-poster`, `comment-list`, `chat` |
+| Music or audio playback | `music-player` | `card`, `scroll-area` |
 | Motion and decoration | `blur-fade`, `stagger`, `tilt-card`, `typewriter`, `number-ticker` | `spotlight-card`, `marquee` |
 
 The first twelve components most pages need:
@@ -223,7 +224,7 @@ use PascalCase.
 | Layout | `card` → Card family · `scroll-area` → ScrollArea · `table` → Table · `carousel` → Carousel · `code-block` → CodeBlock, CodeStyleProvider · `background` → Background · `dot-pattern` → DotPattern · `ornament` → Ornament, OrnamentDefs · `footer` → Footer |
 | Overlay | `dialog` → Dialog family · `confirm-dialog` → ConfirmDialog, ConfirmProvider, useConfirm · `drawer` → Drawer, DrawerClose · `popover` → Popover family · `tooltip` → Tooltip |
 | Share | `qr-code` → QRCode · `share-poster` → SharePoster, SharePosterDownload · `share-panel` → SharePanel |
-| Social | `chat` → ChatList, ChatMessage · `comment-list` → CommentList |
+| Social | `chat` → ChatList, ChatMessage · `comment-list` → CommentList · `music-player` → MusicPlayer |
 | Navigation | `tabs` → Tabs family · `pagination` → Pagination · `steps` → Steps · `command` → Command, CommandDialog · `anchor` → Anchor · `route-progress` → RouteProgress · `back-top` → BackTop |
 | Theme | `theme-provider` → ThemeProvider, StylePackProvider, useStylePacks, style packs · `theme-toggle` → ThemeToggle |
 
@@ -245,6 +246,7 @@ compose the existing ones, not to copy their internals.
 | Loading states | `LoadingOverlay`, `PageLoader`, `PageTransition`, `SwapTransition`, `Skeleton`, `Spinner` |
 | Navigation | `Tabs`, `Pagination`, `Accordion`, `Steps`, `Command`, `Anchor`, `BackTop` |
 | Sharing and conversations | `SharePanel`, `QRCode`, `SharePoster`, `CommentList`, `ChatList`, `ChatMessage` |
+| Music playback | `MusicPlayer` |
 | Data and drag | `Table`, `Chart`, `Sortable`, `SortableBoard`, `SortableTree` |
 | Motion and decoration | `BlurFade`, `Stagger`, `TiltCard`, `SpotlightCard`, `Marquee`, `Typewriter`, `NumberTicker`, `ShimmerText`, `ShineBorder`, `Magnetic`, `Cursor` |
 
@@ -300,6 +302,14 @@ when the drag must stay inside a scroll container.
 
 **SplitPane** — `SplitPaneMobile` replaces the draggable divider on narrow
 screens with labelled tabs.
+
+**MusicPlayer** — pass `tracks`; `variant` switches between `default`,
+`compact`, `vinyl`, `card`, and `pill`. The `pill` style is a floating widget:
+click the collapsed cover + title pill to expand it into three animated dots,
+transport and loop controls (`expanded` / `defaultExpanded` / `onExpandedChange`).
+With `src` it drives a real `<audio>`; without `src` progress advances by
+`duration` unless `progress` is controlled. `compact` keeps only transport +
+progress and never renders volume or the playlist.
 
 ## Styling Contract
 

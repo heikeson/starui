@@ -12,12 +12,12 @@ const rules: Array<{ label: string; labelEn: string; test: RegExp }> = [
   {
     label: "受控与状态",
     labelEn: "Controlled & state",
-    test: /^(value|defaultValue|onValueChange|checked|defaultChecked|onCheckedChange|open|defaultOpen|onOpenChange|active|selected|loading|disabled|invalid|indeterminate|readOnly|status)$/i,
+    test: /^(value|defaultValue|onValueChange|checked|defaultChecked|onCheckedChange|open|defaultOpen|onOpenChange|active|selected|loading|disabled|invalid|indeterminate|readOnly|status|playing|muted|shuffle|loop|playlistOpen|expanded|defaultExpanded)$/i,
   },
   {
     label: "外观与密度",
     labelEn: "Appearance & density",
-    test: /^(variant|size|tone|color|shape|radius|density|appearance|fullWidth|block|inset|span|animated)$/i,
+    test: /^(variant|size|tone|color|shape|radius|density|appearance|fullWidth|block|inset|span|animated|showPlaylist)$/i,
   },
   {
     label: "内容槽位",
@@ -37,7 +37,7 @@ const rules: Array<{ label: string; labelEn: string; test: RegExp }> = [
   {
     label: "数据与格式",
     labelEn: "Data & formatting",
-    test: /(data|items|options|columns|series|format|decimals|duration|step|range|min|max|total|pageSize|valueFormatter|maxEventLanes)/i,
+    test: /(data|items|options|columns|series|format|decimals|duration|step|range|min|max|total|pageSize|valueFormatter|maxEventLanes|tracks|progress|volume|index)/i,
   },
 ];
 

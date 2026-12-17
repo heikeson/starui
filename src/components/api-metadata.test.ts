@@ -4,8 +4,8 @@ import { buildApiManifest } from "../../scripts/starui-api-plugin";
 describe("组件 API 清单", () => {
   const manifest = buildApiManifest();
 
-  it("覆盖全部 100 个组件目录", () => {
-    expect(Object.keys(manifest)).toHaveLength(100);
+  it("覆盖全部 101 个组件目录", () => {
+    expect(Object.keys(manifest)).toHaveLength(101);
   });
 
   it("每个组件至少导出一组非空 Props", () => {
@@ -155,6 +155,9 @@ describe("组件 API 清单", () => {
     );
     const commentList = manifest["comment-list"]?.sections.find(
       (section) => section.name === "CommentListProps",
+    );
+    const musicPlayer = manifest["music-player"]?.sections.find(
+      (section) => section.name === "MusicPlayerProps",
     );
 
     expect(calendar?.fields.map((field) => field.name)).toEqual(
@@ -413,6 +416,26 @@ describe("组件 API 清单", () => {
         "hasMore",
         "loadingMore",
         "onLoadMore",
+      ]),
+    );
+    expect(musicPlayer?.fields.map((field) => field.name)).toEqual(
+      expect.arrayContaining([
+        "tracks",
+        "variant",
+        "size",
+        "index",
+        "playing",
+        "progress",
+        "volume",
+        "muted",
+        "loop",
+        "shuffle",
+        "playlistOpen",
+        "showPlaylist",
+        "expanded",
+        "defaultExpanded",
+        "onExpandedChange",
+        "animated",
       ]),
     );
   });

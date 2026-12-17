@@ -1,0 +1,42 @@
+{
+  "en": {
+    "MusicPlayerProps": {
+      "tracks": "Track list; renders the empty state when empty",
+      "variant": "Player style: default / compact / vinyl / card / pill, defaults to `default`",
+      "size": "Size preset, defaults to `md`",
+      "index": "Controlled active track index",
+      "defaultIndex": "Initial active track index when uncontrolled, defaults to 0",
+      "onIndexChange": "Active track change callback",
+      "playing": "Controlled playback state",
+      "defaultPlaying": "Initial playback state when uncontrolled, defaults to false",
+      "onPlayingChange": "Playback state change callback",
+      "progress": "Controlled playback progress in seconds. When provided the component stops advancing on its own and only reflects external progress; without it, tracks without `src` advance by `duration`",
+      "defaultProgress": "Initial progress in seconds when uncontrolled, defaults to 0",
+      "onProgressChange": "Progress change callback fired on dragging, simulated playback and audio time updates",
+      "volume": "Controlled volume from 0 to 1",
+      "defaultVolume": "Initial volume when uncontrolled, defaults to 0.8",
+      "onVolumeChange": "Volume change callback",
+      "muted": "Controlled mute state",
+      "defaultMuted": "Initial mute state when uncontrolled, defaults to false",
+      "onMutedChange": "Mute state change callback",
+      "loop": "Controlled loop mode, defaults to off",
+      "defaultLoop": "Initial loop mode when uncontrolled, defaults to off",
+      "onLoopChange": "Loop mode change callback",
+      "shuffle": "Controlled shuffle mode",
+      "defaultShuffle": "Initial shuffle mode when uncontrolled, defaults to false",
+      "onShuffleChange": "Shuffle mode change callback",
+      "playlistOpen": "Controlled playlist expansion state",
+      "defaultPlaylistOpen": "Initial playlist expansion state when uncontrolled; the card variant opens by default and other variants stay collapsed",
+      "onPlaylistOpenChange": "Playlist expansion change callback",
+      "showPlaylist": "Whether to show the playlist toggle and list, defaults to true; the compact and pill variants never show them",
+      "expanded": "Controlled expansion state for the pill style only",
+      "defaultExpanded": "Initial expansion state when uncontrolled for the pill style, defaults to false",
+      "onExpandedChange": "Expansion state change callback for the pill style only",
+      "animated": "Whether to play the record spin and equalizer motion, defaults to true; automatically disabled when the system requests reduced motion",
+      "emptyText": "Empty list text, defaults to the built-in empty message",
+      "label": "Accessible region name, defaults to \"Music player\"",
+      "className": "Extra class name",
+      "style": "Inline styles appended to the root node"
+    }
+  }
+}
