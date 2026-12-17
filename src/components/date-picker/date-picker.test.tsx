@@ -116,4 +116,15 @@ describe("DatePicker", () => {
     await userEvent.keyboard("{Escape}");
     expect(screen.queryByRole("dialog")).toBeNull();
   });
+
+  it("根节点与触发器撑满容器且文本可截断", () => {
+    const { container } = render(<DatePicker label="日期" />);
+    const root = container.querySelector("[data-star-date-picker]") as HTMLElement;
+    const trigger = screen.getByRole("combobox", { name: "日期" });
+
+    expect(root).toHaveClass("w-full", "min-w-0");
+    expect(trigger).toHaveClass("w-full", "min-w-0");
+    expect(trigger.className).not.toContain("min-w-52");
+    expect(screen.getByText("请选择日期")).toHaveClass("min-w-0", "flex-1", "truncate");
+  });
 });

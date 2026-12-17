@@ -117,8 +117,9 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
         // 命中区 ≥44px：16px 视觉 + 每边 14px 透明区（触屏规范 R-5）
         hitArea && "after:absolute after:-inset-[14px] after:content-['']",
         disabled && "opacity-50",
+        !description && className,
       )}
-      style={customBox}
+      style={description ? customBox : { ...customBox, ...style }}
       data-indeterminate={indeterminate || undefined}
       data-size={String(size)}
     >
@@ -136,9 +137,8 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--star-bg)]",
           "disabled:cursor-not-allowed",
           invalid && "border-[var(--star-danger)]",
-          className,
         )}
-        style={{ ...customBox, ...style }}
+        style={customBox}
         {...props}
       />
       <span
@@ -161,6 +161,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
     <label
       data-star-checkbox=""
       className={cn("inline-flex items-start gap-2", disabled && "cursor-not-allowed", className)}
+      style={style}
     >
       {control}
       <span className="text-xs leading-4 text-[var(--star-fg-2)]">{description}</span>

@@ -62,4 +62,45 @@ describe("Input", () => {
     });
     expect(screen.getByPlaceholderText("定值")).toHaveStyle({ borderRadius: "10px" });
   });
+
+  it("带前后缀时 className 与 style 落在控件根节点", () => {
+    const { container } = render(
+      <Input
+        prefix={<span>¥</span>}
+        className="w-64 custom-input"
+        style={{ marginTop: 8 }}
+        placeholder="金额"
+      />,
+    );
+    const root = container.querySelector("[data-star-input]") as HTMLElement;
+    const input = screen.getByPlaceholderText("金额");
+
+    expect(root).toHaveClass("w-64", "custom-input");
+    expect(root).not.toHaveClass("w-full");
+    expect(root).toHaveStyle({ marginTop: "8px" });
+    expect(input).not.toHaveClass("w-64");
+    expect(input.style.marginTop).toBe("");
+  });
+
+  it("showCount 时 className 仍落在 data-star-input 根节点", () => {
+    const { container } = render(
+      <Input showCount maxLength={10} className="w-52" placeholder="计数" />,
+    );
+    const root = container.querySelector("[data-star-input]") as HTMLElement;
+
+    expect(root).toHaveClass("w-52");
+    expect(root).not.toHaveClass("w-full");
+    expect(screen.getByText("0 / 10")).toBeVisible();
+  });
+
+  it("带附加区时 width 作用于整体，不挤压内层输入框", () => {
+    const { container } = render(<Input addonBefore="https://" width={300} placeholder="域名" />);
+    const wrapper = container.firstElementChild as HTMLElement;
+    const control = container.querySelector("[data-star-input]") as HTMLElement;
+
+    expect(wrapper).toHaveStyle({ width: "300px" });
+    expect(wrapper).toHaveClass("min-w-0");
+    expect(control.style.width).toBe("");
+    expect(screen.getByPlaceholderText("域名")).toBeVisible();
+  });
 });

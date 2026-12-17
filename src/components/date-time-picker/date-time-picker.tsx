@@ -195,7 +195,7 @@ export function DateTimePicker({
     <div
       ref={rootRef}
       data-star-date-time-picker=""
-      className={cn("relative inline-flex flex-col", className)}
+      className={cn("relative flex w-full min-w-0 flex-col", className)}
     >
       <div
         ref={triggerRef}
@@ -216,7 +216,7 @@ export function DateTimePicker({
           }
         }}
         className={cn(
-          "inline-flex min-w-60 cursor-pointer items-center justify-between gap-2 rounded-[var(--star-radius-sm)] border",
+          "flex w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-[var(--star-radius-sm)] border",
           "border-[var(--star-border-strong)] bg-[var(--star-surface)] text-[var(--star-fg)]",
           "transition-[border-color,box-shadow] duration-[var(--star-duration)]",
           "hover:border-[var(--star-fg-3)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]",
@@ -225,10 +225,15 @@ export function DateTimePicker({
         )}
         style={sizeStyle}
       >
-        <span className={cn("truncate tabular-nums", !text && "text-[var(--star-fg-3)]")}>
+        <span
+          className={cn(
+            "min-w-0 flex-1 truncate tabular-nums",
+            !text && "text-[var(--star-fg-3)]",
+          )}
+        >
           {text || placeholder}
         </span>
-        <span className="flex items-center gap-1">
+        <span className="flex shrink-0 items-center gap-1">
           {allowClear && text ? (
             <span
               role="button"

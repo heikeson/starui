@@ -143,4 +143,15 @@ describe("DateTimePicker", () => {
     fireEvent.scroll(scroller);
     expect(scroller.scrollTop).toBe(980);
   });
+
+  it("根节点与触发器撑满容器且文本可截断", () => {
+    const { container } = render(<DateTimePicker label="选择日期时间" />);
+    const root = container.querySelector("[data-star-date-time-picker]") as HTMLElement;
+    const trigger = screen.getByRole("combobox", { name: "选择日期时间" });
+
+    expect(root).toHaveClass("w-full", "min-w-0");
+    expect(trigger).toHaveClass("w-full", "min-w-0");
+    expect(trigger.className).not.toContain("min-w-60");
+    expect(screen.getByText("请选择日期时间")).toHaveClass("min-w-0", "flex-1", "truncate");
+  });
 });

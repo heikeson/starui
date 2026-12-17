@@ -384,7 +384,7 @@ export function Pagination({
             options={pageSizeOptions.map((size) => ({ value: String(size), label: String(size) }))}
             value={String(activePageSize)}
             onValueChange={changePageSize}
-            className="[&>[data-star-select-trigger]]:min-w-16"
+            className="w-20"
           />
           条
         </span>

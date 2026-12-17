@@ -115,6 +115,14 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   const presetSize = typeof size === "number" ? "md" : size;
   const sizeStyle = customSizeStyle(size);
   const extent = controlExtentStyle(width, height);
+  const hasAddons = Boolean(addonBefore || addonAfter);
+  // 带附加区时根节点是外层包装：宽度作用于整体，高度仍由输入框本体承担
+  const addonWidthStyle = extent.style?.width !== undefined
+    ? { width: extent.style.width }
+    : undefined;
+  const fieldHeightStyle = extent.style?.height !== undefined
+    ? { height: extent.style.height }
+    : undefined;
   // 圆角槽位走内联样式覆盖 rounded 类；带附加区时由外层统一接管圆角，不在内层覆盖
   const radiusStyle = !addonBefore && !addonAfter && radius
     ? { borderRadius: resolveControlRadius(radius) }
@@ -141,9 +149,14 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
         extent.heightAuto && "h-auto",
         STATUS_BORDER[resolvedStatus],
         "max-sm:h-11",
-        !prefix && !suffix && !showClear && !showCount && className,
+        !hasAddons && className,
       )}
-      style={{ ...sizeStyle, ...extent.style, ...radiusStyle }}
+      style={{
+        ...sizeStyle,
+        ...(hasAddons ? fieldHeightStyle : extent.style),
+        ...radiusStyle,
+        ...(hasAddons ? null : style),
+      }}
     >
       {prefix ? (
         <span aria-hidden="true" className="shrink-0 text-[var(--star-fg-3)]">
@@ -161,7 +174,6 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
         className={cn(fieldClass, !prefix && !suffix && !showClear && !showCount && "px-0")}
         onChange={handleChange}
         {...props}
-        style={style}
       />
 
       {showClear ? (
@@ -223,7 +235,10 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   }
 
   return (
-    <div className={cn("flex w-full items-stretch", className)}>
+    <div
+      className={cn("flex w-full min-w-0 items-stretch", className)}
+      style={{ ...addonWidthStyle, ...style }}
+    >
       {addonBefore ? (
         <span className="inline-flex shrink-0 items-center rounded-l-[var(--star-radius-sm)] border border-r-0 border-[var(--star-border-strong)] bg-[var(--star-surface-2)] px-3 text-xs text-[var(--star-fg-2)]">
           {addonBefore}

@@ -114,4 +114,15 @@ describe("TimePicker", () => {
     );
     expect(column.querySelectorAll("button")).toHaveLength(72);
   });
+
+  it("根节点与触发器撑满容器且文本可截断", () => {
+    const { container } = render(<TimePicker label="时间" />);
+    const root = container.querySelector("[data-star-time-picker]") as HTMLElement;
+    const trigger = screen.getByRole("combobox", { name: "时间" });
+
+    expect(root).toHaveClass("w-full", "min-w-0");
+    expect(trigger).toHaveClass("w-full", "min-w-0");
+    expect(trigger.className).not.toContain("min-w-44");
+    expect(screen.getByText("请选择时间")).toHaveClass("min-w-0", "flex-1", "truncate");
+  });
 });

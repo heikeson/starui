@@ -17,11 +17,12 @@ export function SelectDemo() {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-4">
-        <Select options={options} value={branch} onValueChange={setBranch} label={t("分支", "Branch")} />
-        <Select options={options} size="sm" placeholder={t("小号 · 未选择", "Small · None selected")} label={t("分支（小号）", "Branch (small)")} />
-        <Select options={options} size="lg" searchable clearable label={t("大号 · 可搜索", "Large · Searchable")} />
-        <Select options={options} status="warning" placeholder={t("警告状态", "Warning status")} label={t("警告选择", "Warning select")} />
+        <Select className="w-48" options={options} value={branch} onValueChange={setBranch} label={t("分支", "Branch")} />
+        <Select className="w-40" options={options} size="sm" placeholder={t("小号 · 未选择", "Small · None selected")} label={t("分支（小号）", "Branch (small)")} />
+        <Select className="w-56" options={options} size="lg" searchable clearable label={t("大号 · 可搜索", "Large · Searchable")} />
+        <Select className="w-48" options={options} status="warning" placeholder={t("警告状态", "Warning status")} label={t("警告选择", "Warning select")} />
         <Select
+          className="w-56"
           popup="portal"
           searchable
           clearable
@@ -30,6 +31,7 @@ export function SelectDemo() {
           placeholder={t("靠近底部时自动向上", "Flips up near the bottom")}
         />
         <Select
+          className="w-48"
           popup="portal"
           placement="top"
           options={options}
@@ -54,6 +56,7 @@ export function SelectDemo() {
       </p>
 
       <Select
+        className="max-w-xl"
         multiple
         searchable
         clearable

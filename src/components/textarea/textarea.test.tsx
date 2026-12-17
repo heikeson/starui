@@ -56,4 +56,22 @@ describe("Textarea", () => {
       borderRadius: "var(--star-radius-lg)",
     });
   });
+
+  it("showCount 时 className 与 style 落在根节点", () => {
+    const { container } = render(
+      <Textarea
+        aria-label="备注"
+        showCount
+        className="ta-root"
+        style={{ maxWidth: 320 }}
+      />,
+    );
+    const root = container.querySelector("[data-star-textarea]") as HTMLElement;
+    const field = screen.getByRole("textbox", { name: "备注" });
+
+    expect(root).toHaveClass("ta-root");
+    expect(root).toHaveStyle({ maxWidth: "320px" });
+    expect(field).not.toHaveClass("ta-root");
+    expect(field.style.maxWidth).toBe("");
+  });
 });

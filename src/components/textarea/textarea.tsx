@@ -86,6 +86,9 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
   const innerRef = useRef<HTMLTextAreaElement | null>(null);
   const resolvedStatus: TextareaStatus = invalid ? "error" : (status ?? "default");
   const presetSize = typeof size === "number" ? "md" : size;
+  const baseFieldStyle = radius
+    ? { borderRadius: resolveControlRadius(radius), ...customSizeStyle(size, "minHeight") }
+    : customSizeStyle(size, "minHeight");
 
   function setRef(node: HTMLTextAreaElement | null) {
     innerRef.current = node;
@@ -130,18 +133,19 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
         !showCount && className,
       )}
       {...props}
-      style={
-        radius
-          ? { borderRadius: resolveControlRadius(radius), ...customSizeStyle(size, "minHeight"), ...style }
-          : { ...customSizeStyle(size, "minHeight"), ...style }
-      }
+      style={showCount ? baseFieldStyle : { ...baseFieldStyle, ...style }}
     />
   );
 
   if (!showCount) return field;
 
   return (
-    <div data-star-textarea="" data-star-motion="" className={cn("flex w-full flex-col gap-1", className)}>
+    <div
+      data-star-textarea=""
+      data-star-motion=""
+      className={cn("flex w-full min-w-0 flex-col gap-1", className)}
+      style={style}
+    >
       {field}
       <span className="self-end text-star-2xs tabular-nums text-[var(--star-fg-3)]">
         {String(value ?? "").length}

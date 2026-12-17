@@ -29,4 +29,35 @@ describe("Checkbox", () => {
 
     expect(screen.getByRole("checkbox", { name: "必填" })).toHaveAttribute("aria-invalid", "true");
   });
+
+  it("className 与 style 只落在根节点，不复制到原生 input", () => {
+    const { container } = render(
+      <Checkbox aria-label="同意" className="cb-root" style={{ marginLeft: 4 }} />,
+    );
+    const root = container.querySelector("[data-star-checkbox]") as HTMLElement;
+    const input = screen.getByRole("checkbox", { name: "同意" });
+
+    expect(root).toHaveClass("cb-root");
+    expect(root).toHaveStyle({ marginLeft: "4px" });
+    expect(input).not.toHaveClass("cb-root");
+    expect(input.style.marginLeft).toBe("");
+  });
+
+  it("带说明时 className 与 style 只落在 label 根节点", () => {
+    const { container } = render(
+      <Checkbox
+        aria-label="同意"
+        description="说明文字"
+        className="cb-root"
+        style={{ marginTop: 6 }}
+      />,
+    );
+    const root = container.querySelector("label[data-star-checkbox]") as HTMLElement;
+    const input = screen.getByRole("checkbox", { name: "同意" });
+
+    expect(root).toHaveClass("cb-root");
+    expect(root).toHaveStyle({ marginTop: "6px" });
+    expect(input).not.toHaveClass("cb-root");
+    expect(input.style.marginTop).toBe("");
+  });
 });

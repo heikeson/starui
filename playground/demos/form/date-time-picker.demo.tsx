@@ -16,13 +16,14 @@ export function DateTimePickerDemo() {
   return (
     <div className="flex w-full max-w-3xl flex-col gap-5">
       <div className="flex flex-wrap items-center gap-2">
-        <DateTimePicker size="small" defaultValue={INITIAL} label={t("小号日期时间", "Small date time")} />
-        <DateTimePicker value={value} onValueChange={setValue} label={t("中号日期时间", "Medium date time")} />
-        <DateTimePicker size="large" defaultValue={INITIAL} label={t("大号日期时间", "Large date time")} />
+        <DateTimePicker className="w-44" size="small" defaultValue={INITIAL} label={t("小号日期时间", "Small date time")} />
+        <DateTimePicker className="w-48" value={value} onValueChange={setValue} label={t("中号日期时间", "Medium date time")} />
+        <DateTimePicker className="w-52" size="large" defaultValue={INITIAL} label={t("大号日期时间", "Large date time")} />
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
         <DateTimePicker
+          className="w-60"
           format="YYYY-MM-DD HH:mm:ss"
           value={precise}
           onValueChange={setPrecise}
@@ -31,6 +32,7 @@ export function DateTimePickerDemo() {
           label={loop ? t("精确到秒 · 无限滚动", "Precise to seconds · Infinite scroll") : t("精确到秒 · 边界停住", "Precise to seconds · Stops at bounds")}
         />
         <DateTimePicker
+          className="w-48"
           defaultValue={INITIAL}
           minuteStep={15}
           disabledDate={(date) => date.getDay() === 0 || date.getDay() === 6}
@@ -38,6 +40,7 @@ export function DateTimePickerDemo() {
           placeholder={t("仅工作日", "Weekdays only")}
         />
         <DateTimePicker
+          className="w-40"
           disabled
           placeholder={t("禁用", "Disabled")}
           label={t("禁用日期时间", "Disabled date time")}
