@@ -2,6 +2,45 @@
 
 > 本文件只在发布版本（`chore(release)` 提交）时更新，非发版一律禁止修改；不设 `## [Unreleased]` 区块。版本号按语义化版本编号，格式遵循 Keep a Changelog 1.1.0。
 
+## [0.18.0] - 2026-12-17
+
+新增五种样式音乐播放器组件，并完成一轮组件动画细节打磨（拖拽跟手、退场不重播、减弱动效与 `data-star-motion` 钩子补齐）。全部为新增能力与动效修正，已发布 API 无删除或改名；升级后旧代码保持原样即可。
+
+### 新增 Added
+
+- **MusicPlayer 音乐播放器**：新增 `MusicPlayer`，提供 `default` 标准、`compact` 紧凑、`vinyl` 黑胶、`card` 歌单卡片、`pill` 悬浮胶囊五种样式；`index` / `playing` / `progress` / `volume` / `muted` / `loop` / `shuffle` / `playlistOpen` / `expanded` 均支持受控与非受控；传入 `src` 走真实 `<audio>`，不传按 `duration` 模拟推进；进度与音量滑条支持指针拖拽与键盘（方向键 / PageUp / PageDown / Home / End）；曲目为空渲染空态，封面缺失或加载失败回退令牌配色音符。
+- **播放器动效**：黑胶唱片随播放旋转、唱臂落下，均衡器与胶囊三点播放时跳动，曲目切换上浮淡入，播放列表以 `grid-template-rows` 展开，播放时胶囊外圈显示呼吸光环；`animated={false}` 或 `prefers-reduced-motion` 下全部静止。
+- **胶囊交互**：`pill` 样式点击胶囊本体在收起 / 展开间切换，不附加额外悬浮按钮；收起时控制区 `inert` + `aria-hidden`，焦点自动退回胶囊切换按钮；窄至 320px 不溢出。
+
+### 修复 Fixed
+
+- **Carousel 拖拽跟手**：拖拽时按指针位移实时移动轨道，非循环首尾加 0.3 阻尼；松手后按阈值切页。
+- **Dialog / Drawer 拖拽松手重播入场**：拖拽过后面板保持内联 `transform`，松手回弹不再重新触发入场动画。
+- **LoadingOverlay 退场拦截点击**：淡出期间仅在 `visible` 时拦截指针事件，退场过程中不再挡住下层操作。
+- **PageLoader 减弱动效空等**：关闭动画或 `prefers-reduced-motion` 时直接收起并归零，不再空等两段定时器。
+- **Typewriter 多段末段行为**：多段文本无 `loop` 时播完最后一段即停；文本替换后光标立即回到第一段，不再停在旧段索引。
+- **HoldToConfirm / ShimmerText 减弱动效**：填充条改用 `scaleX` 推进避免逐帧改宽度；减弱动效下流光文字停止扫光并还原为普通文字；按压缩放改为 `motion-safe`。
+- **Popover 入场原点**：按出现方向与对齐方式设置 `transform-origin`，面板从贴近触发器的一侧展开而不是从中心胀开。
+
+### 变更 Changed
+
+- **Segmented 滑块**：选中块改用共享 `layoutId` 的 `motion` 弹簧滑块，减少手写测量与 ResizeObserver；`wrap` 多行或关闭动效时回退静态高亮。
+- **动效令牌统一**：多个 `motion` 过渡改用 `DURATION` / `timed()` 与 `SPRING_SOFT`，并补齐 `data-star-motion` 钩子与 `docs/hooks.md` 登记。
+- **文档与预览**：`README.md` / `README.en.md`、`docs/contracts.md`、`docs/hooks.md`、`playground/public/skill.md` 与预览站同步收录 MusicPlayer，组件数更新为 101。
+
+### 升级与使用 Upgrading & Usage
+
+- **安装**：`npm i @heikeson/starui@0.18.0`；peer 依赖未变（React ≥ 18.2，Tailwind CSS ≥ 4 仍只在用 `styles.css` 时需要）。
+- **样式**：`styles.css` / `styles.standalone.css` 用法不变；新增 MusicPlayer 专用动效样式（唱片旋转、均衡器、曲目切换、三点、光环），未新增或改名令牌。
+- **破坏性**：无；新增组件与动效修正均不影响现有调用。
+- **回滚**：锁回 `0.17.1`。
+
+### 完整变更 Full Changelog
+
+**Full Changelog**: [v0.17.1...v0.18.0](../../compare/v0.17.1...v0.18.0)
+
+---
+
 ## [0.17.1] - 2026-12-15
 
 修复 0.17.0 发布前校验发现的问题；0.17.0 未成功发布到 npm，直接安装 0.17.1 即可获得完整的 0.17.0 能力。
