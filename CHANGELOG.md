@@ -2,6 +2,39 @@
 
 > 本文件只在发布版本（`chore(release)` 提交）时更新，非发版一律禁止修改；不设 `## [Unreleased]` 区块。版本号按语义化版本编号，格式遵循 Keep a Changelog 1.1.0。
 
+## [0.19.0] - 2026-12-18
+
+修复表单控件宽度与 `className` / `style` 落点，并为 Select 增加 Dialog 内 portal 挂载、自定义 `portalContainer` 与按可视区自动翻转限高。公开 API 只增不减，`portalContainer` 为可选新增；取决于旧固有宽度的布局需要显式设置宽度。
+
+### 新增 Added
+
+- **Select Dialog 内 portal 挂载**：新增可选 `portalContainer`；不传时 `ScopedPortal` 优先进入最近 Dialog 上下文或打开的 `<dialog>`，找不到时回落 `document.body`。`popup="portal"` 在 Dialog 内改用 `fixed` 挂到当前 dialog，留在 top layer 中，不再被遮罩、footer 或 dialog 自身遮挡。
+- **Select 自动翻转与限高**：inline 面板按最近滚动 / 裁切祖先的可视空间自动上下翻转并限制高度；Dialog 内 portal 面板按对话框内部裁切区翻转限高，滚动时继续跟随触发器。
+
+### 修复 Fixed
+
+- **Select 在 Dialog 底部被裁切**：inline 面板不再被滚动容器裁掉，portal 面板不再落到 `body` 后被顶层 `<dialog>` 遮住；选择、Esc、点击外部关闭与焦点归还保持一致。Esc 只收起 Select，不连带触发原生 dialog 关闭。
+- **选择器宽度模型**：`Select` / `DatePicker` / `TimePicker` / `DateTimePicker` 默认撑满容器并移除固定 `min-w-*`，文本槽位按可用宽度省略，多选 chip 不再撑宽触发器。
+- **`className` / `style` 落点**：`Input` / `Textarea` / `Checkbox` 的 `className` 与 `style` 只作用于组件根节点，不再复制到原生输入元素；`Input` 带前后缀或附加区时 `width` 作用于外层整体，高度仍由输入框本体承担。
+- **Pagination 每页条数宽度**：每页条数选择器恢复固定宽度，长标签不再挤压或撑破布局。
+
+### 变更 Changed
+
+- **预览与文档**：Dialog 演示底部新增 portal 与 inline 两种 Select 复现场景；同步 `README.md` / `README.en.md`、`docs/contracts.md`、`docs/hooks.md`、`playground/public/skill.md` 与 Select API 英文说明。
+
+### 升级与使用 Upgrading & Usage
+
+- **安装**：`npm i @heikeson/starui@0.19.0`；peer 依赖未变（React ≥ 18.2，Tailwind CSS ≥ 4 仍只在使用 `styles.css` 时需要）。
+- **样式**：`styles.css` / `styles.standalone.css` 用法不变，未新增或改名令牌；`Select` 与日期时间选择器默认 `w-full` 并移除固定最小宽度，依赖旧固有宽度的位置请用 `className="w-48"` 等显式限宽。
+- **破坏性**：无；`portalContainer` 为可选新增，原有公开导出、Props 与 `popup` 用法保持兼容。
+- **回滚**：锁回 `0.18.0`。
+
+### 完整变更 Full Changelog
+
+**Full Changelog**: [v0.18.0...v0.19.0](../../compare/v0.18.0...v0.19.0)
+
+---
+
 ## [0.18.0] - 2026-12-17
 
 新增五种样式音乐播放器组件，并完成一轮组件动画细节打磨（拖拽跟手、退场不重播、减弱动效与 `data-star-motion` 钩子补齐）。全部为新增能力与动效修正，已发布 API 无删除或改名；升级后旧代码保持原样即可。

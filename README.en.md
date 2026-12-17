@@ -5,7 +5,7 @@
 A React 18.2+ component library. Token-driven, no Preflight in the default styles, not bound to any router or state library; Tailwind v4 is optional.
 
 - **Purpose**: a **personal** component package that only serves the author's own projects (such as `blog-heikeson2026`). It does not aim to replace any general-purpose component library; if you need a complete component list, official docs and long-term support, use the [original projects](#implementation-sources--license) directly.
-- **Current version**: `0.18.0` (published to npm as `@heikeson/starui`)
+- **Current version**: `0.19.0` (published to npm as `@heikeson/starui`)
 - **GitHub**: [heikeson/starui](https://github.com/heikeson/starui) · [Issues](https://github.com/heikeson/starui/issues)
 - **Requirements**: React ≥ 18.2; Tailwind CSS ≥ 4 is only needed when using `styles.css`
 - **Package contents**: root ESM + CJS, 101 per-component ESM subpaths, 15 style-pack subpaths, type declarations, `styles.css` and precompiled `styles.standalone.css`
