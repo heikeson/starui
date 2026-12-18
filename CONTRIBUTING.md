@@ -99,6 +99,8 @@ npm run build   # 会额外执行 scripts/verify-package.mjs
 - 用 `@testing-library/react` + `user-event`，断言语义（`getByRole`），不查 class。
 - jsdom 缺 `dialog.showModal`，已在 `vitest.setup.ts` 补齐，不要在每个测试里重复 mock。
 - 新增交互必须至少有一个键盘或受控模式的用例。
+- 可访问性冒烟用 `axe-core`（仅 devDependency）在 `src/components/a11y-smoke.test.tsx` 跑结构与 ARIA 检查；jsdom 无布局与 canvas，颜色对比类规则在该文件里关闭，不要把它当作视觉验收替代品。
+- 颜色字面值由 `src/styles/tokens-color-literals.test.ts` 守住：组件与 `src/lib` 源码不写 hex / rgb() 字面色值，新增颜色走 `tokens.css` 的 `--star-*`。
 
 ## 提交
 
