@@ -73,13 +73,13 @@ const PALETTE: Record<Exclude<TagColor, "default">, string> = {
   warning: "var(--star-warning)",
   danger: "var(--star-danger)",
   info: "var(--star-info)",
-  violet: "var(--star-tag-violet, #a06ee0)",
-  pink: "var(--star-tag-pink, #ee7fa2)",
-  teal: "var(--star-tag-teal, #3fb39b)",
-  orange: "var(--star-tag-orange, #e8945f)",
-  lime: "var(--star-tag-lime, #9dba3c)",
-  amber: "var(--star-tag-amber, #e2b93b)",
-  slate: "var(--star-tag-slate, #7c8a9c)",
+  violet: "var(--star-tag-violet)",
+  pink: "var(--star-tag-pink)",
+  teal: "var(--star-tag-teal)",
+  orange: "var(--star-tag-orange)",
+  lime: "var(--star-tag-lime)",
+  amber: "var(--star-tag-amber)",
+  slate: "var(--star-tag-slate)",
 };
 
 /**

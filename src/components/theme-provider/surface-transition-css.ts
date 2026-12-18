@@ -190,7 +190,7 @@ html[data-star-surface-transition="replace"][data-star-surface-effect="liquid"]:
   }
 }
 
-@supports (mask-image: radial-gradient(circle, #000, transparent)) {
+@supports (mask-image: radial-gradient(circle, rgb(var(--star-shade-rgb)), transparent)) {
   html[data-star-surface-transition="replace"][data-star-surface-effect="liquid"]::view-transition-new(root) {
     animation-name: star-surface-liquid-new-fluid;
   }
@@ -201,17 +201,17 @@ html[data-star-surface-transition="replace"][data-star-surface-effect="liquid"]:
       mask-image:
         radial-gradient(
           ellipse 54% 42% at 22% 72%,
-          #000 0 32%,
+          rgb(var(--star-shade-rgb)) 0 32%,
           transparent 68%
         ),
         radial-gradient(
           ellipse 48% 46% at 80% 26%,
-          #000 0 28%,
+          rgb(var(--star-shade-rgb)) 0 28%,
           transparent 66%
         ),
         radial-gradient(
           ellipse 40% 58% at 48% 52%,
-          #000 0 24%,
+          rgb(var(--star-shade-rgb)) 0 24%,
           transparent 64%
         );
       mask-size: 0% 0%, 0% 0%, 0% 0%;
@@ -240,13 +240,13 @@ html[data-star-surface-transition="replace"][data-star-surface-effect="liquid"]:
     }
     90% {
       opacity: 1;
-      mask-image: linear-gradient(#000, #000);
+      mask-image: linear-gradient(rgb(var(--star-shade-rgb)), rgb(var(--star-shade-rgb)));
       mask-size: 100% 100%;
       mask-position: 0 0;
     }
     100% {
       opacity: 1;
-      mask-image: linear-gradient(#000, #000);
+      mask-image: linear-gradient(rgb(var(--star-shade-rgb)), rgb(var(--star-shade-rgb)));
       mask-size: 100% 100%;
       mask-position: 0 0;
     }

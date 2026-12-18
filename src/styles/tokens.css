@@ -99,6 +99,15 @@
   --star-qr-surface: #ffffff;
   --star-qr-fg: #1a1c1e;
   --star-qr-fg-2: #585c61;
+  /* 标签扩展色板：Tag 的额外 7 个命名色，可用 --star-tag-<name> 覆写 */
+  --star-tag-violet: #a06ee0;
+  --star-tag-pink: #ee7fa2;
+  --star-tag-teal: #3fb39b;
+  --star-tag-orange: #e8945f;
+  --star-tag-lime: #9dba3c;
+  --star-tag-amber: #e2b93b;
+  --star-tag-slate: #7c8a9c;
+
   /* 品牌色底（分享渠道按钮等）上的文字：亮暗主题都保持浅色 */
   --star-on-brand: #ffffff;
 

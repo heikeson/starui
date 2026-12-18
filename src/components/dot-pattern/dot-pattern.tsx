@@ -38,7 +38,7 @@ const TONE_CLASS: Record<DotPatternTone, string> = {
 };
 
 const FADE_MASK =
-  "radial-gradient(ellipse at center, #000 22%, transparent 76%)";
+  "radial-gradient(ellipse at center, rgb(var(--star-shade-rgb)) 22%, transparent 76%)";
 
 /**
  * 点阵背景

@@ -12,6 +12,7 @@
 | `--star-surface-2` | 次级块 / 骨架 | `#f2f5f5` | `#191e21` |
 | `--star-surface-3` | 次级块 hover | `#e7eded` | `#22282d` |
 | `--star-qr-surface` / `--star-qr-fg` / `--star-qr-fg-2` | 二维码等固定浅底面板的表面与文字，不随明暗反色 | `#ffffff` / `#1a1c1e` / `#585c61` | 同左 |
+| `--star-tag-violet` / `--star-tag-pink` / `--star-tag-teal` / `--star-tag-orange` / `--star-tag-lime` / `--star-tag-amber` / `--star-tag-slate` | `Tag` 扩展命名色板基色，可通过同名令牌覆写 | `#a06ee0` / `#ee7fa2` / `#3fb39b` / `#e8945f` / `#9dba3c` / `#e2b93b` / `#7c8a9c` | 同左 |
 | `--star-on-brand` | 品牌色底（分享渠道按钮等）上的文字色 | `#ffffff` | `#ffffff` |
 | `--star-border` | 装饰描边 | `#e2e8e8` | `#262c31` |
 | `--star-border-strong` | 控件边界 | `#cdd8d7` | `#3a4148` |
@@ -229,7 +230,7 @@ const material = defineStylePack({
 同名内置名称回退到内置字形；主包不会代持或打包该扩展图标包的内容。
 
 材质包可以设置 `iconStyle`，由 StarUI 为手绘、像素、漫画、玻璃等预设生成相应描边与效果；
-也可以通过 `icons` 对特定名称提供 SVG 字形覆盖。现有 15 套内置材质都为全部 32 个内置名称
+也可以通过 `icons` 对特定名称提供 SVG 字形覆盖。现有 15 套内置材质都为全部 64 个内置名称
 提供结构化 `surface` 字形，再叠加材质描边、连接、滤镜与高光；自定义材质包仍可按名称稀疏覆盖。
 调用方显式传入 `pack` 或 `pack:name` 时优先使用指定图标包，`children` 自定义 SVG 内容始终优先。
 
