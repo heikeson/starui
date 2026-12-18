@@ -30,7 +30,7 @@ describe("动效时长", () => {
   });
 
   it("退场定时器从 DURATION 派生，不再写裸数字", () => {
-    for (const file of ["dialog/dialog.tsx", "drawer/drawer.tsx", "table/table.tsx"]) {
+    for (const file of ["dialog/dialog.tsx", "drawer/drawer.tsx", "table/table-parts.tsx"]) {
       const source = readFileSync(resolve("src/components", file), "utf8");
       expect(source, file).toContain("DURATION.");
     }

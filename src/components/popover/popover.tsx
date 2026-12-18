@@ -1,9 +1,7 @@
 "use client";
 
 import {
-  createContext,
   useCallback,
-  useContext,
   useEffect,
   useId,
   useLayoutEffect,
@@ -24,28 +22,17 @@ import {
 import { cn } from "../../lib/cn";
 import { clamp } from "../../lib/math";
 import { SPRING_POP, EASE_IN_FAST, REDUCED_FADE } from "../../lib/motion";
+import { PopoverContext, usePopover } from "./popover-context";
+import {
+  SIDE_CLASS,
+  alignmentStyle,
+  originFor,
+  type PopoverAlign,
+  type PopoverSide,
+} from "./popover-position";
 
-interface PopoverContextValue {
-  open: boolean;
-  setOpen: (open: boolean) => void;
-  triggerId: string;
-  contentId: string;
-  trigger: "click" | "hover" | "focus";
-  arrow: boolean;
-  size: "sm" | "md";
-}
-
-const PopoverContext = createContext<PopoverContextValue | null>(null);
-
-/**
- * 读取气泡上下文
- * @returns 展开态与 id
- */
-function usePopover(): PopoverContextValue {
-  const ctx = useContext(PopoverContext);
-  if (!ctx) throw new Error("Popover 子组件必须放在 <Popover> 内部使用");
-  return ctx;
-}
+export { PopoverTrigger } from "./popover-trigger";
+export type { PopoverTriggerProps } from "./popover-trigger";
 
 /** 气泡属性 */
 export interface PopoverProps extends Omit<HTMLAttributes<HTMLDivElement>, "onChange"> {
@@ -108,122 +95,6 @@ export function Popover({
       </div>
     </PopoverContext.Provider>
   );
-}
-
-/** 气泡触发器属性 */
-export type PopoverTriggerProps = ButtonHTMLAttributes<HTMLButtonElement> & {
-  /**
-   * 触发器外观：默认内置按钮样式（描边 + hover 底色）；
-   * `bare` 去掉边框 / 圆角 / 底色 / 字重，只保留点击与无障碍语义，外观交给宿主 className（如页眉导航项）。
-   */
-  variant?: "default" | "bare";
-};
-
-/**
- * 气泡触发器
- * @param props 原生按钮属性
- * @returns 触发按钮
- */
-export function PopoverTrigger({ className, variant = "default", onClick, onMouseEnter, onMouseLeave, onFocus, onBlur, ...props }: PopoverTriggerProps) {
-  const { open, setOpen, triggerId, contentId, trigger } = usePopover();
-
-  return (
-    <button
-      id={triggerId}
-      type="button"
-      aria-haspopup="dialog"
-      aria-expanded={open}
-      aria-controls={open ? contentId : undefined}
-      data-state={open ? "open" : "closed"}
-      data-star-motion=""
-      onClick={(event) => {
-        onClick?.(event);
-        if (!event.defaultPrevented && trigger === "click") setOpen(!open);
-      }}
-      onMouseEnter={(event) => {
-        onMouseEnter?.(event);
-        if (trigger === "hover") setOpen(true);
-      }}
-      onMouseLeave={(event) => {
-        onMouseLeave?.(event);
-        if (trigger === "hover") setOpen(false);
-      }}
-      onFocus={(event) => {
-        onFocus?.(event);
-        if (trigger === "focus") setOpen(true);
-      }}
-      onBlur={(event) => {
-        onBlur?.(event);
-        if (trigger !== "focus") return;
-        // 面板打开时会把焦点移入内容，这一下 blur 不能当成「用户离开」；
-        // 焦点真正移出内容（且不是回到触发器）时才关闭
-        const next = event.relatedTarget as Node | null;
-        if (next && contentId && document.getElementById(contentId)?.contains(next)) return;
-        setOpen(false);
-      }}
-      className={cn(
-        "inline-flex items-center justify-center gap-2 text-sm",
-        variant === "default"
-          ? [
-              "h-[var(--star-control-h-md)] rounded-[var(--star-radius-sm)] px-3 font-medium",
-              "border border-[var(--star-border-strong)] text-[var(--star-fg)]",
-              "transition-colors duration-[var(--star-duration)] ease-[var(--star-ease-standard)] hover:bg-[var(--star-surface-2)]",
-            ]
-          : "bg-transparent",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)]",
-        className,
-      )}
-      {...props}
-    />
-  );
-}
-
-const SIDE_CLASS = {
-  top: "bottom-full",
-  bottom: "top-full",
-  left: "right-full",
-  right: "left-full",
-} as const;
-
-type PopoverSide = keyof typeof SIDE_CLASS;
-type PopoverAlign = "start" | "center" | "end";
-
-/**
- * 对齐用 CSS `translate` 属性而不是 Tailwind 的 transform：
- * motion 只写 `transform`，两者互不覆盖，居中与碰撞回推可以叠加。
- */
-function alignmentStyle(
-  side: PopoverSide,
-  align: PopoverAlign,
-  shift: { x: number; y: number },
-): CSSProperties {
-  const offset = `${shift.x}px ${shift.y}px`;
-  const vertical = side === "top" || side === "bottom";
-
-  if (vertical) {
-    if (align === "start") return { left: 0, translate: offset };
-    if (align === "end") return { right: 0, translate: offset };
-    return { left: "50%", translate: `calc(-50% + ${shift.x}px) ${shift.y}px` };
-  }
-
-  if (align === "start") return { top: 0, translate: offset };
-  if (align === "end") return { bottom: 0, translate: offset };
-  return { top: "50%", translate: `${shift.x}px calc(-50% + ${shift.y}px)` };
-}
-
-/**
- * 缩放入场时以贴近触发器的那条边为原点，避免面板从中心「胀开」。
- * @param side 出现方向
- * @param align 对齐方式
- * @returns CSS transform-origin
- */
-function originFor(side: PopoverSide, align: PopoverAlign): string {
-  const cross = align === "start" ? "left" : align === "end" ? "right" : "center";
-  if (side === "top" || side === "bottom") {
-    return `${cross} ${side === "bottom" ? "top" : "bottom"}`;
-  }
-  const along = align === "start" ? "top" : align === "end" ? "bottom" : "center";
-  return `${side === "left" ? "right" : "left"} ${along}`;
 }
 
 /** 气泡内容属性 */

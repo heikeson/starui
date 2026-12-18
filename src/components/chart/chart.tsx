@@ -3,7 +3,6 @@
 import {
   forwardRef,
   useId,
-  type CSSProperties,
   type HTMLAttributes,
   type ReactElement,
   type ReactNode,
@@ -128,119 +127,25 @@ export interface ChartProps extends Omit<HTMLAttributes<HTMLDivElement>, "title"
   ariaLabel?: string;
 }
 
-const DEFAULT_COLORS = [
-  "var(--star-primary)",
-  "var(--star-info)",
-  "var(--star-success)",
-  "var(--star-warning)",
-  "var(--star-danger)",
-  "var(--star-fg-3)",
-];
+import {
+  AXIS_LINE,
+  AXIS_TICK,
+  ChartLegend,
+  ChartPlaceholder,
+  DEFAULT_COLORS,
+  GRID_STROKE,
+  legendItems,
+  TOOLTIP_STYLE,
+} from "./chart-parts";
 
-const AXIS_TICK = { fill: "var(--star-fg-3)", fontSize: 11 };
-const AXIS_LINE = { stroke: "var(--star-border)" };
-const GRID_STROKE = "var(--star-border)";
-const TOOLTIP_STYLE: CSSProperties = {
-  background: "var(--star-surface)",
-  border: "1px solid var(--star-border)",
-  borderRadius: "var(--star-radius-md)",
-  boxShadow: "var(--star-shadow-pop)",
-  color: "var(--star-fg)",
-  fontSize: 12,
-  padding: "8px 10px",
-};
-
-interface LegendItem {
-  id: string;
-  label: string;
-  color: string;
-}
-
-function legendItems(
-  data: ChartDatum[],
-  series: ChartSeries[],
-  xKey: string,
-  variant: ChartVariant,
-  colors: string[],
-): LegendItem[] {
-  if (variant === "pie") {
-    return data.map((row, index) => ({
-      id: `${xKey}-${index}`,
-      label: String(row[xKey] ?? `分类 ${index + 1}`),
-      color: colors[index % colors.length],
-    }));
-  }
-
-  return series.map((item, index) => ({
-    id: item.key,
-    label: item.label ?? item.key,
-    color: item.color ?? colors[index % colors.length],
-  }));
-}
-
-function ChartLegend({
-  items,
-  position,
-}: {
-  items: LegendItem[];
-  position: ChartLegendPosition;
-}) {
-  return (
-    <ul
-      data-star-chart-legend=""
-      data-position={position}
-      className={cn(
-        "flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2",
-        position === "right" && "sm:max-w-44 sm:flex-col sm:items-start",
-      )}
-    >
-      {items.map((item) => (
-        <li key={item.id} className="flex min-w-0 items-center gap-1.5 text-star-xs text-[var(--star-fg-2)]">
-          <span
-            aria-hidden="true"
-            className="size-2 shrink-0 rounded-full"
-            style={{ backgroundColor: item.color }}
-          />
-          <span className="truncate">{item.label}</span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function ChartPlaceholder({
-  height,
-  loading,
-  empty,
-}: {
-  height: number | string;
-  loading: boolean;
-  empty?: ReactNode;
-}) {
-  return (
-    <div
-      className="grid place-items-center rounded-[var(--star-radius-md)] bg-[var(--star-surface-2)] px-6"
-      style={{ height }}
-    >
-      {loading ? (
-        <div className="flex h-full w-full max-w-md flex-col justify-center gap-2" aria-label="图表加载中">
-          {[62, 84, 73, 91, 58].map((width, index) => (
-            <div
-              key={width}
-              className="h-2 rounded-full bg-[var(--star-surface-3)]"
-              style={{
-                width: `${width}%`,
-                marginLeft: `${index % 2 ? 12 : 0}%`,
-              }}
-            />
-          ))}
-        </div>
-      ) : (
-        <div className="text-center text-sm text-[var(--star-fg-3)]">{empty ?? "暂无图表数据"}</div>
-      )}
-    </div>
-  );
-}
+export { AreaChart, BarChart, LineChart, PieChart, RadarChart } from "./chart-variants";
+export type {
+  AreaChartProps,
+  BarChartProps,
+  LineChartProps,
+  PieChartProps,
+  RadarChartProps,
+} from "./chart-variants";
 
 /**
  * 图表
@@ -555,64 +460,4 @@ export const Chart = forwardRef<HTMLDivElement, ChartProps>(function Chart(
       {children}
     </div>
   );
-});
-
-/** 折线图属性 */
-export type LineChartProps = Omit<ChartProps, "variant">;
-
-/**
- * 折线图
- * @param props 图表数据与视觉选项
- * @returns 折线图容器
- */
-export const LineChart = forwardRef<HTMLDivElement, LineChartProps>(function LineChart(props, ref) {
-  return <Chart ref={ref} {...props} variant="line" />;
-});
-
-/** 面积图属性 */
-export type AreaChartProps = Omit<ChartProps, "variant">;
-
-/**
- * 面积图
- * @param props 图表数据与视觉选项
- * @returns 面积图容器
- */
-export const AreaChart = forwardRef<HTMLDivElement, AreaChartProps>(function AreaChart(props, ref) {
-  return <Chart ref={ref} {...props} variant="area" />;
-});
-
-/** 柱状图属性 */
-export type BarChartProps = Omit<ChartProps, "variant">;
-
-/**
- * 柱状图
- * @param props 图表数据与视觉选项
- * @returns 柱状图容器
- */
-export const BarChart = forwardRef<HTMLDivElement, BarChartProps>(function BarChart(props, ref) {
-  return <Chart ref={ref} {...props} variant="bar" />;
-});
-
-/** 饼图属性 */
-export type PieChartProps = Omit<ChartProps, "variant">;
-
-/**
- * 饼图
- * @param props 图表数据与视觉选项
- * @returns 饼图容器
- */
-export const PieChart = forwardRef<HTMLDivElement, PieChartProps>(function PieChart(props, ref) {
-  return <Chart ref={ref} {...props} variant="pie" />;
-});
-
-/** 雷达图属性 */
-export type RadarChartProps = Omit<ChartProps, "variant">;
-
-/**
- * 雷达图
- * @param props 图表数据与视觉选项
- * @returns 雷达图容器
- */
-export const RadarChart = forwardRef<HTMLDivElement, RadarChartProps>(function RadarChart(props, ref) {
-  return <Chart ref={ref} {...props} variant="radar" />;
 });

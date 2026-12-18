@@ -8,30 +8,12 @@ import { pad } from "../../lib/pad";
 import { REDUCED_FADE, SPRING_SOFT } from "../../lib/motion";
 import { dayKey, sameDay, sameMonth, startOfDay as toDay } from "../../lib/date";
 import { ChevronGlyph } from "../icon/glyphs";
-import {
-  normalizeCalendarEvents as normalizeEvents,
-  type NormalizedCalendarEvent as NormalizedEvent,
-} from "./normalize-events";
+import { normalizeCalendarEvents as normalizeEvents } from "./normalize-events";
 
-const WEEK_LABELS = ["一", "二", "三", "四", "五", "六", "日"];
+import { buildMonthGrid, WEEK_LABELS } from "./calendar-layout";
+import { LargeWeek } from "./calendar-week";
 
-/**
- * 生成某月的 42 格网格（周一起始）
- * @param year 年
- * @param month 月（0 起）
- * @returns 42 个日期
- */
-export function buildMonthGrid(year: number, month: number): Date[] {
-  const first = new Date(year, month, 1);
-  // getDay 周日为 0，这里换算成「周一为 0」
-  const offset = (first.getDay() + 6) % 7;
-  const start = new Date(year, month, 1 - offset);
-  return Array.from({ length: 42 }, (_, index) => {
-    const date = new Date(start);
-    date.setDate(start.getDate() + index);
-    return date;
-  });
-}
+export { buildMonthGrid } from "./calendar-layout";
 
 /** 日历尺寸：紧凑 / 默认 / 大日历 */
 export type CalendarSize = "sm" | "md" | "lg";
@@ -60,14 +42,6 @@ export interface CalendarRange {
   start?: Date;
   end?: Date;
 }
-
-const EVENT_TONE_CLASS: Record<CalendarEventTone, string> = {
-  primary: "bg-[var(--star-primary-soft)] text-[var(--star-primary)]",
-  success: "bg-[var(--star-success-soft)] text-[var(--star-success)]",
-  warning: "bg-[var(--star-warning-soft)] text-[var(--star-warning)]",
-  danger: "bg-[var(--star-danger-soft)] text-[var(--star-danger)]",
-  neutral: "bg-[var(--star-surface-2)] text-[var(--star-fg-2)]",
-};
 
 /** 日历属性 */
 export interface CalendarProps {
@@ -101,217 +75,6 @@ export interface CalendarProps {
   maxEventLanes?: number;
   /** 追加到根节点的类名 */
   className?: string;
-}
-
-interface WeekSegment {
-  event: NormalizedEvent;
-  startCol: number;
-  endCol: number;
-  lane: number;
-}
-
-/**
- * 把跨周事件裁成当前周段，并分配不重叠的纵向轨道。
- * @param week 当前周的 7 个日期
- * @param events 全部事件
- * @param maxLanes 最多显示几条
- * @returns 可见事件段与溢出的条数
- */
-function layoutWeek(week: Date[], events: NormalizedEvent[], maxLanes: number) {
-  const keys = week.map(dayKey);
-  const visible: WeekSegment[] = [];
-  let hidden = 0;
-  const lanes: Array<Array<[number, number]>> = [];
-
-  const sorted = events
-    .map((event) => {
-      const startKey = dayKey(event.start);
-      const endKey = dayKey(event.end);
-      const startCol = keys.findIndex((key) => key >= startKey);
-      if (startCol < 0) return null;
-      let endCol = -1;
-      for (let index = startCol; index < keys.length; index += 1) {
-        if (keys[index] <= endKey) endCol = index;
-      }
-      if (endCol < startCol) return null;
-      return { event, startCol, endCol };
-    })
-    .filter((item): item is NonNullable<typeof item> => Boolean(item))
-    .sort((a, b) => a.startCol - b.startCol || a.endCol - b.endCol);
-
-  for (const item of sorted) {
-    let lane = 0;
-    while (
-      lane < maxLanes &&
-      lanes[lane]?.some(([start, end]) => !(item.endCol < start || item.startCol > end))
-    ) {
-      lane += 1;
-    }
-    if (lane >= maxLanes) {
-      hidden += 1;
-      continue;
-    }
-    lanes[lane] ??= [];
-    lanes[lane].push([item.startCol, item.endCol]);
-    visible.push({ ...item, lane });
-  }
-
-  return { visible, hidden };
-}
-
-interface LargeWeekProps {
-  week: Date[];
-  monthIndex: number;
-  today: Date;
-  selected?: Date;
-  rangeStart?: Date;
-  rangeEnd?: Date;
-  events: NormalizedEvent[];
-  disabledDate?: (date: Date) => boolean;
-  showOutsideDays: boolean;
-  maxLanes: number;
-  onSelect: (date: Date) => void;
-  onEventClick?: (event: CalendarEvent) => void;
-  first: boolean;
-}
-
-/**
- * 大日历的一行：7 个日期格 + 叠在上方的跨天事件条。
- * @param props 当前周、选中态与事件
- * @returns 周行
- */
-function LargeWeek({
-  week,
-  monthIndex,
-  today,
-  selected,
-  rangeStart,
-  rangeEnd,
-  events,
-  disabledDate,
-  showOutsideDays,
-  maxLanes,
-  onSelect,
-  onEventClick,
-  first,
-}: LargeWeekProps) {
-  const lanes = Math.max(1, Math.round(maxLanes));
-  const { visible, hidden } = layoutWeek(week, events, lanes);
-
-  return (
-    <div
-      className={cn(
-        "relative grid min-h-[7.25rem] grid-cols-7",
-        first ? "border-0" : "border-t border-[var(--star-border)]",
-      )}
-    >
-      {week.map((date) => {
-        const outside = date.getMonth() !== monthIndex;
-        const isSelected = selected ? sameDay(date, selected) : false;
-        const isToday = sameDay(date, today);
-        const inRange = Boolean(
-          rangeStart && rangeEnd && date >= rangeStart && date <= rangeEnd,
-        );
-        const disabled = disabledDate?.(date) ?? false;
-        const key = dayKey(date);
-        const count = events.filter(
-          (event) => key >= dayKey(event.start) && key <= dayKey(event.end),
-        ).length;
-
-        return (
-          <button
-            key={key}
-            type="button"
-            data-calendar-day=""
-            onClick={() => onSelect(date)}
-            disabled={disabled}
-            aria-label={`${key}${count ? `，${count} 个事件` : ""}`}
-            aria-current={isToday ? "date" : undefined}
-            aria-pressed={isSelected}
-            data-in-range={inRange || undefined}
-            className={cn(
-              "relative flex min-h-[7.25rem] flex-col items-start border-r border-[var(--star-border)] px-2 pb-8 pt-2 text-left last:border-r-0",
-              "transition-colors duration-[var(--star-duration-fast)] ease-[var(--star-ease-standard)]",
-              "focus-visible:z-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--star-ring)]",
-              outside && !showOutsideDays && "invisible",
-              inRange && "bg-[var(--star-primary-soft)]",
-              isSelected && "bg-[var(--star-primary-soft)]",
-              !inRange && !isSelected && "hover:bg-[var(--star-surface-2)]",
-              disabled && "cursor-not-allowed opacity-35",
-            )}
-          >
-            <span
-              className={cn(
-                "relative z-10 inline-flex size-7 items-center justify-center rounded-full text-star-base tabular-nums",
-                outside && "text-[var(--star-fg-3)]/55",
-                !outside && !isSelected && !isToday && "text-[var(--star-fg-2)]",
-                isToday && "bg-[var(--star-primary)] font-semibold text-[var(--star-primary-fg)]",
-                !isToday && isSelected && "font-semibold text-[var(--star-primary)]",
-              )}
-            >
-              {date.getDate()}
-            </span>
-          </button>
-        );
-      })}
-
-      {visible.map(({ event, startCol, endCol, lane }) => (
-        <div
-          key={`${event.id}-${startCol}`}
-          className="absolute z-20 px-1"
-          style={{
-            left: `${(startCol / 7) * 100}%`,
-            width: `${((endCol - startCol + 1) / 7) * 100}%`,
-            top: `calc(2.25rem + ${lane * 1.5}rem)`,
-          }}
-        >
-          <button
-            type="button"
-            disabled={!onEventClick}
-            data-calendar-event=""
-            onClick={(click) => {
-              click.stopPropagation();
-              onEventClick?.({
-                id: event.id,
-                date: event.start,
-                end: event.end,
-                title: event.title,
-                tone: event.tone,
-                color: event.color,
-              });
-            }}
-            aria-label={`事件：${typeof event.title === "string" ? event.title : event.id}`}
-            title={typeof event.title === "string" ? event.title : undefined}
-            className={cn(
-              "flex h-5 w-full items-center overflow-hidden rounded-full px-2 text-left text-star-2xs font-medium leading-none",
-              "transition-[opacity,transform] duration-[var(--star-duration-fast)] enabled:hover:opacity-80 enabled:active:scale-[0.99]",
-              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--star-ring)] disabled:pointer-events-none",
-              EVENT_TONE_CLASS[event.tone],
-            )}
-            style={
-              event.color
-                ? {
-                    color: event.color,
-                    backgroundColor: `color-mix(in oklab, ${event.color} 16%, transparent)`,
-                  }
-                : undefined
-            }
-          >
-            <span className="truncate">{event.title}</span>
-          </button>
-        </div>
-      ))}
-
-      {hidden > 0 ? (
-        <span
-          aria-hidden="true"
-          className="absolute bottom-1.5 right-2 z-20 text-star-2xs font-medium tabular-nums text-[var(--star-fg-3)]"
-        >
-          +{hidden}
-        </span>
-      ) : null}
-    </div>
-  );
 }
 
 /**
