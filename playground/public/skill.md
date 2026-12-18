@@ -212,7 +212,7 @@ use PascalCase.
 
 | Group | Directory → exports |
 |---|---|
-| Basic | `button` → Button · `icon-button` → IconButton · `badge` → Badge · `avatar` → Avatar, AvatarGroup · `separator` → Separator · `breadcrumb` → Breadcrumb family · `image` → Image, ImageLightbox · `lens` → Lens · `title` → Title · `tag` → Tag · `icon` → Icon (32 SVG names, custom icon packs, and a full material-specific glyph set for every built-in surface) · `time` → Time |
+| Basic | `button` → Button · `icon-button` → IconButton · `badge` → Badge · `avatar` → Avatar, AvatarGroup · `separator` → Separator · `breadcrumb` → Breadcrumb family · `image` → Image, ImageLightbox · `lens` → Lens · `title` → Title · `tag` → Tag · `icon` → Icon (64 SVG names, custom icon packs, and a full material-specific glyph set for every built-in surface) · `time` → Time |
 | Framework | `app-shell` → AppShell · `page-header` → PageHeader |
 | Container | `stack` → Stack · `grid` → Grid · `aspect-ratio` → AspectRatio |
 | Interface | `toolbar` → Toolbar · `stat` → Stat |

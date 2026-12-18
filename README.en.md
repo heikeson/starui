@@ -201,7 +201,7 @@ import { Calendar } from "@heikeson/starui/calendar";
 | `Form` | horizontal / vertical / inline, validation timing and useForm | `form` `layout` `labelAlign` `labelWidth` `requiredMark` `validateTrigger` |
 | `CodeBlock` | 5 languages, wraps by default and scrolls horizontally with `wrap={false}`; `light / dark / auto` themes, 12 code style packs, line numbers / copy / highlight; `maxHeight={false}` uses fully automatic height | `code` `language` `theme` `codeStyle` `wrap` `lineNumbers` `highlight` `maxHeight` |
 | `Cursor` | dot / ring / underline / crosshair × 3 sizes, trail | `variant` `size` `trail` `blendMode` |
-| `Icon` | 32 built-in SVG glyphs, custom icon packs and material glyph overrides; each of the 15 materials has its own full set of 32 glyphs | `name` `pack` `size` `strokeWidth` `tone` `spin` `label` |
+| `Icon` | 64 built-in SVG glyphs, custom icon packs and material glyph overrides; each of the 15 materials has its own full set of 64 glyphs | `name` `pack` `size` `strokeWidth` `tone` `spin` `label` |
 | `Time` | relative / absolute / calendar, live refresh | `value` `format` `live` `interval` `title` |
 | `Background` | dot / grid / ray / gradient × 3 densities × 3 fades | `pattern` `density` `fade` |
 | `Footer` | simple / columns / social, link / column / social slots; `href` allows safe protocols only and `javascript:` degrades to a button | `variant` `divider` `links` `columns` `social` |

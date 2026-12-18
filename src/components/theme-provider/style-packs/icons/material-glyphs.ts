@@ -53,7 +53,7 @@ export function materialGlyph(
 }
 
 /**
- * 从 32 枚基准字形生成一套完整的材质字形。
+ * 从全部基准字形生成一套完整的材质字形。
  * 未单独设计的图标仍会变成材质 `surface` 字形并应用统一轮廓处理。
  */
 export function deriveIconFamily(

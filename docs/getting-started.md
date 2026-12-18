@@ -148,7 +148,7 @@ import { Button, Card } from "@heikeson/starui";
 - `Chart` 子路径会带 `recharts`，`DatePicker` / `TimePicker` 会带 `dayjs`，只引基础组件时不会。
 - `StylePackProvider` 不再自动注册全部内置样式包。使用
   `import { pixelStylePack } from "@heikeson/starui/style-packs/pixel"` 后，将
-  `pixelStylePack` 传给 `packs` 或调用 `register()`，该材质包的 CSS、令牌和 32 枚字形才进入应用。
+  `pixelStylePack` 传给 `packs` 或调用 `register()`，该材质包的 CSS、令牌和 64 枚字形才进入应用。
 
 ### 重依赖清单
 

@@ -7,7 +7,7 @@ import { ThemeProvider } from "../theme-provider/theme-provider";
 import { BUILTIN_STYLE_PACKS } from "../theme-provider/style-packs";
 
 describe("Icon", () => {
-  it("publishes 32 built-in names and renders them as SVG", () => {
+  it("publishes 64 built-in names and renders them as SVG", () => {
     const { container } = render(
       <>
         {ICON_NAMES.map((name) => (
@@ -15,9 +15,9 @@ describe("Icon", () => {
         ))}
       </>,
     );
-    expect(ICON_NAMES).toHaveLength(32);
+    expect(ICON_NAMES).toHaveLength(64);
     expect(Object.keys(BUILTIN_ICON_GLYPHS)).toEqual(ICON_NAMES);
-    expect(container.querySelectorAll("svg")).toHaveLength(32);
+    expect(container.querySelectorAll("svg")).toHaveLength(64);
   });
 
   it("尺寸、线宽与语气落到 svg 与类名", () => {
@@ -101,7 +101,7 @@ describe("Icon", () => {
     expect(icons[1].querySelector("path")).toHaveAttribute("d", "M3 12h18");
   });
 
-  it("15 套内置材质都为全部 32 个图标提供 surface 字形", () => {
+  it("15 套内置材质都为全部内置图标提供 surface 字形", () => {
     for (const stylePack of BUILTIN_STYLE_PACKS) {
       const { container, unmount } = render(
         <ThemeProvider surface={stylePack.id} stylePacks={[stylePack]}>

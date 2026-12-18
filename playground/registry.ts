@@ -551,8 +551,8 @@ export const demos: DemoEntry[] = [
     id: "icon",
     name: "Icon",
     group: "basic",
-    summary: "32 个内置 SVG 字形，也支持自定义路径、尺寸、语气与旋转。",
-    summaryEn: "32 built-in SVG glyphs plus custom paths, sizes, tones and spin.",
+    summary: "64 个内置 SVG 字形，也支持自定义路径、尺寸、语气与旋转。",
+    summaryEn: "64 built-in SVG glyphs plus custom paths, sizes, tones and spin.",
   },
   {
     id: "time",
