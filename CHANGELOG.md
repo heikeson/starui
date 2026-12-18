@@ -2,6 +2,34 @@
 
 > 本文件只在发布版本（`chore(release)` 提交）时更新，非发版一律禁止修改；不设 `## [Unreleased]` 区块。版本号按语义化版本编号，格式遵循 Keep a Changelog 1.1.0。
 
+## [0.20.0] - 2026-12-18
+
+内置图标从 32 枚扩充到 64 枚，并把 Tag 扩展色与遮罩字面值收敛到令牌；九个超大组件文件完成内部拆分，公开导出、Props 与 `data-star-*` 钩子保持不变。新增可访问性冒烟与字面色值守卫测试。
+
+### 新增 Added
+
+- **内置图标 64 枚**：`ICON_NAMES` 新增 32 个名字——bookmark、code、download、edit、eye、eye-off、file、filter、folder、globe、image、layers、link、lock、mail、map-pin、pause、phone、play、refresh、save、send、share、shield、terminal、thumbs-down、thumbs-up、unlock、upload、volume、volume-x、zap；15 套内置材质经由 `deriveIconFamily` 自动覆盖全部 64 枚字形。
+- **标签扩展色令牌**：`--star-tag-violet` / `--star-tag-pink` / `--star-tag-teal` / `--star-tag-orange` / `--star-tag-lime` / `--star-tag-amber` / `--star-tag-slate` 的默认值进入 `tokens.css`；`Tag` 只引用令牌，仍可用同名令牌覆写。
+- **测试守卫**：新增 `tokens-color-literals.test.ts` 守卫组件与 `src/lib` 不写字面色值；新增 `a11y-smoke.test.tsx` 用 `axe-core` 做结构与 ARIA 冒烟（`axe-core` 仅作为仓库 devDependency）。
+
+### 变更 Changed
+
+- **九个组件内部拆分**：music-player、sortable-tree、calendar、image、table、chart、context-menu、popover、date-picker 拆为同目录子模块；公开入口、Props 与 `data-star-*` 钩子不变。
+- **遮罩颜色走令牌**：`DotPattern` 渐隐遮罩与材质揭幕遮罩改用 `--star-shade-rgb`，不再写 `#000`。
+
+### 升级与使用 Upgrading & Usage
+
+- **安装**：`npm i @heikeson/starui@0.20.0`；peer 依赖未变（React ≥ 18.2，Tailwind CSS ≥ 4 仍只在使用 `styles.css` 时需要）。`axe-core` 只是仓库开发依赖，不会安装到使用方。
+- **样式**：`styles.css` / `styles.standalone.css` 用法不变，既有令牌未改名或改语义；`tokens.css` 新增 7 个 `--star-tag-*` 默认值。
+- **破坏性**：无；图标只增不减，公开组件、Props、子路径与 `data-star-*` 钩子保持兼容。
+- **回滚**：锁回 `0.19.0`。
+
+### 完整变更 Full Changelog
+
+**Full Changelog**: [v0.19.0...v0.20.0](../../compare/v0.19.0...v0.20.0)
+
+---
+
 ## [0.19.0] - 2026-12-18
 
 修复表单控件宽度与 `className` / `style` 落点，并为 Select 增加 Dialog 内 portal 挂载、自定义 `portalContainer` 与按可视区自动翻转限高。公开 API 只增不减，`portalContainer` 为可选新增；取决于旧固有宽度的布局需要显式设置宽度。
